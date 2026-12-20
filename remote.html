@@ -1,0 +1,1153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>승부차기 리모컨</title>
+<style>
+:root{--navy:#203247;--deep:#101820;--gold:#b18a43;--green:#168447;--red:#c83232;--line:#65c9b8}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{overflow-x:hidden}
+body{margin:0;padding:10px;background:#18202a;color:#fff;font-family:Arial,"Noto Sans KR",sans-serif;overflow-x:hidden}
+.wrap{max-width:680px;margin:auto}
+.panel{position:relative;z-index:5;background:var(--deep);border:3px solid var(--line);border-radius:12px;padding:8px 10px;box-shadow:0 0 0 1px rgba(101,201,184,.3),0 0 22px rgba(101,201,184,.2);transform-origin:top center;touch-action:none;will-change:transform;cursor:grab;user-select:none;-webkit-user-select:none}
+h1{font-size:17px;line-height:1.2;text-align:center;margin:0 0 6px}
+.team{display:grid;grid-template-columns:124px minmax(0,1fr) 46px;gap:8px;align-items:center;background:var(--navy);padding:7px 8px;border-radius:7px;margin:6px 0}
+.teaminfo{min-width:0}
+.teamname{font-weight:700;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.first{display:inline-block;background:var(--green);color:white;font-size:10px;font-weight:800;line-height:1.2;padding:2px 6px;border-radius:4px;margin-top:3px}
+.quickbar{margin-top:10px;background:#26313d;border:1px solid #43566a;border-radius:10px;padding:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.qrow{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:5px;align-items:center}
+.qteam{font-size:13px;line-height:1.2;font-weight:800;color:#9fe6d9;white-space:nowrap}
+.qbtn{min-width:0;border:0;border-radius:6px;color:#fff;font-weight:900;font-size:17px;line-height:1.1;padding:8px 0;cursor:pointer;touch-action:manipulation}
+.qbtn.o{background:var(--green)}
+.qbtn.x{background:var(--red)}
+.qbtn.undo{background:#526174;font-size:12px}
+.score{background:#080d13;border:1px solid #506174;border-radius:5px;text-align:center;font-size:24px;line-height:1.15;font-weight:800;padding:4px 2px}
+.cells{display:grid;grid-template-columns:repeat(var(--count,5),minmax(28px,1fr));gap:3px;min-width:0;overflow-x:auto;overflow-y:hidden;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;touch-action:pan-x}
+.cell{display:flex;flex-direction:column;min-width:0;width:100%;background:transparent;border:0;border-radius:4px;padding:0;color:#fff;font:inherit;cursor:pointer;text-align:center;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.panel.dragging{cursor:grabbing}
+.panel.locked{cursor:default}
+/* ---- 전광판 디자인 테마 ---- */
+.panel[data-theme="dark"]{background:linear-gradient(160deg,rgba(28,46,66,.92),rgba(10,18,28,.94));border-color:#65c9b8;color:#fff;box-shadow:0 0 0 1px rgba(101,201,184,.4),0 10px 26px rgba(0,0,0,.5),0 0 26px rgba(101,201,184,.24),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.panel[data-theme="dark"] h1{color:#fff;text-shadow:0 0 12px rgba(101,201,184,.55)}
+.panel[data-theme="dark"] .team{background:linear-gradient(180deg,rgba(40,62,88,.9),rgba(25,41,60,.9));box-shadow:inset 0 0 0 1px rgba(101,201,184,.22),inset 0 1px 0 rgba(255,255,255,.08),0 2px 5px rgba(0,0,0,.28)}
+.panel[data-theme="dark"] .teamname{color:#fff}
+.panel[data-theme="dark"] .first{background:linear-gradient(180deg,#34b3a3,#1f8b7e);color:#04211e}
+.panel[data-theme="dark"] .score{background:linear-gradient(180deg,#0b1520,#050b12);border-color:rgba(101,201,184,.55);color:#fff;text-shadow:0 0 10px rgba(101,201,184,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 8px rgba(101,201,184,.18)}
+.panel[data-theme="dark"] .num{background:linear-gradient(180deg,#7adccd,#49ab9c);color:#052622;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.panel[data-theme="dark"] .result{background:linear-gradient(180deg,#2f455d,#213347);color:rgba(214,232,245,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.panel[data-theme="dark"] .result.O{background:linear-gradient(180deg,#1a9455,#0d6936);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 8px rgba(22,132,71,.4)}
+.panel[data-theme="dark"] .result.X{background:linear-gradient(180deg,#d63c3c,#9a1e1e);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 8px rgba(200,50,50,.34)}
+.panel[data-theme="gold"]{background:linear-gradient(155deg,#191a1f 0%,#0c0d10 52%,#141116 100%);border-color:#e2b857;color:#fff;box-shadow:0 0 0 1px rgba(226,184,87,.55),0 10px 28px rgba(0,0,0,.65),0 0 26px rgba(226,184,87,.22),inset 0 0 0 1px rgba(226,184,87,.28),inset 0 1px 0 rgba(255,232,163,.18)}
+.panel[data-theme="gold"] h1{color:#f3d98b;letter-spacing:.04em;text-shadow:0 0 12px rgba(226,184,87,.45),0 1px 0 rgba(0,0,0,.8)}
+.panel[data-theme="gold"] .team{background:linear-gradient(180deg,#1d1e23,#111216);box-shadow:inset 0 0 0 1px rgba(226,184,87,.28),inset 0 1px 0 rgba(255,232,163,.08),0 2px 6px rgba(0,0,0,.45)}
+.panel[data-theme="gold"] .teamname{color:#f8f1de}
+.panel[data-theme="gold"] .first{background:linear-gradient(180deg,#f0cf7d,#c99733);color:#1a1407;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.panel[data-theme="gold"] .score{background:linear-gradient(180deg,#1c1811,#0a090b);border-color:#e2b857;color:#f5d77f;text-shadow:0 0 12px rgba(226,184,87,.5);box-shadow:inset 0 1px 0 rgba(255,232,163,.15),0 0 10px rgba(226,184,87,.18)}
+.panel[data-theme="gold"] .num{background:linear-gradient(180deg,#f7dd8f,#c99733 55%,#e2b857);color:#141006;text-shadow:0 1px 0 rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.25)}
+.panel[data-theme="gold"] .result{background:linear-gradient(180deg,#23242a,#18191d);color:rgba(210,205,190,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.panel[data-theme="gold"] .result.O{background:linear-gradient(180deg,#178a49,#0d6b37);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 8px rgba(23,138,73,.36)}
+.panel[data-theme="gold"] .result.X{background:linear-gradient(180deg,#c62f2f,#981d1d);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 8px rgba(198,47,47,.32)}
+.panel[data-theme="light"]{background:#f7f9fc;background:linear-gradient(180deg,#ffffff 0%,#f7f9fc 55%,#eef3fa 100%);border-color:#162b4d;color:#162b4d;box-shadow:0 0 0 1px rgba(22,43,77,.3),0 10px 24px rgba(0,0,0,.32),inset 0 1px 0 #fff}
+.panel[data-theme="light"] h1{color:#162b4d;text-shadow:none}
+.panel[data-theme="light"] .team{background:#ffffff;box-shadow:inset 0 0 0 1px rgba(22,43,77,.18),0 1px 3px rgba(16,35,63,.12)}
+.panel[data-theme="light"] .teamname{color:#162b4d}
+.panel[data-theme="light"] .first{background:#162b4d;color:#fff}
+.panel[data-theme="light"] .score{background:linear-gradient(180deg,#1f3d6b,#162b4d);border-color:#0f2038;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 4px rgba(16,35,63,.25)}
+.panel[data-theme="light"] .num{background:linear-gradient(180deg,#284f87,#162b4d);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.panel[data-theme="light"] .result{background:#e4eaf3;color:#64748b;box-shadow:inset 0 0 0 1px rgba(22,43,77,.08)}
+.panel[data-theme="light"] .result.O{background:linear-gradient(180deg,#0f8040,#0a6b36);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.panel[data-theme="light"] .result.X{background:linear-gradient(180deg,#c62828,#9c1c1c);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.cell:hover .result{filter:brightness(1.15)}
+.cell:active .result{transform:scale(.96)}
+.num{display:block;background:var(--gold);color:#171717;font-size:11px;line-height:1.2;font-weight:800;border-radius:3px;padding:2px 0;margin-bottom:3px}
+.result{display:block;background:#26384b;color:#fff;border-radius:3px;font-weight:900;font-size:16px;line-height:1.25;min-height:27px;padding:4px 0;transition:transform .06s ease}
+.result.O{background:var(--green)}.result.X{background:var(--red)}
+.notice{font-size:11px;font-weight:700;color:#ffd77a;text-align:center;margin-top:5px;line-height:1.4;overflow-wrap:anywhere}
+.notice:empty{display:none}
+.viewtoggle{display:block;margin:8px auto 0;min-width:132px;background:#176c43;border:1px solid var(--line);font-size:13px;line-height:1.2;padding:7px 14px;border-radius:8px}
+.controlbox{background:#26313d;border-radius:9px;padding:8px;margin-top:8px}
+.editbox{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+input[type=text]{background:#101820;color:white;border:1px solid #65778a;border-radius:5px;padding:8px;width:100%;font-size:13px}
+.settings{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:6px 0}
+.countlabel{font-size:13px;font-weight:800;color:#9fe6d9;min-width:2.5em;text-align:center}
+#zoomLabel{min-width:3.6em}
+button,select{border:0;border-radius:5px;color:white;font-weight:800;cursor:pointer}
+button{padding:8px 12px;background:#43566a;line-height:1.2;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,.cell:focus-visible{outline:2px solid #9fe6d9;outline-offset:2px}
+.theme-btn{white-space:nowrap;background:#43566a;color:#e8eef5}
+.theme-btn[aria-pressed="true"]{background:linear-gradient(180deg,#7adccd,#4bb3a3);color:#052622;box-shadow:0 0 0 2px rgba(159,230,217,.9),0 0 12px rgba(101,201,184,.55)}
+.theme-btn[aria-pressed="false"]:hover{filter:brightness(1.12)}
+.add{background:#176c43}.remove{background:#526174}
+.reset{background:#9f3030}
+.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.hint{font-size:11px;color:#c0ccd8;text-align:center;margin-top:6px;line-height:1.45}
+@media(max-width:650px){
+ body{padding:6px}
+ .panel{padding:6px 7px;border-radius:9px}
+ h1{font-size:15px;margin-bottom:5px}
+ .team{grid-template-columns:92px minmax(0,1fr) 36px;gap:5px;padding:5px 6px;margin:5px 0}
+ .teamname{font-size:11px}
+ .first{font-size:9px;padding:2px 5px;margin-top:2px}
+ .quickbar{margin-top:10px;padding:7px;gap:6px;border-radius:8px}
+ .qrow{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:4px}
+ .qteam{font-size:12px}
+ .qbtn{font-size:15px;padding:8px 0}
+ .qbtn.undo{font-size:12px}
+ .score{font-size:21px;padding:3px 1px}
+ .cells{grid-template-columns:repeat(var(--count,5),minmax(22px,1fr));gap:2px}
+ .num{font-size:10px;padding:2px 0;margin-bottom:2px}
+ .result{font-size:14px;min-height:25px;padding:4px 0}
+ .editbox{gap:5px}
+ input[type=text]{font-size:12px;padding:7px}
+ button,select{font-size:12px}
+ .viewtoggle{font-size:13px;padding:7px 14px;min-width:128px;margin-top:8px}
+}
+@media(min-width:461px){
+ .qrow + .qrow{padding-left:8px;border-left:1px solid #43566a}
+}
+@media(max-width:460px){
+ .quickbar{grid-template-columns:1fr}
+}
+@media(max-width:390px){
+ .team{grid-template-columns:76px minmax(0,1fr) 32px}
+ .teamname{font-size:10px}
+ .qrow{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:3px}
+ .qteam{font-size:11px}
+ .qbtn{font-size:14px;padding:7px 0}
+ .qbtn.undo{font-size:11px}
+ .cells{grid-template-columns:repeat(var(--count,5),minmax(20px,1fr))}
+}
+@media (orientation:landscape) and (max-height:540px){
+ body{padding:5px 8px}
+ .panel{padding:6px 8px;border-radius:10px}
+ h1{font-size:15px;margin-bottom:4px}
+ .team{grid-template-columns:120px minmax(0,1fr) 44px;gap:7px;padding:6px 8px;margin:5px 0;border-radius:6px}
+ .teamname{font-size:13px;line-height:1.15}
+ .first{font-size:9px;padding:2px 5px;margin-top:2px}
+ .quickbar{margin-top:8px;padding:6px;gap:6px;border-radius:8px}
+ .qrow{gap:4px}
+ .qteam{font-size:12px}
+ .qbtn{font-size:16px;padding:7px 0}
+ .qbtn.undo{font-size:12px}
+ .score{font-size:22px;padding:2px 1px}
+ .cells{gap:3px;padding-bottom:1px}
+ .num{font-size:10px;padding:2px 0;margin-bottom:2px}
+ .result{font-size:15px;min-height:26px;padding:3px 0}
+ .viewtoggle{margin-top:8px}
+ .controlbox{padding:7px;margin-top:6px}
+ .editbox{margin-bottom:6px}
+ .settings{margin:5px 0}
+ .actions{margin-top:6px}
+ .hint{margin-top:5px}
+}
+
+/* ---- 실시간 리모컨 ↔ 전광판 연동 UI ---- */
+.remotebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;min-height:22px}
+.sync-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;line-height:1.2;font-weight:800;color:#ffd77a;background:#26313d;border:1px solid #43566a;border-radius:999px;padding:4px 9px;white-space:nowrap}
+.sync-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffb74d;box-shadow:0 0 0 2px rgba(255,183,77,.25)}
+.sync-badge.connected{color:#9fe6d9;border-color:#2f7e72}
+.sync-badge.connected .sync-dot{background:#36d399;box-shadow:0 0 0 2px rgba(54,211,153,.25),0 0 8px rgba(54,211,153,.6)}
+.copy-url{background:#2f5f8a;color:#fff;font-size:11px;line-height:1.2;font-weight:800;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.copy-url:hover{filter:brightness(1.12)}
+html.mode-display,body.mode-display{background:transparent}
+body.mode-display{padding:6px 8px}
+body.mode-display .remotebar,body.mode-display .quickbar,body.mode-display .notice,body.mode-display .viewtoggle,body.mode-display .controlbox{display:none!important}
+@media(max-width:650px){
+ .remotebar{margin-bottom:5px}
+}
+@media (orientation:landscape) and (max-height:540px){
+ .remotebar{margin-bottom:4px;min-height:18px}
+ .sync-badge,.copy-url{font-size:10px;padding:3px 8px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="remotebar" id="remoteBar" aria-label="실시간 동기화">
+  <span class="sync-badge" id="syncBadge" data-status="connecting" role="status" aria-live="polite"><span class="sync-dot" aria-hidden="true"></span><span id="syncBadgeLabel">동기화 중...</span></span>
+ </div>
+ <section class="panel" data-theme="dark" aria-label="승부차기 현황판">
+  <h1>승부차기 현황판</h1>
+  <div class="team">
+   <div class="teaminfo">
+    <div class="teamname" id="homeLabel">파주 HK 축구센터</div>
+    <span class="first" id="homeFirst">선축</span>
+   </div>
+   <div class="cells" id="homeCells" role="group" aria-label="홈팀 순번별 결과"></div>
+   <div class="score" id="homeScore" aria-label="홈팀 점수">0</div>
+  </div>
+  <div class="team">
+   <div class="teaminfo">
+    <div class="teamname" id="awayLabel">서울 장훈고등학교</div>
+    <span class="first" id="awayFirst" hidden>선축</span>
+   </div>
+   <div class="cells" id="awayCells" role="group" aria-label="어웨이팀 순번별 결과"></div>
+   <div class="score" id="awayScore" aria-label="어웨이팀 점수">0</div>
+  </div>
+ </section>
+
+ <section class="quickbar" id="quickbar" aria-label="빠른 입력">
+  <div class="qrow" role="group" aria-label="홈팀 빠른 입력">
+   <span class="qteam" id="homeQuickLabel">홈팀</span>
+   <button type="button" class="qbtn o" id="homeO" aria-label="홈팀 O 입력">O</button>
+   <button type="button" class="qbtn x" id="homeX" aria-label="홈팀 X 입력">X</button>
+   <button type="button" class="qbtn undo" id="homeUndo" aria-label="홈팀 마지막 입력 취소">취소</button>
+  </div>
+  <div class="qrow" role="group" aria-label="어웨이팀 빠른 입력">
+   <span class="qteam" id="awayQuickLabel">어웨이팀</span>
+   <button type="button" class="qbtn o" id="awayO" aria-label="어웨이팀 O 입력">O</button>
+   <button type="button" class="qbtn x" id="awayX" aria-label="어웨이팀 X 입력">X</button>
+   <button type="button" class="qbtn undo" id="awayUndo" aria-label="어웨이팀 마지막 입력 취소">취소</button>
+  </div>
+ </section>
+
+ <div class="notice" id="notice" role="status" aria-live="polite"></div>
+
+ <button type="button" class="viewtoggle" id="toggleControls" aria-expanded="true" aria-controls="controls">내용 숨기기</button>
+
+ <section class="controlbox" id="controls" aria-label="조작 영역">
+  <div class="editbox">
+   <label style="font-size:12px">홈팀 이름<input id="homeInput" type="text" value="파주 HK 축구센터"></label>
+   <label style="font-size:12px">어웨이팀 이름<input id="awayInput" type="text" value="서울 장훈고등학교"></label>
+  </div>
+  <div class="settings">
+   <strong style="font-size:13px">선축 팀</strong>
+   <label><input type="radio" name="first" value="home" checked> 홈팀</label>
+   <label><input type="radio" name="first" value="away"> 어웨이팀</label>
+   <button id="applyNames" type="button">팀 이름 적용</button>
+  </div>
+  <div class="settings">
+   <strong style="font-size:13px">인원</strong>
+   <span class="countlabel" id="countLabel" aria-live="polite">5명</span>
+   <button id="addPlayer" type="button" class="add">인원 추가</button>
+   <button id="removePlayer" type="button" class="remove">인원 취소</button>
+  </div>
+  <div class="settings" aria-label="전광판 크기 조절">
+   <strong style="font-size:13px">전광판 크기</strong>
+   <button id="zoomOut" type="button" aria-label="전광판 축소">-</button>
+   <span class="countlabel" id="zoomLabel" aria-live="polite">100%</span>
+   <button id="zoomIn" type="button" aria-label="전광판 확대">+</button>
+  </div>
+  <div class="settings" role="group" aria-label="전광판 디자인">
+   <strong style="font-size:13px">전광판 디자인</strong>
+   <button type="button" class="theme-btn" id="themeDark" data-theme-btn="dark" aria-pressed="true">다크 글래스</button>
+   <button type="button" class="theme-btn" id="themeGold" data-theme-btn="gold" aria-pressed="false">블랙 &amp; 골드</button>
+   <button type="button" class="theme-btn" id="themeLight" data-theme-btn="light" aria-pressed="false">클린 화이트</button>
+  </div>
+  <div class="actions">
+   <button id="lockView" type="button" aria-pressed="false">위치/크기 잠금</button>
+   <button id="resetView" type="button">위치·크기 초기화</button>
+   <button class="reset" id="reset" type="button">전체 초기화</button>
+  </div>
+  <div class="hint">전광판 아래 빠른 입력 바의 O·X·취소 버튼으로 빈 칸에 차례대로 입력하거나, 현황판 칸을 눌러 － → O → X 순으로 바꿀 수 있습니다. 빈 칸이 없으면 인원이 1명 자동으로 추가되어 다음 번호 칸에 입력됩니다.<br>전광판은 한 손가락(마우스)으로 끌어 위치를 옮기고, 두 손가락으로 벌리거나 오므려 크기를 45%~180%로 조절할 수 있습니다.<br>점수는 각 팀의 O 개수로 자동 계산되며, 인원은 '인원 추가'와 '인원 취소'로 조절합니다(최소 1명).</div>
+ </section>
+</div>
+<script>
+const DEFAULT_COUNT = 5;
+const MAX_ROUNDS = 30;
+const STORAGE_KEY = "pk_scoreboard_layout_v1";
+const THEMES = ["dark", "gold", "light"];
+const THEME_LABELS = { dark: "다크 글래스", gold: "블랙 & 골드", light: "클린 화이트" };
+/* ---- 실시간 리모컨 ↔ 전광판 연동(ntfy 프로토콜) 설정 ----
+   ntfy.sh 는 2026-12-16 부터 다른 웹페이지에서의 publish 를 차단(HTTP 403)하므로,
+   동일한 ntfy 프로토콜을 제공하는 공개 커뮤니티 ntfy 서버 3곳으로 자동 페일오버한다.
+   (로그인·API 키 없음. ?ntfy=호스트 로 수동 지정 가능) */
+const SYNC_APP = "pk-scoreboard";
+const SYNC_VERSION = 1;
+const SYNC_DEFAULT_ROOM = "pk-sb-20261220-42c042";
+const NTFY_DEFAULT_BASES = [
+ "https://ntfy.hostux.net",
+ "https://ntfy.adminforge.de",
+ "https://ntfy.envs.net"
+];
+const PUSH_MIN_INTERVAL = 120;
+const SSE_IDLE_TIMEOUT = 100000;
+const urlParams = new URLSearchParams(location.search);
+/* 이 파일은 '경기 조작용 리모컨' 전용 빌드입니다. 주소에 파라미터를 붙이지 않아도
+   기본 모드가 remote(조작용)입니다. (?mode=display 로 전광판 모드 강제 가능) */
+const rawModeParam = String(urlParams.get("mode") || "").toLowerCase();
+const modeParam = rawModeParam || "remote";
+const viewParam = String(urlParams.get("view") || "").toLowerCase();
+const isDisplayMode = modeParam === "display" || viewParam === "1" || viewParam === "true";
+function sanitizeRoom(raw){
+ return String(raw || "").trim().replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
+}
+function normalizeNtfyBase(raw){
+ let s = String(raw || "").trim();
+ if (!s) return "";
+ if (s.indexOf("://") === -1) s = "https://" + s;
+ s = s.replace(/\/+$/, "");
+ if (!/^https?:\/\/[A-Za-z0-9.-]+(:\d+)?$/i.test(s)) return "";
+ return s;
+}
+const currentRoom = sanitizeRoom(urlParams.get("room")) || SYNC_DEFAULT_ROOM;
+const ntfyOverride = normalizeNtfyBase(urlParams.get("ntfy"));
+const NTFY_BASES = ntfyOverride ? [ntfyOverride] : NTFY_DEFAULT_BASES.slice();
+function ntfyTopicUrl(base){ return base + "/" + currentRoom; }
+function ntfyPollUrl(base){ return base + "/" + currentRoom + "/json?poll=1&since=all"; }
+function ntfySseUrl(base){ return base + "/" + currentRoom + "/sse?since=all"; }
+
+const state = {
+ home: Array(DEFAULT_COUNT).fill(""),
+ away: Array(DEFAULT_COUNT).fill("")
+};
+const CYCLE = {"": "O", "O": "X", "X": ""};
+let noticeTimer = null;
+let currentTheme = "dark";
+let storageReady = false;
+let syncSeq = 0;
+let syncTs = 0;
+
+function loadSavedState(){
+ try {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return null;
+  const data = JSON.parse(raw);
+  if (!data || typeof data !== "object") return null;
+  return data;
+ } catch (e) {
+  return null;
+ }
+}
+function saveState(){
+ if (!storageReady) return;
+ try {
+  const checked = document.querySelector('input[name="first"]:checked');
+  const data = {
+   v: 2,
+   room: currentRoom,
+   theme: currentTheme,
+   tx: view.tx,
+   ty: view.ty,
+   scale: view.scale,
+   locked: view.locked,
+   homeName: document.getElementById("homeLabel").textContent,
+   awayName: document.getElementById("awayLabel").textContent,
+   first: checked ? checked.value : "home",
+   count: state.home.length,
+   home: state.home.slice(),
+   away: state.away.slice(),
+   seq: syncSeq,
+   ts: syncTs
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+ } catch (e) {}
+}
+function commitLocalChange(){
+ if (!storageReady) return;
+ if (isDisplayMode){
+  saveState();
+  return;
+ }
+ syncSeq += 1;
+ syncTs = Math.max(Date.now(), syncTs + 1);
+ saveState();
+ schedulePush();
+}
+
+function teamName(team){
+ return document.getElementById(team + "Label").textContent;
+}
+function showNotice(msg){
+ if (isDisplayMode) return;
+ const el = document.getElementById("notice");
+ el.textContent = msg;
+ clearTimeout(noticeTimer);
+ noticeTimer = setTimeout(() => { el.textContent = ""; }, 3500);
+}
+function stateLabel(v){
+ return v === "O" ? "O 성공" : v === "X" ? "X 실패" : "미입력";
+}
+function renderTeam(team){
+ const host = document.getElementById(team + "Cells");
+ const arr = state[team];
+ host.style.setProperty("--count", String(arr.length));
+ host.innerHTML = "";
+ arr.forEach((v, i) => {
+  const cell = document.createElement("div");
+  cell.className = "cell";
+  cell.dataset.team = team;
+  cell.dataset.index = String(i);
+  const next = CYCLE[v] || "";
+  cell.setAttribute("aria-label", teamName(team) + " " + (i + 1) + "번 " + stateLabel(v) + ". 누르면 " + (next ? stateLabel(next) : "미입력") + ".");
+  if (!isDisplayMode){
+   cell.setAttribute("role", "button");
+   cell.tabIndex = 0;
+   cell.addEventListener("click", () => handleCellClick(team, i));
+   cell.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " "){
+     e.preventDefault();
+     handleCellClick(team, i);
+    }
+   });
+  }
+  const num = document.createElement("span");
+  num.className = "num";
+  num.textContent = String(i + 1);
+  const result = document.createElement("span");
+  result.className = "result" + (v ? " " + v : "");
+  result.textContent = v || "－";
+  cell.append(num, result);
+  host.appendChild(cell);
+ });
+ document.getElementById(team + "Score").textContent = String(arr.filter(x => x === "O").length);
+}
+function handleCellClick(team, i){
+ if (isDisplayMode) return;
+ const cur = state[team][i] || "";
+ state[team][i] = CYCLE[cur] || "";
+ renderTeam(team);
+ commitLocalChange();
+ const cell = document.getElementById(team + "Cells").querySelectorAll(".cell")[i];
+ if (cell) cell.focus({preventScroll: true});
+}
+function quickInput(team, value){
+ if (isDisplayMode) return;
+ const arr = state[team];
+ let idx = arr.findIndex(v => v === "");
+ let autoAdded = false;
+ if (idx === -1){
+  state.home.push("");
+  state.away.push("");
+  idx = arr.length - 1;
+  autoAdded = true;
+ }
+ arr[idx] = value;
+ updateCountUI();
+ renderTeam("home");
+ renderTeam("away");
+ commitLocalChange();
+ if (autoAdded) showNotice((idx + 1) + "번 인원이 자동 추가되었습니다.");
+}
+function quickUndo(team){
+ if (isDisplayMode) return;
+ const arr = state[team];
+ let idx = -1;
+ for (let i = arr.length - 1; i >= 0; i--){
+  if (arr[i] !== ""){ idx = i; break; }
+ }
+ if (idx === -1){
+  showNotice("'" + teamName(team) + "'에 지울 입력이 없습니다.");
+  return;
+ }
+ arr[idx] = "";
+ renderTeam(team);
+ commitLocalChange();
+}
+function updateCountUI(){
+ const n = state.home.length;
+ document.getElementById("countLabel").textContent = n + "명";
+ document.getElementById("removePlayer").disabled = n <= 1;
+}
+function changeCount(delta){
+ if (isDisplayMode) return;
+ const cur = state.home.length;
+ const next = Math.max(1, cur + delta);
+ if (next === cur){
+  showNotice("인원은 최소 1명부터입니다.");
+  return;
+ }
+ ["home", "away"].forEach(team => {
+  if (next > state[team].length){
+   state[team].push("");
+  } else {
+   state[team].pop();
+  }
+ });
+ updateCountUI();
+ renderTeam("home");
+ renderTeam("away");
+ commitLocalChange();
+}
+function updateNames(){
+ if (isDisplayMode) return;
+ document.getElementById("homeLabel").textContent = document.getElementById("homeInput").value.trim() || "홈팀";
+ document.getElementById("awayLabel").textContent = document.getElementById("awayInput").value.trim() || "어웨이팀";
+ renderTeam("home");
+ renderTeam("away");
+ commitLocalChange();
+}
+function updateFirst(){
+ const checkedEl = document.querySelector('input[name="first"]:checked');
+ const f = checkedEl ? checkedEl.value : "home";
+ document.getElementById("homeFirst").hidden = f !== "home";
+ document.getElementById("awayFirst").hidden = f !== "away";
+ if (isDisplayMode) return;
+ commitLocalChange();
+}
+document.getElementById("applyNames").addEventListener("click", updateNames);
+document.querySelectorAll('input[name="first"]').forEach(el => el.addEventListener("change", updateFirst));
+document.getElementById("homeO").addEventListener("click", () => quickInput("home", "O"));
+document.getElementById("homeX").addEventListener("click", () => quickInput("home", "X"));
+document.getElementById("homeUndo").addEventListener("click", () => quickUndo("home"));
+document.getElementById("awayO").addEventListener("click", () => quickInput("away", "O"));
+document.getElementById("awayX").addEventListener("click", () => quickInput("away", "X"));
+document.getElementById("awayUndo").addEventListener("click", () => quickUndo("away"));
+document.getElementById("addPlayer").addEventListener("click", () => changeCount(1));
+document.getElementById("removePlayer").addEventListener("click", () => changeCount(-1));
+const resetBtn = document.getElementById("reset");
+const RESET_LABEL = "전체 초기화";
+const RESET_ARMED_LABEL = "한번 더 누르면 초기화";
+let resetArmed = false;
+let resetTimer = null;
+function disarmReset(){
+ resetArmed = false;
+ clearTimeout(resetTimer);
+ resetTimer = null;
+ resetBtn.textContent = RESET_LABEL;
+}
+resetBtn.addEventListener("click", () => {
+ if (isDisplayMode) return;
+ if (!resetArmed){
+  resetArmed = true;
+  resetBtn.textContent = RESET_ARMED_LABEL;
+  showNotice("전체 초기화하려면 3.5초 안에 버튼을 한 번 더 눌러 주세요.");
+  clearTimeout(resetTimer);
+  resetTimer = setTimeout(() => {
+   resetArmed = false;
+   resetTimer = null;
+   resetBtn.textContent = RESET_LABEL;
+  }, 3500);
+  return;
+ }
+ disarmReset();
+ state.home = Array(DEFAULT_COUNT).fill("");
+ state.away = Array(DEFAULT_COUNT).fill("");
+ updateCountUI();
+ renderTeam("home");
+ renderTeam("away");
+ showNotice("전체 초기화했습니다. 인원은 기본 5명으로 돌아갑니다.");
+ commitLocalChange();
+});
+const controls = document.getElementById("controls");
+const toggleBtn = document.getElementById("toggleControls");
+toggleBtn.addEventListener("click", () => {
+ if (isDisplayMode) return;
+ const willHide = !controls.hidden;
+ controls.hidden = willHide;
+ toggleBtn.textContent = willHide ? "내용 보이기" : "내용 숨기기";
+ toggleBtn.setAttribute("aria-expanded", String(!willHide));
+});
+
+/* ---- 전광판 손가락/마우스 이동 및 핀치 크기 조절 ---- */
+const panelEl = document.querySelector(".panel");
+const zoomLabel = document.getElementById("zoomLabel");
+const zoomInBtn = document.getElementById("zoomIn");
+const zoomOutBtn = document.getElementById("zoomOut");
+const lockViewBtn = document.getElementById("lockView");
+const resetViewBtn = document.getElementById("resetView");
+const VIEW_MIN = 0.45;
+const VIEW_MAX = 1.8;
+const VIEW_STEP = 0.1;
+const DRAG_THRESHOLD = 6;
+const view = { tx: 0, ty: 0, scale: 1, locked: false };
+
+/* ---- 전광판 디자인 테마 전환 ---- */
+const themeButtons = Array.from(document.querySelectorAll(".theme-btn"));
+function applyTheme(theme, persist){
+ const next = THEMES.includes(theme) ? theme : "dark";
+ currentTheme = next;
+ panelEl.setAttribute("data-theme", next);
+ themeButtons.forEach(btn => {
+  btn.setAttribute("aria-pressed", String(btn.dataset.themeBtn === next));
+ });
+ if (persist === true) commitLocalChange();
+}
+themeButtons.forEach(btn => {
+ btn.addEventListener("click", () => {
+  if (isDisplayMode) return;
+  applyTheme(btn.dataset.themeBtn, true);
+ });
+});
+
+let dragState = null;
+let pinchState = null;
+let activeTouchPointers = 0;
+let suppressClickUntil = 0;
+
+function fmtNum(n){
+ return String(Math.round(n * 1000) / 1000);
+}
+function clampScale(v){
+ return Math.min(VIEW_MAX, Math.max(VIEW_MIN, Math.round(v * 100) / 100));
+}
+function applyPanelView(){
+ panelEl.style.transform = "translate(" + fmtNum(view.tx) + "px, " + fmtNum(view.ty) + "px) scale(" + fmtNum(view.scale) + ")";
+ zoomLabel.textContent = Math.round(view.scale * 100) + "%";
+}
+function updateViewUI(){
+ lockViewBtn.textContent = view.locked ? "위치/크기 잠금 해제" : "위치/크기 잠금";
+ lockViewBtn.setAttribute("aria-pressed", String(view.locked));
+ panelEl.classList.toggle("locked", view.locked);
+ applyPanelView();
+}
+function cancelDrag(){
+ if (dragState && dragState.moved){
+  suppressClickUntil = Date.now() + 400;
+  try { if (panelEl.releasePointerCapture) panelEl.releasePointerCapture(dragState.pointerId); } catch(e){}
+  dragState = null;
+  panelEl.classList.remove("dragging");
+  saveState();
+  return;
+ }
+ dragState = null;
+ panelEl.classList.remove("dragging");
+}
+function cancelPinch(){
+ pinchState = null;
+ panelEl.classList.remove("pinching");
+}
+function cellsHorizontallyScrollable(target){
+ const cells = target && target.closest ? target.closest(".cells") : null;
+ return !!cells && cells.scrollWidth > cells.clientWidth + 1;
+}
+
+panelEl.addEventListener("pointerdown", (e) => {
+ if (e.pointerType === "touch") activeTouchPointers++;
+ if (view.locked) return;
+ if (e.pointerType === "mouse" && e.button !== 0) return;
+ if (activeTouchPointers >= 2 || pinchState) return;
+ if (cellsHorizontallyScrollable(e.target)) return;
+ suppressClickUntil = 0;
+ dragState = {
+  pointerId: e.pointerId,
+  startX: e.clientX,
+  startY: e.clientY,
+  baseTx: view.tx,
+  baseTy: view.ty,
+  moved: false
+ };
+});
+panelEl.addEventListener("pointermove", (e) => {
+ if (!dragState || e.pointerId !== dragState.pointerId) return;
+ if (view.locked){ cancelDrag(); return; }
+ const dx = e.clientX - dragState.startX;
+ const dy = e.clientY - dragState.startY;
+ if (!dragState.moved){
+  if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+  dragState.moved = true;
+  try { if (panelEl.setPointerCapture) panelEl.setPointerCapture(e.pointerId); } catch(err){}
+  panelEl.classList.add("dragging");
+ }
+ view.tx = dragState.baseTx + dx;
+ view.ty = dragState.baseTy + dy;
+ applyPanelView();
+ if (e.cancelable) e.preventDefault();
+});
+function handlePointerEnd(e){
+ if (e && e.pointerType === "touch" && activeTouchPointers > 0) activeTouchPointers--;
+ if (!dragState || (e && e.pointerId !== dragState.pointerId)) return;
+ if (dragState.moved) suppressClickUntil = Date.now() + 400;
+ try { if (dragState.moved && panelEl.releasePointerCapture) panelEl.releasePointerCapture(dragState.pointerId); } catch(err){}
+ const wasMoved = dragState.moved;
+ dragState = null;
+ panelEl.classList.remove("dragging");
+ if (wasMoved) saveState();
+}
+panelEl.addEventListener("pointerup", handlePointerEnd);
+panelEl.addEventListener("pointercancel", handlePointerEnd);
+panelEl.addEventListener("click", (e) => {
+ if (Date.now() < suppressClickUntil){
+  suppressClickUntil = 0;
+  e.preventDefault();
+  e.stopPropagation();
+ }
+}, true);
+
+function touchDistance(touches){
+ const dx = touches[0].clientX - touches[1].clientX;
+ const dy = touches[0].clientY - touches[1].clientY;
+ return Math.hypot(dx, dy);
+}
+panelEl.addEventListener("touchstart", (e) => {
+ if (e.touches.length >= 2){
+  if (view.locked){ cancelPinch(); return; }
+  cancelDrag();
+  const d = touchDistance(e.touches);
+  pinchState = { startDist: d > 0 ? d : 1, startScale: view.scale };
+  panelEl.classList.add("pinching");
+  if (e.cancelable) e.preventDefault();
+ }
+}, { passive: false });
+panelEl.addEventListener("touchmove", (e) => {
+ if (pinchState && e.touches.length >= 2){
+  if (view.locked){ cancelPinch(); return; }
+  const d = touchDistance(e.touches);
+  view.scale = clampScale(pinchState.startScale * (d / pinchState.startDist));
+  applyPanelView();
+  if (e.cancelable) e.preventDefault();
+ }
+}, { passive: false });
+function handleTouchEnd(e){
+ if (pinchState && e.touches.length < 2){
+  cancelPinch();
+  suppressClickUntil = Date.now() + 400;
+  saveState();
+ }
+}
+panelEl.addEventListener("touchend", handleTouchEnd);
+panelEl.addEventListener("touchcancel", handleTouchEnd);
+
+zoomInBtn.addEventListener("click", () => {
+ view.scale = clampScale(view.scale + VIEW_STEP);
+ applyPanelView();
+ saveState();
+});
+zoomOutBtn.addEventListener("click", () => {
+ view.scale = clampScale(view.scale - VIEW_STEP);
+ applyPanelView();
+ saveState();
+});
+lockViewBtn.addEventListener("click", () => {
+ view.locked = !view.locked;
+ cancelDrag();
+ cancelPinch();
+ updateViewUI();
+ saveState();
+});
+resetViewBtn.addEventListener("click", () => {
+ cancelDrag();
+ cancelPinch();
+ view.tx = 0;
+ view.ty = 0;
+ view.scale = 1;
+ applyPanelView();
+ saveState();
+ showNotice("전광판 위치와 크기를 초기화했습니다.");
+});
+
+/* ---- 실시간 리모컨 ↔ 전광판 동기화 (ntfy 프로토콜 · 공개 서버 3곳 자동 페일오버) ---- */
+const remoteBar = document.getElementById("remoteBar");
+const syncBadge = document.getElementById("syncBadge");
+const syncBadgeLabel = document.getElementById("syncBadgeLabel");
+const copyUrlBtn = document.getElementById("copyDisplayUrl");
+let syncStatus = "connecting";
+let pushOk = false;
+let syncStarted = false;
+const streams = NTFY_BASES.map(base => ({ base: base, es: null, open: false, attempt: 0, timer: null, lastActivity: 0 }));
+let pushInFlight = false;
+let pushPending = false;
+let pushTimer = null;
+let lastPushAt = 0;
+let pushFailCount = 0;
+let copyBtnTimer = null;
+let watchdogTimer = null;
+let polling = false;
+
+function setSyncStatus(next){
+ const connected = next === "connected";
+ syncStatus = connected ? "connected" : "connecting";
+ if (syncBadge){
+  syncBadge.dataset.status = syncStatus;
+  syncBadge.classList.toggle("connected", connected);
+ }
+ if (syncBadgeLabel) syncBadgeLabel.textContent = connected ? "실시간 연결됨" : "동기화 중...";
+}
+function refreshSyncStatus(){
+ const anyOpen = streams.some(s => s.open);
+ setSyncStatus((anyOpen || pushOk) ? "connected" : "connecting");
+}
+function canUseFetch(){
+ return typeof window.fetch === "function";
+}
+function canUseEventSource(){
+ return typeof window.EventSource === "function";
+}
+function setupMode(){
+ const display = isDisplayMode;
+ document.body.classList.toggle("mode-display", display);
+ document.body.classList.toggle("mode-remote", !display);
+ document.body.dataset.mode = display ? "display" : "remote";
+ document.documentElement.classList.toggle("mode-display", display);
+ document.documentElement.classList.toggle("mode-remote", !display);
+ ["remoteBar", "quickbar", "notice", "toggleControls", "controls"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.hidden = display;
+ });
+}
+function getDisplayUrl(){
+ const base = location.href.split("#")[0].split("?")[0];
+ let url = base + "?mode=display&room=" + encodeURIComponent(currentRoom);
+ if (ntfyOverride) url += "&ntfy=" + encodeURIComponent(ntfyOverride);
+ return url;
+}
+function copyTextFallback(text){
+ try {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.top = "-100px";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  const ok = document.execCommand && document.execCommand("copy");
+  document.body.removeChild(ta);
+  return !!ok;
+ } catch (e) { return false; }
+}
+function copyDisplayUrl(){
+ if (isDisplayMode) return;
+ const url = getDisplayUrl();
+ const finish = (ok) => {
+  showNotice(ok ? "전광판 주소가 복사되었습니다. CameraFi Live 웹 오버레이 주소에 붙여넣으세요." : "복사가 차단되어 주소를 표시합니다: " + url);
+  if (copyUrlBtn){
+   copyUrlBtn.textContent = ok ? "복사됨!" : "복사 실패";
+   clearTimeout(copyBtnTimer);
+   copyBtnTimer = setTimeout(() => { copyUrlBtn.textContent = "전광판 주소 복사"; }, 2000);
+  }
+ };
+ const fallback = () => finish(copyTextFallback(url));
+ try {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function"){
+   navigator.clipboard.writeText(url).then(() => finish(true)).catch(fallback);
+  } else {
+   fallback();
+  }
+ } catch (e) { fallback(); }
+}
+if (copyUrlBtn) copyUrlBtn.addEventListener("click", copyDisplayUrl);
+
+function normalizeKicks(arr, rounds){
+ const out = [];
+ for (let i = 0; i < rounds; i++){
+  const v = Array.isArray(arr) ? arr[i] : "";
+  out.push(v === "O" || v === "X" ? v : "");
+ }
+ return out;
+}
+function parseSyncState(payload){
+ if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+ if (payload.app !== SYNC_APP) return null;
+ const ts = Number(payload.ts);
+ const seq = Number(payload.seq);
+ if (!isFinite(ts) || ts <= 0) return null;
+ if (!isFinite(seq) || seq < 0) return null;
+ if (typeof payload.homeName !== "string" || typeof payload.awayName !== "string") return null;
+ if (!Array.isArray(payload.homeKicks) || !Array.isArray(payload.awayKicks)) return null;
+ let rounds = parseInt(payload.rounds, 10);
+ if (!(rounds >= 1)) rounds = Math.max(payload.homeKicks.length, payload.awayKicks.length);
+ if (!(rounds >= 1)) rounds = DEFAULT_COUNT;
+ rounds = Math.min(rounds, MAX_ROUNDS);
+ return {
+  seq: Math.floor(seq),
+  ts: Math.floor(ts),
+  homeName: payload.homeName.trim().slice(0, 120) || "홈팀",
+  awayName: payload.awayName.trim().slice(0, 120) || "어웨이팀",
+  firstKick: payload.firstKick === "away" ? "away" : "home",
+  rounds: rounds,
+  homeKicks: normalizeKicks(payload.homeKicks, rounds),
+  awayKicks: normalizeKicks(payload.awayKicks, rounds),
+  theme: THEMES.includes(payload.theme) ? payload.theme : "dark"
+ };
+}
+function isNewerState(a, b){
+ if (!a) return false;
+ if (!b) return true;
+ if (a.ts !== b.ts) return a.ts > b.ts;
+ return a.seq > b.seq;
+}
+function extractStateFromNtfy(obj){
+ if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
+ if (obj.event && obj.event !== "message") return null;
+ let payload = obj.message !== undefined ? obj.message : obj;
+ if (typeof payload === "string"){
+  try { payload = JSON.parse(payload); } catch (e) { return null; }
+ }
+ return parseSyncState(payload);
+}
+function extractStateFromSseData(data){
+ if (typeof data !== "string") return null;
+ let obj;
+ try { obj = JSON.parse(data); } catch (e) { return null; }
+ return extractStateFromNtfy(obj);
+}
+function buildSyncPayload(){
+ const checked = document.querySelector('input[name="first"]:checked');
+ return {
+  app: SYNC_APP,
+  v: SYNC_VERSION,
+  seq: syncSeq,
+  ts: syncTs,
+  homeName: document.getElementById("homeLabel").textContent,
+  awayName: document.getElementById("awayLabel").textContent,
+  firstKick: checked && checked.value === "away" ? "away" : "home",
+  rounds: state.home.length,
+  homeKicks: state.home.slice(),
+  awayKicks: state.away.slice(),
+  theme: currentTheme
+ };
+}
+function applySyncedState(s){
+ syncSeq = s.seq;
+ syncTs = s.ts;
+ currentTheme = s.theme;
+ panelEl.setAttribute("data-theme", currentTheme);
+ themeButtons.forEach(btn => {
+  btn.setAttribute("aria-pressed", String(btn.dataset.themeBtn === currentTheme));
+ });
+ document.getElementById("homeLabel").textContent = s.homeName;
+ document.getElementById("awayLabel").textContent = s.awayName;
+ document.getElementById("homeInput").value = s.homeName;
+ document.getElementById("awayInput").value = s.awayName;
+ document.getElementById("homeFirst").hidden = s.firstKick !== "home";
+ document.getElementById("awayFirst").hidden = s.firstKick !== "away";
+ const radio = document.querySelector('input[name="first"][value="' + s.firstKick + '"]');
+ if (radio) radio.checked = true;
+ state.home = s.homeKicks.slice();
+ state.away = s.awayKicks.slice();
+ updateCountUI();
+ renderTeam("home");
+ renderTeam("away");
+ saveState();
+}
+function considerIncoming(s){
+ if (!s || !isNewerState(s, { ts: syncTs, seq: syncSeq })) return false;
+ applySyncedState(s);
+ return true;
+}
+function schedulePush(){
+ if (isDisplayMode || !storageReady || !canUseFetch()) return;
+ if (pushInFlight){ pushPending = true; return; }
+ if (pushTimer) return;
+ const wait = Math.max(0, PUSH_MIN_INTERVAL - (Date.now() - lastPushAt));
+ if (wait > 0){
+  pushTimer = setTimeout(() => { pushTimer = null; sendPush(); }, wait);
+ } else {
+  sendPush();
+ }
+}
+function sendPush(){
+ if (isDisplayMode || !canUseFetch()) return;
+ if (pushInFlight){ pushPending = true; return; }
+ pushInFlight = true;
+ pushPending = false;
+ lastPushAt = Date.now();
+ const body = JSON.stringify(buildSyncPayload());
+ let retryAfterMs = 0;
+ let hostIndex = 0;
+ const attemptNext = () => {
+  if (hostIndex >= NTFY_BASES.length){
+   return Promise.reject(new Error("all ntfy hosts failed"));
+  }
+  const base = NTFY_BASES[hostIndex++];
+  return fetch(ntfyTopicUrl(base), {
+   method: "POST",
+   headers: { "Content-Type": "text/plain;charset=UTF-8" },
+   body: body,
+   cache: "no-store"
+  }).then(res => {
+   if (!res || !res.ok){
+    try {
+     const ra = res && res.headers && typeof res.headers.get === "function" ? parseInt(res.headers.get("Retry-After"), 10) : NaN;
+     if (ra > 0) retryAfterMs = Math.max(retryAfterMs, ra * 1000);
+    } catch (e) {}
+    return attemptNext();
+   }
+   return res;
+  }).catch(() => attemptNext());
+ };
+ attemptNext().then(() => {
+  pushFailCount = 0;
+  pushOk = true;
+  refreshSyncStatus();
+ }).catch(() => {
+  pushOk = false;
+  pushFailCount += 1;
+  pushPending = true;
+  refreshSyncStatus();
+ }).then(() => {
+  pushInFlight = false;
+  if (pushPending){
+   const backoff = pushFailCount ? Math.min(15000, 1000 * Math.pow(2, Math.min(pushFailCount - 1, 4))) : PUSH_MIN_INTERVAL;
+   const delay = Math.max(backoff, retryAfterMs);
+   if (pushTimer) clearTimeout(pushTimer);
+   pushTimer = setTimeout(() => { pushTimer = null; sendPush(); }, delay);
+  }
+ });
+}
+function pollLatest(){
+ if (!canUseFetch() || polling) return;
+ polling = true;
+ const requests = NTFY_BASES.map(base => fetch(ntfyPollUrl(base), { cache: "no-store" })
+  .then(res => (res && res.ok) ? res.text() : "")
+  .catch(() => ""));
+ Promise.all(requests).then(texts => {
+  let best = null;
+  texts.forEach(text => {
+   if (!text) return;
+   String(text).split(/\r?\n/).forEach(line => {
+    const t = line.trim();
+    if (!t) return;
+    let obj;
+    try { obj = JSON.parse(t); } catch (e) { return; }
+    const s = extractStateFromNtfy(obj);
+    if (s && isNewerState(s, best)) best = s;
+   });
+  });
+  if (best){
+   const applied = considerIncoming(best);
+   if (!applied && !isDisplayMode && isNewerState({ ts: syncTs, seq: syncSeq }, best)){
+    schedulePush();
+   }
+  }
+ }).catch(() => {}).then(() => { polling = false; });
+}
+function closeStream(stream){
+ const old = stream.es;
+ stream.es = null;
+ if (old){
+  try {
+   old.onopen = null;
+   old.onmessage = null;
+   old.onerror = null;
+   old.close();
+  } catch (e) {}
+ }
+}
+function scheduleStreamReconnect(stream){
+ if (!syncStarted || stream.timer) return;
+ stream.attempt += 1;
+ const delay = Math.min(15000, 1500 * Math.pow(2, Math.min(stream.attempt - 1, 4)));
+ stream.timer = setTimeout(() => {
+  stream.timer = null;
+  connectStreamFor(stream);
+ }, delay);
+}
+function connectStreamFor(stream){
+ if (!canUseEventSource() || !syncStarted) return;
+ if (stream.timer){ clearTimeout(stream.timer); stream.timer = null; }
+ closeStream(stream);
+ let source;
+ try {
+  source = new EventSource(ntfySseUrl(stream.base));
+ } catch (e) {
+  stream.open = false;
+  refreshSyncStatus();
+  scheduleStreamReconnect(stream);
+  return;
+ }
+ stream.es = source;
+ source.onopen = () => {
+  if (stream.es !== source) return;
+  stream.open = true;
+  stream.attempt = 0;
+  stream.lastActivity = Date.now();
+  refreshSyncStatus();
+ };
+ source.onmessage = (ev) => {
+  if (stream.es !== source) return;
+  if (!stream.open){
+   stream.open = true;
+   stream.attempt = 0;
+   refreshSyncStatus();
+  }
+  stream.lastActivity = Date.now();
+  const s = extractStateFromSseData(ev && ev.data);
+  if (s) considerIncoming(s);
+ };
+ try {
+  if (typeof source.addEventListener === "function"){
+   source.addEventListener("keepalive", () => {
+    if (stream.es === source) stream.lastActivity = Date.now();
+   });
+  }
+ } catch (e) {}
+ source.onerror = () => {
+  if (stream.es !== source) return;
+  stream.open = false;
+  pushOk = false;
+  refreshSyncStatus();
+  closeStream(stream);
+  scheduleStreamReconnect(stream);
+ };
+}
+function connectStreams(){
+ streams.forEach(connectStreamFor);
+}
+function startWatchdog(){
+ if (watchdogTimer) clearInterval(watchdogTimer);
+ watchdogTimer = setInterval(() => {
+  if (!syncStarted) return;
+  const now = Date.now();
+  streams.forEach(stream => {
+   if (stream.es && now - stream.lastActivity > SSE_IDLE_TIMEOUT){
+    stream.open = false;
+    refreshSyncStatus();
+    closeStream(stream);
+    scheduleStreamReconnect(stream);
+   }
+  });
+ }, 30000);
+}
+function initSync(){
+ if (syncStarted) return;
+ syncStarted = true;
+ refreshSyncStatus();
+ pollLatest();
+ connectStreams();
+ startWatchdog();
+}
+window.addEventListener("pagehide", () => {
+ syncStarted = false;
+ streams.forEach(stream => {
+  if (stream.timer){ clearTimeout(stream.timer); stream.timer = null; }
+  closeStream(stream);
+ });
+ if (pushTimer){ clearTimeout(pushTimer); pushTimer = null; }
+ if (watchdogTimer){ clearInterval(watchdogTimer); watchdogTimer = null; }
+});
+
+function restoreSavedState(){
+ const data = loadSavedState();
+ if (!data) return;
+ const num = (v, d) => (typeof v === "number" && isFinite(v)) ? v : d;
+ view.tx = num(data.tx, 0);
+ view.ty = num(data.ty, 0);
+ view.scale = clampScale(num(data.scale, 1));
+ view.locked = data.locked === true;
+ const sameRoom = !data.room || data.room === currentRoom;
+ if (!sameRoom) return;
+ if (typeof data.theme === "string" && THEMES.includes(data.theme)) currentTheme = data.theme;
+ if (typeof data.homeName === "string" && data.homeName.trim()){
+  document.getElementById("homeInput").value = data.homeName;
+  document.getElementById("homeLabel").textContent = data.homeName;
+ }
+ if (typeof data.awayName === "string" && data.awayName.trim()){
+  document.getElementById("awayInput").value = data.awayName;
+  document.getElementById("awayLabel").textContent = data.awayName;
+ }
+ let count = parseInt(data.count, 10);
+ if (!(count >= 1)) count = DEFAULT_COUNT;
+ count = Math.min(count, MAX_ROUNDS);
+ const validArr = (arr) => Array.isArray(arr) && arr.length === count && arr.every(v => v === "" || v === "O" || v === "X");
+ state.home = validArr(data.home) ? data.home.slice() : Array(count).fill("");
+ state.away = validArr(data.away) ? data.away.slice() : Array(count).fill("");
+ if (data.first === "home" || data.first === "away"){
+  const radio = document.querySelector('input[name="first"][value="' + data.first + '"]');
+  if (radio) radio.checked = true;
+ }
+ const seq = Number(data.seq);
+ const ts = Number(data.ts);
+ syncSeq = (isFinite(seq) && seq >= 0) ? Math.floor(seq) : 0;
+ syncTs = (isFinite(ts) && ts > 0) ? Math.floor(ts) : 0;
+}
+
+setupMode();
+restoreSavedState();
+applyTheme(currentTheme, false);
+updateViewUI();
+updateCountUI();
+renderTeam("home");
+renderTeam("away");
+updateFirst();
+storageReady = true;
+initSync();
+</script>
+</body>
+</html>
