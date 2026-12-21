@@ -684,9 +684,9 @@ body.mode-remote .slide-open-link{padding:7px 14px;font-size:12px}
 .mpanel .m-title{font-size:10.5px!important;padding:2px 10px!important;border-radius:7px 7px 5px 5px!important}
 .mpanel.long-title .m-title{font-size:9.5px!important;padding:2px 8px!important}
 .mpanel.xlong-title .m-title{font-size:9px!important;padding:1.5px 7px!important}
-.clock-panel{padding:5px 10px!important;min-width:96px!important;gap:3px!important;border-radius:8px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important}
-.clock-date{font-size:10px!important;line-height:1!important;letter-spacing:0!important;margin:0!important;width:100%!important;text-align:center!important}
-.clock-time{font-size:15px!important;line-height:1!important;letter-spacing:0!important;margin:0!important;width:100%!important;text-align:center!important}
+.clock-panel{padding:6px 10px 4px!important;min-width:94px!important;gap:2.5px!important;border-radius:8px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;box-sizing:border-box!important}
+.clock-date{display:flex!important;align-items:center!important;justify-content:center!important;font-size:10px!important;line-height:1!important;letter-spacing:0!important;margin:0!important;padding:0!important;width:100%!important;text-align:center!important;font-variant-numeric:tabular-nums!important}
+.clock-time{display:flex!important;align-items:center!important;justify-content:center!important;font-size:15px!important;line-height:1!important;letter-spacing:0!important;margin:0!important;padding:0!important;width:100%!important;text-align:center!important;font-variant-numeric:tabular-nums!important}
 
 /* ==== 위젯별 개별 주소(?only=match|pk|clock|br|cel) 전용 배치 ==== */
 html[data-only="match"] .pk-holder,
@@ -880,9 +880,9 @@ body.mode-remote .timerbtn{padding:8px 16px!important;font-size:14px!important;f
     <button type="button" class="phasebtn segbtn" id="matchPhaseEnd" data-phase="end" aria-pressed="false">경기종료</button>
    </div>
    <div class="qmrow timers" role="group" aria-label="경기 시간">
+    <button type="button" id="matchTimerReset" class="clearbtn timerbtn">초기화</button>
     <span class="clockctl" id="matchClockCtl" aria-live="off">00:00</span>
     <button type="button" id="matchTimerToggle" class="add timerbtn" aria-pressed="false">▶ 시작</button>
-    <button type="button" id="matchTimerReset" class="clearbtn timerbtn">초기화</button>
    </div>
    <div class="qmrow timeinput" role="group" aria-label="경기 시간 직접 입력">
     <span class="timehead">시간 입력</span>
