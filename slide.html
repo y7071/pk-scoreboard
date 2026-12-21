@@ -3030,10 +3030,35 @@ body.preview-open { overflow: hidden; }
           var ch = audioInfo.cfg.numberOfChannels;
           var vol = Math.max(0, Math.min(1, state.volume));
           var totalSamples = Math.round((totalMs / 1000) * sr);
-          var srcLen = decoded.length;
+          var rawLen = decoded.length;
           var chunkSize = 1024;
           var channels = [];
           for (var c = 0; c < ch; c++) channels.push(decoded.getChannelData(Math.min(c, decoded.numberOfChannels - 1)));
+
+          // 앞뒤 무음/페이드아웃 여백 자동 제거 (반복 시 무음 공백 방지)
+          var thresh = 0.01;
+          var startIdx = 0;
+          var endIdx = rawLen;
+          var stepScan = Math.max(1, Math.floor(sr / 2000));
+          for (var i = 0; i < rawLen; i += stepScan) {
+            var hit = false;
+            for (var sc = 0; sc < ch; sc++) {
+              if (Math.abs(channels[sc][i]) > thresh) { hit = true; break; }
+            }
+            if (hit) { startIdx = Math.max(0, i - Math.round(sr * 0.04)); break; }
+          }
+          for (var j = rawLen - 1; j > startIdx; j -= stepScan) {
+            var hit2 = false;
+            for (var sc2 = 0; sc2 < ch; sc2++) {
+              if (Math.abs(channels[sc2][j]) > thresh) { hit2 = true; break; }
+            }
+            if (hit2) { endIdx = Math.min(rawLen, j + Math.round(sr * 0.04)); break; }
+          }
+          if (endIdx - startIdx < sr * 2) { startIdx = 0; endIdx = rawLen; }
+          var trimLen = endIdx - startIdx;
+          var xfade = trimLen > sr * 2 ? Math.min(Math.round(sr * 0.6), Math.floor(trimLen / 5)) : 0;
+          var loopLen = Math.max(1, trimLen - xfade);
+
           for (var offset = 0; offset < totalSamples; offset += chunkSize) {
             if (cancelledNow || exp.cancelled) return Promise.reject(new Error('cancelled'));
             var len = Math.min(chunkSize, totalSamples - offset);
@@ -3042,7 +3067,15 @@ body.preview-open { overflow: hidden; }
               var srcCh = channels[c2];
               var base = c2 * len;
               for (var s = 0; s < len; s++) {
-                planar[base + s] = srcCh[(offset + s) % srcLen] * vol;
+                var g = offset + s;
+                var pos = g % loopLen;
+                var sampleVal = srcCh[startIdx + pos];
+                if (xfade > 0 && g >= loopLen && pos < xfade) {
+                  var t = pos / xfade;
+                  var tailVal = srcCh[startIdx + loopLen + pos];
+                  sampleVal = sampleVal * t + tailVal * (1 - t);
+                }
+                planar[base + s] = sampleVal * vol;
               }
             }
             var ad = new AudioData({
