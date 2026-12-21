@@ -727,6 +727,17 @@ body.mode-remote .roundchip{padding:4.5px 5px 1.5px 5px!important;font-size:10px
 .mpanel #matchHomeScore{border:1.5px solid var(--hc)!important}
 .mpanel #matchAwayScore{border:1.5px solid var(--ac)!important}
 
+/* ==== 리모컨 가독성 업: 실시간 연결(파랑/빨강 확대) · 점수 버튼 확대 · 타이머 버튼 확대 ==== */
+.sync-badge{font-size:13.5px!important;padding:6px 13px!important;gap:7px!important;background:#b91c1c!important;border:1.5px solid #f87171!important;color:#fff!important}
+.sync-badge .sync-dot{width:9px!important;height:9px!important;background:#fecaca!important;box-shadow:0 0 0 2px rgba(254,202,202,.35)!important}
+.sync-badge.connected{background:#1d4ed8!important;border:1.5px solid #60a5fa!important;color:#fff!important}
+.sync-badge.connected .sync-dot{background:#93c5fd!important;box-shadow:0 0 0 2px rgba(147,197,253,.35)!important}
+body.mode-remote .qmrow .stepbtn{min-width:44px!important;padding:7px 10px!important;font-size:15px!important;font-weight:800!important}
+body.mode-remote .qmrow .scval{min-width:1.7em!important;font-size:18px!important}
+body.mode-remote .qmrow .clearbtn.tiny{min-width:auto!important;padding:6px 8px!important;font-size:11px!important;white-space:nowrap!important}
+body.mode-remote .qmrow.timers .clockctl{font-size:18px!important;min-width:3.4em!important}
+body.mode-remote .timerbtn{padding:8px 16px!important;font-size:14px!important;font-weight:800!important;min-height:36px!important}
+
 
 
 
@@ -829,17 +840,17 @@ body.mode-remote .roundchip{padding:4.5px 5px 1.5px 5px!important;font-size:10px
   <div class="quickmatch">
    <div class="qmrow" role="group" aria-label="홈팀 점수">
     <span class="qmteam">홈 <b id="qmHomeName">파주 HK 축구센터</b></span>
+    <button type="button" class="clearbtn tiny" id="matchHomeScoreClear" aria-label="홈팀 점수 초기화">초기화</button>
     <button type="button" class="stepbtn" id="matchHomeMinus" aria-label="홈팀 점수 1 빼기">-1</button>
     <span class="scval" id="matchHomeScoreCtl" aria-live="polite">0</span>
     <button type="button" class="stepbtn plus" id="matchHomePlus" aria-label="홈팀 점수 1 더하기">+1</button>
-    <button type="button" class="clearbtn tiny" id="matchHomeScoreClear" aria-label="홈팀 점수 0으로 초기화">0</button>
    </div>
    <div class="qmrow" role="group" aria-label="어웨이팀 점수">
     <span class="qmteam">어웨이 <b id="qmAwayName">서울 장훈고등학교</b></span>
+    <button type="button" class="clearbtn tiny" id="matchAwayScoreClear" aria-label="어웨이팀 점수 초기화">초기화</button>
     <button type="button" class="stepbtn" id="matchAwayMinus" aria-label="어웨이팀 점수 1 빼기">-1</button>
     <span class="scval" id="matchAwayScoreCtl" aria-live="polite">0</span>
     <button type="button" class="stepbtn plus" id="matchAwayPlus" aria-label="어웨이팀 점수 1 더하기">+1</button>
-    <button type="button" class="clearbtn tiny" id="matchAwayScoreClear" aria-label="어웨이팀 점수 0으로 초기화">0</button>
    </div>
    <div class="roundbox" role="group" aria-label="경기 구분 배지">
     <div class="qmrow roundrow">
@@ -849,7 +860,9 @@ body.mode-remote .roundchip{padding:4.5px 5px 1.5px 5px!important;font-size:10px
     </div>
     <div class="roundchips" role="group" aria-label="경기 구분 프리셋">
      <button type="button" class="roundchip" data-round="친선경기" aria-pressed="true">친선경기</button>
-     <button type="button" class="roundchip" data-round="예선" aria-pressed="false">예선</button>
+     <button type="button" class="roundchip" data-round="예선1차전" aria-pressed="false">예선1차전</button>
+     <button type="button" class="roundchip" data-round="예선2차전" aria-pressed="false">예선2차전</button>
+     <button type="button" class="roundchip" data-round="예선3차전" aria-pressed="false">예선3차전</button>
      <button type="button" class="roundchip" data-round="16강전" aria-pressed="false">16강전</button>
      <button type="button" class="roundchip" data-round="8강전" aria-pressed="false">8강전</button>
      <button type="button" class="roundchip" data-round="4강전" aria-pressed="false">4강전</button>
@@ -3225,7 +3238,7 @@ function setSyncStatus(next){
   syncBadge.dataset.status = syncStatus;
   syncBadge.classList.toggle("connected", connected);
  }
- if (syncBadgeLabel) syncBadgeLabel.textContent = connected ? "실시간 연결됨" : "동기화 중...";
+ if (syncBadgeLabel) syncBadgeLabel.textContent = connected ? "실시간 연결됨" : "연결 안됨";
 }
 function refreshSyncStatus(){
  const anyOpen = streams.some(s => s.open);
