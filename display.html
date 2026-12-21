@@ -2804,9 +2804,8 @@ function createPanelController(panel, viewState, ui){
   if (isDisplayMode){
    panel.style.transform = "translate(" + fmtNum(viewState.tx) + "px, " + fmtNum(viewState.ty) + "px) scale(" + fmtNum(viewState.scale) + ")";
   } else {
-   /* 리모컨 미리보기: 방송용 tx, ty 이동은 적용하지 않아 화면 밖으로 숨지 않으며,
-      손가락 크기 조절(scale)은 그대로 반영된다. */
-   panel.style.transform = "scale(" + fmtNum(viewState.scale) + ")";
+   /* 리모컨 미리보기: 방송용 크기·위치 축소를 적용하지 않고 항상 100% 정사이즈로 크게 보여 준다. */
+   panel.style.transform = "none";
   }
   if (zoomLabel) zoomLabel.textContent = Math.round(viewState.scale * 100) + "%";
  }
