@@ -98,6 +98,8 @@ label.btn { cursor: pointer; }
 /* ---------- 2. 사진 목록 ---------- */
 .add-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .add-row .btn { flex: 1 1 140px; }
+.photo-bottom-actions { margin-top: 12px; }
+.photo-bottom-actions .btn { flex: 1 1 100%; }
 .empty-state { margin-top: 10px; padding: 18px 12px; text-align: center; font-size: 13.5px; color: #8fa1bd; border: 1.5px dashed rgba(255, 255, 255, .18); border-radius: 14px; background: rgba(10, 19, 34, .5); word-break: keep-all; }
 .photo-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .photo-list:empty { margin-top: 0; }
@@ -421,6 +423,9 @@ body.preview-open { overflow: hidden; }
       </div>
       <div class="empty-state" id="photoEmpty">아직 사진이 없어요. 휴대폰 갤러리에서 선수 사진을 골라 주세요.</div>
       <ol class="photo-list" id="photoList" aria-label="선수 사진 목록"></ol>
+      <div class="add-row photo-bottom-actions" id="photoBottomActions" hidden>
+        <label class="btn btn-primary" for="photoInputMulti">📷 선수 사진 더 추가하기</label>
+      </div>
     </section>
 
     <!-- 3. 재생 설정 -->
@@ -605,7 +610,7 @@ body.preview-open { overflow: hidden; }
   var DB_STORE = 'state';
   var THEMES = ['dark', 'gold', 'white'];
   var MAX_INTRO = 200;
-  var MAX_PHOTOS_SOFT = 60;
+  var MAX_PHOTOS_SOFT = 150;
   var MAX_MUSIC_SOFT = 30;
   var FONT_STACK = '"Pretendard","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic","Nanum Gothic",sans-serif';
   var VIDEO_CANDIDATES = [
@@ -1043,6 +1048,7 @@ body.preview-open { overflow: hidden; }
     el.photoInputMulti = $('photoInputMulti');
     el.photoInputSingle = $('photoInputSingle');
     el.photoList = $('photoList');
+    el.photoBottomActions = $('photoBottomActions');
     el.photoEmpty = $('photoEmpty');
     el.photoCount = $('photoCount');
     el.durationChips = $('durationChips');
@@ -1285,6 +1291,7 @@ body.preview-open { overflow: hidden; }
     var n = state.photos.length;
     el.photoEmpty.hidden = n > 0;
     el.photoCount.textContent = n + '명';
+    if (el.photoBottomActions) el.photoBottomActions.hidden = n < 1;
 
     state.photos.forEach(function (p, idx) {
       var li = document.createElement('li');
@@ -1416,7 +1423,7 @@ body.preview-open { overflow: hidden; }
     }
     try { if (inputEl) inputEl.value = ''; } catch (e) {}
     if (!files.length) { showNotice('사진 파일을 골라 주세요.', 'warn'); return Promise.resolve(0); }
-    var added = 0, failed = 0;
+    var added = 0, failed = 0, overflow = 0;
     var chain = Promise.resolve();
     files.forEach(function (f) {
       chain = chain.then(function () {
@@ -1424,7 +1431,7 @@ body.preview-open { overflow: hidden; }
           if (!dataUrl || dataUrl.indexOf('data:image') !== 0) throw new Error('not-image');
           return optimizeImage(dataUrl);
         }).then(function (finalUrl) {
-          if (state.photos.length >= MAX_PHOTOS_SOFT) return;
+          if (state.photos.length >= MAX_PHOTOS_SOFT) { overflow++; return; }
           state.photos.push({ id: uid(), num: '', name: '', dataUrl: finalUrl });
           added++;
           renderPhotoList();
@@ -1433,7 +1440,9 @@ body.preview-open { overflow: hidden; }
       });
     });
     return chain.then(function () {
-      if (added > 0) showNotice(added + '장 사진을 추가했어요. 사진 아래에 등번호와 이름을 적어 주세요.' + (failed ? ' (' + failed + '장은 읽지 못했어요)' : ''), 'ok');
+      var limitNote = overflow ? ' 사진은 최대 ' + MAX_PHOTOS_SOFT + '장까지 등록할 수 있어요.' : '';
+      if (added > 0) showNotice(added + '장 사진을 추가했어요. 사진 아래에 등번호와 이름을 적어 주세요.' + (failed ? ' (' + failed + '장은 읽지 못했어요)' : '') + limitNote, 'ok');
+      else if (overflow > 0) showNotice('사진은 최대 ' + MAX_PHOTOS_SOFT + '장까지 등록할 수 있어요.' + (failed ? ' (' + failed + '장은 읽지 못했어요)' : ''), 'warn');
       else if (failed > 0) showNotice('사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.', 'warn');
       return added;
     });
