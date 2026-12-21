@@ -631,6 +631,56 @@ body.mode-remote .extra-preview{gap:4px;margin:2px 0 4px}
 body.mode-remote .slide-open-bar{margin:6px 0 8px}
 body.mode-remote .slide-open-link{padding:7px 14px;font-size:12px}
 
+/* ==== 전체 방송 위젯 무광(매트) 스타일 & 균일한 중간 글자 굵기 ==== */
+.mpanel,.mpanel *,.panel,.panel *,.wpanel,.wpanel *,.br-stack,.br-stack *,.celebrate-panel,.celebrate-panel *{text-shadow:none!important}
+/* 1) 경기 점수판: 좌우 팀명 굵기 완전 통일 + 무광 */
+.mpanel .m-name,.mpanel .m-name.home,.mpanel .m-name.away{font-weight:600!important;box-shadow:none!important}
+.mpanel .m-name,.mpanel .m-name.home{background:var(--hc)!important}
+.mpanel .m-name.away{background:var(--ac)!important}
+.mpanel .m-title,.mpanel .m-round,.mpanel .m-phase,.mpanel .m-stoppage{font-weight:600!important}
+.mpanel .m-score,.mpanel .m-time{font-weight:700!important}
+.mpanel[data-theme="dark"] .m-title,.mpanel[data-theme="dark"] .m-bar,.mpanel[data-theme="dark"] .m-timerbadge{background:#0d1926!important;box-shadow:0 2px 8px rgba(0,0,0,.35)!important;border-color:#4b9e90!important}
+.mpanel[data-theme="dark"] .m-score{background:#102532!important;color:#82d9ca!important;border-color:#4b9e90!important}
+.mpanel[data-theme="dark"] .m-time{color:#e6eef5!important}
+.mpanel[data-theme="dark"] .m-round{background:#d99b1e!important;color:#1f1400!important;border-color:#4b9e90!important;box-shadow:none!important}
+.mpanel[data-theme="gold"] .m-title,.mpanel[data-theme="gold"] .m-bar,.mpanel[data-theme="gold"] .m-timerbadge{background:#16171b!important;box-shadow:0 2px 8px rgba(0,0,0,.4)!important;border-color:#c49f47!important}
+.mpanel[data-theme="gold"] .m-score{background:#1b1812!important;color:#e6c973!important;border-color:#c49f47!important}
+.mpanel[data-theme="gold"] .m-time{color:#ebd28a!important}
+.mpanel[data-theme="gold"] .m-round{background:#3fa696!important;color:#05241e!important;border-color:#c49f47!important;box-shadow:none!important}
+.mpanel[data-theme="light"] .m-title,.mpanel[data-theme="light"] .m-timerbadge{background:#23406e!important;color:#edf2f7!important;box-shadow:0 2px 8px rgba(0,0,0,.22)!important}
+.mpanel[data-theme="light"] .m-bar{background:#f2f5f9!important;box-shadow:0 2px 8px rgba(0,0,0,.22)!important}
+.mpanel[data-theme="light"] .m-score{background:#23406e!important;color:#edf2f7!important}
+.mpanel[data-theme="light"] .m-round{background:#d99b1e!important;color:#1f1400!important;box-shadow:none!important}
+.mpanel .m-stoppage{background:#d45815!important;color:#f5f7fa!important}
+/* 2) 승부차기 현황판: 무광 & 정돈된 글자 굵기 */
+.panel[data-theme="dark"]{background:#0d1926!important;border-color:#4b9e90!important;box-shadow:0 2px 10px rgba(0,0,0,.38)!important}
+.panel[data-theme="gold"]{background:#16171b!important;border-color:#c49f47!important;box-shadow:0 2px 10px rgba(0,0,0,.42)!important}
+.panel[data-theme="light"]{background:#f2f5f9!important;border-color:#23406e!important;box-shadow:0 2px 10px rgba(0,0,0,.22)!important}
+.panel h1{font-weight:700!important}
+.panel .team.home-team .teamname{background:var(--hc)!important;font-weight:600!important;box-shadow:none!important}
+.panel .team.away-team .teamname{background:var(--ac)!important;font-weight:600!important;box-shadow:none!important}
+.panel .score{font-weight:700!important;box-shadow:none!important}
+/* 3) 우측 위쪽 시계 & 우측 아래 경기장명·슬로건: 무광 */
+.wpanel[data-theme="dark"]{background:#0d1926!important;border-color:#4b9e90!important;color:#e6eef5!important;box-shadow:0 2px 8px rgba(0,0,0,.35)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.wpanel[data-theme="dark"] .clock-time{color:#e6eef5!important}
+.wpanel[data-theme="gold"]{background:#16171b!important;border-color:#c49f47!important;color:#ebd28a!important;box-shadow:0 2px 8px rgba(0,0,0,.4)!important}
+.wpanel[data-theme="gold"] .clock-time{color:#ebd28a!important}
+.wpanel[data-theme="light"]{background:#f2f5f9!important;border-color:#23406e!important;color:#162b4d!important;box-shadow:0 2px 8px rgba(0,0,0,.22)!important}
+.clock-date{font-weight:600!important}
+.clock-time{font-weight:700!important}
+.venue-panel{font-weight:600!important}
+.slogan-panel{font-weight:600!important;background:var(--sgc,#d96418)!important;color:var(--sgt,#f2f5f9)!important;box-shadow:none!important}
+.br-stack[data-theme="dark"],.br-stack[data-theme="gold"],.br-stack[data-theme="light"]{box-shadow:0 2px 8px rgba(0,0,0,.35)!important}
+/* 4) 상단 우승·축하 배너: 무광 */
+.celebrate-panel .cel-text{font-weight:700!important}
+.celebrate-panel[data-theme="dark"]{background:#0d1926!important;border-color:#4b9e90!important;color:#e6eef5!important;box-shadow:0 2px 10px rgba(0,0,0,.38)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.celebrate-panel[data-theme="dark"] .cel-text{color:#e6eef5!important}
+.celebrate-panel[data-theme="gold"]{background:#16171b!important;border-color:#c49f47!important;color:#ebd28a!important;box-shadow:0 2px 10px rgba(0,0,0,.42)!important}
+.celebrate-panel[data-theme="gold"] .cel-text{color:#ebd28a!important}
+.celebrate-panel[data-theme="light"]{background:#f2f5f9!important;border-color:#23406e!important;color:#162b4d!important;box-shadow:0 2px 10px rgba(0,0,0,.22)!important}
+.celebrate-panel[data-custom-bg="1"]{background:var(--cel-bg)!important}
+
+
 </style>
 </head>
 <body>
