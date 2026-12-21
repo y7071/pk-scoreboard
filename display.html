@@ -190,11 +190,11 @@ body{font-family:Arial,"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","
 .m-accent{display:none}
 .m-scores{flex:none;display:flex;gap:4px;align-items:center}
 .m-score{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-width:1.55em;padding:1px 6px;border-radius:7px;font-size:22px;line-height:1.08;font-weight:900;font-variant-numeric:tabular-nums}
-.m-status{display:flex;width:max-content;max-width:100%;margin:-1px auto 0;align-items:center;justify-content:center;gap:6px;padding:0;border-radius:0;font-size:20px;line-height:1.1;font-weight:900;position:relative;z-index:2;background:transparent;border:0}
-.m-timerbadge{flex:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:8px;padding:4px 14px;border-radius:10px;white-space:nowrap}
-.m-round{flex:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:1px 8px;border-radius:6px;font-size:.72em;line-height:1.12;font-weight:900;letter-spacing:.02em;white-space:nowrap;background:linear-gradient(180deg,#ffd75e,#f0a500);color:#2a1a00;border:1px solid #65c9b8;box-shadow:none}
+.m-status{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;width:100%;max-width:100%;margin:-1px auto 0;padding:0;border-radius:0;font-size:20px;line-height:1.1;font-weight:900;position:relative;z-index:2;background:transparent;border:0}
+.m-timerbadge{grid-column:2;justify-self:center;flex:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:8px;padding:4px 14px;border-radius:10px;white-space:nowrap}
+.m-round{grid-column:1;justify-self:end;flex:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:1px calc(8px - .04em) 1px calc(8px + .04em);border-radius:6px;font-size:.72em;line-height:1.12;font-weight:900;letter-spacing:.02em;white-space:nowrap;background:linear-gradient(180deg,#ffd75e,#f0a500);color:#2a1a00;border:1px solid #65c9b8;box-shadow:none}
 .m-round:empty{display:none}
-.mpanel.long-stage .m-round{font-size:.6em;letter-spacing:0;padding:1px 5px}
+.mpanel.long-stage .m-round{font-size:.6em;letter-spacing:0;padding:1px calc(5px - .04em) 1px calc(5px + .04em)}
 .m-phase{display:inline-flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;letter-spacing:.01em;line-height:1.1}
 .m-time{display:inline-flex;align-items:center;justify-content:center;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.04em;font-size:1.22em;line-height:1.08}
 .m-stoppage{flex:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:1px 7px;border-radius:6px;font-size:1.02em;line-height:1.12;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.02em;white-space:nowrap;background:linear-gradient(180deg,#ffa33d,#e8590c);color:#fff;box-shadow:none}
@@ -283,6 +283,9 @@ body.mode-display .toparea,body.mode-display .matchcontrols{display:none!importa
 .filebtn{display:inline-block;background:#43566a;color:#fff;border-radius:5px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer;line-height:1.2}
 .filebtn input{display:none}
 .logostate{font-size:11px;color:#c0ccd8}
+.logo-preview{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;overflow:hidden;background:#fff;border:1px solid #65778a}
+.logo-preview[data-state="pending"]{border-color:#ffd75e;box-shadow:0 0 0 2px rgba(255,215,94,.35)}
+.logo-preview img{display:block;width:100%;height:100%;object-fit:cover}
 .colorinput{width:44px;height:34px;padding:0;border:1px solid #65778a;border-radius:6px;background:#101820;cursor:pointer}
 .colorswatches{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
 .swatch{width:26px;height:26px;border-radius:50%;padding:0;border:2px solid rgba(255,255,255,.28);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
@@ -388,7 +391,7 @@ body.mode-remote .panelholder.is-off .wpanel{opacity:.34;filter:grayscale(.65)}
  .mpanel .m-bar{gap:4px;padding:4px}
  .mpanel .m-status{font-size:16px;gap:4px}
  .mpanel .m-timerbadge{padding:2px 8px;gap:4px;border-radius:8px}
- .mpanel .m-round{font-size:.66em;padding:1px 5px}
+ .mpanel .m-round{font-size:.66em;padding:calc(1px + .073em) calc(5px - .04em) calc(1px - .073em) calc(5px + .04em)}
  .mpanel .m-time{font-size:1.22em}
  .mpanel .m-stoppage{font-size:.95em;padding:1px 5px}
  .quickmatch{gap:4px}
@@ -418,7 +421,7 @@ html.mode-display #pkPanel{transform-origin:top left}
 html.mode-display .mpanel{width:100%}
 html.mode-display .extra-preview{display:block;margin:0}
 html.mode-display .clock-holder{position:fixed;right:8px;top:6px;margin:0;z-index:6;display:flex;justify-content:flex-end}
-html.mode-display .venue-holder{position:fixed;right:8px;bottom:8px;margin:0;z-index:6;display:flex}
+html.mode-display .br-holder{position:fixed;right:8px;bottom:8px;margin:0;z-index:6;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end}
 @media (min-width:600px){
  html.mode-display .match-holder{width:min(410px,calc(50vw - 8px))}
  html.mode-display .pk-holder{width:min(440px,47vw)}
@@ -445,7 +448,7 @@ html.mode-display .venue-holder{position:fixed;right:8px;bottom:8px;margin:0;z-i
  .m-score{font-size:21px}
  .m-status{font-size:18px;gap:6px}
  .m-timerbadge{padding:3px 11px;gap:6px;border-radius:9px}
- .m-round{font-size:13px;padding:1px 6px}
+ .m-round{font-size:13px;padding:1px calc(6px - .04em) 1px calc(6px + .04em)}
  .m-time{font-size:22px}
  .m-stoppage{font-size:19px;padding:1px 6px}
 }
@@ -470,8 +473,89 @@ html.mode-display .venue-holder{position:fixed;right:8px;bottom:8px;margin:0;z-i
 .slogan-panel.locked{cursor:default}
 .slogan-panel.dragging{cursor:grabbing}
 body.mode-remote .panelholder.is-off .slogan-panel{opacity:.34;filter:grayscale(.65)}
-html.mode-display .slogan-holder{position:fixed;right:8px;bottom:44px;margin:0;z-index:6;display:flex;justify-content:flex-end}
-.visbar #sloganVisBtn{grid-column:1/-1}
+/* 보이기/숨기기 버튼 6개(경기·승부차기·시계·경기장·슬로건·축하 배너) 2열 3행 통일 */
+
+/* ==== 우측 하단 2단 묶음: 팀 슬로건(위) + 경기장 배지(아래) ==== */
+.br-holder{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+.br-stack{display:inline-flex;flex-direction:column;align-items:stretch;width:max-content;max-width:min(320px,70vw);min-width:0;border-radius:10px;transform-origin:top left;touch-action:none;will-change:transform;cursor:grab;user-select:none;-webkit-user-select:none}
+.br-stack.dragging{cursor:grabbing}
+.br-stack.locked{cursor:default}
+.br-row{display:flex;align-items:stretch;width:100%;min-width:0;position:relative}
+.br-row > .br-item{flex:1 1 auto;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.br-stack .br-slogan{border-radius:10px 10px 0 0}
+.br-stack .br-venue{border-radius:0 0 10px 10px;margin-top:-1px}
+.br-stack .br-slogan,.br-stack .br-venue{box-shadow:none}
+.br-stack[data-theme="dark"]{box-shadow:0 6px 18px rgba(0,0,0,.5),0 0 18px rgba(101,201,184,.22),inset 0 1px 0 rgba(255,255,255,.14)}
+.br-stack[data-theme="gold"]{box-shadow:0 6px 20px rgba(0,0,0,.65),0 0 18px rgba(226,184,87,.2),inset 0 1px 0 rgba(255,232,163,.18)}
+.br-stack[data-theme="light"]{box-shadow:0 6px 16px rgba(0,0,0,.28),inset 0 1px 0 #fff}
+.br-stack.only-slogan .br-slogan{border-radius:10px}
+.br-stack.only-venue .br-venue{border-radius:10px;margin-top:0}
+.br-stack.none-on .br-venue{margin-top:0}
+.br-holder > .off-ribbon{margin-bottom:4px}
+
+/* ==== 상단 축하 배너: 큰 축하 배너(banner) / 작은 알림 바(bar) ==== */
+.celebrate-holder{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;max-width:min(340px,90vw)}
+.celebrate-panel{position:relative;z-index:7;display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:12px;box-sizing:border-box;width:max-content;max-width:100%;min-width:0;border:1px solid #65c9b8;border-radius:16px;color:#fff;padding:10px 22px;transform-origin:top left;touch-action:none;will-change:transform;cursor:grab;user-select:none;-webkit-user-select:none}
+.celebrate-panel.dragging{cursor:grabbing}
+.celebrate-panel.locked{cursor:default}
+.celebrate-panel .cel-photo{flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;border:1px solid #65c9b8;width:56px;height:56px;border-radius:14px}
+.celebrate-panel .cel-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.celebrate-panel .cel-text{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-weight:900;line-height:1.1;letter-spacing:.01em}
+.celebrate-panel .cel-text:empty{display:none}
+/* 큰 축하 배너 */
+.celebrate-panel[data-style="banner"]{padding:10px 22px;gap:12px;border-radius:16px;min-height:78px}
+.celebrate-panel[data-style="banner"] .cel-photo{width:56px;height:56px;border-radius:14px}
+.celebrate-panel[data-style="banner"] .cel-text{font-size:var(--cel-fs,26px)}
+.celebrate-panel[data-style="banner"].has-photo{padding:10px 22px 10px 12px}
+.celebrate-panel[data-style="banner"]:not(.has-photo){padding:10px 24px}
+/* 작은 알림 바 */
+.celebrate-panel[data-style="bar"]{padding:4px 16px;gap:8px;border-radius:999px;min-height:34px}
+.celebrate-panel[data-style="bar"] .cel-photo{width:24px;height:24px;border-radius:50%}
+.celebrate-panel[data-style="bar"] .cel-text{font-size:var(--cel-fs,15px);line-height:1.12;letter-spacing:.01em}
+.celebrate-panel[data-style="bar"].has-photo{padding:4px 16px 4px 8px}
+/* 3가지 테마: 외곽 1px 테두리·테마색 통일 */
+.celebrate-panel[data-theme="dark"]{background:linear-gradient(160deg,rgba(28,46,66,.94),rgba(10,18,28,.95));border-color:#65c9b8;color:#fff;box-shadow:0 0 0 1px rgba(101,201,184,.4),0 8px 22px rgba(0,0,0,.5),0 0 20px rgba(101,201,184,.24),inset 0 1px 0 rgba(255,255,255,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.celebrate-panel[data-theme="dark"] .cel-photo{border-color:#65c9b8}
+.celebrate-panel[data-theme="dark"] .cel-text{color:#fff;text-shadow:0 0 12px rgba(101,201,184,.55)}
+.celebrate-panel[data-theme="gold"]{background:linear-gradient(155deg,#191a1f 0%,#0c0d10 52%,#141116 100%);border-color:#e2b857;color:#f3d98b;box-shadow:0 0 0 1px rgba(226,184,87,.55),0 8px 22px rgba(0,0,0,.65),0 0 20px rgba(226,184,87,.22),inset 0 1px 0 rgba(255,232,163,.18)}
+.celebrate-panel[data-theme="gold"] .cel-photo{border-color:#e2b857}
+.celebrate-panel[data-theme="gold"] .cel-text{color:#f7dd8f;text-shadow:0 0 12px rgba(226,184,87,.45)}
+.celebrate-panel[data-theme="light"]{background:linear-gradient(180deg,#ffffff 0%,#f7f9fc 55%,#eef3fa 100%);border-color:#162b4d;color:#162b4d;box-shadow:0 0 0 1px rgba(22,43,77,.3),0 8px 20px rgba(0,0,0,.28),inset 0 1px 0 #fff}
+.celebrate-panel[data-theme="light"] .cel-photo{border-color:#162b4d}
+.celebrate-panel[data-theme="light"] .cel-text{color:#162b4d;text-shadow:none}
+/* 사진 위치: 왼쪽(기본) / 위 / 오른쪽 — 사진이 없으면(.has-photo 아님) 배치에 영향 없음 */
+.celebrate-panel[data-photo="top"]{flex-direction:column}
+.celebrate-panel[data-photo="right"]{flex-direction:row-reverse}
+.celebrate-panel[data-style="banner"].has-photo[data-photo="top"]{padding:12px 22px 14px;gap:8px}
+.celebrate-panel[data-style="banner"].has-photo[data-photo="right"]{padding:10px 12px 10px 22px}
+.celebrate-panel[data-style="bar"].has-photo[data-photo="top"]{flex-direction:column;padding:6px 14px 7px;gap:4px;border-radius:16px}
+.celebrate-panel[data-style="bar"].has-photo[data-photo="right"]{padding:4px 8px 4px 16px}
+/* 사용자가 고른 바탕색·글자색(지정했을 때만 테마색을 덮어씀) */
+.celebrate-panel[data-custom-bg="1"]{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 55%,rgba(0,0,0,.16)),var(--cel-bg)}
+.celebrate-panel[data-custom-fg="1"] .cel-text{color:var(--cel-fg);text-shadow:none}
+.pillbtn{white-space:nowrap;background:#43566a;color:#e8eef5;border-radius:6px;padding:7px 8px;font-size:12px;font-weight:800}
+.pillbtn[aria-pressed="true"]{background:linear-gradient(180deg,#7adccd,#4bb3a3);color:#052622;box-shadow:0 0 0 2px rgba(159,230,217,.9),0 0 12px rgba(101,201,184,.55)}
+.pillbtn[aria-pressed="false"]:hover{filter:brightness(1.12)}
+.celstyles .pillbtn{padding:7px 10px;font-size:12px}
+.cel-pos-pills .pillbtn{padding:5px 10px;font-size:11.5px}
+.celchip{flex:0 1 auto;padding:5px 8px;font-size:11.5px;font-weight:800;line-height:1.15;background:#35485c;border-radius:6px;white-space:nowrap;color:#dfe9f3}
+.celchip[aria-pressed="true"]{background:linear-gradient(180deg,#ffd75e,#f0a500);color:#2a1a00;box-shadow:0 0 0 1px rgba(255,215,94,.75)}
+.celswatch{width:26px;height:26px;border-radius:50%;padding:0;border:2px solid rgba(255,255,255,.28);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.celswatch[aria-pressed="true"]{outline:2px solid #fff;outline-offset:1px;border-color:#9fe6d9}
+.cel-auto-swatch{border-style:dashed}
+body.mode-remote .panelholder.is-off .celebrate-panel{opacity:.34;filter:grayscale(.65)}
+html.mode-display .celebrate-holder{position:fixed;left:50%;top:6px;transform:translateX(-50%);margin:0;z-index:7;max-width:calc(100vw - 16px);align-items:center}
+html.mode-display .celebrate-holder .off-ribbon{display:none!important}
+/* 리모컨 축하 배너 설정 카드 */
+.celctl{background:#1d2834;border:1px solid #33475b;border-radius:9px;padding:6px 7px;margin:5px 0}
+.celctl .mrow{margin:5px 0}
+.celctl #celTextInput{flex:1 1 130px;min-width:0}
+.celstate{font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;background:#3a4756;color:#aab7c4}
+.celchips{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin:4px 0 5px}
+.cel-photo-preview{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;overflow:hidden;background:#fff;border:1px solid #65778a}
+.cel-photo-preview[data-state="pending"]{border-color:#ffd75e;box-shadow:0 0 0 2px rgba(255,215,94,.35)}
+.cel-photo-preview img{display:block;width:100%;height:100%;object-fit:cover}
+.celhint{font-size:11px;line-height:1.35;color:#9fb2c4;text-align:center;margin-top:4px}
 
 </style>
 </head>
@@ -488,6 +572,7 @@ html.mode-display .slogan-holder{position:fixed;right:8px;bottom:44px;margin:0;z
    <button type="button" class="vis-toggle" id="clockVisBtn" aria-pressed="true" aria-label="시계 숨기기 (현재 방송에 보임)"><span class="vis-dot" aria-hidden="true"></span><span class="vis-name">시계</span><span class="vis-state" id="clockVisState">보임</span></button>
    <button type="button" class="vis-toggle" id="venueVisBtn" aria-pressed="true" aria-label="경기장 배지 숨기기 (현재 방송에 보임)"><span class="vis-dot" aria-hidden="true"></span><span class="vis-name">경기장</span><span class="vis-state" id="venueVisState">보임</span></button>
    <button type="button" class="vis-toggle" id="sloganVisBtn" aria-pressed="true" aria-label="슬로건 숨기기 (현재 방송에 보임)"><span class="vis-dot" aria-hidden="true"></span><span class="vis-name">슬로건</span><span class="vis-state" id="sloganVisState">보임</span></button>
+   <button type="button" class="vis-toggle" id="celebrateVisBtn" aria-pressed="false" aria-label="축하 배너 보이기 (현재 숨김)"><span class="vis-dot" aria-hidden="true"></span><span class="vis-name">축하 배너</span><span class="vis-state" id="celebrateVisState">숨김</span></button>
   </div>
   <div class="tabs" id="tabs" role="tablist" aria-label="조작할 화면 선택">
    <button type="button" class="tab-btn" id="tabMatch" data-tab="match" role="tab" aria-selected="true" aria-controls="matchControls">경기</button>
@@ -539,6 +624,13 @@ html.mode-display .slogan-holder{position:fixed;right:8px;bottom:44px;margin:0;z
  </div>
 
  <div class="extra-preview extra-only" id="extraPreview">
+  <div class="panelholder celebrate-holder" id="celebrateHolder">
+   <div class="off-ribbon" aria-hidden="true">방송 화면에 숨김 — 위 '축하 배너' 버튼을 누르면 나타납니다</div>
+   <section class="celebrate-panel" id="celebratePanel" data-theme="dark" data-style="banner" aria-label="상단 축하 배너">
+    <span class="cel-photo" id="celebratePhoto" hidden><img id="celebratePhotoImg" alt="축하 사진"></span>
+    <span class="cel-text" id="celebrateText">🏆 우승!</span>
+   </section>
+  </div>
   <div class="panelholder clock-holder" id="clockHolder">
    <div class="off-ribbon" aria-hidden="true">방송 화면에 숨김 — 위 '시계' 버튼을 누르면 나타납니다</div>
    <div class="wpanel clock-panel" id="clockPanel" data-theme="dark" aria-label="실시간 시계">
@@ -546,13 +638,16 @@ html.mode-display .slogan-holder{position:fixed;right:8px;bottom:44px;margin:0;z
     <div class="clock-time" id="clockTime">00:00:00</div>
    </div>
   </div>
-  <div class="panelholder slogan-holder" id="sloganHolder">
-   <div class="off-ribbon" aria-hidden="true">방송 화면에 숨김 — 위 '슬로건' 버튼을 누르면 나타납니다</div>
-   <span class="slogan-panel" id="sloganPanel" data-theme="dark" aria-label="팀 슬로건"><span class="slogan-txt" id="sloganText">ONE TEAM ONE DREAM</span></span>
-  </div>
-  <div class="panelholder venue-holder" id="venueHolder">
-   <div class="off-ribbon" aria-hidden="true">방송 화면에 숨김 — 위 '경기장' 버튼을 누르면 나타납니다</div>
-   <span class="wpanel venue-panel" id="venuePanel" data-theme="dark" aria-label="경기장 배지"><span class="venue-txt" id="venueText">파주 광탄 체육공원</span></span>
+  <div class="panelholder br-holder" id="brHolder">
+   <div class="off-ribbon" aria-hidden="true">방송 화면에 숨김 — 위 '슬로건'·'경기장' 버튼을 누르면 나타납니다</div>
+   <div class="br-stack" id="brStack" data-theme="dark" role="group" aria-label="팀 슬로건·경기장 배지">
+    <div class="panelholder br-row slogan-holder" id="sloganHolder">
+     <span class="slogan-panel br-item br-slogan" id="sloganPanel" data-theme="dark" aria-label="팀 슬로건"><span class="slogan-txt" id="sloganText">ONE TEAM ONE DREAM</span></span>
+    </div>
+    <div class="panelholder br-row venue-holder" id="venueHolder">
+     <span class="wpanel venue-panel br-item br-venue" id="venuePanel" data-theme="dark" aria-label="경기장 배지"><span class="venue-txt" id="venueText">파주 광탄 체육공원</span></span>
+    </div>
+   </div>
   </div>
  </div>
 
@@ -655,12 +750,16 @@ html.mode-display .slogan-holder{position:fixed;right:8px;bottom:44px;margin:0;z
     <div class="mrow" role="group" aria-label="홈팀 로고">
      <strong class="mhead">홈 로고</strong>
      <label class="filebtn">사진 선택<input type="file" id="matchHomeLogoInput" accept="image/*"></label>
+     <span class="logo-preview" id="matchHomeLogoPreview" hidden><img id="matchHomeLogoPreviewImg" alt="홈팀 로고 미리보기"></span>
+     <button type="button" class="applybtn" id="matchHomeLogoApply" aria-label="선택한 홈팀 로고를 방송 화면에 적용" disabled>적용</button>
      <button type="button" class="clearbtn" id="matchHomeLogoClear">지우기</button>
      <span class="logostate" id="matchHomeLogoState">없음</span>
     </div>
     <div class="mrow" role="group" aria-label="어웨이팀 로고">
      <strong class="mhead">어웨이 로고</strong>
      <label class="filebtn">사진 선택<input type="file" id="matchAwayLogoInput" accept="image/*"></label>
+     <span class="logo-preview" id="matchAwayLogoPreview" hidden><img id="matchAwayLogoPreviewImg" alt="어웨이팀 로고 미리보기"></span>
+     <button type="button" class="applybtn" id="matchAwayLogoApply" aria-label="선택한 어웨이팀 로고를 방송 화면에 적용" disabled>적용</button>
      <button type="button" class="clearbtn" id="matchAwayLogoClear">지우기</button>
      <span class="logostate" id="matchAwayLogoState">없음</span>
     </div>
@@ -671,6 +770,7 @@ html.mode-display .slogan-holder{position:fixed;right:8px;bottom:44px;margin:0;z
      <input class="numinput" id="matchSecInput" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="초">
      <span class="unit">초</span>
      <button type="button" id="matchTimeSet">시간 설정</button>
+     <button type="button" class="clearbtn" id="matchTimeReset" aria-label="경기 시간을 00:00으로 초기화">초기화</button>
     </div>
    </div>
   </details>
@@ -723,6 +823,88 @@ html.mode-display .slogan-holder{position:fixed;right:8px;bottom:44px;margin:0;z
     <button type="button" class="theme-btn" id="themeDark" data-theme-btn="dark" aria-pressed="true">다크 글래스</button>
     <button type="button" class="theme-btn" id="themeGold" data-theme-btn="gold" aria-pressed="false">블랙 &amp; 골드</button>
     <button type="button" class="theme-btn" id="themeLight" data-theme-btn="light" aria-pressed="false">클린 화이트</button>
+   </div>
+  </div>
+  <div class="celctl" id="celebrateControls" role="group" aria-label="상단 축하 배너 설정">
+   <div class="whead"><strong>상단 축하 배너</strong><span class="celstate" id="celebrateState">숨김</span></div>
+   <div class="mrow" role="group" aria-label="축하 배너 모양">
+    <strong class="mhead">모양</strong>
+    <div class="themepills celstyles">
+     <button type="button" class="pillbtn cel-style-btn" id="celStyleBanner" data-cel-style="banner" aria-pressed="true">큰 축하 배너</button>
+     <button type="button" class="pillbtn cel-style-btn" id="celStyleBar" data-cel-style="bar" aria-pressed="false">작은 알림 바</button>
+    </div>
+   </div>
+   <div class="mrow" role="group" aria-label="축하 문구">
+    <label class="mlabel" for="celTextInput">문구</label>
+    <input id="celTextInput" type="text" maxlength="30" value="🏆 우승!" placeholder="축하 문구 (예: 🏆 우승!)" autocomplete="off">
+    <button type="button" class="applybtn" id="celTextApply" aria-label="입력한 축하 문구를 방송 화면에 적용">적용</button>
+   </div>
+   <div class="celchips" role="group" aria-label="축하 문구 프리셋">
+    <button type="button" class="celchip" data-cel-text="우승" aria-pressed="false">우승</button>
+    <button type="button" class="celchip" data-cel-text="결승 진출" aria-pressed="false">결승 진출</button>
+    <button type="button" class="celchip" data-cel-text="4강 진출" aria-pressed="false">4강 진출</button>
+    <button type="button" class="celchip" data-cel-text="승리" aria-pressed="false">승리</button>
+   </div>
+   <div class="mrow" role="group" aria-label="축하 배너 바탕색">
+    <strong class="mhead">바탕색</strong>
+    <input type="color" class="colorinput" id="celBgColorInput" value="#12263a" aria-label="축하 배너 바탕색 고르기">
+    <span class="colorswatches">
+     <button type="button" class="celswatch" data-cel-bg="#f97316" style="background:#f97316" aria-label="축하 배너 바탕 주황" aria-pressed="false"></button>
+     <button type="button" class="celswatch" data-cel-bg="#d4a017" style="background:#d4a017" aria-label="축하 배너 바탕 골드" aria-pressed="false"></button>
+     <button type="button" class="celswatch" data-cel-bg="#1a1d21" style="background:#1a1d21" aria-label="축하 배너 바탕 검정" aria-pressed="false"></button>
+     <button type="button" class="celswatch" data-cel-bg="#e03131" style="background:#e03131" aria-label="축하 배너 바탕 빨강" aria-pressed="false"></button>
+     <button type="button" class="celswatch" data-cel-bg="#1c7ed6" style="background:#1c7ed6" aria-label="축하 배너 바탕 파랑" aria-pressed="false"></button>
+     <button type="button" class="celswatch" data-cel-bg="#168447" style="background:#168447" aria-label="축하 배너 바탕 초록" aria-pressed="false"></button>
+     <button type="button" class="celswatch cel-auto-swatch" data-cel-bg="" style="background:linear-gradient(135deg,#12263a,#65c9b8)" aria-label="축하 배너 바탕색 테마 기본" aria-pressed="false"></button>
+    </span>
+   </div>
+   <div class="mrow" role="group" aria-label="축하 배너 글자색">
+    <strong class="mhead">글자색</strong>
+    <input type="color" class="colorinput" id="celFgColorInput" value="#ffffff" aria-label="축하 배너 글자색 고르기">
+    <span class="colorswatches">
+     <button type="button" class="celswatch" data-cel-fg="#ffffff" style="background:#ffffff" aria-label="축하 배너 글자 흰색" aria-pressed="false"></button>
+     <button type="button" class="celswatch" data-cel-fg="#ffe066" style="background:#ffe066" aria-label="축하 배너 글자 노랑" aria-pressed="false"></button>
+     <button type="button" class="celswatch" data-cel-fg="#101720" style="background:#101720" aria-label="축하 배너 글자 검정" aria-pressed="false"></button>
+     <button type="button" class="celswatch" data-cel-fg="#ff9f43" style="background:#ff9f43" aria-label="축하 배너 글자 주황" aria-pressed="false"></button>
+     <button type="button" class="celswatch" data-cel-fg="#f7dd8f" style="background:#f7dd8f" aria-label="축하 배너 글자 골드" aria-pressed="false"></button>
+     <button type="button" class="celswatch" data-cel-fg="#7adccd" style="background:#7adccd" aria-label="축하 배너 글자 민트" aria-pressed="false"></button>
+     <button type="button" class="celswatch cel-auto-swatch" data-cel-fg="" style="background:linear-gradient(135deg,#ffffff,#101720)" aria-label="축하 배너 글자색 테마 기본" aria-pressed="false"></button>
+    </span>
+   </div>
+   <div class="mrow" role="group" aria-label="축하 사진">
+    <strong class="mhead">사진</strong>
+    <label class="filebtn">사진 선택<input type="file" id="celPhotoInput" accept="image/*"></label>
+    <span class="cel-photo-preview" id="celPhotoPreview" hidden><img id="celPhotoPreviewImg" alt="축하 사진 미리보기"></span>
+    <button type="button" class="applybtn" id="celPhotoApply" aria-label="선택한 축하 사진을 방송 화면에 적용" disabled>적용</button>
+    <button type="button" class="clearbtn" id="celPhotoClear">지우기</button>
+    <span class="logostate" id="celPhotoState">없음</span>
+   </div>
+   <div class="mrow" role="group" aria-label="축하 사진 위치">
+    <strong class="mhead">사진 위치</strong>
+    <div class="themepills cel-pos-pills">
+     <button type="button" class="pillbtn cel-pos-btn" id="celPosLeft" data-cel-pos="left" aria-pressed="true">왼쪽</button>
+     <button type="button" class="pillbtn cel-pos-btn" id="celPosTop" data-cel-pos="top" aria-pressed="false">위</button>
+     <button type="button" class="pillbtn cel-pos-btn" id="celPosRight" data-cel-pos="right" aria-pressed="false">오른쪽</button>
+    </div>
+   </div>
+   <div class="hint celhint">문구는 입력하는 동안에는 방송에 나오지 않고 [적용]을 눌렀을 때만 반영됩니다. 사진도 [사진 선택] → 미리보기 확인 → [적용]을 눌러야 방송에 나옵니다. 바탕색·글자색·사진 위치는 고르는 즉시 큰 배너·작은 알림 바 모두에 반영됩니다. 위쪽 '축하 배너' 버튼으로 보이기·숨기기를 켭니다. 사진이 없어도 문구만으로 표시됩니다.</div>
+  </div>
+  <div class="widgetctl" role="group" aria-label="상단 축하 배너 위치·크기">
+   <div class="whead"><strong>상단 축하 배너</strong><span class="countlabel" id="celebrateZoomLabel" aria-live="polite">100%</span></div>
+   <div class="wrow">
+    <button type="button" id="celebrateZoomOut" aria-label="상단 축하 배너 축소">-</button>
+    <button type="button" id="celebrateZoomIn" aria-label="상단 축하 배너 확대">+</button>
+    <div class="dpad" role="group" aria-label="상단 축하 배너 위치 이동">
+     <button type="button" class="movebtn up" id="celebrateMoveUp" aria-label="상단 축하 배너 위로 이동">▲</button>
+     <button type="button" class="movebtn left" id="celebrateMoveLeft" aria-label="상단 축하 배너 왼쪽으로 이동">◀</button>
+     <button type="button" class="movebtn down" id="celebrateMoveDown" aria-label="상단 축하 배너 아래로 이동">▼</button>
+     <button type="button" class="movebtn right" id="celebrateMoveRight" aria-label="상단 축하 배너 오른쪽으로 이동">▶</button>
+    </div>
+    <div class="wbtncol">
+     <button type="button" class="clearbtn" id="celebrateMoveReset">위치 초기화</button>
+     <button type="button" class="clearbtn" id="celebrateResetView">크기까지 초기화</button>
+     <button type="button" id="celebrateLockView" aria-pressed="false">위치/크기 잠금</button>
+    </div>
    </div>
   </div>
   <div class="widgetctl" role="group" aria-label="경기 점수판 위치·크기">
@@ -779,39 +961,21 @@ html.mode-display .slogan-holder{position:fixed;right:8px;bottom:44px;margin:0;z
     </div>
    </div>
   </div>
-  <div class="widgetctl" role="group" aria-label="경기장 배지 위치·크기">
-   <div class="whead"><strong>경기장 배지</strong><span class="countlabel" id="venueZoomLabel" aria-live="polite">100%</span></div>
+  <div class="widgetctl" role="group" aria-label="슬로건·경기장 묶음 위치·크기">
+   <div class="whead"><strong>슬로건·경기장 묶음</strong><span class="countlabel" id="brZoomLabel" aria-live="polite">100%</span></div>
    <div class="wrow">
-    <button type="button" id="venueZoomOut" aria-label="경기장 배지 축소">-</button>
-    <button type="button" id="venueZoomIn" aria-label="경기장 배지 확대">+</button>
-    <div class="dpad" role="group" aria-label="경기장 배지 위치 이동">
-     <button type="button" class="movebtn up" id="venueMoveUp" aria-label="경기장 배지 위로 이동">▲</button>
-     <button type="button" class="movebtn left" id="venueMoveLeft" aria-label="경기장 배지 왼쪽으로 이동">◀</button>
-     <button type="button" class="movebtn down" id="venueMoveDown" aria-label="경기장 배지 아래로 이동">▼</button>
-     <button type="button" class="movebtn right" id="venueMoveRight" aria-label="경기장 배지 오른쪽으로 이동">▶</button>
+    <button type="button" id="brZoomOut" aria-label="슬로건·경기장 묶음 축소">-</button>
+    <button type="button" id="brZoomIn" aria-label="슬로건·경기장 묶음 확대">+</button>
+    <div class="dpad" role="group" aria-label="슬로건·경기장 묶음 위치 이동">
+     <button type="button" class="movebtn up" id="brMoveUp" aria-label="슬로건·경기장 묶음 위로 이동">▲</button>
+     <button type="button" class="movebtn left" id="brMoveLeft" aria-label="슬로건·경기장 묶음 왼쪽으로 이동">◀</button>
+     <button type="button" class="movebtn down" id="brMoveDown" aria-label="슬로건·경기장 묶음 아래로 이동">▼</button>
+     <button type="button" class="movebtn right" id="brMoveRight" aria-label="슬로건·경기장 묶음 오른쪽으로 이동">▶</button>
     </div>
     <div class="wbtncol">
-     <button type="button" class="clearbtn" id="venueMoveReset">위치 초기화</button>
-     <button type="button" class="clearbtn" id="venueResetView">크기까지 초기화</button>
-     <button type="button" id="venueLockView" aria-pressed="false">위치/크기 잠금</button>
-    </div>
-   </div>
-  </div>
-  <div class="widgetctl" role="group" aria-label="팀 슬로건 위치·크기">
-   <div class="whead"><strong>팀 슬로건</strong><span class="countlabel" id="sloganZoomLabel" aria-live="polite">100%</span></div>
-   <div class="wrow">
-    <button type="button" id="sloganZoomOut" aria-label="팀 슬로건 축소">-</button>
-    <button type="button" id="sloganZoomIn" aria-label="팀 슬로건 확대">+</button>
-    <div class="dpad" role="group" aria-label="팀 슬로건 위치 이동">
-     <button type="button" class="movebtn up" id="sloganMoveUp" aria-label="팀 슬로건 위로 이동">▲</button>
-     <button type="button" class="movebtn left" id="sloganMoveLeft" aria-label="팀 슬로건 왼쪽으로 이동">◀</button>
-     <button type="button" class="movebtn down" id="sloganMoveDown" aria-label="팀 슬로건 아래로 이동">▼</button>
-     <button type="button" class="movebtn right" id="sloganMoveRight" aria-label="팀 슬로건 오른쪽으로 이동">▶</button>
-    </div>
-    <div class="wbtncol">
-     <button type="button" class="clearbtn" id="sloganMoveReset">위치 초기화</button>
-     <button type="button" class="clearbtn" id="sloganResetView">크기까지 초기화</button>
-     <button type="button" id="sloganLockView" aria-pressed="false">위치/크기 잠금</button>
+     <button type="button" class="clearbtn" id="brMoveReset">위치 초기화</button>
+     <button type="button" class="clearbtn" id="brResetView">크기까지 초기화</button>
+     <button type="button" id="brLockView" aria-pressed="false">위치/크기 잠금</button>
     </div>
    </div>
   </div>
@@ -837,7 +1001,7 @@ html.mode-display .slogan-holder{position:fixed;right:8px;bottom:44px;margin:0;z
     <button type="button" class="swatch" data-slogan-color="#1a1d21" style="background:#1a1d21" aria-label="슬로건 검정" aria-pressed="false"></button>
    </span>
   </div>
-  <div class="hint">위젯마다 -/+ 로 크기(45~180%), 방향 버튼(1회 24px)으로 위치를 바꾸고 방송 화면에 바로 반영됩니다. 방향 버튼 4개(▲◀▼▶)와 [위치 초기화]·[크기까지 초기화]·[잠금]을 위젯별로 따로 조절합니다.</div>
+  <div class="hint">위젯마다 -/+ 로 크기(45~180%), 방향 버튼(1회 24px)으로 위치를 바꾸고 방송 화면에 바로 반영됩니다. 방향 버튼 4개(▲◀▼▶)와 [위치 초기화]·[크기까지 초기화]·[잠금]을 위젯별로 따로 조절합니다. 우측 하단의 슬로건과 경기장 배지는 위아래 한 묶음으로 함께 움직입니다. 상단 축하 배너도 이 탭에서 따로 위치·크기를 조절합니다.</div>
  </section>
 </div>
 <script>
@@ -860,13 +1024,26 @@ const DEFAULT_VENUE_NAME = "파주 광탄 체육공원";
 const DEFAULT_SLOGAN_TEXT = "ONE TEAM ONE DREAM";
 const DEFAULT_SLOGAN_COLOR = "#f97316";
 const MAX_SLOGAN_CHARS = 40;
+const DEFAULT_CELEBRATE_TEXT = "🏆 우승!";
+const MAX_CELEBRATE_CHARS = 30;
+const CELEBRATE_STYLES = ["banner", "bar"];
+const CELEBRATE_STYLE_LABELS = { banner: "큰 축하 배너", bar: "작은 알림 바" };
 const MAX_MATCH_SCORE = 999;
 const MAX_CLOCK_SEC = 99 * 60 + 59;
 const LOGO_PX = 64;
+const PHOTO_PX = 112;
+const LOGO_SIZES = [64, 56, 48, 40, 32, 28, 24, 20, 18, 16];
+const LOGO_QUALS = [0.78, 0.66, 0.55, 0.45, 0.35, 0.28, 0.2, 0.16];
+const PHOTO_SIZES = [112, 96, 80, 64, 56, 48, 40, 32, 28, 24, 20, 16];
+const PHOTO_QUALS = [0.8, 0.7, 0.6, 0.5, 0.42, 0.35, 0.28, 0.2, 0.16];
 /* ntfy 공개 서버는 메시지가 약 4096바이트를 넘으면 JSON 을 attachment 로 바꿔 버린다(2026-12-21 실측: 4080 OK / 4100 attachment).
-   그래서 로고를 포함한 전체 동기화 JSON 을 4000자 이하로 유지한다. */
+   그래서 로고 2개 + 축하 배너 사진까지 모두 등록된 최악의 경우에도 전체 동기화 JSON 을 4000바이트(문자) 이하로 유지한다.
+   이미지마다 상한(로고 1000자·사진 1100자)을 두고, 새 이미지를 고를 때는 이미 등록된 다른 이미지까지 포함한 페이로드 크기를 재서
+   남은 예산(SYNC_SAFE_CHARS - 기존 크기 - 여유분) 안으로 압축 한도를 동적으로 맞춘다. */
 const SYNC_SAFE_CHARS = 4000;
-const LOGO_MAX_CHARS = 1500;
+const LOGO_MAX_CHARS = 1000;
+const PHOTO_MAX_CHARS = 1100;
+const IMAGE_BUDGET_RESERVE = 80;
 const LOGO_HARD_MAX = 4000;
 const CLOCK_TICK_MS = 200;
 const KOR_DAYS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -928,6 +1105,14 @@ const match = {
 };
 const vis = { pk: false, match: true };
 const extra = { clockVisible: true, venueVisible: true, venueName: DEFAULT_VENUE_NAME, sloganVisible: true, sloganText: DEFAULT_SLOGAN_TEXT, sloganColor: DEFAULT_SLOGAN_COLOR };
+/* 상단 축하 배너: 처음에는 숨김, 문구·사진·모양은 [적용] 때만 방송으로 보낸다 */
+const celebrate = { visible: false, style: "banner", text: DEFAULT_CELEBRATE_TEXT, photo: "", photoPos: "left", bg: "", fg: "" };
+const CELEBRATE_PHOTO_POSITIONS = ["left", "top", "right"];
+const CELEBRATE_PHOTO_POS_LABELS = { left: "왼쪽", top: "위", right: "오른쪽" };
+/* 바탕색·글자색을 고르지 않았을 때(빈 값)는 테마 기본색을 쓴다 */
+const CELEBRATE_THEME_COLORS = { dark: { bg: "#12263a", fg: "#ffffff" }, gold: { bg: "#141116", fg: "#f7dd8f" }, light: { bg: "#ffffff", fg: "#162b4d" } };
+const CELEBRATE_BG_PRESETS = ["#f97316", "#d4a017", "#1a1d21", "#e03131", "#1c7ed6", "#168447"];
+const CELEBRATE_FG_PRESETS = ["#ffffff", "#ffe066", "#101720", "#ff9f43", "#f7dd8f", "#7adccd"];
 
 /* ---- DOM 참조 ---- */
 const panelEl = document.getElementById("pkPanel");
@@ -935,6 +1120,30 @@ const matchPanelEl = document.getElementById("matchPanel");
 const clockPanelEl = document.getElementById("clockPanel");
 const venuePanelEl = document.getElementById("venuePanel");
 const sloganPanelEl = document.getElementById("sloganPanel");
+const celebrateHolderEl = document.getElementById("celebrateHolder");
+const celebratePanelEl = document.getElementById("celebratePanel");
+const celebratePhotoBox = document.getElementById("celebratePhoto");
+const celebratePhotoImg = document.getElementById("celebratePhotoImg");
+const celebrateTextEl = document.getElementById("celebrateText");
+const celebrateVisBtn = document.getElementById("celebrateVisBtn");
+const celebrateVisState = document.getElementById("celebrateVisState");
+const celebrateStateEl = document.getElementById("celebrateState");
+const celebrateTextInput = document.getElementById("celTextInput");
+const celStyleBtns = Array.from(document.querySelectorAll(".cel-style-btn"));
+const celPosBtns = Array.from(document.querySelectorAll(".cel-pos-btn"));
+const celChips = Array.from(document.querySelectorAll(".celchip"));
+const celBgColorInput = document.getElementById("celBgColorInput");
+const celFgColorInput = document.getElementById("celFgColorInput");
+const celBgSwatches = Array.from(document.querySelectorAll(".celswatch[data-cel-bg]"));
+const celFgSwatches = Array.from(document.querySelectorAll(".celswatch[data-cel-fg]"));
+const celPhotoInput = document.getElementById("celPhotoInput");
+const celPhotoPreviewBox = document.getElementById("celPhotoPreview");
+const celPhotoPreviewImg = document.getElementById("celPhotoPreviewImg");
+const celPhotoApplyBtn = document.getElementById("celPhotoApply");
+const celPhotoClearBtn = document.getElementById("celPhotoClear");
+const celPhotoState = document.getElementById("celPhotoState");
+const brStackEl = document.getElementById("brStack");
+const brHolderEl = document.getElementById("brHolder");
 const pkHolderEl = document.getElementById("pkHolder");
 const matchHolderEl = document.getElementById("matchHolder");
 const clockHolderEl = document.getElementById("clockHolder");
@@ -982,6 +1191,12 @@ const matchHomeLogoState = document.getElementById("matchHomeLogoState");
 const matchAwayLogoState = document.getElementById("matchAwayLogoState");
 const matchHomeLogoClearBtn = document.getElementById("matchHomeLogoClear");
 const matchAwayLogoClearBtn = document.getElementById("matchAwayLogoClear");
+const matchHomeLogoPreviewBox = document.getElementById("matchHomeLogoPreview");
+const matchAwayLogoPreviewBox = document.getElementById("matchAwayLogoPreview");
+const matchHomeLogoPreviewImg = document.getElementById("matchHomeLogoPreviewImg");
+const matchAwayLogoPreviewImg = document.getElementById("matchAwayLogoPreviewImg");
+const matchHomeLogoApplyBtn = document.getElementById("matchHomeLogoApply");
+const matchAwayLogoApplyBtn = document.getElementById("matchAwayLogoApply");
 const clockDateEl = document.getElementById("clockDate");
 const clockTimeEl = document.getElementById("clockTime");
 const venueNameInput = document.getElementById("venueNameInput");
@@ -1003,6 +1218,11 @@ const tabPkBtn = document.getElementById("tabPk");
 const tabExtraBtn = document.getElementById("tabExtra");
 
 const CYCLE = {"": "O", "O": "X", "X": ""};
+/* ---- 팀 로고: 사진을 고르면 여기(미리보기 대기)에만 두고, [적용] 때 방송으로 보낸다 ---- */
+const pendingLogos = { home: "", away: "" };
+const logoPickSeq = { home: 0, away: 0 };
+let pendingCelebPhoto = "";
+let celebPhotoPickSeq = 0;
 let noticeTimer = null;
 let currentTheme = "dark";
 let storageReady = false;
@@ -1019,6 +1239,40 @@ function loadSavedState(){
  } catch (e) {
   return null;
  }
+}
+/* UTF-8 바이트 길이: ntfy 한도는 4096바이트라 한글·이모지가 섞인 페이로드가 4000'자'보다 커지지 않도록
+   문자열 길이와 바이트 길이 중 큰 쪽으로 잰다. */
+function utf8Size(str){
+ const s = String(str == null ? "" : str);
+ let n = 0;
+ for (let i = 0; i < s.length; i++){
+  const c = s.charCodeAt(i);
+  if (c < 0x80) n += 1;
+  else if (c < 0x800) n += 2;
+  else if (c >= 0xD800 && c <= 0xDBFF && i + 1 < s.length && s.charCodeAt(i + 1) >= 0xDC00 && s.charCodeAt(i + 1) <= 0xDFFF){ n += 4; i++; }
+  else n += 3;
+ }
+ return n;
+}
+function syncSizeOf(str){
+ return Math.max(String(str == null ? "" : str).length, utf8Size(str));
+}
+function buildInfoPayload(){
+ return {
+  clockVisible: extra.clockVisible === true,
+  venueVisible: extra.venueVisible === true,
+  venueName: extra.venueName,
+  sg: extra.sloganText,
+  sgc: extra.sloganColor,
+  sgv: extra.sloganVisible === true,
+  cv: celebrate.visible === true,
+  cs: celebrate.style === "bar" ? "bar" : "banner",
+  ct: String(celebrate.text == null ? "" : celebrate.text).trim().slice(0, MAX_CELEBRATE_CHARS),
+  cp: celebrate.photo || "",
+  cb: normalizeOptionalColor(celebrate.bg),
+  cf: normalizeOptionalColor(celebrate.fg),
+  cpos: normalizeCelebratePhotoPos(celebrate.photoPos)
+ };
 }
 function saveState(){
  if (!storageReady) return;
@@ -1040,14 +1294,14 @@ function saveState(){
    cy: cview.ty,
    cscale: cview.scale,
    clocked: cview.locked,
-   vx: vview.tx,
-   vy: vview.ty,
-   vscale: vview.scale,
-   vlocked: vview.locked,
-   sgx: sgview.tx,
-   sgy: sgview.ty,
-   sgscale: sgview.scale,
-   sglocked: sgview.locked,
+   bx: brview.tx,
+   by: brview.ty,
+   bscale: brview.scale,
+   brlocked: brview.locked,
+   celx: celview.tx,
+   cely: celview.ty,
+   celscale: celview.scale,
+   cellocked: celview.locked,
    homeName: homeLabelEl.textContent,
    awayName: awayLabelEl.textContent,
    first: checked ? checked.value : "home",
@@ -1057,7 +1311,7 @@ function saveState(){
    seq: syncSeq,
    ts: syncTs,
    vis: { pk: vis.pk === true, match: vis.match === true },
-   info: { clockVisible: extra.clockVisible === true, venueVisible: extra.venueVisible === true, venueName: extra.venueName, sg: extra.sloganText, sgc: extra.sloganColor, sgv: extra.sloganVisible === true },
+   info: buildInfoPayload(),
    match: {
     title: match.title,
     homeScore: match.homeScore,
@@ -1330,6 +1584,16 @@ function normalizeLogoDataUrl(v){
  if (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v)) return "";
  return v;
 }
+function normalizePhotoDataUrl(v){
+ return normalizeLogoDataUrl(v);
+}
+function normalizeOptionalColor(v){
+ const s = String(v == null ? "" : v).trim().toLowerCase();
+ return /^#[0-9a-f]{6}$/.test(s) ? s : "";
+}
+function normalizeCelebratePhotoPos(v){
+ return CELEBRATE_PHOTO_POSITIONS.includes(v) ? v : "left";
+}
 function clockElapsedSec(c, now){
  const base = Number(c && c.elapsedSec) || 0;
  if (c && c.running && c.startedAt > 0){
@@ -1438,8 +1702,9 @@ function scheduleFitNames(){
  nameFitTimer = setTimeout(() => { nameFitTimer = null; fitAllNames(); }, 50);
 }
 window.addEventListener("resize", scheduleFitNames);
+window.addEventListener("resize", positionCelebrateHolder);
 if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function"){
- document.fonts.ready.then(() => fitAllNames()).catch(() => {});
+ document.fonts.ready.then(() => { fitAllNames(); positionCelebrateHolder(); }).catch(() => {});
 }
 function renderMatch(){
  const title = String(match.title || "").trim();
@@ -1526,10 +1791,13 @@ function updateMatchControls(){
   matchTimerToggleBtn.textContent = (match.clock.running ? "❚❚ 일시정지" : "▶ 시작");
   matchTimerToggleBtn.setAttribute("aria-pressed", String(!!match.clock.running));
  }
- if (matchHomeLogoState) matchHomeLogoState.textContent = match.homeLogo ? "등록됨" : "없음";
- if (matchAwayLogoState) matchAwayLogoState.textContent = match.awayLogo ? "등록됨" : "없음";
- if (matchHomeLogoClearBtn) matchHomeLogoClearBtn.disabled = !match.homeLogo;
- if (matchAwayLogoClearBtn) matchAwayLogoClearBtn.disabled = !match.awayLogo;
+ if (matchHomeLogoState) matchHomeLogoState.textContent = pendingLogos.home ? "적용 대기" : (match.homeLogo ? "등록됨" : "없음");
+ if (matchAwayLogoState) matchAwayLogoState.textContent = pendingLogos.away ? "적용 대기" : (match.awayLogo ? "등록됨" : "없음");
+ if (matchHomeLogoClearBtn) matchHomeLogoClearBtn.disabled = !match.homeLogo && !pendingLogos.home;
+ if (matchAwayLogoClearBtn) matchAwayLogoClearBtn.disabled = !match.awayLogo && !pendingLogos.away;
+ if (matchHomeLogoApplyBtn) matchHomeLogoApplyBtn.disabled = !pendingLogos.home;
+ if (matchAwayLogoApplyBtn) matchAwayLogoApplyBtn.disabled = !pendingLogos.away;
+ renderLogoPreviews();
  renderMatchClock();
 }
 function changeMatchScore(team, delta){
@@ -1651,9 +1919,27 @@ function setTeamColor(team, color){
  applyTeamColors();
  commitLocalChange();
 }
+function renderLogoPreview(box, img, pending, applied){
+ if (!box || !img) return;
+ const src = pending || applied || "";
+ if (src){
+  if (img.getAttribute("src") !== src) img.setAttribute("src", src);
+  box.hidden = false;
+  box.dataset.state = pending ? "pending" : "applied";
+ } else {
+  img.removeAttribute("src");
+  box.hidden = true;
+  delete box.dataset.state;
+ }
+}
+function renderLogoPreviews(){
+ renderLogoPreview(matchHomeLogoPreviewBox, matchHomeLogoPreviewImg, pendingLogos.home, match.homeLogo);
+ renderLogoPreview(matchAwayLogoPreviewBox, matchAwayLogoPreviewImg, pendingLogos.away, match.awayLogo);
+}
 function setMatchLogo(team, dataUrl){
  const key = team === "away" ? "awayLogo" : "homeLogo";
  match[key] = normalizeLogoDataUrl(dataUrl || "");
+ pendingLogos[team] = "";
  renderMatch();
  updateMatchControls();
  commitLocalChange();
@@ -1684,19 +1970,76 @@ function drawLogoOnCanvas(img, size, type, quality){
  const side = Math.min(sw, sh);
  const ctx = canvas.getContext("2d");
  if (!ctx) throw new Error("canvas unsupported");
- if (type === "image/jpeg"){
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, size, size);
- }
+ /* 로고·축하 사진 모두 흰 바탕 위에 그린다(화면에서도 흰 원/둥근 사각 위에 올라가므로 투명 채널이 필요 없다).
+    투명 webp 보다 훨씬 작게 압축된다. */
+ ctx.fillStyle = "#ffffff";
+ ctx.fillRect(0, 0, size, size);
  ctx.drawImage(img, (sw - side) / 2, (sh - side) / 2, side, side, 0, 0, size, size);
  return canvas.toDataURL(type, quality);
 }
-async function compressLogoFile(file, maxChars){
- const budget = Math.max(400, Math.min(LOGO_MAX_CHARS, Number(maxChars) || LOGO_MAX_CHARS));
+/* 브라우저 canvas.toDataURL 이끌어 주는 ICC 색상 프로필(ICCP/APP2, 약 600자)을 떼어 낸다.
+   화면은 sRGB 기본으로 그리므로 그림에는 영향이 없고, 같은 ntfy 예산에 더 큰 해상도를 담을 수 있다. */
+function stripColorProfile(dataUrl){
+ try {
+  const m = /^data:image\/(webp|jpeg);base64,(.+)$/.exec(dataUrl);
+  if (!m) return dataUrl;
+  const bin = atob(m[2]);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  let out = null;
+  if (m[1] === "webp" && bytes.length > 12 && String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]) === "RIFF" && String.fromCharCode(bytes[8], bytes[9], bytes[10], bytes[11]) === "WEBP"){
+   const chunks = [];
+   let off = 12;
+   while (off + 8 <= bytes.length){
+    const four = String.fromCharCode(bytes[off], bytes[off + 1], bytes[off + 2], bytes[off + 3]);
+    const sz = bytes[off + 4] | (bytes[off + 5] << 8) | (bytes[off + 6] << 16) | (bytes[off + 7] << 24);
+    const end = off + 8 + sz + (sz & 1);
+    if (four !== "ICCP" && four !== "EXIF" && four !== "XMP ") chunks.push(bytes.slice(off, Math.min(end, bytes.length)));
+    off = end;
+   }
+   if (!chunks.length) return dataUrl;
+   let total = 0;
+   chunks.forEach(c => { total += c.length; });
+   out = new Uint8Array(12 + total);
+   out.set(bytes.slice(0, 12), 0);
+   const riffSize = 4 + total;
+   out[4] = riffSize & 255; out[5] = (riffSize >> 8) & 255; out[6] = (riffSize >> 16) & 255; out[7] = (riffSize >> 24) & 255;
+   let p = 12;
+   chunks.forEach(c => { out.set(c, p); p += c.length; });
+  } else if (m[1] === "jpeg" && bytes.length > 4 && bytes[0] === 0xFF && bytes[1] === 0xD8){
+   const parts = [bytes.slice(0, 2)];
+   let off = 2;
+   while (off + 4 <= bytes.length){
+    if (bytes[off] !== 0xFF){ off++; continue; }
+    const marker = bytes[off + 1];
+    if (marker === 0xDA){ parts.push(bytes.slice(off)); off = bytes.length; break; }
+    const sz = (bytes[off + 2] << 8) | bytes[off + 3];
+    const end = off + 2 + sz;
+    let isICC = false;
+    if (marker === 0xE2 && sz >= 16){
+     const tag = String.fromCharCode(bytes[off + 4], bytes[off + 5], bytes[off + 6], bytes[off + 7], bytes[off + 8], bytes[off + 9], bytes[off + 10], bytes[off + 11], bytes[off + 12], bytes[off + 13], bytes[off + 14], bytes[off + 15]);
+     isICC = tag === "ICC_PROFILE\u0000";
+    }
+    if (!isICC) parts.push(bytes.slice(off, Math.min(end, bytes.length)));
+    off = end;
+   }
+   let total = 0;
+   parts.forEach(c => { total += c.length; });
+   out = new Uint8Array(total);
+   let p = 0;
+   parts.forEach(c => { out.set(c, p); p += c.length; });
+  }
+  if (!out) return dataUrl;
+  let s = "";
+  const CH = 0x8000;
+  for (let i = 0; i < out.length; i += CH) s += String.fromCharCode.apply(null, out.subarray(i, Math.min(out.length, i + CH)));
+  return "data:image/" + m[1] + ";base64," + btoa(s);
+ } catch (e) { return dataUrl; }
+}
+async function compressImageFile(file, maxChars, startPx, sizes, quals){
+ const budget = Math.max(280, Math.min(LOGO_HARD_MAX, Number(maxChars) || startPx));
  const img = await loadImageForLogo(file);
- const sizes = [LOGO_PX, 56, 48, 40, 32, 28, 24, 20];
  const types = ["image/webp", "image/jpeg"];
- const quals = [0.78, 0.66, 0.55, 0.45, 0.35, 0.28, 0.2];
  let best = "";
  for (const type of types){
   const prefix = "data:" + type + ";base64,";
@@ -1705,22 +2048,45 @@ async function compressLogoFile(file, maxChars){
     let d = "";
     try { d = drawLogoOnCanvas(img, size, type, q); } catch (e) { continue; }
     if (typeof d !== "string" || d.indexOf(prefix) !== 0) continue;
+    if (d.length > budget + 800) continue; /* 색상 프로필을 떼어도 예산에 못 드는 크기는 건너뛴다 */
+    d = stripColorProfile(d);
+    if (d.indexOf(prefix) !== 0) continue;
     if (!best || d.length < best.length) best = d;
     if (d.length <= budget) return d;
    }
   }
  }
- if (best && best.length <= LOGO_HARD_MAX) return best;
- throw new Error("logo too large");
+ if (best && best.length <= budget) return best;
+ throw new Error("image too large");
 }
-function payloadSizeWithoutLogo(team){
- const key = team === "away" ? "awayLogo" : "homeLogo";
- const saved = match[key];
- match[key] = "";
+async function compressLogoFile(file, maxChars){
+ const budget = Math.max(400, Math.min(LOGO_MAX_CHARS, Number(maxChars) || LOGO_MAX_CHARS));
+ return compressImageFile(file, budget, LOGO_PX, LOGO_SIZES, LOGO_QUALS);
+}
+async function compressCelebratePhotoFile(file, maxChars){
+ const budget = Math.max(280, Math.min(PHOTO_MAX_CHARS, Number(maxChars) || PHOTO_MAX_CHARS));
+ return compressImageFile(file, budget, PHOTO_PX, PHOTO_SIZES, PHOTO_QUALS);
+}
+/* 새 이미지 하나를 뺀 동기화 페이로드 크기(UTF-8 바이트 기준, 이미지 데이터 URL 은 ASCII 라 문자 수와 같다).
+   아직 [적용] 전인 미리보기 이미지도 적용됐을 때의 최악의 경우로 함께 계산한다. */
+function payloadSizeWithoutImage(kind){
+ const saved = { homeLogo: match.homeLogo, awayLogo: match.awayLogo, photo: celebrate.photo };
+ match.homeLogo = pendingLogos.home || match.homeLogo;
+ match.awayLogo = pendingLogos.away || match.awayLogo;
+ celebrate.photo = pendingCelebPhoto || celebrate.photo;
+ if (kind === "homeLogo") match.homeLogo = "";
+ else if (kind === "awayLogo") match.awayLogo = "";
+ else if (kind === "photo") celebrate.photo = "";
  let size = 0;
- try { size = JSON.stringify(buildSyncPayload()).length; } catch (e) { size = 0; }
- match[key] = saved;
+ try { size = syncSizeOf(JSON.stringify(buildSyncPayload())); } catch (e) { size = 0; }
+ match.homeLogo = saved.homeLogo;
+ match.awayLogo = saved.awayLogo;
+ celebrate.photo = saved.photo;
  return size;
+}
+function imageBudgetFor(kind, maxChars){
+ const baseSize = payloadSizeWithoutImage(kind);
+ return Math.min(maxChars, SYNC_SAFE_CHARS - baseSize - IMAGE_BUDGET_RESERVE);
 }
 async function handleLogoFile(team, input){
  if (isDisplayMode) return;
@@ -1735,16 +2101,27 @@ async function handleLogoFile(team, input){
   showNotice("사진 용량이 너무 큽니다. 15MB 이하 사진을 올려 주세요.");
   return;
  }
+ const token = ++logoPickSeq[team];
  try {
-  const baseSize = payloadSizeWithoutLogo(team);
-  const budget = Math.min(LOGO_MAX_CHARS, SYNC_SAFE_CHARS - baseSize - 80);
+  const budget = imageBudgetFor(team === "away" ? "awayLogo" : "homeLogo", LOGO_MAX_CHARS);
   if (budget < 400) throw new Error("payload budget too small");
   const dataUrl = await compressLogoFile(file, budget);
-  setMatchLogo(team, dataUrl);
-  showNotice((team === "away" ? "어웨이팀" : "홈팀") + " 로고가 저장되었습니다. 방송 화면에 바로 반영됩니다.");
+  if (token !== logoPickSeq[team]) return;
+  /* 선택만으로는 방송(display)이나 저장값에 반영하지 않고 미리보기로만 보여 준다 */
+  pendingLogos[team] = dataUrl;
+  updateMatchControls();
+  showNotice((team === "away" ? "어웨이팀" : "홈팀") + " 로고 미리보기가 준비되었습니다. 미리보기를 확인한 뒤 [적용]을 누르면 방송 화면에 반영됩니다.");
  } catch (e) {
+  if (token !== logoPickSeq[team]) return;
   showNotice("로고 이미지를 처리하지 못했습니다. 다른 사진으로 시도해 주세요.");
  }
+}
+function applyPendingLogo(team){
+ if (isDisplayMode) return;
+ const pending = pendingLogos[team];
+ if (!pending) return;
+ setMatchLogo(team, pending);
+ showNotice((team === "away" ? "어웨이팀" : "홈팀") + " 로고를 방송 화면에 적용했습니다.");
 }
 if (matchTitleInput){
  matchTitleInput.addEventListener("input", () => {
@@ -1805,11 +2182,16 @@ document.getElementById("matchHomeScoreClear").addEventListener("click", () => c
 document.getElementById("matchAwayScoreClear").addEventListener("click", () => clearMatchScore("away"));
 matchTimerToggleBtn.addEventListener("click", toggleMatchTimer);
 document.getElementById("matchTimerReset").addEventListener("click", resetMatchTimer);
-document.getElementById("matchTimeSet").addEventListener("click", applyMatchTimeInputs);
+const matchTimeSetBtn = document.getElementById("matchTimeSet");
+if (matchTimeSetBtn) matchTimeSetBtn.addEventListener("click", applyMatchTimeInputs);
+const matchTimeResetBtn = document.getElementById("matchTimeReset");
+if (matchTimeResetBtn) matchTimeResetBtn.addEventListener("click", resetMatchTimer);
 const matchHomeLogoInput = document.getElementById("matchHomeLogoInput");
 const matchAwayLogoInput = document.getElementById("matchAwayLogoInput");
 matchHomeLogoInput.addEventListener("change", () => handleLogoFile("home", matchHomeLogoInput));
 matchAwayLogoInput.addEventListener("change", () => handleLogoFile("away", matchAwayLogoInput));
+if (matchHomeLogoApplyBtn) matchHomeLogoApplyBtn.addEventListener("click", () => applyPendingLogo("home"));
+if (matchAwayLogoApplyBtn) matchAwayLogoApplyBtn.addEventListener("click", () => applyPendingLogo("away"));
 matchHomeLogoClearBtn.addEventListener("click", () => {
  if (isDisplayMode) return;
  setMatchLogo("home", "");
@@ -1838,6 +2220,7 @@ function renderVenue(){
  if (inner) inner.textContent = txt;
  else if (venuePanelEl) venuePanelEl.textContent = txt;
  if (venuePanelEl) venuePanelEl.hidden = !txt;
+ updateBundleUI();
 }
 function renderSlogan(){
  const txt = String(extra.sloganText || "").trim();
@@ -1857,6 +2240,7 @@ function renderSlogan(){
  });
  document.body.dataset.sloganColor = color;
  document.body.dataset.sloganTextColor = contrastTextColor(color);
+ updateBundleUI();
 }
 function setExtraVisibility(target, visible){
  if (target === "clock") extra.clockVisible = visible === true;
@@ -1922,13 +2306,274 @@ sloganSwatches.forEach(btn => {
  });
 });
 
+/* ---- 상단 축하 배너: 큰 축하 배너 / 작은 알림 바 (문구·사진은 [적용] 때만, 색·위치·모양은 즉시) ---- */
+function normalizeCelebrateStyle(v){
+ return v === "bar" ? "bar" : "banner";
+}
+function sanitizeCelebrateText(raw){
+ return String(raw == null ? "" : raw).replace(/\s+/g, " ").trim().slice(0, MAX_CELEBRATE_CHARS);
+}
+function fitCelebrateText(){
+ if (!celebrateTextEl || !celebratePanelEl) return;
+ celebratePanelEl.style.removeProperty("--cel-fs");
+ const isBar = celebrate.style === "bar";
+ let fs = isBar ? 15 : 26;
+ const floor = isBar ? 10 : 13;
+ celebratePanelEl.style.setProperty("--cel-fs", fs + "px");
+ if (!(celebrateTextEl.clientWidth > 0)) return;
+ let guard = 0;
+ while (fs > floor && celebrateTextEl.scrollWidth > celebrateTextEl.clientWidth + 1 && guard++ < 80){
+  fs = Math.round((fs - 0.5) * 10) / 10;
+  celebratePanelEl.style.setProperty("--cel-fs", fs + "px");
+ }
+}
+/* 표시 모드(방송 화면)에서는 상단 왼쪽 경기 점수판과 오른쪽 시계 사이의 빈 자리 한가운데에 둔다.
+   둘 중 하나가 숨겨져 있으면 그쪽은 화면 가장자리로 보고 계산한다. */
+function positionCelebrateHolder(){
+ if (!celebrateHolderEl) return;
+ if (!isDisplayMode){
+  celebrateHolderEl.style.left = "";
+  celebrateHolderEl.style.maxWidth = "";
+  return;
+ }
+ const vw = window.innerWidth || 0;
+ if (!(vw > 0)) return;
+ const matchOn = vis.match === true && matchHolderEl && matchHolderEl.offsetWidth > 0;
+ const clockOn = extra.clockVisible === true && clockHolderEl && clockHolderEl.offsetWidth > 0;
+ const matchRight = matchOn ? (matchHolderEl.offsetLeft + matchHolderEl.offsetWidth) : 8;
+ const clockLeft = clockOn ? clockHolderEl.offsetLeft : (vw - 8);
+ const gapL = matchRight + 6;
+ const gapR = clockLeft - 6;
+ let left = Math.round(vw / 2);
+ let maxW = Math.min(420, vw - 16);
+ if (gapR - gapL >= 96){
+  left = Math.round((gapL + gapR) / 2);
+  maxW = Math.min(420, Math.round(gapR - gapL));
+ }
+ celebrateHolderEl.style.left = left + "px";
+ celebrateHolderEl.style.maxWidth = Math.max(120, maxW) + "px";
+}
+function renderCelebPhotoPreview(){
+ const src = pendingCelebPhoto || celebrate.photo || "";
+ if (!celPhotoPreviewBox || !celPhotoPreviewImg) return;
+ if (src){
+  if (celPhotoPreviewImg.getAttribute("src") !== src) celPhotoPreviewImg.setAttribute("src", src);
+  celPhotoPreviewBox.hidden = false;
+  celPhotoPreviewBox.dataset.state = pendingCelebPhoto ? "pending" : "applied";
+ } else {
+  celPhotoPreviewImg.removeAttribute("src");
+  celPhotoPreviewBox.hidden = true;
+  delete celPhotoPreviewBox.dataset.state;
+ }
+}
+function updateCelebrateControls(){
+ if (celebrateStateEl) celebrateStateEl.textContent = celebrate.visible ? "보임" : "숨김";
+ if (celPhotoState) celPhotoState.textContent = pendingCelebPhoto ? "적용 대기" : (celebrate.photo ? "등록됨" : "없음");
+ if (celPhotoApplyBtn) celPhotoApplyBtn.disabled = !pendingCelebPhoto;
+ if (celPhotoClearBtn) celPhotoClearBtn.disabled = !celebrate.photo && !pendingCelebPhoto;
+ renderCelebPhotoPreview();
+}
+function renderCelebrate(){
+ const txt = sanitizeCelebrateText(celebrate.text);
+ const style = normalizeCelebrateStyle(celebrate.style);
+ const pos = normalizeCelebratePhotoPos(celebrate.photoPos);
+ const photo = celebrate.photo || "";
+ const bg = normalizeOptionalColor(celebrate.bg);
+ const fg = normalizeOptionalColor(celebrate.fg);
+ celebrate.style = style;
+ celebrate.photoPos = pos;
+ celebrate.bg = bg;
+ celebrate.fg = fg;
+ const themeCols = CELEBRATE_THEME_COLORS[currentTheme] || CELEBRATE_THEME_COLORS.dark;
+ if (celebratePanelEl){
+  celebratePanelEl.dataset.style = style;
+  celebratePanelEl.dataset.photo = pos;
+  celebratePanelEl.classList.toggle("has-photo", !!photo);
+  celebratePanelEl.hidden = !txt && !photo;
+  if (bg){ celebratePanelEl.style.setProperty("--cel-bg", bg); celebratePanelEl.dataset.customBg = "1"; }
+  else { celebratePanelEl.style.removeProperty("--cel-bg"); delete celebratePanelEl.dataset.customBg; }
+  if (fg){ celebratePanelEl.style.setProperty("--cel-fg", fg); celebratePanelEl.dataset.customFg = "1"; }
+  else { celebratePanelEl.style.removeProperty("--cel-fg"); delete celebratePanelEl.dataset.customFg; }
+ }
+ if (celebrateTextEl) celebrateTextEl.textContent = txt;
+ if (celebratePhotoBox && celebratePhotoImg){
+  if (photo){
+   if (celebratePhotoImg.getAttribute("src") !== photo) celebratePhotoImg.setAttribute("src", photo);
+   celebratePhotoBox.hidden = false;
+  } else {
+   celebratePhotoImg.removeAttribute("src");
+   celebratePhotoBox.hidden = true;
+  }
+ }
+ if (celebrateTextInput && document.activeElement !== celebrateTextInput && !isInputDirty(celebrateTextInput)) celebrateTextInput.value = String(celebrate.text == null ? "" : celebrate.text);
+ celStyleBtns.forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.celStyle === style)));
+ celPosBtns.forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.celPos === pos)));
+ celChips.forEach(btn => {
+  const val = String(btn.dataset.celText || "");
+  btn.setAttribute("aria-pressed", String(val !== "" && val === txt));
+ });
+ if (celBgColorInput) celBgColorInput.value = bg || themeCols.bg;
+ if (celFgColorInput) celFgColorInput.value = fg || themeCols.fg;
+ celBgSwatches.forEach(btn => {
+  const val = String(btn.dataset.celBg || "").toLowerCase();
+  btn.setAttribute("aria-pressed", String(bg === "" ? val === "" : val === bg));
+ });
+ celFgSwatches.forEach(btn => {
+  const val = String(btn.dataset.celFg || "").toLowerCase();
+  btn.setAttribute("aria-pressed", String(fg === "" ? val === "" : val === fg));
+ });
+ updateCelebrateControls();
+ fitCelebrateText();
+ positionCelebrateHolder();
+}
+function setCelebrateStyle(styleRaw){
+ if (isDisplayMode) return;
+ const next = normalizeCelebrateStyle(styleRaw);
+ if (celebrate.style === next) return;
+ celebrate.style = next;
+ renderCelebrate();
+ updateMatchControls();
+ commitLocalChange();
+ showNotice("축하 배너를 '" + (CELEBRATE_STYLE_LABELS[next] || CELEBRATE_STYLE_LABELS.banner) + "' 모양으로 바꿨습니다.");
+}
+function setCelebratePhotoPos(posRaw){
+ if (isDisplayMode) return;
+ const next = normalizeCelebratePhotoPos(posRaw);
+ if (celebrate.photoPos === next) return;
+ celebrate.photoPos = next;
+ renderCelebrate();
+ updateMatchControls();
+ commitLocalChange();
+ showNotice("축하 사진 위치를 '" + (CELEBRATE_PHOTO_POS_LABELS[next] || CELEBRATE_PHOTO_POS_LABELS.left) + "'로 바꿨습니다.");
+}
+function setCelebrateColor(kind, raw){
+ if (isDisplayMode) return;
+ const color = normalizeOptionalColor(raw);
+ if (kind === "bg") celebrate.bg = color; else celebrate.fg = color;
+ renderCelebrate();
+ updateMatchControls();
+ commitLocalChange();
+ const label = kind === "bg" ? "바탕색" : "글자색";
+ showNotice(color ? ("축하 배너 " + label + "을 적용했습니다.") : ("축하 배너 " + label + "을 테마 기본색으로 되돌렸습니다."));
+}
+function applyCelebrateText(){
+ if (isDisplayMode || !celebrateTextInput) return;
+ const next = sanitizeCelebrateText(celebrateTextInput.value);
+ celebrate.text = next;
+ celebrateTextInput.value = next;
+ clearInputDirty(celebrateTextInput);
+ renderCelebrate();
+ updateMatchControls();
+ commitLocalChange();
+ showNotice(next ? "축하 문구를 적용했습니다." : "축하 문구를 비웠습니다.");
+}
+function toggleCelebrateVisibility(){
+ if (isDisplayMode) return;
+ celebrate.visible = !celebrate.visible;
+ applyVisibilityUI();
+ updateCelebrateControls();
+ commitLocalChange();
+ showNotice("축하 배너를 방송 화면에 " + (celebrate.visible ? "보이게 했습니다." : "숨겼습니다."));
+}
+async function handleCelebratePhotoFile(input){
+ if (isDisplayMode) return;
+ const file = input && input.files && input.files[0];
+ if (input) input.value = "";
+ if (!file) return;
+ if (!/^image\//.test(file.type || "")){
+  showNotice("이미지 파일만 올릴 수 있습니다.");
+  return;
+ }
+ if (file.size > 15 * 1024 * 1024){
+  showNotice("사진 용량이 너무 큽니다. 15MB 이하 사진을 올려 주세요.");
+  return;
+ }
+ const token = ++celebPhotoPickSeq;
+ try {
+  const budget = imageBudgetFor("photo", PHOTO_MAX_CHARS);
+  if (budget < 280) throw new Error("payload budget too small");
+  const dataUrl = await compressCelebratePhotoFile(file, budget);
+  if (token !== celebPhotoPickSeq) return;
+  /* 선택만으로는 방송(display)·저장값에 넣지 않고 미리보기로만 보여 준다 */
+  pendingCelebPhoto = dataUrl;
+  updateCelebrateControls();
+  showNotice("축하 사진 미리보기가 준비되었습니다. 미리보기를 확인한 뒤 [적용]을 누르면 방송 화면에 반영됩니다.");
+ } catch (e) {
+  if (token !== celebPhotoPickSeq) return;
+  showNotice("축하 사진을 처리하지 못했습니다. 다른 사진으로 시도해 주세요.");
+ }
+}
+function applyPendingCelebPhoto(){
+ if (isDisplayMode) return;
+ const pending = pendingCelebPhoto;
+ if (!pending) return;
+ const dataUrl = normalizePhotoDataUrl(pending);
+ if (!dataUrl){
+  pendingCelebPhoto = "";
+  updateCelebrateControls();
+  showNotice("축하 사진을 처리하지 못했습니다. 다른 사진으로 시도해 주세요.");
+  return;
+ }
+ celebrate.photo = dataUrl;
+ pendingCelebPhoto = "";
+ renderCelebrate();
+ updateMatchControls();
+ commitLocalChange();
+ showNotice("축하 사진을 방송 화면에 적용했습니다.");
+}
+function clearCelebPhoto(){
+ if (isDisplayMode) return;
+ celebrate.photo = "";
+ pendingCelebPhoto = "";
+ renderCelebrate();
+ updateMatchControls();
+ commitLocalChange();
+ showNotice("축하 사진을 지웠습니다.");
+}
+celStyleBtns.forEach(btn => btn.addEventListener("click", () => setCelebrateStyle(btn.dataset.celStyle)));
+celPosBtns.forEach(btn => btn.addEventListener("click", () => setCelebratePhotoPos(btn.dataset.celPos)));
+celChips.forEach(btn => {
+ btn.addEventListener("click", () => {
+  if (isDisplayMode || !celebrateTextInput) return;
+  celebrateTextInput.value = String(btn.dataset.celText || "");
+  markInputDirty(celebrateTextInput);
+  try { celebrateTextInput.focus({ preventScroll: true }); } catch (e) {}
+ });
+});
+if (celebrateTextInput){
+ celebrateTextInput.addEventListener("input", () => { if (isDisplayMode) return; markInputDirty(celebrateTextInput); });
+}
+const celTextApplyBtn = document.getElementById("celTextApply");
+if (celTextApplyBtn) celTextApplyBtn.addEventListener("click", applyCelebrateText);
+if (celBgColorInput) celBgColorInput.addEventListener("input", () => setCelebrateColor("bg", celBgColorInput.value));
+if (celFgColorInput) celFgColorInput.addEventListener("input", () => setCelebrateColor("fg", celFgColorInput.value));
+celBgSwatches.forEach(btn => btn.addEventListener("click", () => setCelebrateColor("bg", btn.dataset.celBg)));
+celFgSwatches.forEach(btn => btn.addEventListener("click", () => setCelebrateColor("fg", btn.dataset.celFg)));
+if (celPhotoInput) celPhotoInput.addEventListener("change", () => handleCelebratePhotoFile(celPhotoInput));
+if (celPhotoApplyBtn) celPhotoApplyBtn.addEventListener("click", applyPendingCelebPhoto);
+if (celPhotoClearBtn) celPhotoClearBtn.addEventListener("click", clearCelebPhoto);
+if (celebrateVisBtn) celebrateVisBtn.addEventListener("click", toggleCelebrateVisibility);
+
 /* ---- 보이기/숨기기 · 탭 ---- */
+/* 슬로건·경기장 2단 묶음: 둘 다 보이면 이음새 직각, 한쪽만 보이면 그 칸 네 모서리가 모두 둥글게 */
+function updateBundleUI(){
+ const sgOn = extra.sloganVisible === true && String(extra.sloganText || "").trim() !== "";
+ const vnOn = extra.venueVisible === true && String(extra.venueName || "").trim() !== "";
+ if (brStackEl){
+  brStackEl.classList.toggle("only-slogan", sgOn && !vnOn);
+  brStackEl.classList.toggle("only-venue", vnOn && !sgOn);
+  brStackEl.classList.toggle("none-on", !sgOn && !vnOn);
+ }
+ if (brHolderEl) brHolderEl.classList.toggle("is-off", !sgOn && !vnOn);
+}
 function applyVisibilityUI(){
  if (pkHolderEl) pkHolderEl.classList.toggle("is-off", !vis.pk);
  if (matchHolderEl) matchHolderEl.classList.toggle("is-off", !vis.match);
  if (clockHolderEl) clockHolderEl.classList.toggle("is-off", !extra.clockVisible);
  if (venueHolderEl) venueHolderEl.classList.toggle("is-off", !extra.venueVisible);
  if (sloganHolderEl) sloganHolderEl.classList.toggle("is-off", !extra.sloganVisible);
+ if (celebrateHolderEl) celebrateHolderEl.classList.toggle("is-off", !celebrate.visible);
+ updateBundleUI();
  if (visMatchBtn){
   visMatchBtn.setAttribute("aria-pressed", String(vis.match));
   visMatchBtn.setAttribute("aria-label", "경기 점수판 " + (vis.match ? "숨기기 (현재 방송에 보임)" : "보이기 (현재 숨김)"));
@@ -1954,11 +2599,18 @@ function applyVisibilityUI(){
   sloganVisBtn.setAttribute("aria-label", "슬로건 " + (extra.sloganVisible ? "숨기기 (현재 방송에 보임)" : "보이기 (현재 숨김)"));
  }
  if (sloganVisState) sloganVisState.textContent = extra.sloganVisible ? "보임" : "숨김";
+ if (celebrateVisBtn){
+  celebrateVisBtn.setAttribute("aria-pressed", String(celebrate.visible));
+  celebrateVisBtn.setAttribute("aria-label", "축하 배너 " + (celebrate.visible ? "숨기기 (현재 방송에 보임)" : "보이기 (현재 숨김)"));
+ }
+ if (celebrateVisState) celebrateVisState.textContent = celebrate.visible ? "보임" : "숨김";
  document.body.dataset.pkVisible = vis.pk ? "1" : "0";
  document.body.dataset.matchVisible = vis.match ? "1" : "0";
  document.body.dataset.clockVisible = extra.clockVisible ? "1" : "0";
  document.body.dataset.venueVisible = extra.venueVisible ? "1" : "0";
  document.body.dataset.sloganVisible = extra.sloganVisible ? "1" : "0";
+ document.body.dataset.celebrateVisible = celebrate.visible ? "1" : "0";
+ positionCelebrateHolder();
  fitAllNames();
 }
 function toggleVisibility(target){
@@ -1987,8 +2639,9 @@ function setActiveTab(tab){
   if (clockHolderEl) clockHolderEl.classList.toggle("tab-off", activeTab !== "extra");
   if (venueHolderEl) venueHolderEl.classList.toggle("tab-off", activeTab !== "extra");
   if (sloganHolderEl) sloganHolderEl.classList.toggle("tab-off", activeTab !== "extra");
+  if (celebrateHolderEl) celebrateHolderEl.classList.toggle("tab-off", activeTab !== "extra");
  } else {
-  [matchHolderEl, pkHolderEl, clockHolderEl, venueHolderEl, sloganHolderEl].forEach(el => { if (el) el.classList.remove("tab-off"); });
+  [matchHolderEl, pkHolderEl, clockHolderEl, venueHolderEl, sloganHolderEl, celebrateHolderEl].forEach(el => { if (el) el.classList.remove("tab-off"); });
  }
  fitAllNames();
 }
@@ -2005,8 +2658,10 @@ const DRAG_THRESHOLD = 6;
 const view = { tx: 0, ty: 0, scale: 1, locked: false };
 const mview = { tx: 0, ty: 0, scale: 1, locked: false };
 const cview = { tx: 0, ty: 0, scale: 1, locked: false };
-const vview = { tx: 0, ty: 0, scale: 1, locked: false };
-const sgview = { tx: 0, ty: 0, scale: 1, locked: false };
+/* 우측 하단 2단 묶음(슬로건+경기장)은 하나의 뷰로 함께 이동·확대 */
+const brview = { tx: 0, ty: 0, scale: 1, locked: false };
+/* 상단 축하 배너는 자체 위치·크기·잠금을 따로 가진다 */
+const celview = { tx: 0, ty: 0, scale: 1, locked: false };
 function fmtNum(n){
  return String(Math.round(n * 1000) / 1000);
 }
@@ -2247,53 +2902,53 @@ const clockCtrl = createPanelController(clockPanelEl, cview, {
  resetMessage: "시계 위치와 크기를 초기화했습니다.",
  moveResetMessage: "시계 위치를 초기화했습니다."
 });
-const venueCtrl = createPanelController(venuePanelEl, vview, {
- zoomLabel: document.getElementById("venueZoomLabel"),
- zoomInBtn: document.getElementById("venueZoomIn"),
- zoomOutBtn: document.getElementById("venueZoomOut"),
- lockViewBtn: document.getElementById("venueLockView"),
- resetViewBtn: document.getElementById("venueResetView"),
- moveUpBtn: document.getElementById("venueMoveUp"),
- moveDownBtn: document.getElementById("venueMoveDown"),
- moveLeftBtn: document.getElementById("venueMoveLeft"),
- moveRightBtn: document.getElementById("venueMoveRight"),
- moveResetBtn: document.getElementById("venueMoveReset"),
- resetMessage: "경기장 배지 위치와 크기를 초기화했습니다.",
- moveResetMessage: "경기장 배지 위치를 초기화했습니다."
+const brCtrl = createPanelController(brStackEl, brview, {
+ zoomLabel: document.getElementById("brZoomLabel"),
+ zoomInBtn: document.getElementById("brZoomIn"),
+ zoomOutBtn: document.getElementById("brZoomOut"),
+ lockViewBtn: document.getElementById("brLockView"),
+ resetViewBtn: document.getElementById("brResetView"),
+ moveUpBtn: document.getElementById("brMoveUp"),
+ moveDownBtn: document.getElementById("brMoveDown"),
+ moveLeftBtn: document.getElementById("brMoveLeft"),
+ moveRightBtn: document.getElementById("brMoveRight"),
+ moveResetBtn: document.getElementById("brMoveReset"),
+ resetMessage: "슬로건·경기장 묶음 위치와 크기를 초기화했습니다.",
+ moveResetMessage: "슬로건·경기장 묶음 위치를 초기화했습니다."
 });
-const sloganCtrl = createPanelController(sloganPanelEl, sgview, {
- zoomLabel: document.getElementById("sloganZoomLabel"),
- zoomInBtn: document.getElementById("sloganZoomIn"),
- zoomOutBtn: document.getElementById("sloganZoomOut"),
- lockViewBtn: document.getElementById("sloganLockView"),
- resetViewBtn: document.getElementById("sloganResetView"),
- moveUpBtn: document.getElementById("sloganMoveUp"),
- moveDownBtn: document.getElementById("sloganMoveDown"),
- moveLeftBtn: document.getElementById("sloganMoveLeft"),
- moveRightBtn: document.getElementById("sloganMoveRight"),
- moveResetBtn: document.getElementById("sloganMoveReset"),
- resetMessage: "슬로건 위치와 크기를 초기화했습니다.",
- moveResetMessage: "슬로건 위치를 초기화했습니다."
+const celCtrl = createPanelController(celebratePanelEl, celview, {
+ zoomLabel: document.getElementById("celebrateZoomLabel"),
+ zoomInBtn: document.getElementById("celebrateZoomIn"),
+ zoomOutBtn: document.getElementById("celebrateZoomOut"),
+ lockViewBtn: document.getElementById("celebrateLockView"),
+ resetViewBtn: document.getElementById("celebrateResetView"),
+ moveUpBtn: document.getElementById("celebrateMoveUp"),
+ moveDownBtn: document.getElementById("celebrateMoveDown"),
+ moveLeftBtn: document.getElementById("celebrateMoveLeft"),
+ moveRightBtn: document.getElementById("celebrateMoveRight"),
+ moveResetBtn: document.getElementById("celebrateMoveReset"),
+ resetMessage: "상단 축하 배너 위치와 크기를 초기화했습니다.",
+ moveResetMessage: "상단 축하 배너 위치를 초기화했습니다."
 });
 function applyPanelView(){
  pkCtrl.applyPanelView();
  matchCtrl.applyPanelView();
  clockCtrl.applyPanelView();
- venueCtrl.applyPanelView();
- sloganCtrl.applyPanelView();
+ brCtrl.applyPanelView();
+ celCtrl.applyPanelView();
 }
 function updateViewUI(){
  pkCtrl.updateLockUI();
  matchCtrl.updateLockUI();
  clockCtrl.updateLockUI();
- venueCtrl.updateLockUI();
- sloganCtrl.updateLockUI();
+ brCtrl.updateLockUI();
+ celCtrl.updateLockUI();
  applyPanelView();
 }
 
 /* ---- 디자인 테마 전환 ---- */
 const themeButtons = Array.from(document.querySelectorAll(".theme-btn"));
-const themePanels = [panelEl, matchPanelEl, clockPanelEl, venuePanelEl, sloganPanelEl].filter(Boolean);
+const themePanels = [panelEl, matchPanelEl, clockPanelEl, venuePanelEl, sloganPanelEl, celebratePanelEl, brStackEl].filter(Boolean);
 function applyTheme(theme, persist){
  const next = THEMES.includes(theme) ? theme : "dark";
  currentTheme = next;
@@ -2301,6 +2956,8 @@ function applyTheme(theme, persist){
  themeButtons.forEach(btn => {
   btn.setAttribute("aria-pressed", String(btn.dataset.themeBtn === next));
  });
+ /* 테마가 바뀌면 축하 배너 바탕색·글자색이 '테마 기본'일 때 색 선택칸 표시도 같이 갱신 */
+ renderCelebrate();
  if (persist === true) commitLocalChange();
 }
 themeButtons.forEach(btn => {
@@ -2441,15 +3098,23 @@ function parseMatchState(raw){
 }
 function parseInfoState(raw){
  const m = (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : null;
- if (!m) return { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR };
+ if (!m) return { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left" };
  const sloganText = typeof m.sg === "string" ? m.sg.replace(/\s+/g, " ").trim().slice(0, MAX_SLOGAN_CHARS) : DEFAULT_SLOGAN_TEXT;
+ const celeText = typeof m.ct === "string" ? m.ct.replace(/\s+/g, " ").trim().slice(0, MAX_CELEBRATE_CHARS) : DEFAULT_CELEBRATE_TEXT;
  return {
   clockVisible: m.clockVisible === true,
   venueVisible: m.venueVisible === true,
   venueName: typeof m.venueName === "string" ? m.venueName.replace(/\s+/g, " ").trim().slice(0, 40) : "",
   sloganVisible: m.sgv === true || (typeof m.sgv !== "boolean" && sloganText !== ""),
   sloganText: sloganText,
-  sloganColor: normalizeHexColor(m.sgc, DEFAULT_SLOGAN_COLOR)
+  sloganColor: normalizeHexColor(m.sgc, DEFAULT_SLOGAN_COLOR),
+  celeVisible: m.cv === true,
+  celeStyle: m.cs === "bar" ? "bar" : "banner",
+  celeText: celeText,
+  celePhoto: normalizePhotoDataUrl(m.cp),
+  celeBg: normalizeOptionalColor(m.cb),
+  celeFg: normalizeOptionalColor(m.cf),
+  celePhotoPos: normalizeCelebratePhotoPos(m.cpos)
  };
 }
 function parseViewState(raw){
@@ -2467,10 +3132,10 @@ function parseViews(raw){
  const pk = parseViewState(raw.pk);
  const mt = parseViewState(raw.match);
  const ck = parseViewState(raw.clock);
- const vn = parseViewState(raw.venue);
- const sg = parseViewState(raw.sg || raw.slogan);
- if (!pk && !mt && !ck && !vn && !sg) return null;
- return { pk: pk, match: mt, clock: ck, venue: vn, sg: sg };
+ const vn = parseViewState(raw.br);
+ const cel = parseViewState(raw.cel);
+ if (!pk && !mt && !ck && !vn && !cel) return null;
+ return { pk: pk, match: mt, clock: ck, br: vn, cel: cel };
 }
 function parseSyncState(payload){
  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
@@ -2487,7 +3152,7 @@ function parseSyncState(payload){
  rounds = Math.min(rounds, MAX_ROUNDS);
  const visRaw = (payload.vis && typeof payload.vis === "object" && !Array.isArray(payload.vis)) ? payload.vis : null;
  const visState = visRaw ? { pk: visRaw.pk === true, match: visRaw.match === true } : { pk: true, match: false };
- const infoState = (payload.info && typeof payload.info === "object" && !Array.isArray(payload.info)) ? parseInfoState(payload.info) : { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR };
+ const infoState = (payload.info && typeof payload.info === "object" && !Array.isArray(payload.info)) ? parseInfoState(payload.info) : { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left" };
  return {
   seq: Math.floor(seq),
   ts: Math.floor(ts),
@@ -2542,7 +3207,7 @@ function buildSyncPayload(){
   awayKicks: state.away.slice(),
   theme: currentTheme,
   vis: { pk: vis.pk === true, match: vis.match === true },
-  info: { clockVisible: extra.clockVisible === true, venueVisible: extra.venueVisible === true, venueName: extra.venueName, sg: extra.sloganText, sgc: extra.sloganColor, sgv: extra.sloganVisible === true },
+  info: buildInfoPayload(),
   match: {
    title: String(match.title || "").trim().slice(0, 80),
    homeScore: match.homeScore,
@@ -2560,7 +3225,7 @@ function buildSyncPayload(){
     elapsedSec: Math.round((Number(c.elapsedSec) || 0) * 10) / 10
    }
   },
-  views: { pk: packView(view), match: packView(mview), clock: packView(cview), venue: packView(vview), sg: packView(sgview) }
+  views: { pk: packView(view), match: packView(mview), clock: packView(cview), br: packView(brview), cel: packView(celview) }
  };
 }
 function applyViewFromSync(target, incoming){
@@ -2605,12 +3270,20 @@ function applySyncedState(s){
  extra.sloganVisible = s.info.sloganVisible;
  extra.sloganText = s.info.sloganText;
  extra.sloganColor = s.info.sloganColor;
+ celebrate.visible = s.info.celeVisible === true;
+ celebrate.style = s.info.celeStyle === "bar" ? "bar" : "banner";
+ celebrate.text = s.info.celeText;
+ celebrate.photo = s.info.celePhoto || "";
+ celebrate.bg = s.info.celeBg || "";
+ celebrate.fg = s.info.celeFg || "";
+ celebrate.photoPos = normalizeCelebratePhotoPos(s.info.celePhotoPos);
+ pendingCelebPhoto = "";
  if (s.views){
   applyViewFromSync(view, s.views.pk);
   applyViewFromSync(mview, s.views.match);
   applyViewFromSync(cview, s.views.clock);
-  applyViewFromSync(vview, s.views.venue);
-  applyViewFromSync(sgview, s.views.sg);
+  applyViewFromSync(brview, s.views.br);
+  applyViewFromSync(celview, s.views.cel);
   updateViewUI();
  }
  applyVisibilityUI();
@@ -2618,6 +3291,7 @@ function applySyncedState(s){
  renderMatch();
  renderVenue();
  renderSlogan();
+ renderCelebrate();
  updateMatchControls();
  saveState();
 }
@@ -2644,12 +3318,16 @@ function sendPush(){
  pushPending = false;
  lastPushAt = Date.now();
  let body = JSON.stringify(buildSyncPayload());
- if (body.length > SYNC_SAFE_CHARS){
-  /* 안전장치: ntfy 메시지 한도(약 4096바이트)를 넘으면 서버가 attachment 로 바꾸므로 로고를 잠시 빼고 보낸다 */
+ if (syncSizeOf(body) > SYNC_SAFE_CHARS){
+  /* 안전장치: ntfy 메시지 한도(약 4096바이트)를 넘으면 서버가 attachment 로 바꾸므로
+     축하 사진 → 로고 2개 순서로 잠시 빼고 보낸다 */
   try {
    const slim = buildSyncPayload();
-   slim.match.homeLogo = "";
-   slim.match.awayLogo = "";
+   slim.info.cp = "";
+   if (syncSizeOf(JSON.stringify(slim)) > SYNC_SAFE_CHARS){
+    slim.match.homeLogo = "";
+    slim.match.awayLogo = "";
+   }
    body = JSON.stringify(slim);
   } catch (e) {}
  }
@@ -2843,14 +3521,14 @@ function restoreSavedState(){
  cview.ty = num(data.cy, 0);
  cview.scale = clampScale(num(data.cscale, 1));
  cview.locked = data.clocked === true;
- vview.tx = num(data.vx, 0);
- vview.ty = num(data.vy, 0);
- vview.scale = clampScale(num(data.vscale, 1));
- vview.locked = data.vlocked === true;
- sgview.tx = num(data.sgx, 0);
- sgview.ty = num(data.sgy, 0);
- sgview.scale = clampScale(num(data.sgscale, 1));
- sgview.locked = data.sglocked === true;
+ brview.tx = num(data.bx, 0);
+ brview.ty = num(data.by, 0);
+ brview.scale = clampScale(num(data.bscale, 1));
+ brview.locked = data.brlocked === true;
+ celview.tx = num(data.celx, 0);
+ celview.ty = num(data.cely, 0);
+ celview.scale = clampScale(num(data.celscale, 1));
+ celview.locked = data.cellocked === true;
  const sameRoom = !data.room || data.room === currentRoom;
  if (!sameRoom) return;
  if (typeof data.theme === "string" && THEMES.includes(data.theme)) currentTheme = data.theme;
@@ -2881,6 +3559,13 @@ function restoreSavedState(){
   extra.sloganVisible = info.sloganVisible;
   extra.sloganText = info.sloganText;
   extra.sloganColor = info.sloganColor;
+  celebrate.visible = info.celeVisible === true;
+  celebrate.style = info.celeStyle === "bar" ? "bar" : "banner";
+  celebrate.text = info.celeText;
+  celebrate.photo = info.celePhoto || "";
+  celebrate.bg = info.celeBg || "";
+  celebrate.fg = info.celeFg || "";
+  celebrate.photoPos = normalizeCelebratePhotoPos(info.celePhotoPos);
  }
  if (data.match && typeof data.match === "object" && !Array.isArray(data.match)){
   const parsed = parseMatchState(data.match);
@@ -2916,6 +3601,8 @@ updateFirst();
 renderMatch();
 renderVenue();
 renderSlogan();
+renderCelebrate();
+positionCelebrateHolder();
 updateMatchControls();
 renderClockWidget();
 setInterval(() => { renderMatchClock(); renderClockWidget(); }, CLOCK_TICK_MS);
