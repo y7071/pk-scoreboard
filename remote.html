@@ -727,11 +727,12 @@ body.mode-remote .roundchip{padding:4.5px 5px 1.5px 5px!important;font-size:10px
 .mpanel #matchHomeScore{border:1.5px solid var(--hc)!important}
 .mpanel #matchAwayScore{border:1.5px solid var(--ac)!important}
 
-/* ==== 리모컨 가독성 업: 실시간 연결(파랑/빨강 확대) · 점수 버튼 확대 · 타이머 버튼 확대 ==== */
-.sync-badge{font-size:13.5px!important;padding:6px 13px!important;gap:7px!important;background:#b91c1c!important;border:1.5px solid #f87171!important;color:#fff!important}
-.sync-badge .sync-dot{width:9px!important;height:9px!important;background:#fecaca!important;box-shadow:0 0 0 2px rgba(254,202,202,.35)!important}
-.sync-badge.connected{background:#1d4ed8!important;border:1.5px solid #60a5fa!important;color:#fff!important}
-.sync-badge.connected .sync-dot{background:#93c5fd!important;box-shadow:0 0 0 2px rgba(147,197,253,.35)!important}
+/* ==== 리모컨 가독성 업: 실시간 연결(녹색/빨강 가로 전체 확대) · 점수 버튼 확대 · 타이머 버튼 확대 ==== */
+.remotebar{width:100%!important;display:flex!important;align-items:center!important}
+.sync-badge{flex:1 1 100%!important;width:100%!important;justify-content:center!important;text-align:center!important;font-size:14px!important;font-weight:800!important;padding:7px 14px!important;gap:8px!important;border-radius:10px!important;background:#b91c1c!important;border:1.5px solid #f87171!important;color:#fff!important;box-sizing:border-box!important}
+.sync-badge .sync-dot{width:10px!important;height:10px!important;background:#fecaca!important;box-shadow:0 0 0 2px rgba(254,202,202,.4)!important}
+.sync-badge.connected{background:#15803d!important;border:1.5px solid #4ade80!important;color:#fff!important}
+.sync-badge.connected .sync-dot{background:#bbf7d0!important;box-shadow:0 0 0 2px rgba(187,247,208,.4)!important}
 body.mode-remote .qmrow .stepbtn{min-width:44px!important;padding:7px 10px!important;font-size:15px!important;font-weight:800!important}
 body.mode-remote .qmrow .scval{min-width:1.7em!important;font-size:18px!important}
 body.mode-remote .qmrow .clearbtn.tiny{min-width:auto!important;padding:6px 8px!important;font-size:11px!important;white-space:nowrap!important}
@@ -862,6 +863,8 @@ body.mode-remote .timerbtn{padding:8px 16px!important;font-size:14px!important;f
      <button type="button" class="roundchip" data-round="예선1차전" aria-pressed="false">예선1차전</button>
      <button type="button" class="roundchip" data-round="예선2차전" aria-pressed="false">예선2차전</button>
      <button type="button" class="roundchip" data-round="예선3차전" aria-pressed="false">예선3차전</button>
+     <button type="button" class="roundchip" data-round="32강전" aria-pressed="false">32강전</button>
+     <button type="button" class="roundchip" data-round="20강전" aria-pressed="false">20강전</button>
      <button type="button" class="roundchip" data-round="16강전" aria-pressed="false">16강전</button>
      <button type="button" class="roundchip" data-round="8강전" aria-pressed="false">8강전</button>
      <button type="button" class="roundchip" data-round="4강전" aria-pressed="false">4강전</button>
@@ -882,19 +885,19 @@ body.mode-remote .timerbtn{padding:8px 16px!important;font-size:14px!important;f
    </div>
    <div class="qmrow timeinput" role="group" aria-label="경기 시간 직접 입력">
     <span class="timehead">시간 입력</span>
+    <button type="button" class="clearbtn tiny" id="matchTimeReset" aria-label="경기 시간을 00:00으로 초기화">초기화</button>
     <input class="numinput" id="matchMinInput" type="number" inputmode="numeric" min="0" max="99" value="0" aria-label="분">
     <span class="unit">분</span>
     <input class="numinput" id="matchSecInput" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="초">
     <span class="unit">초</span>
     <button type="button" class="applybtn" id="matchTimeSet" aria-label="입력한 경기 시간을 방송 화면에 적용">시간 설정</button>
-    <button type="button" class="clearbtn tiny" id="matchTimeReset" aria-label="경기 시간을 00:00으로 초기화">초기화</button>
    </div>
    <div class="qmrow stoppage" role="group" aria-label="추가시간 조절">
     <span class="stophead">추가시간</span>
+    <button type="button" class="clearbtn tiny stopclear" id="matchStoppageClear" aria-label="추가시간 0으로 해제" disabled>해제</button>
     <button type="button" class="stopbtn" id="matchStoppageMinus" aria-label="추가시간 1분 빼기" disabled>-1</button>
     <span class="stopval" id="matchStoppageCtl" aria-live="polite">+0</span>
     <button type="button" class="stopbtn plus" id="matchStoppagePlus" aria-label="추가시간 1분 더하기">+1</button>
-    <button type="button" class="clearbtn tiny stopclear" id="matchStoppageClear" aria-label="추가시간 0으로 해제" disabled>해제</button>
    </div>
   </div>
 
