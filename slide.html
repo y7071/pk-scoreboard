@@ -57,6 +57,29 @@ button { touch-action: manipulation; }
 .color-picker-chip { position: relative; overflow: hidden; }
 .color-picker-chip input[type="color"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
 .sw-theme { background: linear-gradient(135deg, #ffffff 45%, #f97316 50%, #0b1220 55%); border: 1px solid rgba(255, 255, 255, .5); }
+/* 시작 설명 글자 크기 슬라이더 + 빠른 버튼 */
+.intro-size-control { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
+.intro-size-end { font-size: 11.5px; font-weight: 700; color: #8fa1bd; flex: none; }
+#introSizeRange { flex: 1 1 150px; min-width: 120px; max-width: 320px; accent-color: #f97316; height: 32px; }
+/* 실시간 미리보기 (16:9 방송 카드 비율 그대로) */
+.intro-preview-note { margin-left: 4px; font-weight: 600; color: #8fa1bd; }
+.intro-live-preview { position: relative; width: 100%; max-width: 560px; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .18); background: #000; container-type: inline-size; box-shadow: 0 8px 22px rgba(0, 0, 0, .35); }
+.intro-live-preview .s-pitch::before { width: 23.4375cqw; height: 23.4375cqw; margin: -11.71875cqw 0 0 -11.71875cqw; border-width: 0.3125cqw; }
+.intro-live-preview .s-pitch::after { height: 0.3125cqw; }
+.intro-live-preview .s-deco.d1 { width: 43.75cqw; height: 7.1875cqw; right: -14.84375cqw; top: 1.875cqw; }
+.intro-live-preview .s-deco.d2 { width: 32.8125cqw; height: 2.65625cqw; right: -9.375cqw; top: 11.71875cqw; }
+.intro-live-preview .s-deco.d3 { width: 23.4375cqw; height: 1.5625cqw; right: -5.46875cqw; top: 16.25cqw; }
+.intro-live-preview .preview-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.34375cqw; padding: 6.5625cqw 8.59375cqw 5.3125cqw; text-align: center; }
+.intro-live-preview .preview-tag { font-size: 1.875cqw; font-weight: 800; letter-spacing: 0.546875cqw; padding: 0.9375cqw 2.34375cqw 0.9375cqw 2.8125cqw; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: var(--pill-ink); line-height: 1; }
+.intro-live-preview .preview-text { font-size: 24px; font-size: calc(5.9375cqw * var(--intro-scale, 1)); font-weight: 900; color: var(--intro-color, var(--ink)); line-height: 1.24; letter-spacing: -0.078125cqw; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; max-width: 82.8125cqw; }
+.intro-live-preview .preview-text.is-long { font-size: calc(4.6875cqw * var(--intro-scale, 1)); }
+.intro-live-preview .preview-text.is-xlong { font-size: calc(3.59375cqw * var(--intro-scale, 1)); }
+.intro-live-preview .preview-text.is-xxlong { font-size: calc(2.8125cqw * var(--intro-scale, 1)); }
+.intro-live-preview .preview-text.is-placeholder { opacity: .55; font-weight: 700; }
+.intro-live-preview .preview-bar { width: 11.71875cqw; height: 0.78125cqw; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); flex: none; }
+.intro-live-preview .preview-foot { font-size: 1.5625cqw; font-weight: 700; letter-spacing: 0.46875cqw; color: var(--intro-soft, var(--ink-soft)); }
+.intro-live-preview[data-bg="custom"] { --intro-soft: #cbd5e1; }
+.intro-live-preview[data-bg-light="1"] { --intro-soft: #475569; }
 .photo-scale-control { flex: 1 1 150px; justify-content: flex-end; }
 #photoScaleRange { flex: 1 1 120px; min-width: 110px; max-width: 230px; accent-color: #f97316; height: 32px; }
 
@@ -210,9 +233,9 @@ body.preview-open { overflow: hidden; }
 .slide.is-active { opacity: 1; }
 
 /* ---- 테마 색상 (캔버스 영상과 동일 팔레트) ---- */
-.slide[data-theme="dark"] { --bg-a: #0b1220; --bg-b: #172640; --accent: #f97316; --accent-2: #fb923c; --pill-ink: #ffffff; --deco: rgba(249, 115, 22, .16); --deco2: rgba(255, 255, 255, .05); --card: rgba(13, 23, 42, .95); --card-border: rgba(255, 255, 255, .17); --ring: rgba(249, 115, 22, .6); --glow: rgba(249, 115, 22, .35); --ink: #ffffff; --ink-soft: #9fb0ca; --tag: #fdba74; --badge-a: #f97316; --badge-b: #fb923c; --badge-ink: #ffffff; --ph-a: #13223a; --ph-b: #0a1322; }
-.slide[data-theme="gold"] { --bg-a: #0a0806; --bg-b: #241a09; --accent: #f97316; --accent-2: #f5c451; --pill-ink: #1a1205; --deco: rgba(245, 196, 81, .15); --deco2: rgba(255, 255, 255, .04); --card: rgba(24, 18, 8, .95); --card-border: rgba(245, 196, 81, .42); --ring: rgba(245, 196, 81, .55); --glow: rgba(245, 196, 81, .3); --ink: #ffedc2; --ink-soft: #c9a55c; --tag: #f5c451; --badge-a: #f7cf6b; --badge-b: #e0a52e; --badge-ink: #231803; --ph-a: #201808; --ph-b: #0d0a05; }
-.slide[data-theme="white"] { --bg-a: #ffffff; --bg-b: #e8edf3; --accent: #f97316; --accent-2: #fb923c; --pill-ink: #ffffff; --deco: rgba(249, 115, 22, .12); --deco2: rgba(15, 23, 42, .04); --card: rgba(255, 255, 255, .97); --card-border: rgba(15, 23, 42, .14); --ring: rgba(249, 115, 22, .55); --glow: rgba(249, 115, 22, .22); --ink: #0f172a; --ink-soft: #64748b; --tag: #c2410c; --badge-a: #f97316; --badge-b: #fb923c; --badge-ink: #ffffff; --ph-a: #e2e8f0; --ph-b: #cbd5e1; }
+.slide[data-theme="dark"], .intro-live-preview[data-theme="dark"] { --bg-a: #0b1220; --bg-b: #172640; --accent: #f97316; --accent-2: #fb923c; --pill-ink: #ffffff; --deco: rgba(249, 115, 22, .16); --deco2: rgba(255, 255, 255, .05); --card: rgba(13, 23, 42, .95); --card-border: rgba(255, 255, 255, .17); --ring: rgba(249, 115, 22, .6); --glow: rgba(249, 115, 22, .35); --ink: #ffffff; --ink-soft: #9fb0ca; --tag: #fdba74; --badge-a: #f97316; --badge-b: #fb923c; --badge-ink: #ffffff; --ph-a: #13223a; --ph-b: #0a1322; }
+.slide[data-theme="gold"], .intro-live-preview[data-theme="gold"] { --bg-a: #0a0806; --bg-b: #241a09; --accent: #f97316; --accent-2: #f5c451; --pill-ink: #1a1205; --deco: rgba(245, 196, 81, .15); --deco2: rgba(255, 255, 255, .04); --card: rgba(24, 18, 8, .95); --card-border: rgba(245, 196, 81, .42); --ring: rgba(245, 196, 81, .55); --glow: rgba(245, 196, 81, .3); --ink: #ffedc2; --ink-soft: #c9a55c; --tag: #f5c451; --badge-a: #f7cf6b; --badge-b: #e0a52e; --badge-ink: #231803; --ph-a: #201808; --ph-b: #0d0a05; }
+.slide[data-theme="white"], .intro-live-preview[data-theme="white"] { --bg-a: #ffffff; --bg-b: #e8edf3; --accent: #f97316; --accent-2: #fb923c; --pill-ink: #ffffff; --deco: rgba(249, 115, 22, .12); --deco2: rgba(15, 23, 42, .04); --card: rgba(255, 255, 255, .97); --card-border: rgba(15, 23, 42, .14); --ring: rgba(249, 115, 22, .55); --glow: rgba(249, 115, 22, .22); --ink: #0f172a; --ink-soft: #64748b; --tag: #c2410c; --badge-a: #f97316; --badge-b: #fb923c; --badge-ink: #ffffff; --ph-a: #e2e8f0; --ph-b: #cbd5e1; }
 
 .s-bg { position: absolute; inset: 0; background: linear-gradient(135deg, var(--bg-a), var(--bg-b)); }
 .s-pitch { position: absolute; inset: 0; }
@@ -249,7 +272,9 @@ body.preview-open { overflow: hidden; }
 .s-intro-text.is-xlong { font-size: calc(46px * var(--intro-scale, 1)); }
 .s-intro-text.is-xxlong { font-size: calc(36px * var(--intro-scale, 1)); }
 .s-intro-bar { width: 150px; height: 10px; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
-.s-intro-foot { font-size: 20px; font-weight: 700; letter-spacing: 6px; color: var(--ink-soft); }
+.s-intro-foot { font-size: 20px; font-weight: 700; letter-spacing: 6px; color: var(--intro-soft, var(--ink-soft)); }
+.slide[data-bg="custom"] { --intro-soft: #cbd5e1; }
+.slide[data-bg-light="1"] { --intro-soft: #475569; }
 
 /* ---- 플레이어 컨트롤 ---- */
 .player-ctl { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 16px; background: rgba(15, 23, 42, .88); border: 1px solid rgba(255, 255, 255, .14); max-width: calc(100vw - 16px); box-sizing: border-box; transition: opacity .3s ease, transform .3s ease; z-index: 6; }
@@ -329,11 +354,16 @@ body.preview-open { overflow: hidden; }
       <textarea id="introText" rows="3" maxlength="200" placeholder="예) 2026 파주 HK 축구센터 U-18 선수단 소개&#10;비워 두면 인트로 없이 바로 1번 선수부터 시작해요."></textarea>
       <div class="intro-style-row">
         <div class="intro-style-group">
-          <span class="intro-style-label">글자 크기</span>
-          <div class="chips" id="introSizeChips" role="group" aria-label="시작 설명 글자 크기">
-            <button type="button" class="chip" data-size="80" aria-pressed="false">작게 80%</button>
-            <button type="button" class="chip is-active" data-size="100" aria-pressed="true">보통 100%</button>
-            <button type="button" class="chip" data-size="125" aria-pressed="false">크게 125%</button>
+          <span class="intro-style-label">글자 크기 <span class="intro-color-now" id="introSizeLabel">100%</span></span>
+          <div class="intro-size-control">
+            <span class="intro-size-end" aria-hidden="true">50%</span>
+            <input id="introSizeRange" type="range" min="50" max="160" step="1" value="100" aria-label="시작 설명 글자 크기 (%)">
+            <span class="intro-size-end" aria-hidden="true">160%</span>
+            <div class="chips" id="introSizeChips" role="group" aria-label="시작 설명 글자 크기 빠른 선택">
+              <button type="button" class="chip" data-size="80" aria-pressed="false">80%</button>
+              <button type="button" class="chip is-active" data-size="100" aria-pressed="true">100%</button>
+              <button type="button" class="chip" data-size="125" aria-pressed="false">125%</button>
+            </div>
           </div>
         </div>
         <div class="intro-style-group">
@@ -346,6 +376,34 @@ body.preview-open { overflow: hidden; }
             <button type="button" class="chip color-chip" data-color="#f5c451" aria-pressed="false"><span class="swatch" style="background:#f5c451" aria-hidden="true"></span>골드</button>
             <button type="button" class="chip color-chip" data-color="#5eead4" aria-pressed="false"><span class="swatch" style="background:#5eead4" aria-hidden="true"></span>민트</button>
             <label class="chip color-chip color-picker-chip" id="introColorPickChip" for="introColorPicker">🎨 직접 고르기<input id="introColorPicker" type="color" value="#ffffff" aria-label="시작 설명 글자 색깔 직접 고르기"></label>
+          </div>
+        </div>
+        <div class="intro-style-group">
+          <span class="intro-style-label">바탕 화면 색 <span class="intro-color-now" id="bgColorLabel">테마 기본</span></span>
+          <div class="chips color-chips" id="bgColorChips" role="group" aria-label="슬라이드 바탕 화면 색">
+            <button type="button" class="chip color-chip is-active" data-bg="" aria-pressed="true"><span class="swatch sw-theme" aria-hidden="true"></span>테마 기본</button>
+            <button type="button" class="chip color-chip" data-bg="#000000" aria-pressed="false"><span class="swatch" style="background:#000000;border:1px solid rgba(255,255,255,.45)" aria-hidden="true"></span>검정</button>
+            <button type="button" class="chip color-chip" data-bg="#0b1220" aria-pressed="false"><span class="swatch" style="background:#0b1220;border:1px solid rgba(255,255,255,.45)" aria-hidden="true"></span>짙은 남색</button>
+            <button type="button" class="chip color-chip" data-bg="#f97316" aria-pressed="false"><span class="swatch" style="background:#f97316" aria-hidden="true"></span>주황</button>
+            <button type="button" class="chip color-chip" data-bg="#1d4ed8" aria-pressed="false"><span class="swatch" style="background:#1d4ed8" aria-hidden="true"></span>파랑</button>
+            <button type="button" class="chip color-chip" data-bg="#15803d" aria-pressed="false"><span class="swatch" style="background:#15803d" aria-hidden="true"></span>초록</button>
+            <button type="button" class="chip color-chip" data-bg="#dc2626" aria-pressed="false"><span class="swatch" style="background:#dc2626" aria-hidden="true"></span>빨강</button>
+            <button type="button" class="chip color-chip" data-bg="#ffffff" aria-pressed="false"><span class="swatch" style="background:#ffffff" aria-hidden="true"></span>흰색</button>
+            <label class="chip color-chip color-picker-chip" id="bgColorPickChip" for="bgColorPicker">🎨 직접 고르기<input id="bgColorPicker" type="color" value="#0b1220" aria-label="슬라이드 바탕 화면 색 직접 고르기"></label>
+          </div>
+        </div>
+        <div class="intro-style-group">
+          <span class="intro-style-label">실시간 미리보기 <span class="intro-preview-note">방송 화면 비율 그대로</span></span>
+          <div class="intro-live-preview" id="introLivePreview" data-theme="dark" data-bg="theme" aria-label="시작 설명 실시간 미리보기">
+            <div class="s-bg"></div>
+            <div class="s-pitch"></div>
+            <div class="s-deco d1"></div><div class="s-deco d2"></div><div class="s-deco d3"></div>
+            <div class="preview-wrap">
+              <div class="preview-tag">TEAM INTRO</div>
+              <div class="preview-text" id="introPreviewText"></div>
+              <div class="preview-bar"></div>
+              <div class="preview-foot">PLAYER INTRODUCTION</div>
+            </div>
           </div>
         </div>
       </div>
@@ -563,8 +621,9 @@ body.preview-open { overflow: hidden; }
   /* ---------------- 상태 ---------------- */
   var state = {
     introText: '',
-    introSize: 100,      // 시작 설명 글자 크기 (%) — 80 / 100 / 125
+    introSize: 100,      // 시작 설명 글자 크기 (%) — 50~160 슬라이더 (기본 100)
     introColor: '',      // 시작 설명 글자 색깔 ('' = 테마 기본, 또는 #rrggbb)
+    bgColor: '',         // 슬라이드 바탕 화면 색 ('' = 테마 기본, 또는 #rrggbb)
     duration: 3,
     loop: true,
     theme: 'dark',
@@ -576,7 +635,8 @@ body.preview-open { overflow: hidden; }
     musicList: [], // { id, name, type, size, buffer(ArrayBuffer), srcUrl, duration }
     selectedMusicId: null // 현재 배경 음악으로 고른 곡 id (null이면 무음/선택 없음)
   };
-  var INTRO_SIZES = [80, 100, 125];
+  var INTRO_SIZES = [80, 100, 125];   // 글자 크기 빠른 버튼
+  var INTRO_SIZE_MIN = 50, INTRO_SIZE_MAX = 160;
   var PHOTO_FITS = ['contain', 'cover'];
   var INTRO_COLORS = [
     { value: '', label: '테마 기본' },
@@ -591,10 +651,80 @@ body.preview-open { overflow: hidden; }
     if (!isFinite(n)) n = 100;
     return Math.min(130, Math.max(70, n));
   }
+  var BG_COLORS = [
+    { value: '', label: '테마 기본' },
+    { value: '#000000', label: '검정' },
+    { value: '#0b1220', label: '짙은 남색' },
+    { value: '#f97316', label: '주황' },
+    { value: '#1d4ed8', label: '파랑' },
+    { value: '#15803d', label: '초록' },
+    { value: '#dc2626', label: '빨강' },
+    { value: '#ffffff', label: '흰색' }
+  ];
+  function clampIntroSize(v) {
+    var n = Math.round(Number(v));
+    if (!isFinite(n)) n = 100;
+    return Math.min(INTRO_SIZE_MAX, Math.max(INTRO_SIZE_MIN, n));
+  }
+  function introScaleValue() {
+    return Math.max(0.5, Math.min(1.6, clampIntroSize(state.introSize) / 100));
+  }
   function normalizeIntroColor(v) {
     var s = String(v == null ? '' : v).trim();
     if (!s) return '';
     return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toLowerCase() : '';
+  }
+  function normalizeBgColor(v) { return normalizeIntroColor(v); }
+  function hexToRgb(hex) {
+    var h = String(hex || '').replace('#', '');
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) return null;
+    return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
+  }
+  function rgbToHex(r, g, b) {
+    function h2(n) { var v = Math.max(0, Math.min(255, Math.round(n))).toString(16); return v.length < 2 ? '0' + v : v; }
+    return '#' + h2(r) + h2(g) + h2(b);
+  }
+  // 0(어두움) ~ 1(밝음) 상대 밝기
+  function colorLuminance(hex) {
+    var c = hexToRgb(hex);
+    if (!c) return 0;
+    return (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) / 255;
+  }
+  function isLightColor(hex) { return colorLuminance(hex) > 0.6; }
+  function shadeHex(hex, amount) {
+    var c = hexToRgb(hex);
+    if (!c) return hex;
+    var target = amount < 0 ? 0 : 255, p = Math.abs(amount);
+    return rgbToHex(c.r + (target - c.r) * p, c.g + (target - c.g) * p, c.b + (target - c.b) * p);
+  }
+  // 바탕색이 정해지면 방송 카드와 같은 2색 그라데이션(밝은 색은 살짝 어둡게, 어두운 색은 살짝 밝게)
+  function bgGradientPair(hex) {
+    if (!hex) return null;
+    return [hex, shadeHex(hex, isLightColor(hex) ? -0.08 : 0.12)];
+  }
+  function themeBgHex(themeName) {
+    var p = PALETTES[themeName] || PALETTES.dark;
+    return p.bgA;
+  }
+  // 글자 색이 '테마 기본'일 때 바탕색이 밝으면 어두운 글자, 어두우면 흰 글자로 자동 대비
+  function effectiveIntroColor() {
+    if (state.introColor) return state.introColor;
+    if (!state.bgColor) return '';
+    return isLightColor(state.bgColor) ? '#0f172a' : '#ffffff';
+  }
+  function applyBgToNode(node) {
+    if (state.bgColor) {
+      var pair = bgGradientPair(state.bgColor);
+      node.style.setProperty('--bg-a', pair[0]);
+      node.style.setProperty('--bg-b', pair[1]);
+    } else {
+      node.style.removeProperty('--bg-a');
+      node.style.removeProperty('--bg-b');
+    }
+    node.dataset.bg = state.bgColor ? 'custom' : 'theme';
+    var light = !!state.bgColor && isLightColor(state.bgColor);
+    if (light) node.dataset.bgLight = '1';
+    else delete node.dataset.bgLight;
   }
 
   // 미리듣기 상태 (편집 화면에서만 재생, 슬라이드 재생·영상 저장 시작 시 자동 정지)
@@ -707,6 +837,7 @@ body.preview-open { overflow: hidden; }
       introText: state.introText,
       introSize: state.introSize,
       introColor: state.introColor,
+      bgColor: state.bgColor,
       duration: state.duration,
       loop: state.loop,
       theme: state.theme,
@@ -818,11 +949,9 @@ body.preview-open { overflow: hidden; }
     var migratedFromLegacy = false;
     if (main && typeof main === 'object') {
       if (typeof main.introText === 'string') state.introText = main.introText.slice(0, MAX_INTRO);
-      if (main.introSize != null && isFinite(Number(main.introSize))) {
-        var isz = Math.round(Number(main.introSize));
-        state.introSize = INTRO_SIZES.indexOf(isz) >= 0 ? isz : 100;
-      }
+      if (main.introSize != null && isFinite(Number(main.introSize))) state.introSize = clampIntroSize(main.introSize);
       if (typeof main.introColor === 'string') state.introColor = normalizeIntroColor(main.introColor);
+      if (typeof main.bgColor === 'string') state.bgColor = normalizeBgColor(main.bgColor);
       if (main.duration != null && isFinite(Number(main.duration))) state.duration = clampSec(main.duration);
       if (typeof main.loop === 'boolean') state.loop = main.loop;
       if (THEMES.indexOf(main.theme) >= 0) state.theme = main.theme;
@@ -894,11 +1023,19 @@ body.preview-open { overflow: hidden; }
   function cacheEls() {
     el.body = document.body;
     el.introText = $('introText');
+    el.introSizeRange = $('introSizeRange');
+    el.introSizeLabel = $('introSizeLabel');
     el.introSizeChips = $('introSizeChips');
     el.introColorChips = $('introColorChips');
     el.introColorPicker = $('introColorPicker');
     el.introColorLabel = $('introColorLabel');
     el.introColorPickChip = $('introColorPickChip');
+    el.bgColorChips = $('bgColorChips');
+    el.bgColorPicker = $('bgColorPicker');
+    el.bgColorPickChip = $('bgColorPickChip');
+    el.bgColorLabel = $('bgColorLabel');
+    el.introLivePreview = $('introLivePreview');
+    el.introPreviewText = $('introPreviewText');
     el.photoFitChips = $('photoFitChips');
     el.photoScaleRange = $('photoScaleRange');
     el.photoScaleLabel = $('photoScaleLabel');
@@ -1003,7 +1140,9 @@ body.preview-open { overflow: hidden; }
 
     el.exportRepeats.value = String(state.exportRepeats);
 
-    // 시작 설명 글자 크기 칩
+    // 시작 설명 글자 크기: 슬라이더 + 현재 % 라벨 + 빠른 버튼(80/100/125)
+    if (el.introSizeRange) el.introSizeRange.value = String(state.introSize);
+    if (el.introSizeLabel) el.introSizeLabel.textContent = state.introSize + '%';
     if (el.introSizeChips) {
       var schips = el.introSizeChips.querySelectorAll('.chip');
       for (var si = 0; si < schips.length; si++) {
@@ -1032,6 +1171,26 @@ body.preview-open { overflow: hidden; }
         el.introColorLabel.textContent = clabel + (state.introColor ? ' (' + state.introColor + ')' : '');
       }
     }
+    // 바탕 화면 색 스와치 + 직접 고르기 컬러피커
+    if (el.bgColorChips) {
+      var bchips = el.bgColorChips.querySelectorAll('.color-chip[data-bg]');
+      var bgMatched = false;
+      for (var bi = 0; bi < bchips.length; bi++) {
+        var onB = String(bchips[bi].dataset.bg || '') === state.bgColor;
+        if (onB) bgMatched = true;
+        bchips[bi].classList.toggle('is-active', onB);
+        bchips[bi].setAttribute('aria-pressed', onB ? 'true' : 'false');
+      }
+      if (el.bgColorPickChip) el.bgColorPickChip.classList.toggle('is-active', !bgMatched);
+      if (el.bgColorPicker) el.bgColorPicker.value = state.bgColor || themeBgHex(state.theme);
+      if (el.bgColorLabel) {
+        var blabel = '직접 고른 색';
+        for (var bj = 0; bj < BG_COLORS.length; bj++) {
+          if (BG_COLORS[bj].value === state.bgColor) { blabel = BG_COLORS[bj].label; break; }
+        }
+        el.bgColorLabel.textContent = blabel + (state.bgColor ? ' (' + state.bgColor + ')' : '');
+      }
+    }
     // 사진 맞춤 · 사진 크기
     if (el.photoFitChips) {
       var fchips = el.photoFitChips.querySelectorAll('.chip');
@@ -1047,7 +1206,7 @@ body.preview-open { overflow: hidden; }
       el.overlay.dataset.photoFit = state.photoFit;
       el.overlay.dataset.photoScale = String(state.photoScale);
       el.overlay.style.setProperty('--photo-scale', String(state.photoScale / 100));
-      el.overlay.style.setProperty('--intro-scale', String(state.introSize / 100));
+      el.overlay.style.setProperty('--intro-scale', String(introScaleValue()));
     }
 
     var pct = Math.round(state.volume * 100);
@@ -1063,12 +1222,53 @@ body.preview-open { overflow: hidden; }
         sl.dataset.theme = state.theme;
         sl.dataset.fit = state.photoFit;
         sl.style.setProperty('--photo-scale', String(state.photoScale / 100));
-        sl.style.setProperty('--intro-scale', String(state.introSize / 100));
+        sl.style.setProperty('--intro-scale', String(introScaleValue()));
+        applyBgToNode(sl);
         if (sl.dataset.kind === 'intro') {
-          if (state.introColor) sl.style.setProperty('--intro-color', state.introColor);
+          var slInk = effectiveIntroColor();
+          if (slInk) sl.style.setProperty('--intro-color', slInk);
           else sl.style.removeProperty('--intro-color');
         }
       }
+    }
+    updateIntroPreview();
+  }
+
+  // 1. 시작 설명 카드 안의 실시간 미리보기 — 글자 크기·글자 색·바탕색·테마·문구를 즉시 반영
+  function updateIntroPreview() {
+    var box = el.introLivePreview;
+    if (!box) return;
+    box.dataset.theme = state.theme;
+    box.style.setProperty('--intro-scale', String(introScaleValue()));
+    if (state.bgColor) {
+      var pair = bgGradientPair(state.bgColor);
+      box.style.setProperty('--bg-a', pair[0]);
+      box.style.setProperty('--bg-b', pair[1]);
+    } else {
+      box.style.removeProperty('--bg-a');
+      box.style.removeProperty('--bg-b');
+    }
+    box.dataset.bg = state.bgColor ? 'custom' : 'theme';
+    if (state.bgColor && isLightColor(state.bgColor)) box.dataset.bgLight = '1';
+    else delete box.dataset.bgLight;
+    var ink = effectiveIntroColor();
+    if (ink) box.style.setProperty('--intro-color', ink);
+    else box.style.removeProperty('--intro-color');
+
+    var tEl = el.introPreviewText || (box.querySelector ? box.querySelector('.preview-text') : null);
+    if (!tEl) return;
+    var raw = String(state.introText == null ? '' : state.introText).replace(/\r\n?/g, '\n').replace(/^\s*\n+/, '').replace(/\s+$/, '');
+    var txt = raw.trim();
+    tEl.classList.remove('is-long', 'is-xlong', 'is-xxlong', 'is-placeholder');
+    if (!txt) {
+      tEl.textContent = '시작 설명을 입력하면 여기에 바로 보여요';
+      tEl.classList.add('is-placeholder');
+    } else {
+      tEl.textContent = txt;
+      var len = txt.length;
+      if (len > 110) tEl.classList.add('is-xxlong');
+      else if (len > 60) tEl.classList.add('is-xlong');
+      else if (len > 26) tEl.classList.add('is-long');
     }
   }
 
@@ -1608,10 +1808,12 @@ body.preview-open { overflow: hidden; }
     node.dataset.theme = state.theme;
     node.dataset.fit = state.photoFit;
     node.style.setProperty('--photo-scale', String(state.photoScale / 100));
-    node.style.setProperty('--intro-scale', String(state.introSize / 100));
+    node.style.setProperty('--intro-scale', String(introScaleValue()));
+    applyBgToNode(node);
     var deco = '<div class="s-bg"></div><div class="s-pitch"></div><div class="s-deco d1"></div><div class="s-deco d2"></div><div class="s-deco d3"></div>';
     if (slide.kind === 'intro') {
-      if (state.introColor) node.style.setProperty('--intro-color', state.introColor);
+      var introInk = effectiveIntroColor();
+      if (introInk) node.style.setProperty('--intro-color', introInk);
       node.innerHTML = deco +
         '<div class="s-intro-wrap"><div class="s-intro-tag">TEAM INTRO</div><div class="s-intro-text"></div><div class="s-intro-bar"></div><div class="s-intro-foot">PLAYER INTRODUCTION</div></div>';
       var txt = String(slide.text || '');
@@ -2044,7 +2246,19 @@ body.preview-open { overflow: hidden; }
     return drawPhotoImage(ctx, img, x, y, w, h, 'cover', 100);
   }
 
-  function drawBackground(ctx, th) {
+  // 테마 팔레트에 사용자가 고른 바탕 화면 색을 입힌다 (HTML .s-bg 와 같은 2색 그라데이션)
+  function paletteForBg(themeName) {
+    var base = PALETTES[themeName] || PALETTES.dark;
+    if (!state.bgColor) return base;
+    var pair = bgGradientPair(state.bgColor);
+    var th = {};
+    for (var key in base) if (Object.prototype.hasOwnProperty.call(base, key)) th[key] = base[key];
+    th.bgA = pair[0];
+    th.bgB = pair[1];
+    return th;
+  }
+
+  function drawSlideBg(ctx, th) {
     var g = ctx.createLinearGradient(0, 0, 1280, 720);
     g.addColorStop(0, th.bgA);
     g.addColorStop(1, th.bgB);
@@ -2259,14 +2473,15 @@ body.preview-open { overflow: hidden; }
       chosen = s; lines = ls; lineH = lh;
       if (ls.length * lh <= maxTextH) break;
     }
-    var sizeK = Math.max(0.7, Math.min(1.4, (Number(state.introSize) || 100) / 100));
+    var sizeK = introScaleValue();
     var fontSize = Math.max(20, Math.round(chosen * sizeK));
     var finalLineH = Math.round(fontSize * 1.24);
     var totalH = lines.length * finalLineH;
     var centerY = 384;
     var firstY = centerY - totalH / 2 + finalLineH / 2;
     ctx.font = '900 ' + fontSize + 'px ' + FONT_STACK;
-    ctx.fillStyle = state.introColor || th.ink;
+    var introInk = state.introColor || (state.bgColor ? (isLightColor(state.bgColor) ? '#0f172a' : '#ffffff') : th.ink);
+    ctx.fillStyle = introInk;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (var li = 0; li < lines.length; li++) {
@@ -2282,7 +2497,7 @@ body.preview-open { overflow: hidden; }
     ctx.fillStyle = bg;
     ctx.fill();
     // 하단 문구
-    ctx.fillStyle = th.inkSoft;
+    ctx.fillStyle = state.bgColor ? (isLightColor(state.bgColor) ? '#475569' : '#cbd5e1') : th.inkSoft;
     ctx.font = '700 20px ' + FONT_STACK;
     setLetterSpacing(ctx, '6px');
     ctx.fillText('PLAYER INTRODUCTION', 643, barY + 48);
@@ -2290,10 +2505,10 @@ body.preview-open { overflow: hidden; }
   }
 
   function drawSlideCanvas(ctx, slide, images, themeName, alpha) {
-    var th = PALETTES[themeName] || PALETTES.dark;
+    var th = paletteForBg(themeName);
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-    drawBackground(ctx, th);
+    drawSlideBg(ctx, th);
     if (slide.kind === 'intro') drawIntroSlide(ctx, slide, th);
     else drawPlayerSlide(ctx, slide, th, images[slide.photo.id] || null);
     ctx.restore();
@@ -2778,6 +2993,17 @@ body.preview-open { overflow: hidden; }
     // 1. 인트로
     on(el.introText, 'input', function () {
       state.introText = String(el.introText.value || '').slice(0, MAX_INTRO);
+      updateIntroPreview();
+      scheduleSave();
+    });
+    on(el.introSizeRange, 'input', function () {
+      state.introSize = clampIntroSize(el.introSizeRange.value);
+      syncSettings();
+      scheduleSave();
+    });
+    on(el.introSizeRange, 'change', function () {
+      state.introSize = clampIntroSize(el.introSizeRange.value);
+      syncSettings();
       scheduleSave();
     });
     on(el.introSizeChips, 'click', function (e) {
@@ -2785,7 +3011,7 @@ body.preview-open { overflow: hidden; }
       if (!btn) return;
       var sz = Number(btn.dataset.size);
       if (INTRO_SIZES.indexOf(sz) < 0) return;
-      state.introSize = sz;
+      state.introSize = clampIntroSize(sz);
       syncSettings();
       scheduleSave();
     });
@@ -2805,6 +3031,23 @@ body.preview-open { overflow: hidden; }
     on(el.introColorPicker, 'change', function () {
       var c = normalizeIntroColor(el.introColorPicker.value);
       state.introColor = c;
+      syncSettings();
+      scheduleSave();
+    });
+    on(el.bgColorChips, 'click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('.color-chip[data-bg]') : null;
+      if (!btn) return;
+      state.bgColor = normalizeBgColor(btn.dataset.bg);
+      syncSettings();
+      scheduleSave();
+    });
+    on(el.bgColorPicker, 'input', function () {
+      state.bgColor = normalizeBgColor(el.bgColorPicker.value);
+      syncSettings();
+      scheduleSave();
+    });
+    on(el.bgColorPicker, 'change', function () {
+      state.bgColor = normalizeBgColor(el.bgColorPicker.value);
       syncSettings();
       scheduleSave();
     });
@@ -3044,7 +3287,9 @@ body.preview-open { overflow: hidden; }
       return {
         introText: state.introText,
         introSize: state.introSize,
+        introScale: introScaleValue(),
         introColor: state.introColor,
+        bgColor: state.bgColor,
         duration: state.duration,
         loop: state.loop,
         theme: state.theme,
