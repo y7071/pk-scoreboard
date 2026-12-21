@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>선수단 슬라이드 — 사진·등번호·이름·음악</title>
+<style>
+/* ===== 선수단 슬라이드 — 단일 HTML 오프라인 스타일 ===== */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", "Nanum Gothic", sans-serif;
+  background: #070c16;
+  color: #e7edf7;
+  font-size: 15px;
+  line-height: 1.45;
+  min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, textarea, select { font-family: inherit; }
+button { touch-action: manipulation; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.hidden-audio { position: absolute; width: 0; height: 0; opacity: 0; pointer-events: none; left: -9999px; }
+
+/* ---------- 레이아웃 ---------- */
+.app { min-height: 100vh; background: radial-gradient(1200px 500px at 50% -120px, rgba(249, 115, 22, .16), rgba(7, 12, 22, 0) 70%), #070c16; }
+.app-header { padding: 16px 16px 6px; }
+.brand { max-width: 860px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+.brand-ball { width: 46px; height: 46px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 24px; border-radius: 14px; background: linear-gradient(135deg, #f97316, #fb923c); box-shadow: 0 8px 22px rgba(249, 115, 22, .38); }
+.brand-text { min-width: 0; }
+.brand-text h1 { margin: 0; font-size: 20px; font-weight: 900; letter-spacing: -.3px; line-height: 1.2; color: #fff; }
+.brand-text p { margin: 3px 0 0; font-size: 12.5px; color: #93a4c0; line-height: 1.35; word-break: keep-all; }
+
+.editor { max-width: 880px; margin: 0 auto; padding: 10px 12px 118px; display: flex; flex-direction: column; gap: 12px; }
+
+.panel { background: linear-gradient(180deg, #131f36, #0f192c); border: 1px solid rgba(255, 255, 255, .09); border-radius: 18px; padding: 14px; box-shadow: 0 10px 28px rgba(0, 0, 0, .28); min-width: 0; }
+.panel-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.panel-head .step { width: 24px; height: 24px; flex: none; border-radius: 50%; background: linear-gradient(135deg, #f97316, #fb923c); color: #fff; font-size: 13px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+.panel-head h2 { margin: 0; font-size: 16px; font-weight: 900; color: #fff; letter-spacing: -.2px; }
+.count-badge { margin-left: auto; font-size: 12.5px; font-weight: 800; color: #fdba74; background: rgba(249, 115, 22, .14); border: 1px solid rgba(249, 115, 22, .35); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+
+.hint { margin: 8px 0 0; font-size: 12.5px; color: #8fa1bd; line-height: 1.55; word-break: keep-all; }
+.hint strong { color: #c9d6ea; font-weight: 800; }
+
+/* ---------- 1. 인트로 ---------- */
+#introText { width: 100%; min-height: 92px; resize: vertical; background: #0a1322; border: 1px solid rgba(255, 255, 255, .15); border-radius: 12px; color: #fff; font-size: 16px; line-height: 1.55; padding: 10px 12px; outline: none; display: block; }
+#introText::placeholder { color: #5d6f8c; font-size: 14px; }
+#introText:focus { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, .22); }
+
+/* ---------- 공통 버튼 ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid transparent; font-size: 15px; font-weight: 800; line-height: 1.15; cursor: pointer; text-align: center; user-select: none; -webkit-user-select: none; white-space: nowrap; transition: transform .08s ease, filter .15s ease, opacity .15s ease; }
+.btn:active { transform: scale(.98); }
+.btn:focus-visible, .chip:focus-visible, .icon-btn:focus-visible, .pbtn:focus-visible, .toggle-switch:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #fbbf24; outline-offset: 2px; }
+.btn[disabled] { opacity: .45; pointer-events: none; }
+.btn-primary { background: linear-gradient(135deg, #f97316, #fb923c); color: #fff; box-shadow: 0 6px 18px rgba(249, 115, 22, .34); }
+.btn-secondary { background: rgba(255, 255, 255, .08); color: #e7edf7; border-color: rgba(255, 255, 255, .17); }
+.btn-accent { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1a1205; box-shadow: 0 6px 18px rgba(245, 158, 11, .3); }
+.btn-ghost { background: transparent; color: #cbd6e8; border-color: rgba(255, 255, 255, .18); }
+.btn-small { min-height: 38px; padding: 0 12px; font-size: 13.5px; border-radius: 10px; }
+label.btn { cursor: pointer; }
+
+/* ---------- 2. 사진 목록 ---------- */
+.add-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.add-row .btn { flex: 1 1 140px; }
+.empty-state { margin-top: 10px; padding: 18px 12px; text-align: center; font-size: 13.5px; color: #8fa1bd; border: 1.5px dashed rgba(255, 255, 255, .18); border-radius: 14px; background: rgba(10, 19, 34, .5); word-break: keep-all; }
+.photo-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.photo-list:empty { margin-top: 0; }
+.photo-card { display: grid; grid-template-columns: 68px minmax(0, 1fr); column-gap: 10px; row-gap: 6px; align-items: stretch; background: #0f1a2e; border: 1px solid rgba(255, 255, 255, .09); border-radius: 14px; padding: 8px; }
+.photo-card .thumb { grid-row: 1 / span 2; width: 68px; min-height: 86px; border-radius: 10px; overflow: hidden; background: #0a1120; border: 1px solid rgba(255, 255, 255, .12); }
+.photo-card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-card .fields { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; min-width: 0; }
+.field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.field > span { font-size: 11px; font-weight: 700; color: #93a4c0; padding-left: 2px; line-height: 1.2; }
+.field input { width: 100%; min-width: 0; height: 42px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .16); background: #0a1322; color: #fff; font-size: 16px; padding: 0 10px; font-weight: 700; outline: none; }
+.field input:focus { border-color: #f97316; box-shadow: 0 0 0 2px rgba(249, 115, 22, .22); }
+.field.num input { text-align: center; font-weight: 900; color: #fdba74; padding: 0 4px; }
+.field input::placeholder { color: #586a86; font-weight: 600; }
+.card-actions { display: flex; gap: 6px; justify-content: flex-end; align-items: center; }
+.icon-btn { min-width: 36px; height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06); color: #dbe5f4; font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+.icon-btn[disabled] { opacity: .3; pointer-events: none; }
+.icon-btn.del { color: #fecaca; border-color: rgba(248, 113, 113, .35); background: rgba(248, 113, 113, .1); }
+
+/* ---------- 3. 재생 설정 ---------- */
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, .07); }
+.setting-row:first-of-type { border-top: none; padding-top: 0; }
+.setting-label { display: flex; flex-direction: column; gap: 2px; min-width: 128px; flex: 1 1 128px; }
+.setting-label strong { font-size: 15px; font-weight: 800; color: #fff; }
+.setting-label small { font-size: 12px; color: #8fa1bd; line-height: 1.4; word-break: keep-all; }
+.setting-control { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .17); background: #0d1729; color: #cbd6e8; font-weight: 800; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.chip.is-active { background: linear-gradient(135deg, #f97316, #fb923c); color: #fff; border-color: transparent; box-shadow: 0 4px 14px rgba(249, 115, 22, .38); }
+.swatch { width: 15px; height: 15px; border-radius: 50%; display: inline-block; flex: none; }
+.sw-dark { background: linear-gradient(135deg, #0b1220 45%, #f97316 50%); border: 1px solid rgba(255, 255, 255, .5); }
+.sw-gold { background: linear-gradient(135deg, #1c1508 45%, #f5c451 50%); border: 1px solid rgba(245, 196, 81, .8); }
+.sw-white { background: linear-gradient(135deg, #ffffff 45%, #f97316 50%); border: 1px solid rgba(15, 23, 42, .35); }
+.custom-sec { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #a9b8d0; font-weight: 700; white-space: nowrap; }
+.custom-sec input { width: 62px; height: 40px; text-align: center; font-size: 16px; font-weight: 900; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .17); background: #0a1322; color: #fff; outline: none; padding: 0 4px; }
+.custom-sec input:focus { border-color: #f97316; }
+
+/* 카카오톡 스타일 토글 스위치 */
+.toggle-switch { position: relative; width: 58px; height: 34px; border-radius: 999px; border: none; background: #3a465c; cursor: pointer; padding: 0; flex: none; transition: background .2s ease; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .35); }
+.toggle-knob { position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .4); transition: transform .2s ease; }
+.toggle-switch[aria-checked="true"] { background: #f97316; }
+.toggle-switch[aria-checked="true"] .toggle-knob { transform: translateX(24px); }
+
+.select-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #a9b8d0; }
+.select-label select { height: 42px; border-radius: 10px; background: #0a1322; color: #fff; border: 1px solid rgba(255, 255, 255, .17); padding: 0 10px; font-size: 15px; font-weight: 800; }
+
+/* ---------- 4. 음악 ---------- */
+.music-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.music-row .hint { margin: 0; flex: 1 1 180px; }
+.music-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0f1a2e; border: 1px solid rgba(255, 255, 255, .1); border-radius: 14px; padding: 10px 12px; margin-top: 10px; }
+.music-meta { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.music-icon { width: 36px; height: 36px; flex: none; border-radius: 10px; background: rgba(249, 115, 22, .16); border: 1px solid rgba(249, 115, 22, .35); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.music-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.music-text strong { font-size: 14.5px; font-weight: 800; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.music-text small { font-size: 12px; color: #8fa1bd; }
+.volume-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.vol-ico { font-size: 15px; flex: none; }
+#volumeRange { flex: 1; min-width: 0; accent-color: #f97316; height: 32px; }
+.volume-label { font-size: 12.5px; font-weight: 800; color: #fdba74; min-width: 42px; text-align: right; }
+
+/* ---------- 5. 영상 저장 ---------- */
+.export-box { margin-top: 4px; background: #0d1729; border: 1px solid rgba(255, 255, 255, .11); border-radius: 14px; padding: 12px; }
+.export-box[data-state="done"] { border-color: rgba(74, 222, 128, .35); }
+.export-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.export-top strong { font-size: 14.5px; font-weight: 800; color: #fff; }
+#exportPercent { font-size: 15px; font-weight: 900; color: #fdba74; font-variant-numeric: tabular-nums; }
+.progress-track { height: 12px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; margin-top: 8px; }
+.progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #f97316, #fbbf24); transition: width .12s linear; }
+.export-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; min-height: 38px; }
+#exportMeta { font-size: 12.5px; color: #8fa1bd; }
+.export-done { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.export-done-msg { margin: 0; font-size: 13.5px; font-weight: 700; color: #bbf7d0; line-height: 1.55; white-space: pre-line; word-break: keep-all; }
+.btn-share { align-self: flex-start; }
+
+/* ---------- 안내 토스트 ---------- */
+.notice { position: fixed; left: 12px; right: 12px; bottom: 84px; z-index: 60; max-width: 720px; margin: 0 auto; padding: 11px 14px; border-radius: 14px; font-size: 13.5px; font-weight: 700; line-height: 1.5; background: #0f2740; color: #dbeafe; border: 1px solid rgba(96, 165, 250, .45); box-shadow: 0 12px 30px rgba(0, 0, 0, .45); word-break: keep-all; }
+.notice[data-kind="ok"] { background: #0d2a1f; color: #bbf7d0; border-color: rgba(74, 222, 128, .45); }
+.notice[data-kind="warn"] { background: #33210f; color: #fed7aa; border-color: rgba(251, 146, 60, .5); }
+
+/* ---------- 하단 고정 버튼 ---------- */
+.action-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, rgba(7, 12, 22, 0) 0%, rgba(7, 12, 22, .93) 36%, #070c16 100%); }
+.action-inner { max-width: 856px; margin: 0 auto; display: grid; grid-template-columns: .9fr 1.15fr 1.2fr; gap: 8px; }
+.action-inner .btn { min-height: 50px; padding: 0 6px; font-size: clamp(12.5px, 3.4vw, 15px); }
+#exportBtn { white-space: nowrap; }
+
+/* ============================================================
+   플레이어 오버레이
+   ============================================================ */
+.player-overlay { position: fixed; inset: 0; z-index: 100; background: #04070d; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 10px 0; }
+.player-overlay.is-immersive { padding: 0; gap: 0; background: #000; }
+.player-overlay:fullscreen { background: #000; padding: 0; gap: 0; }
+.player-stage { position: relative; width: min(100vw, calc((100vh - 104px) * 16 / 9)); width: min(100vw, calc((100dvh - 104px) * 16 / 9)); aspect-ratio: 16 / 9; background: #000; overflow: hidden; flex: none; }
+.player-overlay.is-immersive .player-stage { width: min(100vw, 177.7778vh); width: min(100vw, 177.7778dvh); }
+
+.slides-viewport { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: top left; transform: scale(var(--scale, 1)); overflow: hidden; background: #000; }
+.slide { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; opacity: 0; transition: opacity .55s ease; pointer-events: none; overflow: hidden; }
+.slide.is-active { opacity: 1; }
+
+/* ---- 테마 색상 (캔버스 영상과 동일 팔레트) ---- */
+.slide[data-theme="dark"] { --bg-a: #0b1220; --bg-b: #172640; --accent: #f97316; --accent-2: #fb923c; --pill-ink: #ffffff; --deco: rgba(249, 115, 22, .16); --deco2: rgba(255, 255, 255, .05); --card: rgba(13, 23, 42, .95); --card-border: rgba(255, 255, 255, .17); --ring: rgba(249, 115, 22, .6); --glow: rgba(249, 115, 22, .35); --ink: #ffffff; --ink-soft: #9fb0ca; --tag: #fdba74; --badge-a: #f97316; --badge-b: #fb923c; --badge-ink: #ffffff; --ph-a: #13223a; --ph-b: #0a1322; }
+.slide[data-theme="gold"] { --bg-a: #0a0806; --bg-b: #241a09; --accent: #f97316; --accent-2: #f5c451; --pill-ink: #1a1205; --deco: rgba(245, 196, 81, .15); --deco2: rgba(255, 255, 255, .04); --card: rgba(24, 18, 8, .95); --card-border: rgba(245, 196, 81, .42); --ring: rgba(245, 196, 81, .55); --glow: rgba(245, 196, 81, .3); --ink: #ffedc2; --ink-soft: #c9a55c; --tag: #f5c451; --badge-a: #f7cf6b; --badge-b: #e0a52e; --badge-ink: #231803; --ph-a: #201808; --ph-b: #0d0a05; }
+.slide[data-theme="white"] { --bg-a: #ffffff; --bg-b: #e8edf3; --accent: #f97316; --accent-2: #fb923c; --pill-ink: #ffffff; --deco: rgba(249, 115, 22, .12); --deco2: rgba(15, 23, 42, .04); --card: rgba(255, 255, 255, .97); --card-border: rgba(15, 23, 42, .14); --ring: rgba(249, 115, 22, .55); --glow: rgba(249, 115, 22, .22); --ink: #0f172a; --ink-soft: #64748b; --tag: #c2410c; --badge-a: #f97316; --badge-b: #fb923c; --badge-ink: #ffffff; --ph-a: #e2e8f0; --ph-b: #cbd5e1; }
+
+.s-bg { position: absolute; inset: 0; background: linear-gradient(135deg, var(--bg-a), var(--bg-b)); }
+.s-pitch { position: absolute; inset: 0; }
+.s-pitch::before { content: ""; position: absolute; left: 50%; top: 50%; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; border: 4px solid var(--deco); }
+.s-pitch::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px; background: var(--deco); }
+.s-deco { position: absolute; background: var(--deco); transform: rotate(24deg); pointer-events: none; }
+.s-deco.d1 { width: 560px; height: 92px; right: -190px; top: 24px; }
+.s-deco.d2 { width: 420px; height: 34px; right: -120px; top: 150px; background: var(--deco2); }
+.s-deco.d3 { width: 300px; height: 20px; right: -70px; top: 208px; background: var(--deco); }
+
+/* ---- 선수 슬라이드 ---- */
+.s-photo-wrap { position: absolute; left: 48px; top: 32px; width: 1184px; height: 438px; border-radius: 28px; overflow: hidden; background: linear-gradient(160deg, var(--ph-a), var(--ph-b)); border: 3px solid var(--ring); box-shadow: 0 0 44px var(--glow); }
+.s-photo { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; display: block; }
+.s-photo-wrap::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .36)); pointer-events: none; }
+.s-info { position: absolute; left: 48px; top: 486px; width: 1184px; height: 156px; border-radius: 28px; background: var(--card); border: 2px solid var(--card-border); display: flex; align-items: center; gap: 34px; padding: 0 34px 0 42px; overflow: hidden; }
+.s-info::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 14px; background: linear-gradient(180deg, var(--accent), var(--accent-2)); }
+.s-badge { min-width: 124px; height: 108px; padding: 0 14px; border-radius: 26px; background: linear-gradient(135deg, var(--badge-a), var(--badge-b)); color: var(--badge-ink); display: flex; align-items: center; justify-content: center; font-size: 66px; font-weight: 900; line-height: 1; letter-spacing: -1px; flex: none; box-shadow: 0 12px 28px var(--glow); }
+.s-badge.is-3 { min-width: 150px; font-size: 54px; }
+.s-badge.is-empty { display: none; }
+.s-nameblock { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.s-tag { font-size: 22px; font-weight: 800; letter-spacing: 5px; color: var(--tag); line-height: 1; }
+.s-name { font-size: 72px; font-weight: 900; color: var(--ink); line-height: 1.02; letter-spacing: -1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 900px; }
+.s-name.is-long { font-size: 56px; }
+.s-name.is-xlong { font-size: 44px; }
+.s-name.is-placeholder { font-size: 34px; font-weight: 700; color: var(--ink-soft); }
+
+/* ---- 인트로 슬라이드 ---- */
+.s-intro-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; padding: 84px 110px 68px; text-align: center; }
+.s-intro-tag { font-size: 24px; font-weight: 800; letter-spacing: 7px; padding: 12px 30px 12px 36px; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: var(--pill-ink); line-height: 1; }
+.s-intro-text { font-size: 76px; font-weight: 900; color: var(--ink); line-height: 1.24; letter-spacing: -1px; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; max-width: 1060px; }
+.s-intro-text.is-long { font-size: 60px; }
+.s-intro-text.is-xlong { font-size: 46px; }
+.s-intro-text.is-xxlong { font-size: 36px; }
+.s-intro-bar { width: 150px; height: 10px; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+.s-intro-foot { font-size: 20px; font-weight: 700; letter-spacing: 6px; color: var(--ink-soft); }
+
+/* ---- 플레이어 컨트롤 ---- */
+.player-ctl { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 16px; background: rgba(15, 23, 42, .88); border: 1px solid rgba(255, 255, 255, .14); max-width: calc(100vw - 16px); box-sizing: border-box; transition: opacity .3s ease, transform .3s ease; z-index: 6; }
+.player-overlay.is-immersive .player-ctl, .player-overlay:fullscreen .player-ctl { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 0; border: none; background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .84) 52%); padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px)); max-width: none; }
+.player-ctl.is-hidden { opacity: 0; pointer-events: none; transform: translateY(8px); }
+.pbtn { min-width: 44px; height: 42px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .22); background: rgba(15, 23, 42, .75); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.pbtn-main { background: linear-gradient(135deg, #f97316, #fb923c); border-color: transparent; min-width: 52px; font-size: 17px; }
+.pbtn-exit { background: rgba(153, 27, 27, .8); border-color: rgba(248, 113, 113, .5); }
+.pcounter { color: #fff; font-weight: 800; font-size: 13.5px; padding: 0 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pgrow { flex: 1 1 auto; min-width: 0; }
+
+.player-ended { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: rgba(3, 7, 15, .74); padding: 12px; }
+.ended-card { max-width: 360px; width: 100%; text-align: center; background: #101b30; border: 1px solid rgba(255, 255, 255, .14); border-radius: 18px; padding: 18px 16px; box-shadow: 0 20px 50px rgba(0, 0, 0, .5); }
+.ended-title { font-size: 17px; font-weight: 900; color: #fff; }
+.ended-sub { margin-top: 5px; font-size: 12.5px; color: #93a4c0; line-height: 1.5; word-break: keep-all; }
+.ended-actions { margin-top: 12px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.ended-actions .btn { min-height: 42px; font-size: 14px; padding: 0 14px; }
+.player-tap-hint { position: absolute; left: 50%; bottom: 78px; transform: translateX(-50%); z-index: 4; padding: 8px 14px; border-radius: 999px; background: rgba(0, 0, 0, .72); color: #fff; font-size: 12.5px; font-weight: 700; white-space: nowrap; pointer-events: none; }
+
+/* ============================================================
+   반응형
+   ============================================================ */
+@media (max-width: 420px) {
+  .editor { padding: 8px 10px 112px; gap: 10px; }
+  .panel { padding: 12px; border-radius: 16px; }
+  .app-header { padding: 12px 12px 4px; }
+  .brand-text h1 { font-size: 18px; }
+  .brand-text p { font-size: 11.5px; }
+  .brand-ball { width: 40px; height: 40px; font-size: 21px; border-radius: 12px; }
+  .setting-row { padding: 10px 0; }
+  .chip { padding: 0 12px; font-size: 13.5px; min-height: 40px; }
+  .action-bar { padding-left: 8px; padding-right: 8px; }
+  .action-inner { gap: 6px; }
+  .action-inner .btn { min-height: 48px; }
+  .notice { bottom: 78px; }
+}
+@media (max-width: 350px) {
+  .photo-card { grid-template-columns: 56px minmax(0, 1fr); column-gap: 8px; }
+  .photo-card .thumb { width: 56px; }
+  .photo-card .fields { grid-template-columns: 52px minmax(0, 1fr); gap: 6px; }
+  .field input { padding: 0 6px; }
+  .pbtn { padding: 0 8px; min-width: 40px; }
+}
+@media (orientation: landscape) and (max-height: 460px) {
+  .app-header { padding-top: 8px; }
+  .editor { padding-top: 6px; }
+  .action-inner .btn { min-height: 44px; }
+  .action-bar { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .player-overlay { padding: 6px 0; }
+  .player-stage { width: min(100vw, calc((100vh - 86px) * 16 / 9)); width: min(100vw, calc((100dvh - 86px) * 16 / 9)); }
+  .pbtn { height: 36px; min-width: 40px; font-size: 14px; }
+  .player-ctl { padding: 5px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide, .player-ctl, .toggle-knob, .progress-fill, .btn { transition: none !important; }
+}
+
+</style>
+</head>
+<body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
+<div class="app" id="app">
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-ball" aria-hidden="true">⚽</span>
+      <div class="brand-text">
+        <h1>선수단 슬라이드</h1>
+        <p>경기 전·후 선수 사진 · 등번호 · 이름 · 음악을 16:9 방송 화면으로</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="editor" id="editor">
+    <!-- 1. 시작 설명 -->
+    <section class="panel" id="secIntro">
+      <div class="panel-head"><span class="step">1</span><h2>시작 설명 (인트로)</h2></div>
+      <label class="sr-only" for="introText">시작 설명</label>
+      <textarea id="introText" rows="3" maxlength="200" placeholder="예) 2026 파주 HK 축구센터 U-18 선수단 소개&#10;비워 두면 인트로 없이 바로 1번 선수부터 시작해요."></textarea>
+      <p class="hint">영상 맨 앞에 나오는 설명이에요. 줄바꿈도 그대로 표시돼요. <strong>비워 두면 건너뛰고 바로 첫 번째 선수 사진으로 시작해요.</strong> (인트로도 설정한 간격만큼 보여요)</p>
+    </section>
+
+    <!-- 2. 선수 사진 -->
+    <section class="panel" id="secPhotos">
+      <div class="panel-head"><span class="step">2</span><h2>선수 사진 · 등번호 · 이름</h2><span class="count-badge" id="photoCount">0명</span></div>
+      <div class="add-row">
+        <label class="btn btn-primary" for="photoInputMulti">📷 사진 여러 장 추가</label>
+        <input id="photoInputMulti" type="file" accept="image/*" multiple hidden>
+        <label class="btn btn-secondary" for="photoInputSingle">🖼 한 장씩 추가</label>
+        <input id="photoInputSingle" type="file" accept="image/*" hidden>
+      </div>
+      <div class="empty-state" id="photoEmpty">아직 사진이 없어요. 휴대폰 갤러리에서 선수 사진을 골라 주세요.</div>
+      <ol class="photo-list" id="photoList" aria-label="선수 사진 목록"></ol>
+    </section>
+
+    <!-- 3. 재생 설정 -->
+    <section class="panel" id="secPlay">
+      <div class="panel-head"><span class="step">3</span><h2>재생 설정</h2></div>
+
+      <div class="setting-row">
+        <div class="setting-label"><strong>사진 넘기는 간격</strong><small>기본 3초 · 1~30초 직접 입력</small></div>
+        <div class="setting-control">
+          <div class="chips" id="durationChips" role="group" aria-label="사진 넘기는 간격">
+            <button type="button" class="chip" data-sec="2" aria-pressed="false">2초</button>
+            <button type="button" class="chip is-active" data-sec="3" aria-pressed="true">3초</button>
+            <button type="button" class="chip" data-sec="4" aria-pressed="false">4초</button>
+            <button type="button" class="chip" data-sec="5" aria-pressed="false">5초</button>
+          </div>
+          <label class="custom-sec" for="durationInput">직접 입력
+            <input id="durationInput" type="number" inputmode="numeric" min="1" max="30" step="1" value="3" aria-label="전환 시간(초)">
+            <span>초</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label"><strong>무한 반복</strong><small id="loopStateText">켜짐 — 끝나면 처음부터 계속 반복해요</small></div>
+        <div class="setting-control">
+          <button id="loopToggle" class="toggle-switch" type="button" role="switch" aria-checked="true" aria-label="무한 반복"><span class="toggle-knob"></span></button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label"><strong>화면 테마</strong><small>16:9 방송 카드 색상</small></div>
+        <div class="setting-control">
+          <div class="chips themes" id="themeChips" role="group" aria-label="화면 테마">
+            <button type="button" class="chip theme-chip is-active" data-theme="dark" aria-pressed="true"><span class="swatch sw-dark" aria-hidden="true"></span>다크</button>
+            <button type="button" class="chip theme-chip" data-theme="gold" aria-pressed="false"><span class="swatch sw-gold" aria-hidden="true"></span>골드</button>
+            <button type="button" class="chip theme-chip" data-theme="white" aria-pressed="false"><span class="swatch sw-white" aria-hidden="true"></span>화이트</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 배경 음악 -->
+    <section class="panel" id="secMusic">
+      <div class="panel-head"><span class="step">4</span><h2>배경 음악 (무료 음악 파일)</h2></div>
+      <div class="music-row">
+        <label class="btn btn-primary" for="musicInput">🎵 음악 파일 고르기</label>
+        <input id="musicInput" type="file" accept="audio/*" hidden>
+        <span class="hint music-empty" id="musicEmpty">고른 음악이 없어요. mp3 · wav · m4a 파일을 고르면 슬라이드와 함께 재생돼요.</span>
+      </div>
+      <div class="music-card" id="musicCard" hidden>
+        <div class="music-meta"><span class="music-icon" aria-hidden="true">🎵</span><div class="music-text"><strong id="musicName"></strong><small id="musicSize"></small></div></div>
+        <button type="button" id="musicRemove" class="btn btn-ghost btn-small">지우기</button>
+      </div>
+      <div class="volume-row">
+        <span class="vol-ico" aria-hidden="true">🔉</span>
+        <input id="volumeRange" type="range" min="0" max="100" step="1" value="100" aria-label="음량">
+        <span class="vol-ico" aria-hidden="true">🔊</span>
+        <span id="volumeLabel" class="volume-label">100%</span>
+      </div>
+    </section>
+
+    <!-- 5. 영상 저장 -->
+    <section class="panel" id="secExport">
+      <div class="panel-head"><span class="step">5</span><h2>영상 파일로 저장 (MP4)</h2></div>
+      <div class="setting-row">
+        <div class="setting-label"><strong>저장할 영상 길이</strong><small>1회전 = 인트로 + 선수 전원</small></div>
+        <div class="setting-control">
+          <label class="select-label">반복
+            <select id="exportRepeats" aria-label="저장할 영상 반복 횟수">
+              <option value="1" selected>1회전</option>
+              <option value="2">2회전</option>
+              <option value="3">3회전</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="export-box" id="exportBox" hidden data-state="idle">
+        <div class="export-top"><strong id="exportStatus">영상 만드는 중…</strong><span id="exportPercent">0%</span></div>
+        <div class="progress-track" id="exportProgress" role="progressbar" aria-label="영상 저장 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="exportFill"></div></div>
+        <div class="export-bottom"><span id="exportMeta"></span><button type="button" id="exportCancel" class="btn btn-ghost btn-small">취소</button></div>
+        <div class="export-done" id="exportDone" hidden>
+          <p class="export-done-msg" id="exportDoneMsg"></p>
+          <button type="button" id="exportShare" class="btn btn-secondary btn-share" hidden>📤 공유/다른 앱으로 보내기</button>
+        </div>
+        <p class="hint" id="exportWebmNote" hidden>이 브라우저에서는 WebM(.webm) 형식으로 저장돼요. 휴대폰에서는 <strong>내 파일 → 다운로드</strong>에서 확인할 수 있어요.</p>
+      </div>
+      <p class="hint" id="exportHint">사진·번호·이름·테마·음악을 1280×720 (30fps) <strong>.mp4 영상</strong> 하나로 만들어 저장해요. 저장된 파일은 <strong>삼성 갤러리(최근 항목 / Download)</strong>에서 바로 가져다 쓸 수 있어요.</p>
+    </section>
+
+    <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+  </main>
+
+  <footer class="action-bar" id="actionBar">
+    <div class="action-inner">
+      <button type="button" id="playBtn" class="btn btn-primary">▶ 재생</button>
+      <button type="button" id="fullscreenPlayBtn" class="btn btn-secondary">⛶ 전체화면 재생</button>
+      <button type="button" id="exportBtn" class="btn btn-accent">🎬 영상으로 저장</button>
+    </div>
+  </footer>
+</div>
+
+<!-- 16:9 플레이어 오버레이 -->
+<div class="player-overlay" id="playerOverlay" hidden data-state="closed" data-slide-index="-1" data-slide-kind="" data-slide-count="0" data-theme="dark">
+  <div class="player-stage" id="playerStage">
+    <div class="slides-viewport" id="slidesViewport"></div>
+    <div class="player-ended" id="playerEnded" hidden>
+      <div class="ended-card">
+        <div class="ended-title">재생이 끝났어요</div>
+        <div class="ended-sub">무한 반복이 꺼져 있어 한 바퀴만 재생했어요.</div>
+        <div class="ended-actions">
+          <button type="button" class="btn btn-primary" id="playerReplay">↺ 다시 재생</button>
+          <button type="button" class="btn btn-secondary" id="playerClose2">✕ 닫기</button>
+        </div>
+      </div>
+    </div>
+    <div class="player-tap-hint" id="playerTapHint" hidden>화면을 누르면 조작 버튼이 나타나요</div>
+  </div>
+  <div class="player-ctl" id="playerControls">
+    <button type="button" class="pbtn pbtn-main" id="playerPlayPause" aria-label="일시정지">⏸</button>
+    <button type="button" class="pbtn" id="playerNext" aria-label="다음 슬라이드">⏭</button>
+    <span class="pcounter" id="playerCounter">0 / 0</span>
+    <span class="pgrow"></span>
+    <button type="button" class="pbtn" id="playerFs" aria-label="전체화면 전환">⛶</button>
+    <button type="button" class="pbtn pbtn-exit" id="playerStop" aria-label="정지하고 나가기">⏹ 정지</button>
+    <button type="button" class="pbtn pbtn-exit" id="playerClose" aria-label="닫기">✕</button>
+  </div>
+</div>
+
+<audio id="musicAudio" class="hidden-audio" loop preload="auto"></audio>
+<noscript><p style="padding:16px;color:#fff;background:#0b1220">이 페이지는 자바스크립트가 필요해요. 크롬 브라우저에서 열어 주세요.</p></noscript>
+<script>
+/* ============================================================
+   선수단 슬라이드 — 단일 HTML 앱 (외부 의존 없음)
+   · 사진 · 등번호 · 이름 · 인트로 · 테마 · 전환초 · 무한반복 · 음악
+   · 바로 재생(16:9 페이드) + 전체화면 재생
+   · canvas 1280×720 30fps + Web Audio + MediaRecorder → MP4(우선)/WebM 저장
+   · IndexedDB 자동 저장
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var DB_NAME = 'slide_studio_db';
+  var DB_STORE = 'state';
+  var THEMES = ['dark', 'gold', 'white'];
+  var MAX_INTRO = 200;
+  var MAX_PHOTOS_SOFT = 60;
+  var FONT_STACK = '"Pretendard","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic","Nanum Gothic",sans-serif';
+  var VIDEO_CANDIDATES = [
+    { mimeType: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
+    { mimeType: 'video/mp4;codecs=avc1.4D401E,mp4a.40.2', ext: 'mp4' },
+    { mimeType: 'video/mp4;codecs=avc1,mp4a', ext: 'mp4' },
+    { mimeType: 'video/mp4;codecs=h264,aac', ext: 'mp4' },
+    { mimeType: 'video/mp4', ext: 'mp4' },
+    { mimeType: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+    { mimeType: 'video/webm', ext: 'webm' }
+  ];
+
+  /* ---------------- 상태 ---------------- */
+  var state = {
+    introText: '',
+    duration: 3,
+    loop: true,
+    theme: 'dark',
+    exportRepeats: 1,
+    volume: 1,
+    photos: [],   // { id, num, name, dataUrl }
+    music: null   // { name, type, size, buffer(ArrayBuffer), srcUrl }
+  };
+
+  var show = {
+    open: false, playing: false, ended: false,
+    slides: [], slideEls: [], index: -1,
+    timer: 0, deadline: 0, remaining: 0,
+    fullscreen: false, controlsVisible: true, controlsTimer: 0, hintTimer: 0,
+    lastRoundEndAt: 0
+  };
+
+  var exp = {
+    running: false, cancelled: false, raf: 0, recorder: null, stream: null,
+    audioCtx: null, audioSrc: null, cancelRequest: null, finishWait: null,
+    lastResult: null, lastFile: null, lastBlob: null, chosen: null, audioFailed: false
+  };
+
+  var saveTimer = 0;
+  var dirty = false;
+  var dbReady = false;
+  var noticeTimer = 0;
+  var uidSeq = 0;
+
+  /* ---------------- DOM 헬퍼 ---------------- */
+  function $(id) { return document.getElementById(id); }
+  function on(el, ev, fn, opt) { if (el) el.addEventListener(ev, fn, opt || false); }
+  function uid() {
+    uidSeq += 1;
+    return 'p' + Date.now().toString(36) + uidSeq.toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+  function clampSec(v) {
+    var n = Math.round(Number(v));
+    if (!isFinite(n)) n = 3;
+    return Math.min(30, Math.max(1, n));
+  }
+  function formatBytes(n) {
+    n = Number(n) || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1024 / 1024).toFixed(1) + ' MB';
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function exportFileName(ext) {
+    var d = new Date();
+    return '선수단_슬라이드_' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '_' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.' + ext;
+  }
+
+  /* ---------------- IndexedDB ---------------- */
+  var dbPromise = null;
+  function openDb() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise(function (resolve, reject) {
+      if (typeof indexedDB === 'undefined' || !indexedDB) { reject(new Error('no-indexeddb')); return; }
+      var req;
+      try { req = indexedDB.open(DB_NAME, 1); } catch (e) { reject(e); return; }
+      req.onupgradeneeded = function () {
+        try {
+          var db = req.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+        } catch (e) {}
+      };
+      req.onsuccess = function () { dbReady = true; resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error('idb-open')); };
+      req.onblocked = function () { reject(new Error('idb-blocked')); };
+    });
+    return dbPromise;
+  }
+  function idbGet(key) {
+    return openDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx;
+        try { tx = db.transaction(DB_STORE, 'readonly'); } catch (e) { reject(e); return; }
+        var req = tx.objectStore(DB_STORE).get(key);
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error || new Error('idb-get')); };
+      });
+    });
+  }
+  function idbPut(key, value) {
+    return openDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx;
+        try { tx = db.transaction(DB_STORE, 'readwrite'); } catch (e) { reject(e); return; }
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = function () { reject(tx.error || new Error('idb-put')); };
+        tx.onabort = function () { reject(tx.error || new Error('idb-abort')); };
+        tx.objectStore(DB_STORE).put(value, key);
+      });
+    });
+  }
+  function snapshotMain() {
+    return {
+      v: 1,
+      introText: state.introText,
+      duration: state.duration,
+      loop: state.loop,
+      theme: state.theme,
+      exportRepeats: state.exportRepeats,
+      volume: state.volume,
+      photos: state.photos.map(function (p) { return { id: p.id, num: p.num, name: p.name, dataUrl: p.dataUrl }; }),
+      musicMeta: state.music ? { name: state.music.name, type: state.music.type, size: state.music.size } : null,
+      savedAt: Date.now()
+    };
+  }
+  function scheduleSave() {
+    dirty = true;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { saveNow(); }, 300);
+  }
+  function saveNow() {
+    if (!dirty) return Promise.resolve(false);
+    dirty = false;
+    return idbPut('main', snapshotMain()).then(function () { return true; }).catch(function () { return false; });
+  }
+  function saveMusicNow() {
+    var rec = state.music ? { name: state.music.name, type: state.music.type, size: state.music.size, buffer: state.music.buffer } : null;
+    return idbPut('music', rec).then(function () { return true; }).catch(function () { return false; });
+  }
+
+  /* ---------------- 파일 읽기 / 이미지 최적화 ---------------- */
+  function readFileAsDataURL(file) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(String(fr.result || '')); };
+      fr.onerror = function () { reject(fr.error || new Error('read-error')); };
+      fr.readAsDataURL(file);
+    });
+  }
+  function readFileAsArrayBuffer(file) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(fr.result); };
+      fr.onerror = function () { reject(fr.error || new Error('read-error')); };
+      fr.readAsArrayBuffer(file);
+    });
+  }
+  function canOptimizeImages() {
+    try {
+      return typeof navigator !== 'undefined' && !/jsdom/i.test(String(navigator.userAgent || '')) &&
+        typeof HTMLCanvasElement !== 'undefined' && typeof Image !== 'undefined';
+    } catch (e) { return false; }
+  }
+  // 큰 사진은 최대 1280px JPEG로 줄여 IndexedDB·재생 부담을 줄인다. (실패 시 원본 유지)
+  function optimizeImage(dataUrl) {
+    return new Promise(function (resolve) {
+      if (!canOptimizeImages()) { resolve(dataUrl); return; }
+      if (/^data:image\/(png|webp|gif)/i.test(dataUrl) && dataUrl.length < 500000) { resolve(dataUrl); return; }
+      var img = new Image();
+      var done = false;
+      function finish(v) { if (done) return; done = true; resolve(v || dataUrl); }
+      var timer = setTimeout(function () { finish(dataUrl); }, 2500);
+      img.onload = function () {
+        clearTimeout(timer);
+        try {
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          if (!w || !h) { finish(dataUrl); return; }
+          var maxSide = 1280;
+          var scale = Math.min(1, maxSide / Math.max(w, h));
+          var tw = Math.max(1, Math.round(w * scale)), th = Math.max(1, Math.round(h * scale));
+          var c = document.createElement('canvas');
+          c.width = tw; c.height = th;
+          var cx = c.getContext('2d');
+          if (!cx) { finish(dataUrl); return; }
+          cx.fillStyle = '#0b1220';
+          cx.fillRect(0, 0, tw, th);
+          cx.drawImage(img, 0, 0, tw, th);
+          var out = c.toDataURL('image/jpeg', 0.86);
+          finish(out && out.length > 200 ? out : dataUrl);
+        } catch (e) { finish(dataUrl); }
+      };
+      img.onerror = function () { clearTimeout(timer); finish(dataUrl); };
+      img.src = dataUrl;
+    });
+  }
+
+  /* ---------------- 저장 데이터 복원 ---------------- */
+  function sanitizeNum(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, '').slice(0, 3); }
+  function sanitizeName(v) { return String(v == null ? '' : v).replace(/[\r\n]+/g, ' ').slice(0, 20); }
+  function normalizeBuffer(b) {
+    if (!b) return null;
+    try {
+      var tag = Object.prototype.toString.call(b);
+      if (tag === '[object ArrayBuffer]') return b.byteLength ? b : null;
+      if (b.buffer && Object.prototype.toString.call(b.buffer) === '[object ArrayBuffer]') return b.buffer.byteLength ? b.buffer : null;
+    } catch (e) {}
+    return null;
+  }
+  function applySaved(main, musicRec) {
+    if (!main || typeof main !== 'object') return;
+    if (typeof main.introText === 'string') state.introText = main.introText.slice(0, MAX_INTRO);
+    if (main.duration != null && isFinite(Number(main.duration))) state.duration = clampSec(main.duration);
+    if (typeof main.loop === 'boolean') state.loop = main.loop;
+    if (THEMES.indexOf(main.theme) >= 0) state.theme = main.theme;
+    if ([1, 2, 3].indexOf(Number(main.exportRepeats)) >= 0) state.exportRepeats = Number(main.exportRepeats);
+    if (main.volume != null && isFinite(Number(main.volume))) state.volume = Math.min(1, Math.max(0, Number(main.volume)));
+    if (Array.isArray(main.photos)) {
+      state.photos = [];
+      main.photos.slice(0, MAX_PHOTOS_SOFT).forEach(function (p) {
+        if (!p || typeof p.dataUrl !== 'string' || p.dataUrl.indexOf('data:image') !== 0) return;
+        state.photos.push({ id: String(p.id || uid()), num: sanitizeNum(p.num), name: sanitizeName(p.name), dataUrl: p.dataUrl });
+      });
+    }
+    var buf = null;
+    if (musicRec && musicRec.buffer) buf = normalizeBuffer(musicRec.buffer);
+    if (main.musicMeta && buf) {
+      state.music = {
+        name: String(musicRec.name || main.musicMeta.name || '음악'),
+        type: String(musicRec.type || main.musicMeta.type || 'audio/mpeg'),
+        size: Number(musicRec.size || main.musicMeta.size || buf.byteLength || 0),
+        buffer: buf,
+        srcUrl: ''
+      };
+    }
+  }
+
+  /* ============================================================
+     DOM 참조
+     ============================================================ */
+  var el = {};
+  function cacheEls() {
+    el.body = document.body;
+    el.introText = $('introText');
+    el.photoInputMulti = $('photoInputMulti');
+    el.photoInputSingle = $('photoInputSingle');
+    el.photoList = $('photoList');
+    el.photoEmpty = $('photoEmpty');
+    el.photoCount = $('photoCount');
+    el.durationChips = $('durationChips');
+    el.durationInput = $('durationInput');
+    el.loopToggle = $('loopToggle');
+    el.loopStateText = $('loopStateText');
+    el.themeChips = $('themeChips');
+    el.musicInput = $('musicInput');
+    el.musicEmpty = $('musicEmpty');
+    el.musicCard = $('musicCard');
+    el.musicName = $('musicName');
+    el.musicSize = $('musicSize');
+    el.musicRemove = $('musicRemove');
+    el.volumeRange = $('volumeRange');
+    el.volumeLabel = $('volumeLabel');
+    el.exportRepeats = $('exportRepeats');
+    el.exportBox = $('exportBox');
+    el.exportStatus = $('exportStatus');
+    el.exportPercent = $('exportPercent');
+    el.exportProgress = $('exportProgress');
+    el.exportFill = $('exportFill');
+    el.exportMeta = $('exportMeta');
+    el.exportCancel = $('exportCancel');
+    el.exportDone = $('exportDone');
+    el.exportDoneMsg = $('exportDoneMsg');
+    el.exportShare = $('exportShare');
+    el.exportWebmNote = $('exportWebmNote');
+    el.exportHint = $('exportHint');
+    el.notice = $('notice');
+    el.playBtn = $('playBtn');
+    el.fullscreenPlayBtn = $('fullscreenPlayBtn');
+    el.exportBtn = $('exportBtn');
+    el.overlay = $('playerOverlay');
+    el.stage = $('playerStage');
+    el.viewport = $('slidesViewport');
+    el.ended = $('playerEnded');
+    el.controls = $('playerControls');
+    el.tapHint = $('playerTapHint');
+    el.playPause = $('playerPlayPause');
+    el.nextBtn = $('playerNext');
+    el.counter = $('playerCounter');
+    el.fsBtn = $('playerFs');
+    el.stopBtn = $('playerStop');
+    el.closeBtn = $('playerClose');
+    el.replayBtn = $('playerReplay');
+    el.close2Btn = $('playerClose2');
+    el.audio = $('musicAudio');
+  }
+
+  /* ---------------- 안내 메시지 ---------------- */
+  function showNotice(msg, kind) {
+    if (!el.notice) return;
+    el.notice.hidden = false;
+    el.notice.textContent = msg;
+    el.notice.dataset.kind = kind || 'ok';
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(function () { el.notice.hidden = true; }, 6500);
+  }
+
+  /* ---------------- 설정 UI 동기화 ---------------- */
+  function syncSettings(opts) {
+    opts = opts || {};
+    el.body.dataset.theme = state.theme;
+    el.body.dataset.loop = state.loop ? 'on' : 'off';
+    el.body.dataset.duration = String(state.duration);
+    el.overlay.dataset.theme = state.theme;
+
+    var chips = el.durationChips.querySelectorAll('.chip');
+    for (var i = 0; i < chips.length; i++) {
+      var sec = Number(chips[i].dataset.sec);
+      var onChip = sec === state.duration;
+      chips[i].classList.toggle('is-active', onChip);
+      chips[i].setAttribute('aria-pressed', onChip ? 'true' : 'false');
+    }
+    if (!opts.keepInput) el.durationInput.value = String(state.duration);
+
+    el.loopToggle.setAttribute('aria-checked', state.loop ? 'true' : 'false');
+    el.loopToggle.classList.toggle('is-on', state.loop);
+    el.loopStateText.textContent = state.loop ? '켜짐 — 끝나면 처음부터 계속 반복해요' : '꺼짐 — 한 바퀴만 재생하고 멈춰요';
+
+    var tchips = el.themeChips.querySelectorAll('.chip');
+    for (var j = 0; j < tchips.length; j++) {
+      var onT = tchips[j].dataset.theme === state.theme;
+      tchips[j].classList.toggle('is-active', onT);
+      tchips[j].setAttribute('aria-pressed', onT ? 'true' : 'false');
+    }
+
+    el.exportRepeats.value = String(state.exportRepeats);
+
+    var pct = Math.round(state.volume * 100);
+    el.volumeRange.value = String(pct);
+    el.volumeLabel.textContent = pct + '%';
+    try { el.audio.volume = Math.max(0, Math.min(1, state.volume)); } catch (e) {}
+    try { el.audio.loop = !!state.loop; } catch (e) {}
+
+    if (show.slideEls && show.slideEls.length) {
+      for (var k = 0; k < show.slideEls.length; k++) show.slideEls[k].dataset.theme = state.theme;
+    }
+  }
+
+  /* ---------------- 사진 목록 ---------------- */
+  function renderPhotoList() {
+    var list = el.photoList;
+    while (list.firstChild) list.removeChild(list.firstChild);
+    var n = state.photos.length;
+    el.photoEmpty.hidden = n > 0;
+    el.photoCount.textContent = n + '명';
+
+    state.photos.forEach(function (p, idx) {
+      var li = document.createElement('li');
+      li.className = 'photo-card';
+      li.dataset.id = p.id;
+
+      var thumb = document.createElement('div');
+      thumb.className = 'thumb';
+      var img = document.createElement('img');
+      img.alt = (p.name || ('선수 ' + (idx + 1))) + ' 사진';
+      img.src = p.dataUrl;
+      img.draggable = false;
+      thumb.appendChild(img);
+
+      var fields = document.createElement('div');
+      fields.className = 'fields';
+
+      var numLabel = document.createElement('label');
+      numLabel.className = 'field num';
+      var numSpan = document.createElement('span');
+      numSpan.textContent = '등번호';
+      var numInput = document.createElement('input');
+      numInput.className = 'num-input';
+      numInput.type = 'text';
+      numInput.inputMode = 'numeric';
+      numInput.maxLength = 3;
+      numInput.placeholder = '10';
+      numInput.autocomplete = 'off';
+      numInput.value = p.num || '';
+      numInput.setAttribute('aria-label', (idx + 1) + '번 선수 등번호');
+      on(numInput, 'input', function () {
+        var v = sanitizeNum(numInput.value);
+        if (numInput.value !== v) numInput.value = v;
+        p.num = v;
+        scheduleSave();
+      });
+      numLabel.appendChild(numSpan);
+      numLabel.appendChild(numInput);
+
+      var nameLabel = document.createElement('label');
+      nameLabel.className = 'field name';
+      var nameSpan = document.createElement('span');
+      nameSpan.textContent = '이름';
+      var nameInput = document.createElement('input');
+      nameInput.className = 'name-input';
+      nameInput.type = 'text';
+      nameInput.maxLength = 20;
+      nameInput.placeholder = '이름';
+      nameInput.autocomplete = 'off';
+      nameInput.value = p.name || '';
+      nameInput.setAttribute('aria-label', (idx + 1) + '번 선수 이름');
+      on(nameInput, 'input', function () {
+        p.name = sanitizeName(nameInput.value);
+        scheduleSave();
+      });
+      nameLabel.appendChild(nameSpan);
+      nameLabel.appendChild(nameInput);
+
+      fields.appendChild(numLabel);
+      fields.appendChild(nameLabel);
+
+      var actions = document.createElement('div');
+      actions.className = 'card-actions';
+
+      var upBtn = document.createElement('button');
+      upBtn.type = 'button';
+      upBtn.className = 'icon-btn up';
+      upBtn.textContent = '▲';
+      upBtn.title = '위로';
+      upBtn.setAttribute('aria-label', (idx + 1) + '번 선수 위로 이동');
+      upBtn.disabled = idx === 0;
+      on(upBtn, 'click', function () { movePhoto(p.id, -1); });
+
+      var downBtn = document.createElement('button');
+      downBtn.type = 'button';
+      downBtn.className = 'icon-btn down';
+      downBtn.textContent = '▼';
+      downBtn.title = '아래로';
+      downBtn.setAttribute('aria-label', (idx + 1) + '번 선수 아래로 이동');
+      downBtn.disabled = idx === n - 1;
+      on(downBtn, 'click', function () { movePhoto(p.id, 1); });
+
+      var delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'icon-btn del';
+      delBtn.textContent = '✕ 삭제';
+      delBtn.setAttribute('aria-label', (idx + 1) + '번 선수 삭제');
+      on(delBtn, 'click', function () { removePhoto(p.id); });
+
+      actions.appendChild(upBtn);
+      actions.appendChild(downBtn);
+      actions.appendChild(delBtn);
+
+      li.appendChild(thumb);
+      li.appendChild(fields);
+      li.appendChild(actions);
+      list.appendChild(li);
+    });
+  }
+
+  function movePhoto(id, dir) {
+    var i = -1;
+    for (var k = 0; k < state.photos.length; k++) if (state.photos[k].id === id) { i = k; break; }
+    if (i < 0) return;
+    var j = i + dir;
+    if (j < 0 || j >= state.photos.length) return;
+    var tmp = state.photos[i];
+    state.photos[i] = state.photos[j];
+    state.photos[j] = tmp;
+    renderPhotoList();
+    scheduleSave();
+  }
+  function removePhoto(id) {
+    var before = state.photos.length;
+    state.photos = state.photos.filter(function (p) { return p.id !== id; });
+    if (state.photos.length !== before) {
+      renderPhotoList();
+      scheduleSave();
+      showNotice('사진을 삭제했어요.', 'ok');
+    }
+  }
+  function handlePhotoFiles(fileList, inputEl) {
+    var files = [];
+    for (var i = 0; i < (fileList ? fileList.length : 0); i++) {
+      var f = fileList[i];
+      if (!f) continue;
+      var isImg = (f.type && f.type.indexOf('image/') === 0) || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name || '');
+      if (isImg) files.push(f);
+    }
+    try { if (inputEl) inputEl.value = ''; } catch (e) {}
+    if (!files.length) { showNotice('사진 파일을 골라 주세요.', 'warn'); return Promise.resolve(0); }
+    var added = 0, failed = 0;
+    var chain = Promise.resolve();
+    files.forEach(function (f) {
+      chain = chain.then(function () {
+        return readFileAsDataURL(f).then(function (dataUrl) {
+          if (!dataUrl || dataUrl.indexOf('data:image') !== 0) throw new Error('not-image');
+          return optimizeImage(dataUrl);
+        }).then(function (finalUrl) {
+          if (state.photos.length >= MAX_PHOTOS_SOFT) return;
+          state.photos.push({ id: uid(), num: '', name: '', dataUrl: finalUrl });
+          added++;
+          renderPhotoList();
+          scheduleSave();
+        }).catch(function () { failed++; });
+      });
+    });
+    return chain.then(function () {
+      if (added > 0) showNotice(added + '장 사진을 추가했어요. 사진 아래에 등번호와 이름을 적어 주세요.' + (failed ? ' (' + failed + '장은 읽지 못했어요)' : ''), 'ok');
+      else if (failed > 0) showNotice('사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.', 'warn');
+      return added;
+    });
+  }
+
+  /* ---------------- 음악 ---------------- */
+  function guessAudioType(name) {
+    if (/\.wav$/i.test(name || '')) return 'audio/wav';
+    if (/\.mp3$/i.test(name || '')) return 'audio/mpeg';
+    if (/\.(m4a|mp4)$/i.test(name || '')) return 'audio/mp4';
+    if (/\.ogg$/i.test(name || '')) return 'audio/ogg';
+    if (/\.aac$/i.test(name || '')) return 'audio/aac';
+    if (/\.flac$/i.test(name || '')) return 'audio/flac';
+    return 'audio/mpeg';
+  }
+  function releaseMusicSrc() {
+    if (state.music && state.music.srcUrl) {
+      try { URL.revokeObjectURL(state.music.srcUrl); } catch (e) {}
+      state.music.srcUrl = '';
+    }
+  }
+  function ensureMusicSrc() {
+    var m = state.music;
+    if (!m) return '';
+    if (m.srcUrl) return m.srcUrl;
+    try {
+      if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+        var blob = new Blob([m.buffer], { type: m.type || 'audio/mpeg' });
+        m.srcUrl = URL.createObjectURL(blob);
+      }
+    } catch (e) { m.srcUrl = ''; }
+    return m.srcUrl || '';
+  }
+  function renderMusic() {
+    var m = state.music;
+    if (m) {
+      el.musicCard.hidden = false;
+      el.musicEmpty.hidden = true;
+      el.musicName.textContent = m.name;
+      el.musicName.title = m.name;
+      el.musicSize.textContent = formatBytes(m.size) + ' · 재생 준비됨';
+    } else {
+      el.musicCard.hidden = true;
+      el.musicEmpty.hidden = false;
+      el.musicName.textContent = '';
+    }
+  }
+  function handleMusicFile(file, inputEl) {
+    try { if (inputEl) inputEl.value = ''; } catch (e) {}
+    if (!file) return Promise.resolve(false);
+    return readFileAsArrayBuffer(file).then(function (buf) {
+      if (!buf || !buf.byteLength) { showNotice('빈 음악 파일이라 재생할 수 없어요.', 'warn'); return false; }
+      try { el.audio.pause(); } catch (e) {}
+      releaseMusicSrc();
+      state.music = { name: file.name || '음악', type: file.type || guessAudioType(file.name), size: buf.byteLength, buffer: buf, srcUrl: '' };
+      renderMusic();
+      syncSettings();
+      return saveMusicNow().then(function () { scheduleSave(); showNotice('음악을 추가했어요: ' + state.music.name, 'ok'); return true; });
+    }).catch(function () {
+      showNotice('음악 파일을 읽지 못했어요. 다른 파일로 시도해 주세요.', 'warn');
+      return false;
+    });
+  }
+  function removeMusic() {
+    if (!state.music) return;
+    try { el.audio.pause(); } catch (e) {}
+    try { el.audio.removeAttribute('src'); el.audio.load && el.audio.load(); } catch (e) {}
+    releaseMusicSrc();
+    state.music = null;
+    renderMusic();
+    syncSettings();
+    saveMusicNow().then(scheduleSave);
+    showNotice('음악을 지웠어요.', 'ok');
+  }
+
+  /* ============================================================
+     슬라이드 구성 & 플레이어
+     ============================================================ */
+  function buildSlidePlan() {
+    var plan = [];
+    var intro = String(state.introText == null ? '' : state.introText).replace(/\r\n?/g, '\n').replace(/^\s*\n+/, '').replace(/\s+$/, '');
+    if (intro.trim()) plan.push({ kind: 'intro', text: intro.trim() });
+    state.photos.forEach(function (p) { plan.push({ kind: 'player', photo: p }); });
+    return plan;
+  }
+
+  function createSlideElement(slide) {
+    var node = document.createElement('div');
+    node.className = 'slide slide-' + slide.kind;
+    node.dataset.kind = slide.kind;
+    node.dataset.theme = state.theme;
+    var deco = '<div class="s-bg"></div><div class="s-pitch"></div><div class="s-deco d1"></div><div class="s-deco d2"></div><div class="s-deco d3"></div>';
+    if (slide.kind === 'intro') {
+      node.innerHTML = deco +
+        '<div class="s-intro-wrap"><div class="s-intro-tag">TEAM INTRO</div><div class="s-intro-text"></div><div class="s-intro-bar"></div><div class="s-intro-foot">PLAYER INTRODUCTION</div></div>';
+      var txt = String(slide.text || '');
+      var tEl = node.querySelector('.s-intro-text');
+      tEl.textContent = txt;
+      var len = txt.length;
+      if (len > 110) tEl.classList.add('is-xxlong');
+      else if (len > 60) tEl.classList.add('is-xlong');
+      else if (len > 26) tEl.classList.add('is-long');
+      node.dataset.text = txt;
+    } else {
+      var p = slide.photo;
+      var num = sanitizeNum(p.num);
+      var name = sanitizeName(p.name).trim();
+      node.innerHTML = deco +
+        '<div class="s-photo-wrap"><img class="s-photo" alt="" draggable="false"></div>' +
+        '<div class="s-info"><div class="s-badge"><span class="s-num"></span></div><div class="s-nameblock"><span class="s-tag">PLAYER</span><span class="s-name"></span></div></div>';
+      var img = node.querySelector('.s-photo');
+      img.src = p.dataUrl;
+      img.alt = (name || '선수') + ' 사진';
+      var badge = node.querySelector('.s-badge');
+      if (num) {
+        badge.querySelector('.s-num').textContent = num;
+        if (num.length >= 3) badge.classList.add('is-3');
+      } else {
+        badge.classList.add('is-empty');
+      }
+      var nameEl = node.querySelector('.s-name');
+      if (name) {
+        nameEl.textContent = name;
+        if (name.length > 14) nameEl.classList.add('is-xlong');
+        else if (name.length > 10) nameEl.classList.add('is-long');
+      } else {
+        nameEl.textContent = '이름을 입력해 주세요';
+        nameEl.classList.add('is-placeholder');
+      }
+      node.dataset.number = num;
+      node.dataset.name = name;
+    }
+    return node;
+  }
+
+  function updateScale() {
+    if (!el.stage || !el.viewport) return;
+    var w = el.stage.clientWidth || 0;
+    if (!w) w = el.overlay.clientWidth || 1280;
+    var scale = w / 1280;
+    if (!isFinite(scale) || scale <= 0) scale = 1;
+    el.viewport.style.setProperty('--scale', String(scale));
+  }
+
+  function buildSlideElements(plan) {
+    while (el.viewport.firstChild) el.viewport.removeChild(el.viewport.firstChild);
+    show.slideEls = plan.map(function (s) {
+      var node = createSlideElement(s);
+      el.viewport.appendChild(node);
+      return node;
+    });
+  }
+
+  function setPlayPauseIcon() {
+    el.playPause.textContent = show.playing ? '⏸' : '▶';
+    el.playPause.setAttribute('aria-label', show.playing ? '일시정지' : '계속 재생');
+  }
+
+  function goToSlide(i) {
+    if (i < 0 || i >= show.slides.length) return;
+    for (var k = 0; k < show.slideEls.length; k++) {
+      show.slideEls[k].classList.toggle('is-active', k === i);
+      show.slideEls[k].setAttribute('aria-hidden', k === i ? 'false' : 'true');
+    }
+    show.index = i;
+    var s = show.slides[i];
+    el.overlay.dataset.slideIndex = String(i);
+    el.overlay.dataset.slideKind = s.kind;
+    el.overlay.dataset.slideNumber = s.kind === 'player' ? sanitizeNum(s.photo.num) : '';
+    el.overlay.dataset.slideName = s.kind === 'player' ? sanitizeName(s.photo.name) : '';
+    el.counter.textContent = (i + 1) + ' / ' + show.slides.length;
+  }
+
+  function startMusic(reset) {
+    if (!state.music) return;
+    var src = ensureMusicSrc();
+    if (!src) return;
+    try {
+      if (el.audio.getAttribute('src') !== src) el.audio.src = src;
+      el.audio.loop = !!state.loop;
+      el.audio.volume = Math.max(0, Math.min(1, state.volume));
+      if (reset !== false) el.audio.currentTime = 0;
+    } catch (e) {}
+    var pr;
+    try { pr = el.audio.play(); } catch (e) { pr = null; }
+    if (pr && typeof pr.catch === 'function') {
+      pr.catch(function () {
+        showNotice('음악 자동 재생이 막혔어요. 화면의 ▶ 버튼을 한 번 눌러 주세요.', 'warn');
+      });
+    }
+  }
+  function pauseMusic() {
+    try { el.audio.pause(); } catch (e) {}
+  }
+  function resetMusic() {
+    pauseMusic();
+    try { el.audio.currentTime = 0; } catch (e) {}
+  }
+
+  function scheduleAdvance(ms) {
+    clearTimeout(show.timer);
+    show.remaining = ms;
+    show.deadline = Date.now() + ms;
+    show.timer = setTimeout(onAdvance, ms);
+  }
+  function onAdvance() {
+    if (!show.open || !show.playing) return;
+    var last = show.index >= show.slides.length - 1;
+    if (!last) {
+      goToSlide(show.index + 1);
+      scheduleAdvance(state.duration * 1000);
+      return;
+    }
+    if (state.loop) {
+      goToSlide(0);
+      if (state.music) {
+        try {
+          el.audio.loop = true;
+          if (el.audio.ended || el.audio.paused) startMusic(false);
+        } catch (e) {}
+      }
+      scheduleAdvance(state.duration * 1000);
+    } else {
+      finishShow();
+    }
+  }
+
+  function startPlayback() {
+    show.playing = true;
+    show.ended = false;
+    el.ended.hidden = true;
+    el.overlay.dataset.state = 'playing';
+    setPlayPauseIcon();
+    startMusic(true);
+    scheduleAdvance(state.duration * 1000);
+  }
+  function pauseShow() {
+    if (!show.open || !show.playing) return;
+    show.playing = false;
+    clearTimeout(show.timer);
+    show.remaining = Math.max(50, show.deadline - Date.now());
+    pauseMusic();
+    el.overlay.dataset.state = 'paused';
+    setPlayPauseIcon();
+  }
+  function resumeShow() {
+    if (!show.open || show.playing) return;
+    if (show.ended) { restartShow(); return; }
+    show.playing = true;
+    el.overlay.dataset.state = 'playing';
+    setPlayPauseIcon();
+    if (state.music) {
+      try { el.audio.loop = !!state.loop; } catch (e) {}
+      var pr;
+      try { pr = el.audio.play(); } catch (e) { pr = null; }
+      if (pr && typeof pr.catch === 'function') pr.catch(function () {});
+    }
+    scheduleAdvance(Math.max(100, show.remaining || state.duration * 1000));
+  }
+  function togglePlayPause() {
+    if (!show.open) return;
+    if (show.playing) pauseShow(); else resumeShow();
+  }
+  function finishShow() {
+    show.playing = false;
+    show.ended = true;
+    clearTimeout(show.timer);
+    pauseMusic();
+    el.overlay.dataset.state = 'ended';
+    el.ended.hidden = false;
+    setPlayPauseIcon();
+  }
+  function restartShow() {
+    el.ended.hidden = true;
+    show.ended = false;
+    goToSlide(0);
+    startPlayback();
+  }
+  function nextSlide() {
+    if (!show.open) return;
+    var last = show.index >= show.slides.length - 1;
+    if (last) {
+      if (state.loop) goToSlide(0);
+      else { finishShow(); return; }
+    } else {
+      goToSlide(show.index + 1);
+    }
+    if (show.playing) scheduleAdvance(state.duration * 1000);
+  }
+
+  function setControlsVisible(v) {
+    show.controlsVisible = !!v;
+    el.controls.classList.toggle('is-hidden', !v);
+  }
+  function flashTapHint() {
+    if (!el.tapHint) return;
+    el.tapHint.hidden = false;
+    clearTimeout(show.hintTimer);
+    show.hintTimer = setTimeout(function () { el.tapHint.hidden = true; }, 1800);
+  }
+  function scheduleControlsAutoHide() {
+    clearTimeout(show.controlsTimer);
+    if (!show.fullscreen || !show.open) return;
+    show.controlsTimer = setTimeout(function () {
+      if (show.open && show.fullscreen && show.controlsVisible) {
+        setControlsVisible(false);
+      }
+    }, 2500);
+  }
+
+  function requestFs() {
+    var target = el.overlay;
+    try {
+      if (target.requestFullscreen) {
+        var p = target.requestFullscreen();
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      } else if (target.webkitRequestFullscreen) {
+        target.webkitRequestFullscreen();
+      }
+    } catch (e) {}
+  }
+  function exitFs() {
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        var p = document.exitFullscreen();
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+    } catch (e) {}
+  }
+  function enterImmersive() {
+    show.fullscreen = true;
+    el.overlay.classList.add('is-immersive');
+    requestFs();
+    setControlsVisible(true);
+    flashTapHint();
+    scheduleControlsAutoHide();
+  }
+  function leaveImmersive() {
+    show.fullscreen = false;
+    clearTimeout(show.controlsTimer);
+    el.overlay.classList.remove('is-immersive');
+    setControlsVisible(true);
+    exitFs();
+  }
+  function toggleImmersive() {
+    if (show.fullscreen) leaveImmersive(); else enterImmersive();
+  }
+
+  function openShow(opts) {
+    opts = opts || {};
+    if (exp.running) { showNotice('영상 저장이 끝난 뒤에 재생해 주세요.', 'warn'); return false; }
+    if (!state.photos.length) { showNotice('선수 사진을 먼저 추가해 주세요.', 'warn'); return false; }
+    var plan = buildSlidePlan();
+    if (!plan.length) { showNotice('재생할 슬라이드가 없어요.', 'warn'); return false; }
+
+    clearTimeout(show.timer);
+    show.slides = plan;
+    buildSlideElements(plan);
+    show.open = true;
+    show.ended = false;
+    show.index = -1;
+    el.ended.hidden = true;
+    el.tapHint.hidden = true;
+    el.overlay.hidden = false;
+    el.overlay.dataset.state = 'playing';
+    el.overlay.dataset.slideCount = String(plan.length);
+    el.overlay.dataset.theme = state.theme;
+    el.overlay.classList.remove('is-immersive');
+    document.documentElement.style.overflow = 'hidden';
+    updateScale();
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(updateScale);
+    goToSlide(0);
+    startPlayback();
+    if (opts.fullscreen) enterImmersive();
+    else { show.fullscreen = false; setControlsVisible(true); }
+    return true;
+  }
+
+  function closeShow() {
+    if (!show.open) return;
+    clearTimeout(show.timer);
+    clearTimeout(show.controlsTimer);
+    clearTimeout(show.hintTimer);
+    pauseMusic();
+    try { el.audio.currentTime = 0; } catch (e) {}
+    show.open = false;
+    show.playing = false;
+    show.ended = false;
+    show.index = -1;
+    leaveImmersive();
+    el.ended.hidden = true;
+    el.tapHint.hidden = true;
+    el.overlay.hidden = true;
+    el.overlay.dataset.state = 'closed';
+    el.overlay.dataset.slideIndex = '-1';
+    el.overlay.dataset.slideKind = '';
+    document.documentElement.style.overflow = '';
+    while (el.viewport.firstChild) el.viewport.removeChild(el.viewport.firstChild);
+    show.slideEls = [];
+    show.slides = [];
+  }
+
+  /* ============================================================
+     영상 저장 (canvas 1280×720 30fps + Web Audio + MediaRecorder)
+     ============================================================ */
+  var PALETTES = {
+    dark: {
+      bgA: '#0b1220', bgB: '#172640', accent: '#f97316', accent2: '#fb923c', pillInk: '#ffffff',
+      deco: 'rgba(249,115,22,0.16)', deco2: 'rgba(255,255,255,0.05)',
+      card: 'rgba(13,23,42,0.95)', cardBorder: 'rgba(255,255,255,0.17)', ring: 'rgba(249,115,22,0.6)',
+      glow: 'rgba(249,115,22,0.35)', ink: '#ffffff', inkSoft: '#9fb0ca', tag: '#fdba74',
+      badgeA: '#f97316', badgeB: '#fb923c', badgeInk: '#ffffff', phA: '#13223a', phB: '#0a1322'
+    },
+    gold: {
+      bgA: '#0a0806', bgB: '#241a09', accent: '#f97316', accent2: '#f5c451', pillInk: '#1a1205',
+      deco: 'rgba(245,196,81,0.15)', deco2: 'rgba(255,255,255,0.04)',
+      card: 'rgba(24,18,8,0.95)', cardBorder: 'rgba(245,196,81,0.42)', ring: 'rgba(245,196,81,0.55)',
+      glow: 'rgba(245,196,81,0.3)', ink: '#ffedc2', inkSoft: '#c9a55c', tag: '#f5c451',
+      badgeA: '#f7cf6b', badgeB: '#e0a52e', badgeInk: '#231803', phA: '#201808', phB: '#0d0a05'
+    },
+    white: {
+      bgA: '#ffffff', bgB: '#e8edf3', accent: '#f97316', accent2: '#fb923c', pillInk: '#ffffff',
+      deco: 'rgba(249,115,22,0.12)', deco2: 'rgba(15,23,42,0.04)',
+      card: 'rgba(255,255,255,0.97)', cardBorder: 'rgba(15,23,42,0.14)', ring: 'rgba(249,115,22,0.55)',
+      glow: 'rgba(249,115,22,0.22)', ink: '#0f172a', inkSoft: '#64748b', tag: '#c2410c',
+      badgeA: '#f97316', badgeB: '#fb923c', badgeInk: '#ffffff', phA: '#e2e8f0', phB: '#cbd5e1'
+    }
+  };
+
+  function rrect(ctx, x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+  function setLetterSpacing(ctx, v) {
+    try { if ('letterSpacing' in ctx) ctx.letterSpacing = v; } catch (e) {}
+  }
+  function wrapTextLines(ctx, text, maxW) {
+    var paragraphs = String(text).split('\n');
+    var out = [];
+    for (var pi = 0; pi < paragraphs.length; pi++) {
+      var para = paragraphs[pi];
+      if (!para.trim()) { out.push(''); continue; }
+      var words = para.trim().split(/\s+/);
+      var cur = '';
+      for (var wi = 0; wi < words.length; wi++) {
+        var w = words[wi];
+        var cand = cur ? cur + ' ' + w : w;
+        if (ctx.measureText(cand).width <= maxW) { cur = cand; continue; }
+        if (cur) { out.push(cur); cur = ''; }
+        if (ctx.measureText(w).width > maxW) {
+          var part = '';
+          var chars = Array.from(w);
+          for (var ci = 0; ci < chars.length; ci++) {
+            if (ctx.measureText(part + chars[ci]).width <= maxW) part += chars[ci];
+            else { if (part) out.push(part); part = chars[ci]; }
+          }
+          cur = part;
+        } else {
+          cur = w;
+        }
+      }
+      if (cur) out.push(cur);
+    }
+    return out;
+  }
+
+  function drawCoverImage(ctx, img, x, y, w, h) {
+    var iw = img.naturalWidth || img.width || 0;
+    var ih = img.naturalHeight || img.height || 0;
+    if (!iw || !ih) return false;
+    var scale = Math.max(w / iw, h / ih);
+    var sw = Math.min(iw, w / scale), sh = Math.min(ih, h / scale);
+    // 세로 사진은 얼굴이 잘리지 않도록 위쪽(28%) 기준으로 잘라낸다 (CSS object-position: 50% 28% 와 동일)
+    var sx = (iw - sw) / 2, sy = (ih - sh) * 0.28;
+    try { ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h); return true; } catch (e) { return false; }
+  }
+
+  function drawBackground(ctx, th) {
+    var g = ctx.createLinearGradient(0, 0, 1280, 720);
+    g.addColorStop(0, th.bgA);
+    g.addColorStop(1, th.bgB);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 1280, 720);
+    // 은은한 주황 글로우
+    var rg = ctx.createRadialGradient(1040, 70, 20, 1040, 70, 560);
+    rg.addColorStop(0, th.glow);
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, 1280, 720);
+    // 축구장 센터라인 + 센터서클
+    ctx.save();
+    ctx.strokeStyle = th.deco;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, 360);
+    ctx.lineTo(1280, 360);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(640, 360, 150, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    // 대각선 장식
+    ctx.save();
+    ctx.translate(1100, -60);
+    ctx.rotate(24 * Math.PI / 180);
+    ctx.fillStyle = th.deco;
+    ctx.fillRect(-60, 40, 560, 92);
+    ctx.fillRect(-30, 190, 420, 34);
+    ctx.fillStyle = th.deco2;
+    ctx.fillRect(40, 250, 300, 20);
+    ctx.restore();
+  }
+
+  function drawPhotoPlaceholder(ctx, x, y, w, h, th) {
+    var g = ctx.createLinearGradient(x, y, x + w, y + h);
+    g.addColorStop(0, th.phA);
+    g.addColorStop(1, th.phB);
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, w, h);
+    ctx.save();
+    ctx.strokeStyle = th.ring;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(x + w / 2, y + h / 2 - 10, 64, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = th.inkSoft;
+    ctx.font = '800 30px ' + FONT_STACK;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('선수 사진', x + w / 2, y + h / 2 + 88);
+    ctx.restore();
+  }
+
+  function drawPlayerSlide(ctx, slide, th, img) {
+    var PX = 48, PY = 32, PW = 1184, PH = 438, PR = 28;
+    // 사진 프레임
+    ctx.save();
+    ctx.shadowColor = th.glow;
+    ctx.shadowBlur = 44;
+    rrect(ctx, PX, PY, PW, PH, PR);
+    ctx.fillStyle = th.phA;
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    rrect(ctx, PX, PY, PW, PH, PR);
+    ctx.clip();
+    if (!img || !drawCoverImage(ctx, img, PX, PY, PW, PH)) drawPhotoPlaceholder(ctx, PX, PY, PW, PH, th);
+    var pg = ctx.createLinearGradient(0, PY + PH - 120, 0, PY + PH);
+    pg.addColorStop(0, 'rgba(0,0,0,0)');
+    pg.addColorStop(1, 'rgba(0,0,0,0.36)');
+    ctx.fillStyle = pg;
+    ctx.fillRect(PX, PY + PH - 120, PW, 120);
+    ctx.restore();
+
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = th.ring;
+    rrect(ctx, PX + 1.5, PY + 1.5, PW - 3, PH - 3, PR);
+    ctx.stroke();
+
+    // 정보 바
+    var BX = 48, BY = 486, BW = 1184, BH = 156, BR = 28;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowBlur = 30;
+    ctx.shadowOffsetY = 10;
+    rrect(ctx, BX, BY, BW, BH, BR);
+    ctx.fillStyle = th.card;
+    ctx.fill();
+    ctx.restore();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = th.cardBorder;
+    rrect(ctx, BX + 1, BY + 1, BW - 2, BH - 2, BR);
+    ctx.stroke();
+    ctx.save();
+    rrect(ctx, BX, BY, BW, BH, BR);
+    ctx.clip();
+    var ag = ctx.createLinearGradient(0, BY, 0, BY + BH);
+    ag.addColorStop(0, th.accent);
+    ag.addColorStop(1, th.accent2);
+    ctx.fillStyle = ag;
+    ctx.fillRect(BX, BY, 14, BH);
+    ctx.restore();
+
+    var num = sanitizeNum(slide.photo.num).trim();
+    var name = sanitizeName(slide.photo.name).trim();
+    var cursor = BX + 44;
+    if (num) {
+      var digits = num.length;
+      var bw = digits >= 3 ? 150 : 124, bh = 108;
+      var bx = cursor, by = BY + (BH - bh) / 2;
+      ctx.save();
+      ctx.shadowColor = th.glow;
+      ctx.shadowBlur = 26;
+      var bg = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+      bg.addColorStop(0, th.badgeA);
+      bg.addColorStop(1, th.badgeB);
+      rrect(ctx, bx, by, bw, bh, 26);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = th.badgeInk;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 ' + (digits >= 3 ? 54 : 66) + 'px ' + FONT_STACK;
+      ctx.fillText(num, bx + bw / 2, by + bh / 2 + 5);
+      cursor = bx + bw + 34;
+    }
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    if (name) {
+      ctx.fillStyle = th.tag;
+      ctx.font = '800 22px ' + FONT_STACK;
+      setLetterSpacing(ctx, '5px');
+      ctx.fillText('PLAYER', cursor + 2, BY + 56);
+      setLetterSpacing(ctx, '0px');
+      var nf = 72;
+      if (name.length > 14) nf = 44;
+      else if (name.length > 10) nf = 56;
+      var maxW = BX + BW - 40 - cursor;
+      ctx.font = '900 ' + nf + 'px ' + FONT_STACK;
+      while (nf > 30 && ctx.measureText(name).width > maxW) {
+        nf -= 4;
+        ctx.font = '900 ' + nf + 'px ' + FONT_STACK;
+      }
+      ctx.fillStyle = th.ink;
+      ctx.fillText(name, cursor, BY + 130, maxW);
+    } else {
+      ctx.fillStyle = th.inkSoft;
+      ctx.font = '700 34px ' + FONT_STACK;
+      ctx.fillText('이름을 입력해 주세요', cursor, BY + 100);
+    }
+  }
+
+  function drawIntroSlide(ctx, slide, th) {
+    var text = String(slide.text || '').replace(/\r\n?/g, '\n').trim();
+    // 상단 TEAM INTRO 알약
+    ctx.font = '800 24px ' + FONT_STACK;
+    setLetterSpacing(ctx, '7px');
+    var label = 'TEAM INTRO';
+    var lw = ctx.measureText(label).width;
+    var pw = lw + 66, ph = 52, px = 640 - pw / 2, py = 92;
+    var pg = ctx.createLinearGradient(px, 0, px + pw, 0);
+    pg.addColorStop(0, th.accent);
+    pg.addColorStop(1, th.accent2);
+    rrect(ctx, px, py, pw, ph, 26);
+    ctx.fillStyle = pg;
+    ctx.fill();
+    ctx.fillStyle = th.pillInk;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, 640 + 3, py + ph / 2 + 1);
+    setLetterSpacing(ctx, '0px');
+
+    // 글자 크기 자동 맞춤
+    var maxTextW = 1060, maxTextH = 360;
+    var sizes = [84, 76, 68, 60, 52, 46, 40, 34, 30];
+    var chosen = 30, lines = [], lineH = 40;
+    for (var si = 0; si < sizes.length; si++) {
+      var s = sizes[si];
+      ctx.font = '900 ' + s + 'px ' + FONT_STACK;
+      setLetterSpacing(ctx, '0px');
+      var ls = wrapTextLines(ctx, text, maxTextW);
+      var lh = Math.round(s * 1.24);
+      chosen = s; lines = ls; lineH = lh;
+      if (ls.length * lh <= maxTextH) break;
+    }
+    var totalH = lines.length * lineH;
+    var centerY = 384;
+    var firstY = centerY - totalH / 2 + lineH / 2;
+    ctx.font = '900 ' + chosen + 'px ' + FONT_STACK;
+    ctx.fillStyle = th.ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (var li = 0; li < lines.length; li++) {
+      ctx.fillText(lines[li], 640, firstY + li * lineH);
+    }
+    // 아래 포인트 바
+    var barW = 150, barH = 10;
+    var barY = Math.min(628, centerY + totalH / 2 + 34);
+    var bg = ctx.createLinearGradient(640 - barW / 2, 0, 640 + barW / 2, 0);
+    bg.addColorStop(0, th.accent);
+    bg.addColorStop(1, th.accent2);
+    rrect(ctx, 640 - barW / 2, barY, barW, barH, 5);
+    ctx.fillStyle = bg;
+    ctx.fill();
+    // 하단 문구
+    ctx.fillStyle = th.inkSoft;
+    ctx.font = '700 20px ' + FONT_STACK;
+    setLetterSpacing(ctx, '6px');
+    ctx.fillText('PLAYER INTRODUCTION', 643, barY + 48);
+    setLetterSpacing(ctx, '0px');
+  }
+
+  function drawSlideCanvas(ctx, slide, images, themeName, alpha) {
+    var th = PALETTES[themeName] || PALETTES.dark;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    drawBackground(ctx, th);
+    if (slide.kind === 'intro') drawIntroSlide(ctx, slide, th);
+    else drawPlayerSlide(ctx, slide, th, images[slide.photo.id] || null);
+    ctx.restore();
+  }
+
+  function drawExportFrame(ctx, slides, idx, within, fadeMs, images, themeName) {
+    var cur = slides[idx];
+    var prev = idx > 0 ? slides[idx - 1] : null;
+    var a = 1;
+    if (prev && within < fadeMs) a = Math.max(0, Math.min(1, within / fadeMs));
+    if (prev && a < 1) {
+      ctx.save();
+      ctx.globalAlpha = 1;
+      drawSlideCanvas(ctx, prev, images, themeName, 1);
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.globalAlpha = 1;
+    drawSlideCanvas(ctx, cur, images, themeName, a);
+    ctx.restore();
+  }
+
+  function loadImageForCanvas(dataUrl) {
+    return new Promise(function (resolve) {
+      var img = new Image();
+      var done = false;
+      function fin(v) { if (done) return; done = true; resolve(v); }
+      var timer = setTimeout(function () { fin(img.naturalWidth ? img : null); }, 5000);
+      img.onload = function () { clearTimeout(timer); fin(img); };
+      img.onerror = function () { clearTimeout(timer); fin(null); };
+      img.src = dataUrl;
+    });
+  }
+
+  function pickRecorderMime() {
+    if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return null;
+    for (var i = 0; i < VIDEO_CANDIDATES.length; i++) {
+      var c = VIDEO_CANDIDATES[i];
+      try {
+        if (MediaRecorder.isTypeSupported(c.mimeType)) return c;
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  function updateExportProgress(pct, status, meta) {
+    var p = Math.max(0, Math.min(100, Math.round(pct)));
+    el.exportFill.style.width = p + '%';
+    el.exportPercent.textContent = p + '%';
+    el.exportProgress.setAttribute('aria-valuenow', String(p));
+    if (status) el.exportStatus.textContent = status;
+    if (meta !== undefined) el.exportMeta.textContent = meta;
+  }
+
+  function resetExportBox(stateName) {
+    el.exportBox.hidden = stateName === 'hidden';
+    el.exportBox.dataset.state = stateName || 'running';
+    el.exportDone.hidden = true;
+    el.exportDoneMsg.textContent = '';
+    el.exportShare.hidden = true;
+    el.exportShare.disabled = false;
+    el.exportShare.textContent = '📤 공유/다른 앱으로 보내기';
+    el.exportWebmNote.hidden = true;
+    el.exportCancel.hidden = false;
+    el.exportCancel.disabled = false;
+    updateExportProgress(0, '영상 만드는 중…', '');
+  }
+
+  function downloadBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      try { a.remove(); } catch (e) {}
+      try { URL.revokeObjectURL(url); } catch (e) {}
+    }, 12000);
+  }
+
+  function updateShareButton(file) {
+    exp.lastFile = file;
+    var supported = false;
+    try {
+      supported = !!(file && navigator && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] }));
+    } catch (e) { supported = false; }
+    el.exportShare.hidden = !supported;
+    return supported;
+  }
+
+  function shareLastVideo() {
+    var file = exp.lastFile;
+    if (!file) return;
+    try {
+      if (navigator && typeof navigator.share === 'function' && navigator.canShare && navigator.canShare({ files: [file] })) {
+        var p = navigator.share({ files: [file], title: '선수단 슬라이드', text: file.name });
+        if (p && typeof p.catch === 'function') {
+          p.catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            showNotice('공유를 열지 못했어요. 갤러리나 내 파일에서 영상을 선택해 주세요.', 'warn');
+          });
+        }
+      } else {
+        showNotice('이 브라우저에서는 공유 메뉴를 지원하지 않아요.', 'warn');
+      }
+    } catch (e) {
+      showNotice('공유를 열지 못했어요.', 'warn');
+    }
+  }
+
+  function cancelExport() {
+    if (!exp.running) return;
+    exp.cancelled = true;
+    try { el.exportStatus.textContent = '취소하는 중…'; } catch (e) {}
+    el.exportCancel.disabled = true;
+    if (typeof exp.cancelRequest === 'function') exp.cancelRequest();
+  }
+
+  function exportVideo() {
+    if (exp.running) return;
+    if (!state.photos.length) { showNotice('선수 사진을 먼저 추가해 주세요.', 'warn'); return; }
+    if (typeof MediaRecorder === 'undefined' || typeof HTMLCanvasElement === 'undefined' || !HTMLCanvasElement.prototype.captureStream) {
+      showNotice('이 브라우저에서는 영상 저장을 할 수 없어요. 최신 크롬 브라우저에서 열어 주세요.', 'warn');
+      return;
+    }
+    var rounds = Math.min(3, Math.max(1, parseInt(state.exportRepeats, 10) || 1));
+    var baseSlides = buildSlidePlan();
+    if (!baseSlides.length) return;
+    var slides = [];
+    for (var r = 0; r < rounds; r++) for (var b = 0; b < baseSlides.length; b++) slides.push(baseSlides[b]);
+    var slideMs = state.duration * 1000;
+    var fadeMs = Math.min(500, Math.max(150, slideMs * 0.22));
+    var totalMs = slides.length * slideMs;
+
+    exp.running = true;
+    exp.cancelled = false;
+    exp.audioFailed = false;
+    exp.lastResult = null;
+    exp.lastFile = null;
+    exp.lastBlob = null;
+    el.exportBtn.disabled = true;
+    el.overlay.hidden = true;
+    resetExportBox('running');
+    updateExportProgress(0, '준비 중…', '총 ' + slides.length + '개 장면 · ' + Math.round(totalMs / 1000) + '초 · 1280×720');
+
+    return (function run() {
+      var canvas, ctx, images = {}, stream, audioCtx = null, audioSrc = null, rec, ext, chosenLabel, recMime;
+      var chunks = [];
+      var stoppedPromise = null;
+
+      return Promise.resolve()
+        .then(function () {
+          canvas = document.createElement('canvas');
+          canvas.width = 1280;
+          canvas.height = 720;
+          ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('canvas-2d-unavailable');
+
+          // 사진 미리 불러오기 (병렬)
+          var ids = Object.keys(state.photos.reduce(function (acc, p) { acc[p.id] = 1; return acc; }, {}));
+          return Promise.all(ids.map(function (id) {
+            var p = state.photos.filter(function (x) { return x.id === id; })[0];
+            return loadImageForCanvas(p.dataUrl).then(function (img) { images[id] = img; });
+          }));
+        })
+        .then(function () {
+          // 오디오(음악) → MediaStreamDestination
+          stream = canvas.captureStream(30);
+          return new Promise(function (resolve) {
+            if (!state.music || !state.music.buffer) { resolve(); return; }
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) { exp.audioFailed = true; resolve(); return; }
+            try {
+              audioCtx = new AC();
+              var resumeP = audioCtx.state === 'suspended' ? audioCtx.resume() : Promise.resolve();
+              Promise.resolve(resumeP).catch(function () {}).then(function () {
+                var bufCopy;
+                try { bufCopy = state.music.buffer.slice(0); } catch (e) { throw e; }
+                var decoded = null;
+                return new Promise(function (res2, rej2) {
+                  var settled = false;
+                  function ok(b) { if (!settled) { settled = true; res2(b); } }
+                  function bad(e2) { if (!settled) { settled = true; rej2(e2 || new Error('decode')); } }
+                  try {
+                    var pr = audioCtx.decodeAudioData(bufCopy, ok, bad);
+                    if (pr && typeof pr.then === 'function') pr.then(ok, bad);
+                  } catch (e3) { bad(e3); }
+                }).then(function (decodedBuf) {
+                  decoded = decodedBuf;
+                  var dest = audioCtx.createMediaStreamDestination();
+                  var gain = audioCtx.createGain();
+                  gain.gain.value = Math.max(0, Math.min(1, state.volume));
+                  var src = audioCtx.createBufferSource();
+                  src.buffer = decoded;
+                  src.loop = true;
+                  src.connect(gain);
+                  gain.connect(dest);
+                  var tracks = dest.stream.getAudioTracks();
+                  for (var ti = 0; ti < tracks.length; ti++) stream.addTrack(tracks[ti]);
+                  audioSrc = src;
+                });
+              }).then(function () { resolve(); }).catch(function () {
+                exp.audioFailed = true;
+                try { if (audioCtx) audioCtx.close(); } catch (e4) {}
+                audioCtx = null; audioSrc = null;
+                resolve();
+              });
+            } catch (e5) {
+              exp.audioFailed = true;
+              try { if (audioCtx) audioCtx.close(); } catch (e6) {}
+              audioCtx = null; audioSrc = null;
+              resolve();
+            }
+          });
+        })
+        .then(function () {
+          if (exp.cancelled) return Promise.reject(new Error('cancelled'));
+
+          var picked = pickRecorderMime();
+          exp.chosen = picked || null;
+          try {
+            if (picked) {
+              try {
+                rec = new MediaRecorder(stream, { mimeType: picked.mimeType, videoBitsPerSecond: 4500000, audioBitsPerSecond: 128000 });
+              } catch (eConf) {
+                rec = new MediaRecorder(stream, { mimeType: picked.mimeType });
+              }
+            } else {
+              rec = new MediaRecorder(stream, { videoBitsPerSecond: 4500000 });
+            }
+          } catch (eRec) {
+            rec = new MediaRecorder(stream);
+          }
+          recMime = rec.mimeType || (picked && picked.mimeType) || 'video/webm';
+          ext = /mp4/i.test(recMime) ? 'mp4' : 'webm';
+          chosenLabel = ext.toUpperCase();
+          exp.recorder = rec;
+          exp.chosen = { requested: picked ? picked.mimeType : '(default)', actual: recMime, ext: ext };
+
+          rec.ondataavailable = function (ev) {
+            if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+          };
+          stoppedPromise = new Promise(function (resolve) { rec.onstop = function () { resolve(); }; });
+
+          // 첫 프레임 먼저 그리기
+          drawExportFrame(ctx, slides, 0, 0, fadeMs, images, state.theme);
+          el.exportWebmNote.hidden = ext !== 'webm';
+          updateExportProgress(0, '영상 인코딩 중…', chosenLabel + ' · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 1/' + slides.length);
+
+          var t0 = performance.now();
+          try { rec.start(200); } catch (eStart) { throw eStart; }
+          if (audioSrc) { try { audioSrc.start(); } catch (eAs) {} }
+
+          exp.cancelRequest = function () {
+            try { if (rec.state !== 'inactive') rec.stop(); } catch (e) {}
+            if (exp.afterStopCancel) exp.afterStopCancel();
+          };
+
+          return new Promise(function (resolve) {
+            var finished = false;
+            var safety = null;
+            function done() {
+              if (finished) return;
+              finished = true;
+              clearTimeout(safety);
+              resolve();
+            }
+            exp.afterStopCancel = function () { done(); };
+            function step() {
+              if (finished) return;
+              if (exp.cancelled) {
+                try { if (rec.state !== 'inactive') rec.stop(); } catch (e) {}
+                done();
+                return;
+              }
+              var elapsed = performance.now() - t0;
+              var capped = Math.min(elapsed, totalMs - 1);
+              var idx = Math.min(slides.length - 1, Math.floor(capped / slideMs));
+              var within = capped - idx * slideMs;
+              drawExportFrame(ctx, slides, idx, within, fadeMs, images, state.theme);
+              var pct = Math.min(99, Math.floor((elapsed / totalMs) * 100));
+              updateExportProgress(pct, '영상 인코딩 중…', chosenLabel + ' · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 ' + (idx + 1) + '/' + slides.length);
+              if (elapsed >= totalMs) {
+                try { if (rec.state !== 'inactive') rec.stop(); } catch (e) {}
+                done();
+                return;
+              }
+              exp.raf = requestAnimationFrame(step);
+            }
+            exp.raf = requestAnimationFrame(step);
+            safety = setTimeout(function () {
+              try { if (rec.state !== 'inactive') rec.stop(); } catch (e) {}
+              done();
+            }, totalMs + 10000);
+          });
+        })
+        .then(function () {
+          // 레코더가 완전히 멈출 때까지 대기 (취소 시엔 최대 3초)
+          return Promise.race([
+            stoppedPromise || Promise.resolve(),
+            new Promise(function (resolve) { setTimeout(resolve, 3000); })
+          ]);
+        })
+        .then(function () {
+          if (audioSrc) { try { audioSrc.stop(); } catch (e) {} }
+          if (exp.cancelled) throw new Error('cancelled');
+          var blob = new Blob(chunks, { type: ext === 'mp4' ? 'video/mp4' : 'video/webm' });
+          if (!blob.size) throw new Error('빈 영상 파일이 만들어졌어요');
+          var fname = exportFileName(ext);
+          var fileType = ext === 'mp4' ? 'video/mp4' : 'video/webm';
+          var file = null;
+          try { file = new File([blob], fname, { type: fileType }); } catch (eFile) { file = null; }
+
+          downloadBlob(blob, fname);
+
+          exp.lastBlob = blob;
+          exp.lastResult = {
+            fname: fname, ext: ext, size: blob.size, mime: recMime,
+            requested: exp.chosen ? exp.chosen.requested : '', durationMs: totalMs,
+            audioFailed: exp.audioFailed, shareSupported: false
+          };
+
+          el.exportBox.dataset.state = 'done';
+          el.exportCancel.hidden = true;
+          updateExportProgress(100, '✅ 영상 저장 완료!', chosenLabel + ' · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · ' + formatBytes(blob.size));
+
+          var doneMsg;
+          if (ext === 'mp4') {
+            doneMsg = '✅ ' + fname + '\n.mp4로 저장되었습니다. 삼성 갤러리(최근 항목 / Download)에서 바로 확인해 보세요!';
+          } else {
+            doneMsg = '✅ ' + fname + '\nWebM(.webm)으로 저장되었습니다. 내 파일 → 다운로드에서 확인해 보세요.';
+          }
+          if (exp.audioFailed) doneMsg += '\n(음악을 읽지 못해 이번 영상은 무음으로 저장됐어요)';
+          el.exportDoneMsg.textContent = doneMsg;
+          el.exportDone.hidden = false;
+
+          var shareOk = updateShareButton(file);
+          if (exp.lastResult) exp.lastResult.shareSupported = shareOk;
+
+          showNotice((ext === 'mp4'
+            ? '✅ .mp4로 저장되었습니다. 삼성 갤러리(최근 항목 / Download)에서 바로 확인해 보세요!'
+            : '✅ .webm으로 저장되었습니다. 내 파일 → 다운로드에서 확인해 보세요.'), 'ok');
+        })
+        .catch(function (err) {
+          var cancelled = exp.cancelled || (err && err.message === 'cancelled');
+          if (cancelled) {
+            resetExportBox('hidden');
+            showNotice('영상 저장을 취소했어요.', 'warn');
+          } else {
+            el.exportBox.dataset.state = 'error';
+            el.exportCancel.hidden = true;
+            el.exportStatus.textContent = '영상 저장 실패';
+            el.exportMeta.textContent = String(err && err.message ? err.message : err);
+            showNotice('영상 저장에 실패했어요: ' + (err && err.message ? err.message : err), 'warn');
+          }
+        })
+        .then(function () {
+          exp.running = false;
+          exp.cancelRequest = null;
+          exp.afterStopCancel = null;
+          el.exportBtn.disabled = false;
+          try { cancelAnimationFrame(exp.raf); } catch (e) {}
+          try { if (stream) { var tr = stream.getTracks(); for (var i = 0; i < tr.length; i++) tr[i].stop(); } } catch (e) {}
+          try { if (audioCtx && audioCtx.state !== 'closed') audioCtx.close(); } catch (e) {}
+          exp.recorder = null; exp.stream = null; exp.audioCtx = null; exp.audioSrc = null;
+        });
+    })();
+  }
+
+  /* ============================================================
+     이벤트 연결
+     ============================================================ */
+  function bindEvents() {
+    // 1. 인트로
+    on(el.introText, 'input', function () {
+      state.introText = String(el.introText.value || '').slice(0, MAX_INTRO);
+      scheduleSave();
+    });
+
+    // 2. 사진 추가
+    on(el.photoInputMulti, 'change', function () {
+      handlePhotoFiles(el.photoInputMulti.files, el.photoInputMulti);
+    });
+    on(el.photoInputSingle, 'change', function () {
+      handlePhotoFiles(el.photoInputSingle.files, el.photoInputSingle);
+    });
+
+    // 3. 전환 시간
+    on(el.durationChips, 'click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('.chip[data-sec]') : null;
+      if (!btn) return;
+      state.duration = clampSec(btn.dataset.sec);
+      syncSettings();
+      scheduleSave();
+    });
+    on(el.durationInput, 'input', function () {
+      var raw = String(el.durationInput.value || '').trim();
+      var v = parseInt(raw, 10);
+      if (isFinite(v) && v >= 1 && v <= 30) {
+        state.duration = v;
+        syncSettings({ keepInput: true });
+        scheduleSave();
+      }
+    });
+    on(el.durationInput, 'change', function () {
+      var v = parseInt(String(el.durationInput.value || '').trim(), 10);
+      if (!isFinite(v)) v = 3;
+      state.duration = clampSec(v);
+      el.durationInput.value = String(state.duration);
+      syncSettings();
+      scheduleSave();
+    });
+
+    // 무한 반복 토글 (카카오톡 스타일 스위치)
+    on(el.loopToggle, 'click', function () {
+      state.loop = !state.loop;
+      syncSettings();
+      if (show.open && show.playing) {
+        // 남은 시간을 유지한 채 다시 예약 (루프 여부는 다음 전환 때 반영)
+        scheduleAdvance(Math.max(100, show.deadline - Date.now()));
+      }
+      scheduleSave();
+    });
+
+    // 테마
+    on(el.themeChips, 'click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('.chip[data-theme]') : null;
+      if (!btn) return;
+      var t = btn.dataset.theme;
+      if (THEMES.indexOf(t) < 0) return;
+      state.theme = t;
+      syncSettings();
+      scheduleSave();
+    });
+
+    // 4. 음악
+    on(el.musicInput, 'change', function () {
+      var f = el.musicInput.files && el.musicInput.files[0];
+      handleMusicFile(f, el.musicInput);
+    });
+    on(el.musicRemove, 'click', removeMusic);
+    on(el.volumeRange, 'input', function () {
+      var v = parseInt(el.volumeRange.value, 10);
+      if (!isFinite(v)) v = 100;
+      v = Math.min(100, Math.max(0, v));
+      state.volume = v / 100;
+      el.volumeLabel.textContent = v + '%';
+      try { el.audio.volume = state.volume; } catch (e) {}
+      scheduleSave();
+    });
+
+    // 5. 영상 저장
+    on(el.exportRepeats, 'change', function () {
+      var v = parseInt(el.exportRepeats.value, 10);
+      state.exportRepeats = [1, 2, 3].indexOf(v) >= 0 ? v : 1;
+      scheduleSave();
+    });
+    on(el.exportBtn, 'click', function () { exportVideo(); });
+    on(el.exportCancel, 'click', cancelExport);
+    on(el.exportShare, 'click', shareLastVideo);
+
+    // 재생
+    on(el.playBtn, 'click', function () { openShow({ fullscreen: false }); });
+    on(el.fullscreenPlayBtn, 'click', function () { openShow({ fullscreen: true }); });
+
+    // 플레이어 컨트롤
+    on(el.playPause, 'click', function () { togglePlayPause(); scheduleControlsAutoHide(); });
+    on(el.nextBtn, 'click', function () { nextSlide(); scheduleControlsAutoHide(); });
+    on(el.fsBtn, 'click', function () { toggleImmersive(); scheduleControlsAutoHide(); });
+    on(el.stopBtn, 'click', function () { closeShow(); });
+    on(el.closeBtn, 'click', function () { closeShow(); });
+    on(el.replayBtn, 'click', function () { restartShow(); scheduleControlsAutoHide(); });
+    on(el.close2Btn, 'click', function () { closeShow(); });
+    on(el.controls, 'pointerdown', function () {
+      if (show.fullscreen) { setControlsVisible(true); scheduleControlsAutoHide(); }
+    });
+
+    // 전체화면(몰입 모드)에서 화면 터치 → 컨트롤 보이기/숨기기
+    on(el.overlay, 'click', function (e) {
+      if (!show.open || !show.fullscreen) return;
+      var t = e.target;
+      if (t && t.closest && (t.closest('#playerControls') || t.closest('#playerEnded'))) return;
+      if (!show.controlsVisible) {
+        setControlsVisible(true);
+        scheduleControlsAutoHide();
+      } else {
+        setControlsVisible(false);
+        flashTapHint();
+      }
+    });
+
+    // 전체화면 상태 변화 동기화 (Esc 등으로 빠져나올 때)
+    on(document, 'fullscreenchange', function () {
+      if (show.open && show.fullscreen && !document.fullscreenElement) {
+        // 브라우저 전체화면만 빠져나온 경우에도 몰입 모드 유지(컨트롤 자동 숨김 계속)
+        scheduleControlsAutoHide();
+      }
+    });
+    on(document, 'webkitfullscreenchange', function () {
+      if (show.open && show.fullscreen && !document.webkitFullscreenElement) scheduleControlsAutoHide();
+    });
+
+    // 키보드
+    on(document, 'keydown', function (e) {
+      if (!show.open) return;
+      var tag = e.target && e.target.tagName ? String(e.target.tagName).toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'Escape') {
+        closeShow();
+      } else if (e.key === ' ' || e.code === 'Space') {
+        e.preventDefault();
+        togglePlayPause();
+        scheduleControlsAutoHide();
+      } else if (e.key === 'ArrowRight') {
+        nextSlide();
+      } else if (e.key === 'f' || e.key === 'F') {
+        toggleImmersive();
+      }
+    });
+
+    // 창 크기 변화 → 슬라이드 스케일 갱신
+    on(window, 'resize', updateScale);
+    on(window, 'orientationchange', function () { setTimeout(updateScale, 120); });
+    if (typeof ResizeObserver !== 'undefined') {
+      try { new ResizeObserver(updateScale).observe(el.stage); } catch (e) {}
+    }
+
+    // 페이지를 닫기 직전 미저장 내용 플러시
+    on(window, 'pagehide', function () { if (dirty) { dirty = false; idbPut('main', snapshotMain()).catch(function () {}); } });
+    on(document, 'visibilitychange', function () {
+      if (document.visibilityState === 'hidden' && dirty) saveNow();
+    });
+  }
+
+  /* ---------------- 초기화 ---------------- */
+  function init() {
+    cacheEls();
+    bindEvents();
+    syncSettings();
+    renderPhotoList();
+    renderMusic();
+
+    var loadP = Promise.resolve();
+    try {
+      loadP = Promise.all([idbGet('main'), idbGet('music')]).then(function (res) {
+        applySaved(res[0], res[1]);
+      }).catch(function () {});
+    } catch (e) { loadP = Promise.resolve(); }
+
+    loadP.then(function () {
+      if (el.introText.value !== state.introText) el.introText.value = state.introText;
+      syncSettings();
+      renderPhotoList();
+      renderMusic();
+      document.body.dataset.ready = '1';
+      document.body.dataset.idb = dbReady ? 'ok' : 'none';
+    });
+  }
+
+  /* ---------------- 테스트/디버그용 읽기 전용 훅 ---------------- */
+  window.__slideDebug = {
+    version: 1,
+    getState: function () {
+      return {
+        introText: state.introText,
+        duration: state.duration,
+        loop: state.loop,
+        theme: state.theme,
+        exportRepeats: state.exportRepeats,
+        volume: state.volume,
+        photos: state.photos.map(function (p) { return { id: p.id, num: p.num, name: p.name, dataUrlLen: (p.dataUrl || '').length }; }),
+        music: state.music ? { name: state.music.name, type: state.music.type, size: state.music.size } : null,
+        player: {
+          open: show.open, playing: show.playing, ended: show.ended, index: show.index,
+          count: show.slides.length, fullscreen: show.fullscreen, controlsVisible: show.controlsVisible
+        },
+        exportState: {
+          running: exp.running, cancelled: exp.cancelled,
+          lastResult: exp.lastResult, chosen: exp.chosen, audioFailed: exp.audioFailed
+        }
+      };
+    },
+    candidates: VIDEO_CANDIDATES.map(function (c) { return c.mimeType; }),
+    isSupported: function (m) {
+      try { return typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m); } catch (e) { return false; }
+    }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>
