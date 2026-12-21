@@ -252,19 +252,19 @@ body.preview-open { overflow: hidden; }
 .emblem-control-stack { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
 .emblem-control { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .emblem-thumb { width: 42px; height: 42px; border-radius: 10px; object-fit: contain; background: #fff; border: 2px solid #f97316; padding: 2px; box-sizing: border-box; flex: none; }
-.s-photo-wrap { position: absolute; left: 56px; top: 56px; width: 570px; height: 608px; border-radius: 34px; overflow: hidden; background: linear-gradient(160deg, var(--ph-a), var(--ph-b)); border: 3px solid var(--ring); box-shadow: 0 0 44px var(--glow); box-sizing: border-box; }
+.s-photo-wrap { position: absolute; left: 136px; top: 106px; width: 490px; height: 520px; border-radius: 28px; overflow: hidden; background: linear-gradient(160deg, var(--ph-a), var(--ph-b)); border: 3px solid var(--ring); box-shadow: 0 0 36px var(--glow); box-sizing: border-box; }
 .s-photo { width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%; display: block; transform: scale(var(--photo-scale, 1)); transform-origin: 50% 50%; }
 .slide[data-fit="contain"] .s-photo { object-fit: contain; object-position: 50% 50%; }
 .slide[data-fit="cover"] .s-photo { object-fit: cover; object-position: 50% 28%; }
-.s-info { position: absolute; left: 654px; top: 56px; width: 570px; height: 608px; border-radius: 34px; background: var(--card); border: 2px solid var(--card-border); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 20px 26px; overflow: hidden; text-align: center; box-sizing: border-box; }
-.s-emblem-row { display: flex; align-items: center; justify-content: center; gap: 18px; flex: none; }
+.s-info { position: absolute; left: 654px; top: 106px; width: 490px; height: 520px; border-radius: 28px; background: var(--card); border: 2px solid var(--card-border); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px 22px; overflow: hidden; text-align: center; box-sizing: border-box; }
+.s-emblem-row { display: flex; align-items: center; justify-content: center; gap: 14px; flex: none; }
 .s-emblem-row[hidden] { display: none; }
-.s-emblem-wrap { width: 98px; height: 98px; border-radius: 18px; background: #fff; border: 3px solid var(--accent); padding: 5px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 8px 22px var(--glow); overflow: hidden; }
+.s-emblem-wrap { width: 80px; height: 80px; border-radius: 15px; background: #fff; border: 3px solid var(--accent); padding: 4px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 6px 18px var(--glow); overflow: hidden; }
 .s-emblem-wrap[hidden] { display: none; }
-.s-emblem { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 12px; }
-.s-team { font-size: 17px; font-weight: 800; letter-spacing: 3.5px; padding: 10px 18px 10px 22px; border-radius: 999px; color: var(--tag); border: 2px solid var(--card-border); background: rgba(148, 163, 184, .10); line-height: 1; white-space: nowrap; flex: none; }
-.s-badge { min-width: 244px; height: 156px; padding: 16px 26px 12px; border-radius: 38px; background: linear-gradient(135deg, var(--badge-a), var(--badge-b)); color: var(--badge-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; flex: none; box-shadow: 0 14px 32px var(--glow); box-sizing: border-box; }
-.s-no { font-size: 20px; font-weight: 800; letter-spacing: 5px; padding-left: 5px; line-height: 1; opacity: .82; }
+.s-emblem { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 10px; }
+.s-team { font-size: 14.5px; font-weight: 800; letter-spacing: 3px; padding: 8px 16px 8px 19px; border-radius: 999px; color: var(--tag); border: 2px solid var(--card-border); background: rgba(148, 163, 184, .10); line-height: 1; white-space: nowrap; flex: none; }
+.s-badge { min-width: 204px; height: 128px; padding: 12px 22px 10px; border-radius: 30px; background: linear-gradient(135deg, var(--badge-a), var(--badge-b)); color: var(--badge-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; flex: none; box-shadow: 0 12px 26px var(--glow); box-sizing: border-box; }
+.s-no { font-size: 17px; font-weight: 800; letter-spacing: 4px; padding-left: 4px; line-height: 1; opacity: .82; }
 .s-num { font-size: 104px; font-weight: 900; line-height: 1; letter-spacing: -2px; font-variant-numeric: tabular-nums; }
 .s-badge.is-3 { min-width: 296px; }
 .s-badge.is-3 .s-num { font-size: 84px; }
@@ -2425,11 +2425,9 @@ body.preview-open { overflow: hidden; }
   }
 
   function drawPlayerSlide(ctx, slide, th, img, emblemList) {
-    // 2단 프로 중계 레이아웃 (1280×720 좌표계) — CSS 와 동일한 50:50 균형 배치
-    //  · 왼쪽: 사진 액자 (56,56,570,608)
-    //  · 오른쪽: 정보 패널 (654,56,570,608) — 팀 앰블럼 · 팀 라벨 · 등번호 배지 · 이름 · 슬로건
-    var PX = 56, PY = 56, PW = 570, PH = 608, PR = 34;
-    var IX = 654, IY = 56, IW = 570, IH = 608, IR = 34;
+    // 2단 프로 중계 아담한 안전 영역 레이아웃 (1280×720 좌표계) — 상단 점수판(106px)·하단 슬로건/경기장(94px) 여백 확보
+    var PX = 136, PY = 106, PW = 490, PH = 520, PR = 28;
+    var IX = 654, IY = 106, IW = 490, IH = 520, IR = 28;
 
     // 왼쪽 세로 사진 액자
     ctx.save();
@@ -2479,24 +2477,24 @@ body.preview-open { overflow: hidden; }
     var digits = num.length;
     var teamText = 'PAJU HK FOOTBALL CENTER';
     var sloganText = 'ONE TEAM ONE DREAM';
-    var gap = 16;
-    var embSize = 98;
+    var gap = 12;
+    var embSize = 80;
 
     // 팀 라벨 pill 크기
-    ctx.font = '800 17px ' + FONT_STACK;
-    setLetterSpacing(ctx, '3.5px');
+    ctx.font = '800 14.5px ' + FONT_STACK;
+    setLetterSpacing(ctx, '3px');
     var teamW = ctx.measureText(teamText).width;
     setLetterSpacing(ctx, '0px');
-    var teamPillW = teamW + 46, teamPillH = 40;
+    var teamPillW = teamW + 38, teamPillH = 34;
 
     // 등번호 배지 크기
-    var badgeW = digits >= 3 ? 296 : 244, badgeH = 156;
+    var badgeW = digits >= 3 ? 250 : 204, badgeH = 128;
 
-    // 이름 글자 크기 자동 조절 (최대 폭 514px = 패널 안쪽 폭)
-    var maxNameW = 514;
-    var nf = 92;
-    if (name.length > 14) nf = 50;
-    else if (name.length > 10) nf = 68;
+    // 이름 글자 크기 자동 조절 (최대 폭 440px = 패널 안쪽 폭)
+    var maxNameW = 440;
+    var nf = 76;
+    if (name.length > 14) nf = 42;
+    else if (name.length > 10) nf = 56;
     var nameW = 0;
     if (name) {
       ctx.font = '900 ' + nf + 'px ' + FONT_STACK;
@@ -2514,11 +2512,11 @@ body.preview-open { overflow: hidden; }
     var nameH = name ? Math.round(nf * 1.04) : 44;
 
     // 슬로건 pill 크기
-    ctx.font = '900 22px ' + FONT_STACK;
-    setLetterSpacing(ctx, '3.5px');
+    ctx.font = '900 19px ' + FONT_STACK;
+    setLetterSpacing(ctx, '3px');
     var slogW = ctx.measureText(sloganText).width;
     setLetterSpacing(ctx, '0px');
-    var slogPillW = slogW + 58, slogPillH = 52;
+    var slogPillW = slogW + 48, slogPillH = 44;
 
     // 전체 블록 높이 → 패널 세로 중앙 정렬
     var blocks = [];
@@ -2573,11 +2571,11 @@ body.preview-open { overflow: hidden; }
     ctx.strokeStyle = th.cardBorder;
     ctx.stroke();
     ctx.fillStyle = th.tag;
-    ctx.font = '800 17px ' + FONT_STACK;
+    ctx.font = '800 14.5px ' + FONT_STACK;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    setLetterSpacing(ctx, '3.5px');
-    ctx.fillText(teamText, CX + 2, y + teamPillH / 2 + 1);
+    setLetterSpacing(ctx, '3px');
+    ctx.fillText(teamText, CX + 1.5, y + teamPillH / 2 + 1);
     setLetterSpacing(ctx, '0px');
     y += teamPillH + gap;
 
@@ -2586,24 +2584,24 @@ body.preview-open { overflow: hidden; }
       var bx = CX - badgeW / 2, by = y;
       ctx.save();
       ctx.shadowColor = th.glow;
-      ctx.shadowBlur = 24;
+      ctx.shadowBlur = 20;
       var bg = ctx.createLinearGradient(bx, by, bx + badgeW, by + badgeH);
       bg.addColorStop(0, th.badgeA);
       bg.addColorStop(1, th.badgeB);
-      rrect(ctx, bx, by, badgeW, badgeH, 38);
+      rrect(ctx, bx, by, badgeW, badgeH, 30);
       ctx.fillStyle = bg;
       ctx.fill();
       ctx.restore();
       ctx.fillStyle = th.badgeInk;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '800 20px ' + FONT_STACK;
-      setLetterSpacing(ctx, '5px');
-      ctx.fillText('NO.', CX + 2.5, by + 28);
+      ctx.font = '800 17px ' + FONT_STACK;
+      setLetterSpacing(ctx, '4px');
+      ctx.fillText('NO.', CX + 2, by + 23);
       setLetterSpacing(ctx, '0px');
-      ctx.font = '900 ' + (digits >= 3 ? 84 : 104) + 'px ' + FONT_STACK;
+      ctx.font = '900 ' + (digits >= 3 ? 70 : 86) + 'px ' + FONT_STACK;
       setLetterSpacing(ctx, '-2px');
-      ctx.fillText(num, CX, by + (digits >= 3 ? 96 : 94));
+      ctx.fillText(num, CX, by + (digits >= 3 ? 79 : 77));
       setLetterSpacing(ctx, '0px');
       y += badgeH + gap;
     }
