@@ -684,9 +684,9 @@ body.mode-remote .slide-open-link{padding:7px 14px;font-size:12px}
 .mpanel .m-title{font-size:10.5px!important;padding:2px 10px!important;border-radius:7px 7px 5px 5px!important}
 .mpanel.long-title .m-title{font-size:9.5px!important;padding:2px 8px!important}
 .mpanel.xlong-title .m-title{font-size:9px!important;padding:1.5px 7px!important}
-.clock-panel{padding:4px 10px!important;border-radius:8px!important}
-.clock-date{font-size:10px!important;line-height:1.15!important}
-.clock-time{font-size:15px!important;line-height:1.1!important}
+.clock-panel{padding:5px 10px!important;min-width:96px!important;gap:3px!important;border-radius:8px!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+.clock-date{font-size:10px!important;line-height:1!important;letter-spacing:0!important;margin:0!important;width:100%!important;text-align:center!important}
+.clock-time{font-size:15px!important;line-height:1!important;letter-spacing:0!important;margin:0!important;width:100%!important;text-align:center!important}
 
 /* ==== 위젯별 개별 주소(?only=match|pk|clock|br|cel) 전용 배치 ==== */
 html[data-only="match"] .pk-holder,
@@ -717,12 +717,29 @@ html[data-only] .clock-holder,
 html[data-only] .br-holder,
 html[data-only] .celebrate-holder{position:static!important;transform:none!important;margin:0!important;width:auto!important;max-width:100vw!important}
 
+/* ==== 골 폭죽 버튼 & 방송 화면 폭죽 오버레이 ==== */
+.goalrow{display:grid!important;grid-template-columns:1fr 1fr;gap:5px!important;margin-top:2px!important}
+.goalbtn{width:100%;padding:6px 8px;border-radius:7px;font-size:12px;font-weight:700;color:#f2f5f9;border:1px solid rgba(255,255,255,.22);cursor:pointer;white-space:nowrap}
+.goalbtn.home{background:#b85a16}
+.goalbtn.away{background:#185d9e}
+.goalbtn:active{transform:scale(.97)}
+.goal-fx-layer{position:fixed;inset:0;pointer-events:none;z-index:999;display:none;overflow:hidden}
+.goal-fx-layer.is-active{display:block}
+#goalFxCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.goal-fx-banner{position:fixed;left:50%;top:18%;transform:translate(-50%,-50%) scale(.88);padding:9px 22px;border-radius:999px;background:#0d1926;border:2px solid #e6b84d;color:#f5f7fa;font-size:20px;font-weight:700;letter-spacing:.02em;white-space:nowrap;opacity:0;transition:opacity .25s ease,transform .25s ease;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+.goal-fx-layer.is-active .goal-fx-banner{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+
 
 
 </style>
 </head>
 <body class="mode-display">
 <div class="wrap">
+ <div id="goalFxLayer" class="goal-fx-layer" aria-hidden="true">
+  <canvas id="goalFxCanvas"></canvas>
+  <div id="goalFxBanner" class="goal-fx-banner"></div>
+ </div>
  <div class="toparea" id="topArea">
   <div class="remotebar" id="remoteBar" aria-label="실시간 동기화">
    <span class="sync-badge" id="syncBadge" data-status="connecting" role="status" aria-live="polite"><span class="sync-dot" aria-hidden="true"></span><span id="syncBadgeLabel">동기화 중...</span></span>
@@ -828,6 +845,10 @@ html[data-only] .celebrate-holder{position:static!important;transform:none!impor
     <span class="scval" id="matchAwayScoreCtl" aria-live="polite">0</span>
     <button type="button" class="stepbtn plus" id="matchAwayPlus" aria-label="어웨이팀 점수 1 더하기">+1</button>
     <button type="button" class="clearbtn tiny" id="matchAwayScoreClear" aria-label="어웨이팀 점수 0으로 초기화">0</button>
+   </div>
+   <div class="qmrow goalrow" role="group" aria-label="골 폭죽 연출">
+    <button type="button" class="goalbtn home" id="goalHomeBtn" aria-label="홈팀 골 폭죽">🎆 홈 골 폭죽</button>
+    <button type="button" class="goalbtn away" id="goalAwayBtn" aria-label="원정팀 골 폭죽">🎆 원정 골 폭죽</button>
    </div>
    <div class="roundbox" role="group" aria-label="경기 구분 배지">
     <div class="qmrow roundrow">
@@ -1275,6 +1296,8 @@ const vis = { pk: false, match: true };
 const extra = { clockVisible: true, venueVisible: true, venueName: DEFAULT_VENUE_NAME, sloganVisible: true, sloganText: DEFAULT_SLOGAN_TEXT, sloganColor: DEFAULT_SLOGAN_COLOR };
 /* 상단 축하 배너: 처음에는 숨김, 문구·사진·모양은 [적용] 때만 방송으로 보낸다 */
 const celebrate = { visible: false, style: "banner", text: DEFAULT_CELEBRATE_TEXT, photo: "", photoPos: "left", bg: "", fg: "" };
+const goalFx = { id: 0, side: "home", ts: 0 };
+let lastPlayedGoalId = 0;
 const CELEBRATE_PHOTO_POSITIONS = ["left", "top", "right"];
 const CELEBRATE_PHOTO_POS_LABELS = { left: "왼쪽", top: "위", right: "오른쪽" };
 /* 바탕색·글자색을 고르지 않았을 때(빈 값)는 테마 기본색을 쓴다 */
@@ -1439,7 +1462,10 @@ function buildInfoPayload(){
   cp: celebrate.photo || "",
   cb: normalizeOptionalColor(celebrate.bg),
   cf: normalizeOptionalColor(celebrate.fg),
-  cpos: normalizeCelebratePhotoPos(celebrate.photoPos)
+  cpos: normalizeCelebratePhotoPos(celebrate.photoPos),
+  gfx: goalFx.id,
+  gfs: goalFx.side,
+  gft: goalFx.ts
  };
 }
 function saveState(){
@@ -3335,7 +3361,10 @@ function parseInfoState(raw){
   celePhoto: normalizePhotoDataUrl(m.cp),
   celeBg: normalizeOptionalColor(m.cb),
   celeFg: normalizeOptionalColor(m.cf),
-  celePhotoPos: normalizeCelebratePhotoPos(m.cpos)
+  celePhotoPos: normalizeCelebratePhotoPos(m.cpos),
+  gfx: Math.max(0, Math.floor(Number(m.gfx) || 0)),
+  gfs: m.gfs === "away" ? "away" : "home",
+  gft: Math.max(0, Math.floor(Number(m.gft) || 0))
  };
 }
 function parseViewState(raw){
@@ -3499,6 +3528,17 @@ function applySyncedState(s){
  celebrate.fg = s.info.celeFg || "";
  celebrate.photoPos = normalizeCelebratePhotoPos(s.info.celePhotoPos);
  pendingCelebPhoto = "";
+ if (s.info.gfx > goalFx.id){
+  goalFx.id = s.info.gfx;
+  goalFx.side = s.info.gfs === "away" ? "away" : "home";
+  goalFx.ts = s.info.gft || 0;
+  if (goalFx.id > lastPlayedGoalId && (!goalFx.ts || (Date.now() - goalFx.ts) < 9000)){
+   lastPlayedGoalId = goalFx.id;
+   triggerGoalFx(goalFx.side);
+  } else {
+   lastPlayedGoalId = goalFx.id;
+  }
+ }
  if (s.views){
   applyViewFromSync(view, s.views.pk);
   applyViewFromSync(mview, s.views.match);
@@ -3784,6 +3824,12 @@ function restoreSavedState(){
   celebrate.style = info.celeStyle === "bar" ? "bar" : "banner";
   celebrate.text = info.celeText;
   celebrate.photo = info.celePhoto || "";
+  if (info.gfx > goalFx.id){
+   goalFx.id = info.gfx;
+   goalFx.side = info.gfs === "away" ? "away" : "home";
+   goalFx.ts = info.gft || 0;
+   lastPlayedGoalId = goalFx.id;
+  }
   celebrate.bg = info.celeBg || "";
   celebrate.fg = info.celeFg || "";
   celebrate.photoPos = normalizeCelebratePhotoPos(info.celePhotoPos);
@@ -3829,6 +3875,157 @@ renderClockWidget();
 setInterval(() => { renderMatchClock(); renderClockWidget(); }, CLOCK_TICK_MS);
 storageReady = true;
 initSync();
+
+/* ==== 골 폭죽 애니메이션 + GOAL! 배너 + 효과음 ==== */
+let goalAudioCtx = null;
+function ensureGoalAudio(){
+ try {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!goalAudioCtx) goalAudioCtx = new AC();
+  if (goalAudioCtx.state === "suspended") goalAudioCtx.resume().catch(() => {});
+  return goalAudioCtx;
+ } catch (e) { return null; }
+}
+["pointerdown", "touchstart", "click"].forEach(ev => {
+ document.addEventListener(ev, () => { ensureGoalAudio(); }, { passive: true });
+});
+function playGoalSound(){
+ const ctx = ensureGoalAudio();
+ if (!ctx) return;
+ try {
+  const now = ctx.currentTime;
+  /* 1) 폭죽 터지는 저음 붐 + 불꽃 자글거림 2회 */
+  [0, 0.28, 0.62].forEach((offset, idx) => {
+   const t0 = now + offset;
+   const dur = 0.38;
+   const bufSize = Math.floor(ctx.sampleRate * dur);
+   const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+   const data = buf.getChannelData(0);
+   for (let i = 0; i < bufSize; i++){
+    const env = Math.pow(1 - i / bufSize, 1.8);
+    data[i] = (Math.random() * 2 - 1) * env;
+   }
+   const src = ctx.createBufferSource();
+   src.buffer = buf;
+   const filt = ctx.createBiquadFilter();
+   filt.type = idx === 0 ? "lowpass" : "bandpass";
+   filt.frequency.setValueAtTime(idx === 0 ? 420 : 1800, t0);
+   const g = ctx.createGain();
+   g.gain.setValueAtTime(0.32, t0);
+   g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+   src.connect(filt);
+   filt.connect(g);
+   g.connect(ctx.destination);
+   src.start(t0);
+  });
+  /* 2) 밝은 스타디움 GOAL 팡파레 화음 */
+  [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+   const osc = ctx.createOscillator();
+   const g = ctx.createGain();
+   osc.type = "triangle";
+   const t0 = now + i * 0.06;
+   osc.frequency.setValueAtTime(freq, t0);
+   g.gain.setValueAtTime(0.001, t0);
+   g.gain.linearRampToValueAtTime(0.14, t0 + 0.03);
+   g.gain.exponentialRampToValueAtTime(0.001, t0 + 1.15);
+   osc.connect(g);
+   g.connect(ctx.destination);
+   osc.start(t0);
+   osc.stop(t0 + 1.2);
+  });
+ } catch (e) {}
+}
+let goalFxAnim = null;
+let goalFxHideTimer = null;
+function triggerGoalFx(side){
+ playGoalSound();
+ const layer = document.getElementById("goalFxLayer");
+ const canvas = document.getElementById("goalFxCanvas");
+ const banner = document.getElementById("goalFxBanner");
+ if (!layer || !canvas) return;
+ if (goalFxAnim) cancelAnimationFrame(goalFxAnim);
+ if (goalFxHideTimer) clearTimeout(goalFxHideTimer);
+ const team = side === "away" ? teamName("away") : teamName("home");
+ const teamCol = side === "away" ? (match.awayColor || "#1c7ed6") : (match.homeColor || "#f07f2a");
+ if (banner){
+  banner.textContent = "⚽ GOAL! · " + team;
+  banner.style.borderColor = teamCol;
+ }
+ layer.classList.add("is-active");
+ const dpr = Math.min(2, window.devicePixelRatio || 1);
+ const W = Math.max(320, window.innerWidth || 1280);
+ const H = Math.max(240, window.innerHeight || 720);
+ canvas.width = Math.floor(W * dpr);
+ canvas.height = Math.floor(H * dpr);
+ const ctx = canvas.getContext("2d");
+ ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ const palette = [teamCol, "#ffd43b", "#ffffff", "#65c9b8", "#ff8787"];
+ const particles = [];
+ function spawnBurst(cx, cy, count){
+  for (let i = 0; i < count; i++){
+   const ang = Math.random() * Math.PI * 2;
+   const spd = 2.4 + Math.random() * 6.8;
+   particles.push({
+    x: cx, y: cy,
+    vx: Math.cos(ang) * spd,
+    vy: Math.sin(ang) * spd - 1.5,
+    size: 2.5 + Math.random() * 4.5,
+    color: palette[Math.floor(Math.random() * palette.length)],
+    alpha: 1,
+    decay: 0.012 + Math.random() * 0.012,
+    gravity: 0.11
+   });
+  }
+ }
+ spawnBurst(W * 0.28, H * 0.30, 58);
+ spawnBurst(W * 0.72, H * 0.30, 58);
+ setTimeout(() => { spawnBurst(W * 0.50, H * 0.24, 70); }, 280);
+ setTimeout(() => { spawnBurst(W * 0.22, H * 0.42, 46); spawnBurst(W * 0.78, H * 0.42, 46); }, 620);
+ const started = performance.now();
+ function step(now){
+  ctx.clearRect(0, 0, W, H);
+  for (let i = particles.length - 1; i >= 0; i--){
+   const p = particles[i];
+   p.x += p.vx;
+   p.y += p.vy;
+   p.vy += p.gravity;
+   p.vx *= 0.985;
+   p.alpha -= p.decay;
+   if (p.alpha <= 0){ particles.splice(i, 1); continue; }
+   ctx.globalAlpha = Math.max(0, p.alpha);
+   ctx.fillStyle = p.color;
+   ctx.beginPath();
+   ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+   ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  if (now - started < 3400 || particles.length > 0){
+   goalFxAnim = requestAnimationFrame(step);
+  } else {
+   layer.classList.remove("is-active");
+   goalFxAnim = null;
+  }
+ }
+ goalFxAnim = requestAnimationFrame(step);
+ goalFxHideTimer = setTimeout(() => {
+  layer.classList.remove("is-active");
+  if (goalFxAnim){ cancelAnimationFrame(goalFxAnim); goalFxAnim = null; }
+ }, 3600);
+}
+function fireGoalFx(side){
+ if (isDisplayMode) return;
+ goalFx.id = Math.max(goalFx.id + 1, lastPlayedGoalId + 1);
+ goalFx.side = side === "away" ? "away" : "home";
+ goalFx.ts = Date.now();
+ lastPlayedGoalId = goalFx.id;
+ triggerGoalFx(goalFx.side);
+ commitLocalChange();
+}
+const goalHomeBtnEl = document.getElementById("goalHomeBtn");
+const goalAwayBtnEl = document.getElementById("goalAwayBtn");
+if (goalHomeBtnEl) goalHomeBtnEl.addEventListener("click", () => fireGoalFx("home"));
+if (goalAwayBtnEl) goalAwayBtnEl.addEventListener("click", () => fireGoalFx("away"));
 
 </script>
 </body>
