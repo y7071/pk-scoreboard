@@ -736,7 +736,7 @@ body.mode-remote .roundchip{padding:4.5px 5px 1.5px 5px!important;font-size:10px
 
 /* ==== 리모컨 가독성 업: 실시간 연결(녹색/빨강 가로 전체 확대) · 점수 버튼 확대 · 타이머 버튼 확대 ==== */
 .remotebar{width:100%!important;display:flex!important;align-items:center!important}
-.sync-badge{flex:1 1 100%!important;width:100%!important;justify-content:center!important;text-align:center!important;font-size:14px!important;font-weight:800!important;padding:7px 14px!important;gap:8px!important;border-radius:10px!important;background:#b91c1c!important;border:1.5px solid #f87171!important;color:#fff!important;box-sizing:border-box!important}
+.sync-badge{flex:1 1 100%!important;width:100%!important;justify-content:center!important;text-align:center!important;font-size:14px!important;font-weight:800!important;padding:7px 14px!important;gap:8px!important;border-radius:10px!important;background:#b91c1c!important;border:1.5px solid #f87171!important;color:#fff!important;box-sizing:border-box!important;cursor:pointer!important}
 .sync-badge .sync-dot{width:10px!important;height:10px!important;background:#fecaca!important;box-shadow:0 0 0 2px rgba(254,202,202,.4)!important}
 .sync-badge.connected{background:#15803d!important;border:1.5px solid #4ade80!important;color:#fff!important}
 .sync-badge.connected .sync-dot{background:#bbf7d0!important;box-shadow:0 0 0 2px rgba(187,247,208,.4)!important}
@@ -3370,7 +3370,7 @@ function setSyncStatus(next){
   syncBadge.dataset.status = syncStatus;
   syncBadge.classList.toggle("connected", connected);
  }
- if (syncBadgeLabel) syncBadgeLabel.textContent = connected ? "실시간 연결됨" : "연결 안됨";
+ if (syncBadgeLabel) syncBadgeLabel.textContent = connected ? "실시간 연결됨" : "연결 안됨 · 눌러서 재연결";
 }
 function refreshSyncStatus(){
  const anyOpen = streams.some(s => s.open);
@@ -3863,7 +3863,9 @@ function startWatchdog(){
  watchdogTimer = setInterval(() => {
   if (!syncStarted) return;
   const now = Date.now();
+  let anyOpen = false;
   streams.forEach(stream => {
+   if (stream.open) anyOpen = true;
    if (stream.es && now - stream.lastActivity > SSE_IDLE_TIMEOUT){
     stream.open = false;
     refreshSyncStatus();
@@ -3871,7 +3873,28 @@ function startWatchdog(){
     scheduleStreamReconnect(stream);
    }
   });
- }, 30000);
+  if (!anyOpen) {
+   pollLatest();
+   streams.forEach(stream => {
+    if (!stream.es && !stream.timer) connectStreamFor(stream);
+   });
+  }
+ }, 15000);
+}
+function forceReconnectSync(){
+ syncStarted = true;
+ pushOk = false;
+ streams.forEach(stream => {
+  if (stream.timer){ clearTimeout(stream.timer); stream.timer = null; }
+  stream.attempt = 0;
+  stream.open = false;
+  closeStream(stream);
+ });
+ if (syncBadgeLabel) syncBadgeLabel.textContent = "재연결 중…";
+ refreshSyncStatus();
+ pollLatest();
+ connectStreams();
+ startWatchdog();
 }
 function initSync(){
  if (syncStarted) return;
@@ -3880,6 +3903,20 @@ function initSync(){
  pollLatest();
  connectStreams();
  startWatchdog();
+}
+window.addEventListener("pageshow", () => { forceReconnectSync(); });
+window.addEventListener("online", () => { forceReconnectSync(); });
+document.addEventListener("visibilitychange", () => {
+ if (document.visibilityState === "visible") forceReconnectSync();
+});
+if (syncBadge) {
+ syncBadge.setAttribute("role", "button");
+ syncBadge.setAttribute("tabindex", "0");
+ syncBadge.title = "누르면 실시간 연결을 다시 붙입니다";
+ syncBadge.addEventListener("click", () => forceReconnectSync());
+ syncBadge.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); forceReconnectSync(); }
+ });
 }
 window.addEventListener("pagehide", () => {
  syncStarted = false;
