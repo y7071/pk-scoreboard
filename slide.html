@@ -2950,7 +2950,7 @@ body.preview-open { overflow: hidden; }
         codec: candidates[idx],
         width: 1280,
         height: 720,
-        bitrate: 4500000,
+        bitrate: 3200000,
         framerate: fps
       };
       return VideoEncoder.isConfigSupported(cfg).then(function (res) {
@@ -3044,29 +3044,42 @@ body.preview-open { overflow: hidden; }
         var cancelledNow = false;
         exp.cancelRequest = function () { cancelledNow = true; };
 
-        function nextTick() {
-          return new Promise(function (r) { setTimeout(r, 0); });
+        function nextTick(ms) {
+          return new Promise(function (r) { setTimeout(r, ms || 0); });
+        }
+
+        function waitEncoderDrain(enc, maxQ) {
+          if (!enc || enc.encodeQueueSize < maxQ) return Promise.resolve();
+          return nextTick(16).then(function () {
+            if (cancelledNow || exp.cancelled) return Promise.reject(new Error('cancelled'));
+            if (encErr) return Promise.reject(encErr);
+            return waitEncoderDrain(enc, maxQ);
+          });
         }
 
         function encodeFrames(i) {
           if (cancelledNow || exp.cancelled) return Promise.reject(new Error('cancelled'));
           if (encErr) return Promise.reject(encErr);
           if (i >= totalFrames) return Promise.resolve();
-          var batchEnd = Math.min(totalFrames, i + 4);
-          for (var f = i; f < batchEnd; f++) {
-            var elapsedMs = (f / fps) * 1000;
-            var capped = Math.min(elapsedMs, totalMs - 1);
-            var idx = Math.min(slides.length - 1, Math.floor(capped / slideMs));
-            var within = capped - idx * slideMs;
-            drawExportFrame(ctx, slides, idx, within, fadeMs, images, state.theme);
-            var vf = new VideoFrame(canvas, { timestamp: f * frameDurUs, duration: frameDurUs });
-            videoEncoder.encode(vf, { keyFrame: (f % fps === 0) });
-            vf.close();
-          }
-          var lastIdx = Math.min(slides.length - 1, Math.floor(Math.min(((batchEnd - 1) / fps) * 1000, totalMs - 1) / slideMs));
-          var pct = Math.min(95, Math.floor((batchEnd / totalFrames) * 95));
-          updateExportProgress(pct, '표준 H.264 MP4 인코딩 중…', 'MP4 · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 ' + (lastIdx + 1) + '/' + slides.length);
-          return nextTick().then(function () { return encodeFrames(batchEnd); });
+          return waitEncoderDrain(videoEncoder, 6).then(function () {
+            if (cancelledNow || exp.cancelled) return Promise.reject(new Error('cancelled'));
+            if (encErr) return Promise.reject(encErr);
+            var batchEnd = Math.min(totalFrames, i + 2);
+            for (var f = i; f < batchEnd; f++) {
+              var elapsedMs = (f / fps) * 1000;
+              var capped = Math.min(elapsedMs, totalMs - 1);
+              var idx = Math.min(slides.length - 1, Math.floor(capped / slideMs));
+              var within = capped - idx * slideMs;
+              drawExportFrame(ctx, slides, idx, within, fadeMs, images, state.theme);
+              var vf = new VideoFrame(canvas, { timestamp: f * frameDurUs, duration: frameDurUs });
+              videoEncoder.encode(vf, { keyFrame: (f % fps === 0) });
+              vf.close();
+            }
+            var lastIdx = Math.min(slides.length - 1, Math.floor(Math.min(((batchEnd - 1) / fps) * 1000, totalMs - 1) / slideMs));
+            var pct = Math.min(92, Math.floor((batchEnd / totalFrames) * 92));
+            updateExportProgress(pct, '표준 H.264 MP4 인코딩 중…', 'MP4 · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 ' + (lastIdx + 1) + '/' + slides.length);
+            return nextTick(0).then(function () { return encodeFrames(batchEnd); });
+          });
         }
 
         function encodeAudio() {
@@ -3117,37 +3130,49 @@ body.preview-open { overflow: hidden; }
           var xfade = trimLen > sr * 3 ? Math.min(Math.round(sr * 1.5), Math.floor(trimLen / 4)) : 0;
           var loopLen = Math.max(1, trimLen - xfade);
 
-          for (var offset = 0; offset < totalSamples; offset += chunkSize) {
+          function stepAudio(offset) {
             if (cancelledNow || exp.cancelled) return Promise.reject(new Error('cancelled'));
-            var len = Math.min(chunkSize, totalSamples - offset);
-            var planar = new Float32Array(len * ch);
-            for (var c2 = 0; c2 < ch; c2++) {
-              var srcCh = channels[c2];
-              var base = c2 * len;
-              for (var s = 0; s < len; s++) {
-                var g = offset + s;
-                var pos = g % loopLen;
-                var sampleVal = srcCh[startIdx + pos];
-                if (xfade > 0 && g >= loopLen && pos < xfade) {
-                  var t = pos / xfade;
-                  var tailVal = srcCh[startIdx + loopLen + pos];
-                  sampleVal = sampleVal * t + tailVal * (1 - t);
+            if (offset >= totalSamples) return Promise.resolve();
+            return waitEncoderDrain(audioEncoder, 16).then(function () {
+              if (cancelledNow || exp.cancelled) return Promise.reject(new Error('cancelled'));
+              var count = 0;
+              while (offset < totalSamples && count < 40) {
+                var len = Math.min(chunkSize, totalSamples - offset);
+                var planar = new Float32Array(len * ch);
+                for (var c2 = 0; c2 < ch; c2++) {
+                  var srcCh = channels[c2];
+                  var base = c2 * len;
+                  for (var s = 0; s < len; s++) {
+                    var g = offset + s;
+                    var pos = g % loopLen;
+                    var sampleVal = srcCh[startIdx + pos];
+                    if (xfade > 0 && g >= loopLen && pos < xfade) {
+                      var t = pos / xfade;
+                      var tailVal = srcCh[startIdx + loopLen + pos];
+                      sampleVal = sampleVal * t + tailVal * (1 - t);
+                    }
+                    planar[base + s] = sampleVal * vol;
+                  }
                 }
-                planar[base + s] = sampleVal * vol;
+                var ad = new AudioData({
+                  format: 'f32-planar',
+                  sampleRate: sr,
+                  numberOfChannels: ch,
+                  numberOfFrames: len,
+                  timestamp: Math.round((offset / sr) * 1000000),
+                  data: planar
+                });
+                audioEncoder.encode(ad);
+                ad.close();
+                offset += chunkSize;
+                count++;
               }
-            }
-            var ad = new AudioData({
-              format: 'f32-planar',
-              sampleRate: sr,
-              numberOfChannels: ch,
-              numberOfFrames: len,
-              timestamp: Math.round((offset / sr) * 1000000),
-              data: planar
+              var apct = 92 + Math.min(6, Math.floor((offset / Math.max(1, totalSamples)) * 6));
+              updateExportProgress(apct, '오디오 트랙 인코딩 중…', 'MP4 · ' + Math.round(totalMs / 1000) + '초 · 1280×720');
+              return nextTick(0).then(function () { return stepAudio(offset); });
             });
-            audioEncoder.encode(ad);
-            ad.close();
           }
-          return Promise.resolve();
+          return stepAudio(0);
         }
 
         return encodeFrames(0)
