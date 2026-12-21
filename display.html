@@ -338,7 +338,7 @@ body.mode-remote .panelholder.is-off .wpanel{opacity:.34;filter:grayscale(.65)}
 .qmrow .clearbtn.tiny{min-width:28px;padding:6px 5px;font-size:11px;flex:none;background:#3d4b5c}
 .roundbox{display:flex;flex-direction:column;gap:4px;min-width:0}
 .qmrow.roundrow{justify-content:center;gap:5px;flex-wrap:nowrap}
-.roundhead,.stophead{font-size:12px;font-weight:800;color:#9fe6d9;white-space:nowrap;flex:none}
+.roundhead,.stophead,.timehead{font-size:12px;font-weight:800;color:#9fe6d9;white-space:nowrap;flex:none}
 #matchRoundInput{flex:1 1 110px;min-width:0;max-width:230px;padding:5px 8px;font-size:12px;line-height:1.2;height:29px}
 .roundchips{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;min-width:0}
 .roundchip{flex:0 1 auto;padding:5px 6px;font-size:11px;font-weight:800;line-height:1.15;background:#35485c;border-radius:6px;white-space:nowrap;color:#dfe9f3}
@@ -346,6 +346,10 @@ body.mode-remote .panelholder.is-off .wpanel{opacity:.34;filter:grayscale(.65)}
 .qmrow.phases{gap:4px}
 .qmrow.phases .phasebtn{flex:1 1 0;min-width:0;padding:7px 1px;font-size:12px;text-align:center;white-space:nowrap;letter-spacing:-.01em}
 .qmrow.timers{justify-content:center;gap:6px}
+.qmrow.timeinput{justify-content:center;gap:4px;flex-wrap:nowrap}
+.qmrow.timeinput .numinput{flex:none;padding:5px 2px;font-size:13px;line-height:1.2;height:29px}
+.qmrow.timeinput .applybtn{flex:none;padding:5px 7px;font-size:11px;min-width:0;white-space:nowrap}
+.qmrow.timeinput .clearbtn.tiny{flex:none;min-width:34px;padding:6px 6px;font-size:11px;background:#3d4b5c;white-space:nowrap}
 .qmrow.timers .clockctl{font-size:19px;min-width:3.8em;flex:none}
 .timerbtn{padding:7px 12px;font-size:13px}
 .qmrow.stoppage{justify-content:center;gap:5px;flex-wrap:nowrap}
@@ -406,6 +410,12 @@ body.mode-remote .panelholder.is-off .wpanel{opacity:.34;filter:grayscale(.65)}
  .stopval{font-size:13px;min-width:2.2em;padding:1px 5px}
  .qmrow .clearbtn.stopclear{min-width:30px}
  .fold>summary{font-size:12px;padding:8px 6px}
+ .qmrow.timeinput{gap:3px}
+ .qmrow.timeinput .timehead{font-size:11px}
+ .qmrow.timeinput .numinput{width:2.6em;font-size:12px;height:27px;padding:4px 1px}
+ .qmrow.timeinput .unit{font-size:10px}
+ .qmrow.timeinput .applybtn{padding:5px 5px;font-size:10.5px}
+ .qmrow.timeinput .clearbtn.tiny{min-width:30px;padding:5px 4px;font-size:10.5px}
 }
 
 /* ==== 리모컨 텍스트 입력 [적용] 버튼 ==== */
@@ -557,6 +567,13 @@ html.mode-display .celebrate-holder .off-ribbon{display:none!important}
 .cel-photo-preview img{display:block;width:100%;height:100%;object-fit:cover}
 .celhint{font-size:11px;line-height:1.35;color:#9fb2c4;text-align:center;margin-top:4px}
 
+/* ==== 리모컨 미리보기: 방송용 위치 이동(tx,ty) 없이 제자리(중앙) 표시 · 크기만 컨테이너 폭 안에서 안전 적용 ==== */
+body.mode-remote .panel,
+body.mode-remote .mpanel,
+body.mode-remote .wpanel,
+body.mode-remote .br-stack,
+body.mode-remote .celebrate-panel{transform-origin:top center}
+
 </style>
 </head>
 <body class="mode-display">
@@ -694,6 +711,15 @@ html.mode-display .celebrate-holder .off-ribbon{display:none!important}
     <button type="button" id="matchTimerToggle" class="add timerbtn" aria-pressed="false">▶ 시작</button>
     <button type="button" id="matchTimerReset" class="clearbtn timerbtn">초기화</button>
    </div>
+   <div class="qmrow timeinput" role="group" aria-label="경기 시간 직접 입력">
+    <span class="timehead">시간 입력</span>
+    <input class="numinput" id="matchMinInput" type="number" inputmode="numeric" min="0" max="99" value="0" aria-label="분">
+    <span class="unit">분</span>
+    <input class="numinput" id="matchSecInput" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="초">
+    <span class="unit">초</span>
+    <button type="button" class="applybtn" id="matchTimeSet" aria-label="입력한 경기 시간을 방송 화면에 적용">시간 설정</button>
+    <button type="button" class="clearbtn tiny" id="matchTimeReset" aria-label="경기 시간을 00:00으로 초기화">초기화</button>
+   </div>
    <div class="qmrow stoppage" role="group" aria-label="추가시간 조절">
     <span class="stophead">추가시간</span>
     <button type="button" class="stopbtn" id="matchStoppageMinus" aria-label="추가시간 1분 빼기" disabled>-1</button>
@@ -704,7 +730,7 @@ html.mode-display .celebrate-holder .off-ribbon{display:none!important}
   </div>
 
   <details class="fold" id="matchDetails">
-   <summary>팀·대회·경기장 · 시간 직접 입력 설정</summary>
+   <summary>팀·대회·경기장 설정</summary>
    <div class="foldbody">
     <div class="mrow">
      <label class="mlabel" for="matchTitleInput">대회명</label>
@@ -762,15 +788,6 @@ html.mode-display .celebrate-holder .off-ribbon{display:none!important}
      <button type="button" class="applybtn" id="matchAwayLogoApply" aria-label="선택한 어웨이팀 로고를 방송 화면에 적용" disabled>적용</button>
      <button type="button" class="clearbtn" id="matchAwayLogoClear">지우기</button>
      <span class="logostate" id="matchAwayLogoState">없음</span>
-    </div>
-    <div class="mrow" role="group" aria-label="경기 시간 직접 입력">
-     <strong class="mhead">시간 직접 입력</strong>
-     <input class="numinput" id="matchMinInput" type="number" inputmode="numeric" min="0" max="99" value="0" aria-label="분">
-     <span class="unit">분</span>
-     <input class="numinput" id="matchSecInput" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="초">
-     <span class="unit">초</span>
-     <button type="button" id="matchTimeSet">시간 설정</button>
-     <button type="button" class="clearbtn" id="matchTimeReset" aria-label="경기 시간을 00:00으로 초기화">초기화</button>
     </div>
    </div>
   </details>
@@ -2644,6 +2661,7 @@ function setActiveTab(tab){
   [matchHolderEl, pkHolderEl, clockHolderEl, venueHolderEl, sloganHolderEl, celebrateHolderEl].forEach(el => { if (el) el.classList.remove("tab-off"); });
  }
  fitAllNames();
+ applyPanelView();
 }
 if (tabMatchBtn) tabMatchBtn.addEventListener("click", () => setActiveTab("match"));
 if (tabPkBtn) tabPkBtn.addEventListener("click", () => setActiveTab("pk"));
@@ -2668,6 +2686,26 @@ function fmtNum(n){
 function clampScale(v){
  return Math.min(VIEW_MAX, Math.max(VIEW_MIN, Math.round(v * 100) / 100));
 }
+/* 리모컨 미리보기는 방송용 위치 이동(tx, ty)을 적용하지 않고 제자리(중앙)에 두며,
+   크기(scale)는 100%를 넘기지 않는 선에서 리모컨 컨테이너(.wrap) 폭 안에 맞게 안전하게만 반영한다.
+   (방송용 확대 100% 초과는 미리보기에서 늘이지 않아 미리보기끼리 겹치지 않게 한다. 실제 방송 크기는 zoom 라벨에 그대로 표시) */
+function remotePreviewAvailableWidth(){
+ const wrapEl = document.querySelector(".wrap");
+ let w = wrapEl ? wrapEl.clientWidth : 0;
+ if (!(w > 0) && document.body) w = document.body.clientWidth || 0;
+ if (!(w > 0) && document.documentElement) w = document.documentElement.clientWidth || 0;
+ return w;
+}
+function previewScaleFor(panel, scale){
+ const s = clampScale(scale);
+ if (isDisplayMode) return s;
+ const avail = remotePreviewAvailableWidth();
+ const natural = panel ? (panel.offsetWidth || 0) : 0;
+ /* 레이아웃이 없는 환경(jsdom)이나 숨겨진 탭이면 100%를 넘기지 않는 선에서만 표시한다. */
+ if (!(avail > 0) || !(natural > 0)) return Math.min(s, 1);
+ const fit = Math.floor((avail / natural) * 100 + 1e-9) / 100;
+ return Math.min(s, 1, Math.max(0.1, fit));
+}
 function createPanelController(panel, viewState, ui){
  let dragState = null;
  let pinchState = null;
@@ -2690,7 +2728,13 @@ function createPanelController(panel, viewState, ui){
   else commitLocalChange();
  }
  function applyPanelView(){
-  panel.style.transform = "translate(" + fmtNum(viewState.tx) + "px, " + fmtNum(viewState.ty) + "px) scale(" + fmtNum(viewState.scale) + ")";
+  if (isDisplayMode){
+   panel.style.transform = "translate(" + fmtNum(viewState.tx) + "px, " + fmtNum(viewState.ty) + "px) scale(" + fmtNum(viewState.scale) + ")";
+  } else {
+   /* 리모컨(body.mode-remote) 미리보기: 방송용 tx, ty 이동은 적용하지 않는다(항상 제자리).
+      tx, ty 값은 방송 화면 렌더링·동기화·저장에만 쓰고, 미리보기는 scale 만 컨테이너 폭 안에서 반영한다. */
+   panel.style.transform = "scale(" + fmtNum(previewScaleFor(panel, viewState.scale)) + ")";
+  }
   if (zoomLabel) zoomLabel.textContent = Math.round(viewState.scale * 100) + "%";
  }
  function updateLockUI(){
@@ -2944,6 +2988,15 @@ function updateViewUI(){
  brCtrl.updateLockUI();
  celCtrl.updateLockUI();
  applyPanelView();
+}
+window.addEventListener("resize", applyPanelView);
+/* 리모컨 미리보기는 탭 전환·내용 변경으로 폭이 달라지면 컨테이너 폭에 맞는 크기를 다시 계산한다. */
+if (!isDisplayMode && typeof ResizeObserver === "function"){
+ const previewTargets = [document.querySelector(".wrap"), panelEl, matchPanelEl, clockPanelEl, brStackEl, celebratePanelEl].filter(Boolean);
+ if (previewTargets.length){
+  const previewResizeObserver = new ResizeObserver(() => { applyPanelView(); });
+  previewTargets.forEach(el => { try { previewResizeObserver.observe(el); } catch(e){} });
+ }
 }
 
 /* ---- 디자인 테마 전환 ---- */
