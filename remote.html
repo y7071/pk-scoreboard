@@ -890,7 +890,8 @@ html[data-only="cel"] .event-toast{display:none!important}
 .sc-num.away{border-color:var(--ac,#1c7ed6)}
 .sc-sep{font-size:28px;font-weight:800;color:#9fd8ce;line-height:1}
 body.mode-remote .scorecard-overlay{background:transparent!important;align-items:flex-end!important;padding-bottom:12px!important;pointer-events:none!important;z-index:55!important}
-body.mode-remote .sc-card{transform:scale(.62)!important;transform-origin:center bottom!important;pointer-events:auto!important;cursor:pointer!important}
+body.mode-remote .sc-card{transform:translate(var(--scx,0px),var(--scy,0px)) scale(.56)!important;transform-origin:center bottom!important;pointer-events:auto!important;cursor:grab!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important}
+body.mode-remote .sc-card.is-dragging{cursor:grabbing!important}
 html[data-only="clock"] .scorecard-overlay,
 html[data-only="br"] .scorecard-overlay,
 html[data-only="pk"] .scorecard-overlay,
@@ -4385,7 +4386,49 @@ document.getElementById("evSubBtn")?.addEventListener("click", () => sendMatchEv
 document.getElementById("evHideBtn")?.addEventListener("click", () => sendMatchEvent("hide"));
 if (scHalfBtn) scHalfBtn.addEventListener("click", () => setScorecardMode("half"));
 if (scEndBtn) scEndBtn.addEventListener("click", () => setScorecardMode("end"));
-if (scOverlayEl) scOverlayEl.addEventListener("click", () => { if (isRemoteModeOnly() && extra.sc) setScorecardMode(""); });
+(function initScCardDrag(){
+ const card = scOverlayEl ? scOverlayEl.querySelector(".sc-card") : null;
+ if (!card) return;
+ let scx = 0, scy = 0;
+ try {
+  const saved = JSON.parse(localStorage.getItem("pk_sc_pos") || "null");
+  if (saved && isFinite(saved.x) && isFinite(saved.y)) { scx = saved.x; scy = saved.y; }
+ } catch (_) {}
+ function applyScPos(){
+  card.style.setProperty("--scx", scx + "px");
+  card.style.setProperty("--scy", scy + "px");
+ }
+ applyScPos();
+ let dragging = false, moved = false, startX = 0, startY = 0, baseX = 0, baseY = 0, pid = null;
+ card.addEventListener("pointerdown", e => {
+  if (!isRemoteModeOnly()) return;
+  dragging = true; moved = false; pid = e.pointerId;
+  startX = e.clientX; startY = e.clientY; baseX = scx; baseY = scy;
+  card.classList.add("is-dragging");
+  try { card.setPointerCapture(pid); } catch (_) {}
+ });
+ card.addEventListener("pointermove", e => {
+  if (!dragging || e.pointerId !== pid) return;
+  const dx = e.clientX - startX, dy = e.clientY - startY;
+  if (Math.hypot(dx, dy) > 6) moved = true;
+  scx = baseX + dx; scy = baseY + dy;
+  applyScPos();
+ });
+ function endDrag(e){
+  if (!dragging || (pid != null && e.pointerId !== pid)) return;
+  dragging = false;
+  card.classList.remove("is-dragging");
+  try { card.releasePointerCapture(pid); } catch (_) {}
+  pid = null;
+  if (moved) {
+   try { localStorage.setItem("pk_sc_pos", JSON.stringify({ x: Math.round(scx), y: Math.round(scy) })); } catch (_) {}
+  } else if (isRemoteModeOnly() && extra.sc) {
+   setScorecardMode("");
+  }
+ }
+ card.addEventListener("pointerup", endDrag);
+ card.addEventListener("pointercancel", endDrag);
+})();
 if (scHideBtn) scHideBtn.addEventListener("click", () => setScorecardMode(""));
 
 function renderCardCounts(){
