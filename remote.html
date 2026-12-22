@@ -889,7 +889,8 @@ html[data-only="cel"] .event-toast{display:none!important}
 .sc-num{min-width:56px;padding:8px 14px;border-radius:12px;background:#102532;border:2px solid var(--hc,#f07f2a);color:#f1f5f9;font-size:40px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;text-align:center}
 .sc-num.away{border-color:var(--ac,#1c7ed6)}
 .sc-sep{font-size:28px;font-weight:800;color:#9fd8ce;line-height:1}
-body.mode-remote .scorecard-overlay{display:none!important}
+body.mode-remote .scorecard-overlay{background:transparent!important;align-items:flex-end!important;padding-bottom:12px!important;pointer-events:none!important;z-index:55!important}
+body.mode-remote .sc-card{transform:scale(.62)!important;transform-origin:center bottom!important;pointer-events:auto!important;cursor:pointer!important}
 html[data-only="clock"] .scorecard-overlay,
 html[data-only="br"] .scorecard-overlay,
 html[data-only="pk"] .scorecard-overlay,
@@ -4343,7 +4344,7 @@ function renderScorecard(){
  if (scHalfBtn) { scHalfBtn.classList.toggle("is-on", mode === "half"); scHalfBtn.setAttribute("aria-pressed", String(mode === "half")); }
  if (scEndBtn) { scEndBtn.classList.toggle("is-on", mode === "end"); scEndBtn.setAttribute("aria-pressed", String(mode === "end")); }
  if (!scOverlayEl) return;
- if (!mode || isRemoteModeOnly()) { scOverlayEl.hidden = true; return; }
+ if (!mode) { scOverlayEl.hidden = true; return; }
  const badge = document.getElementById("scBadge");
  const title = document.getElementById("scTitle");
  const stage = document.getElementById("scStage");
@@ -4384,6 +4385,7 @@ document.getElementById("evSubBtn")?.addEventListener("click", () => sendMatchEv
 document.getElementById("evHideBtn")?.addEventListener("click", () => sendMatchEvent("hide"));
 if (scHalfBtn) scHalfBtn.addEventListener("click", () => setScorecardMode("half"));
 if (scEndBtn) scEndBtn.addEventListener("click", () => setScorecardMode("end"));
+if (scOverlayEl) scOverlayEl.addEventListener("click", () => { if (isRemoteModeOnly() && extra.sc) setScorecardMode(""); });
 if (scHideBtn) scHideBtn.addEventListener("click", () => setScorecardMode(""));
 
 function renderCardCounts(){
