@@ -854,7 +854,13 @@ body.mode-display .ev-box{display:none!important}
 .event-toast[hidden]{display:none!important}
 .event-toast.is-hiding{opacity:0}
 .evt-bar{flex:none;width:6px;background:var(--hc,#f07f2a)}
+.event-toast.is-sub{border-color:#ef4444!important}
+.event-toast.is-sub .evt-bar{background:#ef4444!important}
 .evt-icon{flex:none;display:flex;align-items:center;justify-content:center;font-size:22px;padding:8px 8px 8px 10px;line-height:1}
+.evt-icon[hidden]{display:none!important}
+.evt-logo{flex:none;display:flex;align-items:center;justify-content:center;align-self:center;width:36px;height:36px;margin:6px 6px 6px 10px;border-radius:50%;background:#ffffff;border:2.5px solid var(--evt-logo-ring,#ef4444);overflow:hidden;box-sizing:border-box;padding:2px}
+.evt-logo[hidden]{display:none!important}
+.evt-logo img{width:100%;height:100%;object-fit:contain;display:block;border-radius:50%}
 .evt-body{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px 14px 8px 6px;min-width:0;gap:2px}
 .evt-top{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;font-weight:600;color:#9fd8ce;line-height:1.1;white-space:nowrap;text-align:center}
 .evt-min{color:#ffd75e;font-weight:700;font-variant-numeric:tabular-nums}
@@ -1009,6 +1015,7 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
  <div class="event-toast" id="eventToast" role="status" aria-live="polite" hidden>
   <span class="evt-bar" id="evtBar"></span>
   <span class="evt-icon" id="evtIcon">⚽</span>
+  <span class="evt-logo" id="evtLogo" hidden><img id="evtLogoImg" alt=""></span>
   <span class="evt-body">
    <span class="evt-top"><span class="evt-min" id="evtMin"></span><span class="evt-team" id="evtTeam"></span></span>
    <span class="evt-main" id="evtMain"></span>
@@ -1447,6 +1454,7 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
     <div class="wbtncol">
      <button type="button" class="clearbtn" id="evMoveReset">위치 초기화</button>
      <button type="button" class="clearbtn" id="evZoomReset">크기까지 초기화</button>
+     <button type="button" id="evLockView" aria-pressed="false">위치/크기 잠금</button>
     </div>
    </div>
   </div>
@@ -1464,6 +1472,7 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
     <div class="wbtncol">
      <button type="button" class="clearbtn" id="scMoveReset">위치 초기화</button>
      <button type="button" class="clearbtn" id="scZoomReset">크기까지 초기화</button>
+     <button type="button" id="scLockView" aria-pressed="false">위치/크기 잠금</button>
     </div>
    </div>
   </div>
@@ -1777,7 +1786,9 @@ function buildInfoPayload(){
   evx: Math.max(-600, Math.min(600, Math.round(Number(extra.evx) || 0))),
   evy: Math.max(-600, Math.min(600, Math.round(Number(extra.evy) || 0))),
   scx: Math.max(-600, Math.min(600, Math.round(Number(extra.scx) || 0))),
-  scy: Math.max(-600, Math.min(600, Math.round(Number(extra.scy) || 0)))
+  scy: Math.max(-600, Math.min(600, Math.round(Number(extra.scy) || 0))),
+  evl: extra.evl === true,
+  scl: extra.scl === true
  };
 }
 function saveState(){
@@ -3661,7 +3672,7 @@ function parseMatchState(raw){
 }
 function parseInfoState(raw){
  const m = (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : null;
- if (!m) return { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0, evs: 1, scs: 1, evx: 0, evy: 0, scx: 0, scy: 0 };
+ if (!m) return { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0, evs: 1, scs: 1, evx: 0, evy: 0, scx: 0, scy: 0, evl: false, scl: false };
  const sloganText = typeof m.sg === "string" ? m.sg.replace(/\s+/g, " ").trim().slice(0, MAX_SLOGAN_CHARS) : DEFAULT_SLOGAN_TEXT;
  const celeText = typeof m.ct === "string" ? m.ct.replace(/\s+/g, " ").trim().slice(0, MAX_CELEBRATE_CHARS) : DEFAULT_CELEBRATE_TEXT;
  return {
@@ -3689,7 +3700,9 @@ function parseInfoState(raw){
   evx: Math.max(-600, Math.min(600, Math.round(Number(m.evx) || 0))),
   evy: Math.max(-600, Math.min(600, Math.round(Number(m.evy) || 0))),
   scx: Math.max(-600, Math.min(600, Math.round(Number(m.scx) || 0))),
-  scy: Math.max(-600, Math.min(600, Math.round(Number(m.scy) || 0)))
+  scy: Math.max(-600, Math.min(600, Math.round(Number(m.scy) || 0))),
+  evl: m.evl === true,
+  scl: m.scl === true
  };
 }
 function parseViewState(raw){
@@ -3727,7 +3740,7 @@ function parseSyncState(payload){
  rounds = Math.min(rounds, MAX_ROUNDS);
  const visRaw = (payload.vis && typeof payload.vis === "object" && !Array.isArray(payload.vis)) ? payload.vis : null;
  const visState = visRaw ? { pk: visRaw.pk === true, match: visRaw.match === true } : { pk: true, match: false };
- const infoState = (payload.info && typeof payload.info === "object" && !Array.isArray(payload.info)) ? parseInfoState(payload.info) : { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0, evs: 1, scs: 1, evx: 0, evy: 0, scx: 0, scy: 0 };
+ const infoState = (payload.info && typeof payload.info === "object" && !Array.isArray(payload.info)) ? parseInfoState(payload.info) : { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0, evs: 1, scs: 1, evx: 0, evy: 0, scx: 0, scy: 0, evl: false, scl: false };
  return {
   seq: Math.floor(seq),
   ts: Math.floor(ts),
@@ -3856,6 +3869,8 @@ function applySyncedState(s){
  extra.evy = Math.max(-600, Math.min(600, Math.round(Number(s.info.evy) || 0)));
  extra.scx = Math.max(-600, Math.min(600, Math.round(Number(s.info.scx) || 0)));
  extra.scy = Math.max(-600, Math.min(600, Math.round(Number(s.info.scy) || 0)));
+ extra.evl = s.info.evl === true;
+ extra.scl = s.info.scl === true;
  if (s.info.ev) {
   extra.ev = s.info.ev;
   maybeShowEventToast(extra.ev);
@@ -4207,6 +4222,8 @@ function restoreSavedState(){
   extra.evy = Math.max(-600, Math.min(600, Math.round(Number(info.evy) || 0)));
   extra.scx = Math.max(-600, Math.min(600, Math.round(Number(info.scx) || 0)));
   extra.scy = Math.max(-600, Math.min(600, Math.round(Number(info.scy) || 0)));
+  extra.evl = info.evl === true;
+  extra.scl = info.scl === true;
  }
  if (data.match && typeof data.match === "object" && !Array.isArray(data.match)){
   const parsed = parseMatchState(data.match);
@@ -4325,9 +4342,23 @@ function maybeShowEventToast(ev){
  else if (ev.kind === "red") { icon = "🟥"; main = (ev.num ? "NO." + ev.num + " " : "") + "퇴장"; }
  else if (ev.kind === "sub") { icon = "🔄"; main = "OUT " + (ev.out || "?") + " → IN " + (ev.inn || "?"); }
  else return;
- if (evtBarEl) evtBarEl.style.background = ev.color || (ev.side === "away" ? match.awayColor : match.homeColor);
- if (evtIconEl) evtIconEl.textContent = icon;
- if (evtMinEl) evtMinEl.textContent = ev.min || "";
+ const isSub = (ev.kind === "sub");
+ eventToastEl.classList.toggle("is-sub", isSub);
+ const teamColor = ev.color || (ev.side === "away" ? match.awayColor : match.homeColor);
+ if (evtBarEl) evtBarEl.style.background = isSub ? "#ef4444" : teamColor;
+ const evtLogoEl = document.getElementById("evtLogo");
+ const evtLogoImgEl = document.getElementById("evtLogoImg");
+ const teamLogoUrl = ev.side === "away" ? (match.awayLogo || "") : (match.homeLogo || "");
+ if (isSub && teamLogoUrl && evtLogoEl && evtLogoImgEl) {
+  evtLogoImgEl.src = teamLogoUrl;
+  evtLogoEl.style.setProperty("--evt-logo-ring", teamColor);
+  evtLogoEl.hidden = false;
+  if (evtIconEl) evtIconEl.hidden = true;
+ } else {
+  if (evtLogoEl) evtLogoEl.hidden = true;
+  if (evtIconEl) { evtIconEl.textContent = icon; evtIconEl.hidden = false; }
+ }
+ if (evtMinEl) { evtMinEl.textContent = ev.min || ""; evtMinEl.hidden = !ev.min; }
  if (evtTeamEl) evtTeamEl.textContent = ev.team || "";
  if (evtMainEl) {
   if (ev.kind === "sub") {
@@ -4550,32 +4581,52 @@ function applyOverlayScales(){
  const scL = document.getElementById("scZoomLabel");
  if (evL) evL.textContent = Math.round(evs * 100) + "%";
  if (scL) scL.textContent = Math.round(scs * 100) + "%";
+ [["ev", extra.evl === true], ["sc", extra.scl === true]].forEach(([p, locked]) => {
+  const lb = document.getElementById(p + "LockView");
+  if (lb) {
+   lb.textContent = locked ? "잠금 해제" : "위치/크기 잠금";
+   lb.setAttribute("aria-pressed", String(locked));
+  }
+  ["ZoomOut","ZoomIn","ZoomReset","MoveReset","MoveUp","MoveDown","MoveLeft","MoveRight"].forEach(suf => {
+   const el = document.getElementById(p + suf);
+   if (el) el.disabled = locked;
+  });
+ });
 }
 function bumpOverlayScale(key, delta){
+ const prefix = key === "scs" ? "sc" : "ev";
+ if (extra[prefix + "l"] === true) return;
  const cur = clampScale(Number(extra[key]) || 1);
  extra[key] = clampScale(Math.round((cur + delta) * 100) / 100);
  applyOverlayScales();
  commitLocalChange();
 }
 function moveOverlayPos(prefix, dx, dy){
+ if (extra[prefix + "l"] === true) return;
  extra[prefix + "x"] = Math.max(-600, Math.min(600, Math.round((Number(extra[prefix + "x"]) || 0) + dx)));
  extra[prefix + "y"] = Math.max(-600, Math.min(600, Math.round((Number(extra[prefix + "y"]) || 0) + dy)));
  applyOverlayScales();
  commitLocalChange();
 }
 function resetOverlayPos(prefix){
+ if (extra[prefix + "l"] === true) return;
  extra[prefix + "x"] = 0;
  extra[prefix + "y"] = 0;
  applyOverlayScales();
  commitLocalChange();
 }
 function resetOverlayScale(prefix){
+ if (extra[prefix + "l"] === true) return;
  extra[prefix + "s"] = 1;
  extra[prefix + "x"] = 0;
  extra[prefix + "y"] = 0;
  applyOverlayScales();
  commitLocalChange();
 }
+const _evLockView = document.getElementById("evLockView");
+const _scLockView = document.getElementById("scLockView");
+if (_evLockView) _evLockView.addEventListener("click", () => { extra.evl = !(extra.evl === true); applyOverlayScales(); commitLocalChange(); });
+if (_scLockView) _scLockView.addEventListener("click", () => { extra.scl = !(extra.scl === true); applyOverlayScales(); commitLocalChange(); });
 const _evZoomOut = document.getElementById("evZoomOut");
 const _evZoomIn = document.getElementById("evZoomIn");
 const _evZoomReset = document.getElementById("evZoomReset");
