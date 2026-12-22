@@ -444,6 +444,35 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 .s-info.is-design-a .s-a-prev-logo { width: 24px; height: 24px; border-radius: 6px; background: #fff; padding: 2px; object-fit: contain; flex: none; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .slide .s-player-group { position: absolute; inset: 0; transform-origin: 640px 367px; transform: translateY(var(--card-offset-y, 0px)) scale(var(--card-scale, 1)); }
 
+/* ===== 2026-12-23 v13: 주장(C) · 포지션/학년/주발/키 선택·직접입력·숨김 · 코칭스태프 ===== */
+.staff-top-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.staff-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.staff-card { display: grid; grid-template-columns: 64px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 10px; border-radius: 14px; background: rgba(15,23,42,.72); border: 1px solid rgba(250,204,21,.22); }
+.staff-card.is-hidden-card { opacity: .52; }
+.staff-card .s-thumb { width: 64px; height: 64px; border-radius: 10px; overflow: hidden; background: rgba(30,41,59,.9); border: 1px solid rgba(250,204,21,.35); display: flex; align-items: center; justify-content: center; font-size: 20px; color: #facc15; cursor: pointer; }
+.staff-card .s-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.staff-card .s-fields { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.staff-card .s-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.staff-card select, .staff-card input[type="text"] { background: rgba(7,12,22,.85); color: #f8fafc; border: 1px solid rgba(148,163,184,.35); border-radius: 8px; padding: 6px 8px; font-size: 13.5px; min-width: 0; }
+.staff-card input[type="text"] { flex: 1 1 100px; }
+.staff-card .s-mini-btn { padding: 5px 8px; border-radius: 7px; border: 1px solid rgba(148,163,184,.35); background: rgba(30,41,59,.85); color: #e2e8f0; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.staff-card .s-mini-btn.is-on { border-color: rgba(250,204,21,.65); background: rgba(250,204,21,.18); color: #fde047; }
+.staff-card .s-mini-btn.is-danger { border-color: rgba(248,113,113,.45); background: rgba(239,68,68,.16); color: #fca5a5; }
+
+.photo-card .opt-select-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px 8px; }
+.photo-card .opt-select-box { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.photo-card .opt-select-box > span { font-size: 11px; color: #93a4c0; font-weight: 700; }
+.photo-card .opt-select-box select, .photo-card .opt-select-box input { background: rgba(7,12,22,.85); color: #f8fafc; border: 1px solid rgba(148,163,184,.35); border-radius: 8px; padding: 6px 7px; font-size: 13px; width: 100%; box-sizing: border-box; }
+.photo-card .height-wrap { display: flex; gap: 4px; align-items: center; }
+.photo-card .height-wrap input { flex: 1 1 auto; min-width: 0; }
+.photo-card .hide-toggle-btn { flex: none; padding: 6px 7px; border-radius: 7px; border: 1px solid rgba(148,163,184,.35); background: rgba(30,41,59,.85); color: #cbd5e1; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.photo-card .hide-toggle-btn.is-hidden { border-color: rgba(248,113,113,.55); background: rgba(239,68,68,.2); color: #fecaca; }
+.photo-card .cap-toggle-btn { grid-column: 1 / -1; justify-self: start; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(148,163,184,.35); background: rgba(30,41,59,.85); color: #cbd5e1; font-size: 12px; font-weight: 800; cursor: pointer; }
+.photo-card .cap-toggle-btn.is-captain { border-color: #facc15; background: #facc15; color: #111827; }
+
+.s-a-name-row { display: flex; align-items: center; gap: 8px; max-width: 100%; z-index: 1; }
+.s-a-cap-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 3px 8px; border-radius: 999px; background: #facc15; color: #111827; font-size: 12px; font-weight: 900; letter-spacing: .2px; line-height: 1.1; }
+
 </style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
@@ -539,6 +568,22 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       <div class="add-row photo-bottom-actions" id="photoBottomActions" hidden>
         <label class="btn btn-primary" for="photoInputMulti">📷 선수 사진 더 추가하기</label>
       </div>
+    </section>
+
+    
+    <!-- 2-1. 코칭스태프 (단장·감독·코치 등) -->
+    <section class="panel" id="secStaff">
+      <div class="panel-head">
+        <span class="step" style="background:linear-gradient(135deg,#0284c7,#38bdf8)">★</span>
+        <h2>코칭스태프 (단장·감독·코치)</h2>
+        <span class="count-badge" id="staffCount">0명</span>
+      </div>
+      <div class="staff-top-bar">
+        <button type="button" class="btn btn-primary" id="addStaffBtn">+ 코칭스태프 추가</button>
+        <button type="button" class="chip" id="toggleAllStaffBtn" aria-pressed="true">코칭스태프 보임</button>
+      </div>
+      <p class="helper-note" style="margin:6px 0 8px;font-size:12px;color:#93a4c0;">인트로 다음, 1번 선수 앞에 나옵니다. 사진을 안 넣으면 이름·직책만 멋지게 들어가고, 숨기면 지우지 않고도 영상에서 빠집니다.</p>
+      <ul class="photo-list staff-list" id="staffList" aria-label="코칭스태프 목록"></ul>
     </section>
 
     <!-- 3. 재생 설정 -->
@@ -810,11 +855,43 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     emblem2DataUrl: '',  // 학교 앰블럼 2 이미지 (data URL)
     exportRepeats: 1,
     volume: 1,
+    showStaff: true,
+    staff: [],
     photos: [],   // { id, num, name, dataUrl }
     musicList: [], // { id, name, type, size, buffer(ArrayBuffer), srcUrl, duration }
     selectedMusicId: null // 현재 배경 음악으로 고른 곡 id (null이면 무음/선택 없음)
   };
   var activePreviewPhotoId = null;
+
+  var POS_OPTS = ['__HIDE__', 'GK', 'DF', 'MF', 'FW', '__CUSTOM__'];
+  var GRADE_OPTS = ['__HIDE__', '1학년', '2학년', '3학년', '__CUSTOM__'];
+  var FOOT_OPTS = ['__HIDE__', '오른발', '왼발', '양발', '__CUSTOM__'];
+  var STAFF_ROLES = ['__HIDE__', '단장', '감독', '수석코치', '코치', '골키퍼코치', '피지컬트레이너', '__CUSTOM__'];
+  var activePreviewStaffId = null;
+
+  function resolveFieldVal(selVal, customVal, rawFallback) {
+    if (selVal === '__HIDE__') return '';
+    if (selVal === '__CUSTOM__') return sanitizeShort(customVal, 20).trim();
+    if (selVal) return sanitizeShort(selVal, 20).trim();
+    return sanitizeShort(rawFallback, 20).trim();
+  }
+  function getEffectivePlayer(p) {
+    p = p || {};
+    var pos = resolveFieldVal(p.posMode, p.posCustom, p.pos);
+    var grade = resolveFieldVal(p.gradeMode, p.gradeCustom, p.grade);
+    var foot = resolveFieldVal(p.footMode, p.footCustom, p.foot);
+    var heightTxt = p.hideHeight ? '' : sanitizeShort(p.height, 12).trim();
+    return {
+      id: p.id, num: p.num || '', name: p.name || '',
+      pos: pos, grade: grade, foot: foot, height: heightTxt,
+      isCaptain: !!p.isCaptain,
+      prevTeam: p.prevTeam || '', prevLogo: p.prevLogo || '',
+      motto: p.motto || '',
+      photoY: (typeof p.photoY === 'number' && isFinite(p.photoY)) ? p.photoY : 18,
+      dataUrl: p.dataUrl || ''
+    };
+  }
+
   function sanitizeShort(v, maxLen) { return String(v || '').replace(/[\r\n]+/g, ' ').slice(0, maxLen || 24); }
   var INTRO_SIZES = [80, 100, 125];   // 글자 크기 빠른 버튼
   var INTRO_SIZE_MIN = 50, INTRO_SIZE_MAX = 160;
@@ -1036,7 +1113,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       emblem2DataUrl: state.emblem2DataUrl || '',
       exportRepeats: state.exportRepeats,
       volume: state.volume,
-      photos: state.photos.map(function (p) { return { id: p.id, num: p.num, name: p.name, pos: p.pos || '', grade: p.grade || '', foot: p.foot || '', prevTeam: p.prevTeam || '', prevLogo: p.prevLogo || '', height: p.height || '', motto: p.motto || '', photoY: (typeof p.photoY === 'number' ? p.photoY : 18), dataUrl: p.dataUrl }; }),
+      photos: state.photos.map(function (p) { return { id: p.id, num: p.num, name: p.name, pos: p.pos || '', posMode: p.posMode || '', posCustom: p.posCustom || '', grade: p.grade || '', gradeMode: p.gradeMode || '', gradeCustom: p.gradeCustom || '', foot: p.foot || '', footMode: p.footMode || '', footCustom: p.footCustom || '', prevTeam: p.prevTeam || '', prevLogo: p.prevLogo || '', height: p.height || '', hideHeight: !!p.hideHeight, isCaptain: !!p.isCaptain, motto: p.motto || '', photoY: (typeof p.photoY === 'number' ? p.photoY : 18), dataUrl: p.dataUrl }; }),
       musicMeta: selected ? { id: selected.id, name: selected.name, type: selected.type, size: selected.size, duration: selected.duration || 0 } : null,
       selectedMusicId: state.selectedMusicId || null,
       savedAt: Date.now()
@@ -1511,6 +1588,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     el.photoEmpty.hidden = n > 0;
     el.photoCount.textContent = n + '명';
     if (el.photoBottomActions) el.photoBottomActions.hidden = n < 1;
+    if (typeof bindStaffUi === 'function' && !window.__staffUiBound) { window.__staffUiBound = true; bindStaffUi(); }
     schedulePlayerLivePreview();
 
     state.photos.forEach(function (p, idx) {
@@ -1598,11 +1676,113 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       on(numInput, 'input', function () { schedulePlayerLivePreview(p.id); });
       on(nameInput, 'focus', function () { schedulePlayerLivePreview(p.id); });
       on(nameInput, 'input', function () { schedulePlayerLivePreview(p.id); });
-      on(thumb, 'click', function () { schedulePlayerLivePreview(p.id); });
-      fields.appendChild(makeOptField('포지션', 'pos', 16, 'FW/MF/DF/GK', 'span-half'));
-      fields.appendChild(makeOptField('학년', 'grade', 12, '예: 3학년', 'span-half'));
-      fields.appendChild(makeOptField('키', 'height', 12, '예: 178cm', 'span-half'));
-      fields.appendChild(makeOptField('주발', 'foot', 10, '오른발/왼발/양발', 'span-half'));
+      on(thumb, 'click', function () { activePreviewStaffId = null; schedulePlayerLivePreview(p.id); });
+      var capBtn = document.createElement('button');
+      capBtn.type = 'button';
+      capBtn.className = 'cap-toggle-btn' + (p.isCaptain ? ' is-captain' : '');
+      capBtn.textContent = p.isCaptain ? '© 주장 ON (이름 옆 표시)' : '© 주장 지정';
+      on(capBtn, 'click', function () {
+        p.isCaptain = !p.isCaptain;
+        capBtn.className = 'cap-toggle-btn' + (p.isCaptain ? ' is-captain' : '');
+        capBtn.textContent = p.isCaptain ? '© 주장 ON (이름 옆 표시)' : '© 주장 지정';
+        scheduleSave();
+        activePreviewStaffId = null;
+        schedulePlayerLivePreview(p.id);
+      });
+      fields.appendChild(capBtn);
+
+      function makeSelectField(labelText, modeKey, customKey, rawKey, opts) {
+        var box = document.createElement('div');
+        box.className = 'opt-select-box';
+        var sp = document.createElement('span');
+        sp.textContent = labelText;
+        var sel = document.createElement('select');
+        var curMode = p[modeKey] || '';
+        if (!curMode) {
+          var rv = sanitizeShort(p[rawKey], 20).trim();
+          if (!rv) curMode = '';
+          else if (opts.indexOf(rv) >= 0) curMode = rv;
+          else { curMode = '__CUSTOM__'; p[customKey] = rv; }
+        }
+        var optList = [['', '선택(비움→숨김)']].concat(opts.map(function (o) {
+          if (o === '__HIDE__') return [o, '숨김'];
+          if (o === '__CUSTOM__') return [o, '직접입력'];
+          return [o, o];
+        }));
+        for (var oi = 0; oi < optList.length; oi++) {
+          var op = document.createElement('option');
+          op.value = optList[oi][0];
+          op.textContent = optList[oi][1];
+          if (curMode === op.value) op.selected = true;
+          sel.appendChild(op);
+        }
+        var inp = document.createElement('input');
+        inp.type = 'text';
+        inp.maxLength = 16;
+        inp.placeholder = labelText + ' 직접 입력';
+        inp.value = p[customKey] || '';
+        inp.hidden = curMode !== '__CUSTOM__';
+        on(sel, 'change', function () {
+          p[modeKey] = sel.value;
+          inp.hidden = sel.value !== '__CUSTOM__';
+          if (sel.value !== '__CUSTOM__' && sel.value !== '__HIDE__') p[rawKey] = sel.value;
+          scheduleSave();
+          activePreviewStaffId = null;
+          schedulePlayerLivePreview(p.id);
+        });
+        on(inp, 'input', function () {
+          p[customKey] = sanitizeShort(inp.value, 16);
+          scheduleSave();
+          activePreviewStaffId = null;
+          schedulePlayerLivePreview(p.id);
+        });
+        box.appendChild(sp);
+        box.appendChild(sel);
+        box.appendChild(inp);
+        return box;
+      }
+
+      var selGrid = document.createElement('div');
+      selGrid.className = 'opt-select-row';
+      selGrid.appendChild(makeSelectField('포지션', 'posMode', 'posCustom', 'pos', ['__HIDE__', 'GK', 'DF', 'MF', 'FW', '__CUSTOM__']));
+      selGrid.appendChild(makeSelectField('학년', 'gradeMode', 'gradeCustom', 'grade', ['__HIDE__', '1학년', '2학년', '3학년', '__CUSTOM__']));
+      selGrid.appendChild(makeSelectField('주발', 'footMode', 'footCustom', 'foot', ['__HIDE__', '오른발', '왼발', '양발', '__CUSTOM__']));
+
+      var htBox = document.createElement('div');
+      htBox.className = 'opt-select-box';
+      var htSp = document.createElement('span');
+      htSp.textContent = '키';
+      var htWrap = document.createElement('div');
+      htWrap.className = 'height-wrap';
+      var htInp = document.createElement('input');
+      htInp.type = 'text';
+      htInp.maxLength = 12;
+      htInp.placeholder = '예: 178cm';
+      htInp.value = p.height || '';
+      var htHide = document.createElement('button');
+      htHide.type = 'button';
+      htHide.className = 'hide-toggle-btn' + (p.hideHeight ? ' is-hidden' : '');
+      htHide.textContent = p.hideHeight ? '숨김중' : '숨김';
+      on(htInp, 'input', function () {
+        p.height = sanitizeShort(htInp.value, 12);
+        scheduleSave();
+        activePreviewStaffId = null;
+        schedulePlayerLivePreview(p.id);
+      });
+      on(htHide, 'click', function () {
+        p.hideHeight = !p.hideHeight;
+        htHide.className = 'hide-toggle-btn' + (p.hideHeight ? ' is-hidden' : '');
+        htHide.textContent = p.hideHeight ? '숨김중' : '숨김';
+        scheduleSave();
+        activePreviewStaffId = null;
+        schedulePlayerLivePreview(p.id);
+      });
+      htWrap.appendChild(htInp);
+      htWrap.appendChild(htHide);
+      htBox.appendChild(htSp);
+      htBox.appendChild(htWrap);
+      selGrid.appendChild(htBox);
+      fields.appendChild(selGrid);
       fields.appendChild(makeOptField('전소속팀', 'prevTeam', 24, '전 소속팀 (선택)', 'span-full'));
 
       var plRow = document.createElement('div');
@@ -1634,7 +1814,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
             if (cx) cx.drawImage(im, 0, 0, tw, th);
             p.prevLogo = c.toDataURL('image/png');
             scheduleSave();
-            renderPhotoList();
+            renderPhotoList(); if (typeof renderStaffList === 'function') renderStaffList();
             schedulePlayerLivePreview(p.id);
           };
           im.src = rd.result;
@@ -2219,15 +2399,16 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         if (name.length > 12) nameEl.classList.add('is-xlong');
         else if (name.length > 8) nameEl.classList.add('is-long');
       }
-      var posTxt = sanitizeShort(p.pos, 16).trim();
-      var htTxt = sanitizeShort(p.height, 12).trim();
+      var ep = getEffectivePlayer(p);
+      var posTxt = ep.pos;
+      var htTxt = ep.height;
       var metaEl = node.querySelector('.s-a-meta');
       var posEl = node.querySelector('.s-a-pos');
       var htEl = node.querySelector('.s-a-height');
       if (posTxt && posEl) { posEl.textContent = posTxt; posEl.hidden = false; }
       if (htTxt && htEl) { htEl.textContent = htTxt; htEl.hidden = false; }
-      var gradeTxt = sanitizeShort(p.grade, 12).trim();
-      var footTxt = sanitizeShort(p.foot, 10).trim();
+      var gradeTxt = ep.grade;
+      var footTxt = ep.foot;
       var gradeEl = node.querySelector('.s-a-grade');
       var footEl = node.querySelector('.s-a-foot');
       if (gradeTxt && gradeEl) { gradeEl.textContent = gradeTxt; gradeEl.hidden = false; }
@@ -2717,11 +2898,12 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     ctx.restore();
   }
 
+    if (slide.kind === 'staff') { drawStaffSlide(ctx, slide.staff || {}, th, img, emblemList); return; }
   function drawPlayerSlide(ctx, slide, th, img, emblemList, prevLogoImg) {
     // 2단 프로 중계 다크·골드형(A) · 77.8% 안전 영역 + 사용자 미세 조정 (cardScale, cardOffsetY)
     var PX = 248, PY = 172, PW = 360, PH = 390, PR = 22;
     var IX = 628, IY = 172, IW = 404, IH = 390, IR = 22;
-    var p = slide.photo || {};
+    var p = getEffectivePlayer(slide.photo || {});
     var num = sanitizeNum(p.num).trim();
     var name = sanitizeName(p.name).trim();
     var pos = sanitizeShort(p.pos, 16).trim();
@@ -2730,6 +2912,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     var prevTeam = sanitizeShort(p.prevTeam, 24).trim();
     var heightTxt = sanitizeShort(p.height, 12).trim();
     var motto = sanitizeShort(p.motto, 36).trim();
+    var isCaptain = !!p.isCaptain;
     var pyVal = (typeof p.photoY === 'number' && isFinite(p.photoY)) ? p.photoY : 18;
     var cs = Math.max(0.7, Math.min(1.15, (Number(state.cardScale) || 100) / 100));
     var coy = Math.max(-60, Math.min(60, Number(state.cardOffsetY) || 0));
@@ -2855,9 +3038,28 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         nf -= 2;
         ctx.font = '900 ' + nf + 'px ' + FONT_STACK;
       }
+      var capReserve = isCaptain ? 66 : 0;
+      while (nf > 22 && ctx.measureText(name).width > maxW - capReserve) {
+        nf -= 2;
+        ctx.font = '900 ' + nf + 'px ' + FONT_STACK;
+      }
       ctx.fillStyle = '#f8fafc';
       ctx.textBaseline = 'top';
       ctx.fillText(name, LX, y);
+      if (isCaptain) {
+        var nw = ctx.measureText(name).width;
+        var cxB = LX + nw + 10;
+        var cyB = y + Math.round(nf * 0.5) - 12;
+        rrect(ctx, cxB, cyB, 56, 24, 12);
+        ctx.fillStyle = '#facc15';
+        ctx.fill();
+        ctx.fillStyle = '#111827';
+        ctx.font = '900 12.5px ' + FONT_STACK;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('C 주장', cxB + 28, cyB + 12.5);
+        ctx.textAlign = 'left';
+      }
       y += Math.round(nf * 1.15) + 8;
     }
 
@@ -2975,6 +3177,124 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     ctx.restore();
   }
 
+
+  function drawStaffSlide(ctx, staffItem, th, img, emblemList) {
+    var role = resolveFieldVal(staffItem.roleMode, staffItem.roleCustom, staffItem.role) || '';
+    var name = sanitizeName(staffItem.name).trim();
+    var hasPhoto = img && img.naturalWidth;
+    var cs = Math.max(0.7, Math.min(1.15, (Number(state.cardScale) || 100) / 100));
+    var coy = Math.max(-60, Math.min(60, Number(state.cardOffsetY) || 0));
+
+    ctx.save();
+    ctx.translate(640, 367 + coy);
+    ctx.scale(cs, cs);
+    ctx.translate(-640, -367);
+
+    var IX, IY = 172, IW, IH = 390, IR = 22;
+    if (hasPhoto) {
+      var PX = 248, PY = 172, PW = 360, PH = 390, PR = 22;
+      IX = 628; IW = 404;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.48)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 8;
+      rrect(ctx, PX, PY, PW, PH, PR); ctx.fillStyle = th.phA; ctx.fill();
+      ctx.restore();
+      ctx.save();
+      rrect(ctx, PX, PY, PW, PH, PR); ctx.clip();
+      drawPhotoImage(ctx, img, PX, PY, PW, PH, state.photoFit, state.photoScale, 18);
+      ctx.restore();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(250, 204, 21, 0.52)';
+      rrect(ctx, PX + 1.25, PY + 1.25, PW - 2.5, PH - 2.5, PR); ctx.stroke();
+    } else {
+      IX = 330; IW = 620;
+    }
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 8;
+    rrect(ctx, IX, IY, IW, IH, IR);
+    var cg = ctx.createLinearGradient(IX, IY, IX + IW, IY + IH);
+    cg.addColorStop(0, 'rgba(11, 19, 34, 0.94)');
+    cg.addColorStop(1, 'rgba(17, 29, 48, 0.94)');
+    ctx.fillStyle = cg; ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    rrect(ctx, IX, IY, IW, IH, IR); ctx.clip();
+    var bg = ctx.createLinearGradient(IX, IY, IX, IY + IH);
+    bg.addColorStop(0, '#f97316'); bg.addColorStop(1, '#facc15');
+    ctx.fillStyle = bg; ctx.fillRect(IX, IY, 6, IH);
+
+    var activeEmblems = [];
+    if (Array.isArray(emblemList)) {
+      for (var ei = 0; ei < emblemList.length; ei++) {
+        if (emblemList[ei] && emblemList[ei].naturalWidth) activeEmblems.push(emblemList[ei]);
+      }
+    }
+
+    var cx = hasPhoto ? (IX + 32) : (IX + IW / 2);
+    ctx.textAlign = hasPhoto ? 'left' : 'center';
+    ctx.textBaseline = 'middle';
+
+    // 상단 앰블럼
+    var y = IY + (hasPhoto ? 44 : 62);
+    if (activeEmblems.length > 0) {
+      var eSize = 44, eGap = 10;
+      var totalEW = activeEmblems.length * eSize + (activeEmblems.length - 1) * eGap;
+      var ex0 = hasPhoto ? cx : (cx - totalEW / 2);
+      for (var ek = 0; ek < activeEmblems.length; ek++) {
+        var ex = ex0 + ek * (eSize + eGap);
+        ctx.save();
+        rrect(ctx, ex, y, eSize, eSize, 9);
+        ctx.fillStyle = '#fff'; ctx.fill(); ctx.clip();
+        drawContainOrBox(ctx, activeEmblems[ek], ex + 2, y + 2, eSize - 4, eSize - 4);
+        ctx.restore();
+      }
+      y += eSize + 22;
+    }
+
+    ctx.fillStyle = '#facc15';
+    ctx.font = '800 12px ' + FONT_STACK;
+    setLetterSpacing(ctx, '2.5px');
+    ctx.fillText('COACHING STAFF', cx, y);
+    setLetterSpacing(ctx, '0px');
+    y += 38;
+
+    if (role) {
+      ctx.font = '900 18px ' + FONT_STACK;
+      var rw = ctx.measureText(role).width + 30;
+      var rx = hasPhoto ? cx : (cx - rw / 2);
+      rrect(ctx, rx, y - 16, rw, 34, 17);
+      ctx.fillStyle = '#f97316'; ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.textAlign = 'center';
+      ctx.fillText(role, rx + rw / 2, y + 1);
+      ctx.textAlign = hasPhoto ? 'left' : 'center';
+      y += 48;
+    }
+
+    if (name) {
+      var nf = hasPhoto ? 50 : 62;
+      var maxW = hasPhoto ? (IW - 60) : (IW - 80);
+      ctx.font = '900 ' + nf + 'px ' + FONT_STACK;
+      while (nf > 26 && ctx.measureText(name).width > maxW) {
+        nf -= 2;
+        ctx.font = '900 ' + nf + 'px ' + FONT_STACK;
+      }
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(name, cx, y + 14);
+    }
+
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.78)';
+    ctx.font = '800 11px ' + FONT_STACK;
+    setLetterSpacing(ctx, '2.2px');
+    ctx.fillText('ONE TEAM ONE DREAM', cx, IY + IH - 26);
+    setLetterSpacing(ctx, '0px');
+
+    ctx.restore();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+    rrect(ctx, IX + 0.75, IY + 0.75, IW - 1.5, IH - 1.5, IR); ctx.stroke();
+    ctx.restore();
+  }
+
   function drawContainOrBox(ctx, img, x, y, w, h) {
     var iw = img.naturalWidth || img.width || 0;
     var ih = img.naturalHeight || img.height || 0;
@@ -2994,6 +3314,123 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     im.onerror = function () { cb(null); };
     im.src = url;
   }
+
+  function renderStaffList() {
+    var list = document.getElementById('staffList');
+    var cnt = document.getElementById('staffCount');
+    var tog = document.getElementById('toggleAllStaffBtn');
+    if (!list) return;
+    if (!Array.isArray(state.staff)) state.staff = [];
+    if (cnt) cnt.textContent = state.staff.length + '명';
+    if (tog) {
+      tog.setAttribute('aria-pressed', state.showStaff ? 'true' : 'false');
+      tog.textContent = state.showStaff ? '코칭스태프 보임' : '코칭스태프 숨김';
+    }
+    while (list.firstChild) list.removeChild(list.firstChild);
+    state.staff.forEach(function (st, idx) {
+      var li = document.createElement('li');
+      li.className = 'staff-card' + (st.hidden ? ' is-hidden-card' : '');
+
+      var thm = document.createElement('div');
+      thm.className = 's-thumb';
+      if (st.dataUrl) {
+        var im = document.createElement('img'); im.src = st.dataUrl; im.alt = '코칭스태프 사진';
+        thm.appendChild(im);
+      } else {
+        thm.textContent = '★';
+      }
+      on(thm, 'click', function () { activePreviewStaffId = st.id; schedulePlayerLivePreview(); });
+
+      var fl = document.createElement('div');
+      fl.className = 's-fields';
+      var r1 = document.createElement('div'); r1.className = 's-row';
+      var rSel = document.createElement('select');
+      var curRole = st.roleMode || '감독';
+      [['__HIDE__','숨김'],['단장','단장'],['감독','감독'],['수석코치','수석코치'],['코치','코치'],['골키퍼코치','골키퍼코치'],['피지컬트레이너','피지컬트레이너'],['__CUSTOM__','직접입력']].forEach(function (pair) {
+        var o = document.createElement('option');
+        o.value = pair[0]; o.textContent = pair[1];
+        if (curRole === pair[0]) o.selected = true;
+        rSel.appendChild(o);
+      });
+      var rCustom = document.createElement('input');
+      rCustom.type = 'text'; rCustom.maxLength = 16; rCustom.placeholder = '직책 직접 입력';
+      rCustom.value = st.roleCustom || '';
+      rCustom.hidden = curRole !== '__CUSTOM__';
+      var nInp = document.createElement('input');
+      nInp.type = 'text'; nInp.maxLength = 16; nInp.placeholder = '이름';
+      nInp.value = st.name || '';
+      on(rSel, 'change', function () {
+        st.roleMode = rSel.value;
+        rCustom.hidden = rSel.value !== '__CUSTOM__';
+        scheduleSave(); activePreviewStaffId = st.id; schedulePlayerLivePreview();
+      });
+      on(rCustom, 'input', function () {
+        st.roleCustom = sanitizeShort(rCustom.value, 16);
+        scheduleSave(); activePreviewStaffId = st.id; schedulePlayerLivePreview();
+      });
+      on(nInp, 'focus', function () { activePreviewStaffId = st.id; schedulePlayerLivePreview(); });
+      on(nInp, 'input', function () {
+        st.name = sanitizeName(nInp.value);
+        scheduleSave(); activePreviewStaffId = st.id; schedulePlayerLivePreview();
+      });
+      r1.appendChild(rSel); r1.appendChild(nInp);
+      fl.appendChild(r1);
+      fl.appendChild(rCustom);
+
+      var r2 = document.createElement('div'); r2.className = 's-row';
+      var pInput = document.createElement('input'); pInput.type = 'file'; pInput.accept = 'image/*'; pInput.hidden = true;
+      var pBtn = document.createElement('button'); pBtn.type = 'button'; pBtn.className = 's-mini-btn';
+      pBtn.textContent = st.dataUrl ? '사진 변경' : '+ 사진(선택)';
+      on(pBtn, 'click', function () { pInput.click(); });
+      on(pInput, 'change', function () {
+        var f = pInput.files && pInput.files[0]; pInput.value = '';
+        if (!f) return;
+        var rd = new FileReader();
+        rd.onload = function () {
+          st.dataUrl = rd.result;
+          scheduleSave(); renderStaffList(); activePreviewStaffId = st.id; schedulePlayerLivePreview();
+        };
+        rd.readAsDataURL(f);
+      });
+      r2.appendChild(pBtn); r2.appendChild(pInput);
+      if (st.dataUrl) {
+        var pDel = document.createElement('button'); pDel.type = 'button'; pDel.className = 's-mini-btn'; pDel.textContent = '사진 빼기';
+        on(pDel, 'click', function () { st.dataUrl = ''; scheduleSave(); renderStaffList(); activePreviewStaffId = st.id; schedulePlayerLivePreview(); });
+        r2.appendChild(pDel);
+      }
+      var hBtn = document.createElement('button'); hBtn.type = 'button'; hBtn.className = 's-mini-btn' + (st.hidden ? '' : ' is-on');
+      hBtn.textContent = st.hidden ? '숨김중' : '보임';
+      on(hBtn, 'click', function () { st.hidden = !st.hidden; scheduleSave(); renderStaffList(); });
+      var dBtn = document.createElement('button'); dBtn.type = 'button'; dBtn.className = 's-mini-btn is-danger'; dBtn.textContent = '삭제';
+      on(dBtn, 'click', function () { state.staff.splice(idx, 1); if (activePreviewStaffId === st.id) activePreviewStaffId = null; scheduleSave(); renderStaffList(); schedulePlayerLivePreview(); });
+      r2.appendChild(hBtn); r2.appendChild(dBtn);
+      fl.appendChild(r2);
+
+      li.appendChild(thm); li.appendChild(fl);
+      list.appendChild(li);
+    });
+  }
+  function bindStaffUi() {
+    var addBtn = document.getElementById('addStaffBtn');
+    var togBtn = document.getElementById('toggleAllStaffBtn');
+    if (addBtn) {
+      on(addBtn, 'click', function () {
+        if (!Array.isArray(state.staff)) state.staff = [];
+        var id = 'st_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        state.staff.push({ id: id, roleMode: '감독', roleCustom: '', name: '', dataUrl: '', hidden: false });
+        activePreviewStaffId = id;
+        scheduleSave(); renderStaffList(); schedulePlayerLivePreview();
+      });
+    }
+    if (togBtn) {
+      on(togBtn, 'click', function () {
+        state.showStaff = !state.showStaff;
+        scheduleSave(); renderStaffList();
+      });
+    }
+    renderStaffList();
+  }
+
   function updatePlayerLivePreview(forceId) {
     if (forceId) activePreviewPhotoId = forceId;
     var canvas = document.getElementById('playerLiveCanvas');
@@ -3003,8 +3440,41 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     var targetLabel = document.getElementById('playerLiveTarget');
     var p = null;
     if (activePreviewPhotoId) {
-      for (var i = 0; i < state.photos.length; i++) {
+      if (state.showStaff && Array.isArray(state.staff)) {
+      for (var si = 0; si < state.staff.length; si++) {
+        var st = state.staff[si];
+        if (!st || st.hidden) continue;
+        var sRole = resolveFieldVal(st.roleMode, st.roleCustom, st.role);
+        var sName = sanitizeName(st.name).trim();
+        if (!sRole && !sName && !st.dataUrl) continue;
+        slides.push({ kind: 'staff', staff: st, dur: dur });
+      }
+    }
+    for (var i = 0; i < state.photos.length; i++) {
         if (state.photos[i].id === activePreviewPhotoId) { p = state.photos[i]; break; }
+      }
+    }
+    if (activePreviewStaffId && Array.isArray(state.staff)) {
+      var stFound = null;
+      for (var si = 0; si < state.staff.length; si++) {
+        if (state.staff[si].id === activePreviewStaffId) { stFound = state.staff[si]; break; }
+      }
+      if (stFound) {
+        var stRole = resolveFieldVal(stFound.roleMode, stFound.roleCustom, stFound.role) || '코칭스태프';
+        if (targetLabel) targetLabel.textContent = stRole + ' ' + (stFound.name || '') + ' 미리보기';
+        getPreviewImg(stFound.dataUrl || '', function (sImg) {
+          getPreviewImg(state.emblemDataUrl, function (e1) {
+            getPreviewImg(state.emblem2DataUrl, function (e2) {
+              ctx.clearRect(0, 0, canvas.width, canvas.height);
+              var th = paletteForBg(state.theme);
+              ctx.save(); ctx.scale(0.5, 0.5);
+              drawSlideBg(ctx, th);
+              drawStaffSlide(ctx, stFound, th, sImg, [e1, e2].filter(Boolean));
+              ctx.restore();
+            });
+          });
+        });
+        return;
       }
     }
     if (!p && state.photos.length > 0) {
