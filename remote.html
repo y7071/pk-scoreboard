@@ -765,6 +765,10 @@ body.mode-remote .timerbtn{padding:8px 16px!important;font-size:14px!important;f
 .ev-btn.scbtn.is-on{background:#0f766e;color:#fff;border-color:#5eead4}
 .ev-status{font-size:11px;color:#93c5fd;min-height:14px;line-height:1.25}
 .ev-status:empty{display:none}
+.ev-durrow{gap:3px}
+.ev-dur{padding:4px 7px;font-size:11px;font-weight:700;border-radius:6px;background:#1c3144;border:1px solid #355068;color:#c9d8e5;white-space:nowrap;cursor:pointer}
+.ev-dur.is-on{background:#0f766e;color:#fff;border-color:#5eead4}
+.ev-durinput{width:40px!important;min-width:40px!important;padding:4px 3px!important;font-size:12px!important}
 .sc-row{padding-top:4px;border-top:1px solid rgba(75,158,144,.25)}
 body.mode-display .ev-box{display:none!important}
 
@@ -1018,6 +1022,15 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
      <input class="numinput ev-num" id="evInInput" type="number" inputmode="numeric" min="0" max="99" placeholder="IN" aria-label="들어오는 선수 등번호">
      <button type="button" class="ev-btn sub" id="evSubBtn">🔄 교체</button>
      <button type="button" class="ev-btn hide" id="evHideBtn" aria-label="자막 바로 숨기기">숨김</button>
+    </div>
+    <div class="ev-row ev-durrow" role="group" aria-label="자막 표시 시간(초)">
+     <span class="ev-lbl">표시 시간</span>
+     <button type="button" class="ev-dur" data-sec="3" aria-pressed="false">3초</button>
+     <button type="button" class="ev-dur is-on" data-sec="5" aria-pressed="true">5초</button>
+     <button type="button" class="ev-dur" data-sec="7" aria-pressed="false">7초</button>
+     <button type="button" class="ev-dur" data-sec="10" aria-pressed="false">10초</button>
+     <input class="numinput ev-num ev-durinput" id="evSecInput" type="number" inputmode="numeric" min="1" max="30" value="5" aria-label="표시 시간 직접 입력(초)">
+     <span class="unit">초</span>
     </div>
     <div class="ev-status" id="evStatus" aria-live="polite"></div>
     <div class="ev-row sc-row" role="group" aria-label="하프타임·경기종료 스코어카드">
@@ -1595,7 +1608,7 @@ function buildInfoPayload(){
   cb: normalizeOptionalColor(celebrate.bg),
   cf: normalizeOptionalColor(celebrate.fg),
   cpos: normalizeCelebratePhotoPos(celebrate.photoPos),
-  ev: extra.ev ? { id: String(extra.ev.id || ""), kind: String(extra.ev.kind || ""), side: String(extra.ev.side || ""), num: String(extra.ev.num || ""), out: String(extra.ev.out || ""), inn: String(extra.ev.inn || ""), min: String(extra.ev.min || ""), team: String(extra.ev.team || ""), color: String(extra.ev.color || ""), ts: Number(extra.ev.ts) || 0 } : null,
+  ev: extra.ev ? { id: String(extra.ev.id || ""), kind: String(extra.ev.kind || ""), side: String(extra.ev.side || ""), num: String(extra.ev.num || ""), out: String(extra.ev.out || ""), inn: String(extra.ev.inn || ""), min: String(extra.ev.min || ""), team: String(extra.ev.team || ""), color: String(extra.ev.color || ""), dur: Math.min(30, Math.max(1, Number(extra.ev.dur) || 5)), ts: Number(extra.ev.ts) || 0 } : null,
   sc: (extra.sc === "half" || extra.sc === "end") ? extra.sc : ""
  };
 }
@@ -3493,7 +3506,7 @@ function parseInfoState(raw){
   celeBg: normalizeOptionalColor(m.cb),
   celeFg: normalizeOptionalColor(m.cf),
   celePhotoPos: normalizeCelebratePhotoPos(m.cpos),
-  ev: (m.ev && typeof m.ev === "object" && typeof m.ev.id === "string" && m.ev.id) ? { id: m.ev.id.slice(0, 60), kind: String(m.ev.kind || "").slice(0, 12), side: m.ev.side === "away" ? "away" : "home", num: String(m.ev.num || "").slice(0, 6), out: String(m.ev.out || "").slice(0, 6), inn: String(m.ev.inn || "").slice(0, 6), min: String(m.ev.min || "").slice(0, 12), team: String(m.ev.team || "").slice(0, 40), color: normalizeHexColor(m.ev.color, DEFAULT_HOME_COLOR), ts: Number(m.ev.ts) || 0 } : null,
+  ev: (m.ev && typeof m.ev === "object" && typeof m.ev.id === "string" && m.ev.id) ? { id: m.ev.id.slice(0, 60), kind: String(m.ev.kind || "").slice(0, 12), side: m.ev.side === "away" ? "away" : "home", num: String(m.ev.num || "").slice(0, 6), out: String(m.ev.out || "").slice(0, 6), inn: String(m.ev.inn || "").slice(0, 6), min: String(m.ev.min || "").slice(0, 12), team: String(m.ev.team || "").slice(0, 40), color: normalizeHexColor(m.ev.color, DEFAULT_HOME_COLOR), dur: Math.min(30, Math.max(1, Number(m.ev.dur) || 5)), ts: Number(m.ev.ts) || 0 } : null,
   sc: (m.sc === "half" || m.sc === "end") ? m.sc : ""
  };
 }
@@ -4050,6 +4063,35 @@ const evNumInput = document.getElementById("evNumInput");
 const evOutInput = document.getElementById("evOutInput");
 const evInInput = document.getElementById("evInInput");
 const evStatusEl = document.getElementById("evStatus");
+const evSecInput = document.getElementById("evSecInput");
+const evDurBtns = Array.from(document.querySelectorAll(".ev-dur[data-sec]"));
+function getEvDurSec(){
+ const v = evSecInput ? Math.round(Number(evSecInput.value)) : 5;
+ return (isFinite(v) && v >= 1) ? Math.min(30, v) : 5;
+}
+function syncEvDurUI(sec){
+ const s = String(sec);
+ evDurBtns.forEach(b => {
+  const on = b.dataset.sec === s;
+  b.classList.toggle("is-on", on);
+  b.setAttribute("aria-pressed", String(on));
+ });
+}
+evDurBtns.forEach(b => {
+ b.addEventListener("click", () => {
+  const sec = Math.min(30, Math.max(1, Number(b.dataset.sec) || 5));
+  if (evSecInput) evSecInput.value = String(sec);
+  syncEvDurUI(sec);
+ });
+});
+if (evSecInput) {
+ evSecInput.addEventListener("input", () => syncEvDurUI(getEvDurSec()));
+ evSecInput.addEventListener("blur", () => {
+  const sec = getEvDurSec();
+  evSecInput.value = String(sec);
+  syncEvDurUI(sec);
+ });
+}
 const scOverlayEl = document.getElementById("scorecardOverlay");
 const scHalfBtn = document.getElementById("scHalfBtn");
 const scEndBtn = document.getElementById("scEndBtn");
@@ -4088,7 +4130,8 @@ function maybeShowEventToast(ev){
  eventToastEl.classList.remove("is-hiding");
  eventToastEl.hidden = false;
  clearTimeout(evToastTimer);
- evToastTimer = setTimeout(hideEventToast, 5500);
+ const durMs = Math.min(30, Math.max(1, Number(ev.dur) || 5)) * 1000;
+ evToastTimer = setTimeout(hideEventToast, durMs);
 }
 function isRemoteModeOnly(){
  return document.body && document.body.classList.contains("mode-remote");
@@ -4106,15 +4149,16 @@ function sendMatchEvent(kind){
  const num = evNumInput ? String(evNumInput.value || "").trim().slice(0, 4) : "";
  const out = evOutInput ? String(evOutInput.value || "").trim().slice(0, 4) : "";
  const inn = evInInput ? String(evInInput.value || "").trim().slice(0, 4) : "";
- const ev = { id: kind + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), kind, side, num, out, inn, min, team, color, ts: Date.now() };
+ const dur = getEvDurSec();
+ const ev = { id: kind + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), kind, side, num, out, inn, min, team, color, dur, ts: Date.now() };
  extra.ev = ev;
  commitLocalChange();
  if (evStatusEl) {
   if (kind === "hide") evStatusEl.textContent = "자막을 숨겼습니다.";
-  else if (kind === "sub") evStatusEl.textContent = "전송됨: 🔄 " + (min ? min + " " : "") + team + " OUT " + (out || "?") + " → IN " + (inn || "?");
+  else if (kind === "sub") evStatusEl.textContent = "전송됨(" + dur + "초): 🔄 " + (min ? min + " " : "") + team + " OUT " + (out || "?") + " → IN " + (inn || "?");
   else {
    const label = kind === "goal" ? "⚽ 득점" : (kind === "yellow" ? "🟨 경고" : "🟥 퇴장");
-   evStatusEl.textContent = "전송됨: " + label + " " + (min ? min + " " : "") + team + (num ? " NO." + num : "");
+   evStatusEl.textContent = "전송됨(" + dur + "초): " + label + " " + (min ? min + " " : "") + team + (num ? " NO." + num : "");
   }
  }
  if (kind === "goal" || kind === "yellow" || kind === "red") { if (evNumInput) evNumInput.value = ""; }
