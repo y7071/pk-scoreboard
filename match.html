@@ -726,7 +726,7 @@ html[data-only] .celebrate-holder{position:static!important;transform:none!impor
 
 /* ==== 라운드 배지(친선경기 등) 상하좌우 정중앙 정렬 (안드로이드 한글 폰트 광학 보정) ==== */
 .mpanel .m-round,
-.mpanel.long-stage .m-round{display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;font-size:.66em!important;padding:2.5px 6px 1.5px 6px!important;min-height:17px!important;line-height:1!important;letter-spacing:0!important;border-radius:5px!important;box-sizing:border-box!important;vertical-align:middle!important}
+.mpanel.long-stage .m-round{display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;align-self:flex-start!important;margin-top:1px!important;font-size:.66em!important;padding:2.5px 6px 1.5px 6px!important;min-height:17px!important;line-height:1!important;letter-spacing:0!important;border-radius:5px!important;box-sizing:border-box!important;vertical-align:middle!important}
 .roundchip{display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;line-height:1!important;padding:5px 6px 2px 6px!important;box-sizing:border-box!important}
 body.mode-remote .roundchip{padding:4.5px 5px 1.5px 5px!important;font-size:10px!important}
 
@@ -788,7 +788,7 @@ body.mode-remote .timerbtn{padding:8px 16px!important;font-size:14px!important;f
 
 /* ==== 점수판 테두리 밖 · 양쪽 팀 앰블럼 로고 바로 밑 경고·퇴장 숫자 배지 (0장이면 숨김 · 무광) ==== */
 #matchStatus{position:relative;width:100%}
-.m-cards-row{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 10px;box-sizing:border-box;gap:8px;position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);pointer-events:none;z-index:5}
+.m-cards-row{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 10px;box-sizing:border-box;gap:8px;position:absolute;left:0;right:0;top:1px;transform:none;pointer-events:none;z-index:5}
 body.mode-remote .m-cards-row{padding:0 10px!important}
 .m-cards-row[hidden]{display:none!important}
 .m-cards{display:inline-flex;align-items:center;gap:3px;min-height:15px}
