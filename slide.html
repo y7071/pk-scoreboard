@@ -1814,7 +1814,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
             if (cx) cx.drawImage(im, 0, 0, tw, th);
             p.prevLogo = c.toDataURL('image/png');
             scheduleSave();
-            renderPhotoList(); if (typeof renderStaffList === 'function') renderStaffList();
+            renderPhotoList(); if (typeof bindStaffUi === 'function' && !window.__staffUiBound) { window.__staffUiBound = true; bindStaffUi(); } else if (typeof renderStaffList === 'function') { renderStaffList(); }
             schedulePlayerLivePreview(p.id);
           };
           im.src = rd.result;
@@ -2323,6 +2323,15 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     var plan = [];
     var intro = String(state.introText == null ? '' : state.introText).replace(/\r\n?/g, '\n').replace(/^\s*\n+/, '').replace(/\s+$/, '');
     if (intro.trim()) plan.push({ kind: 'intro', text: intro.trim() });
+    if (state.showStaff && Array.isArray(state.staff)) {
+      var visibleStaff = state.staff.filter(function (st) {
+        if (!st || st.hidden) return false;
+        var sRole = resolveFieldVal(st.roleMode, st.roleCustom, st.role);
+        var sName = sanitizeName(st.name).trim();
+        return !!(sRole || sName || st.dataUrl);
+      });
+      if (visibleStaff.length > 0) plan.push({ kind: 'staff', staffList: visibleStaff });
+    }
     state.photos.forEach(function (p) { plan.push({ kind: 'player', photo: p }); });
     return plan;
   }
@@ -2337,6 +2346,34 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     node.style.setProperty('--intro-scale', String(introScaleValue()));
     applyBgToNode(node);
     var deco = '<div class="s-bg"></div><div class="s-pitch"></div><div class="s-deco d1"></div><div class="s-deco d2"></div><div class="s-deco d3"></div>';
+    if (slide.kind === 'staff') {
+      var cv = document.createElement('canvas');
+      cv.width = 1280; cv.height = 720;
+      cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
+      node.appendChild(cv);
+      var sList = slide.staffList || [];
+      var sCtx = cv.getContext('2d');
+      var pend = sList.length;
+      var iMap = {};
+      function paintStaffEl() {
+        getPreviewImg(state.emblemDataUrl, function (e1) {
+          getPreviewImg(state.emblem2DataUrl, function (e2) {
+            if (!sCtx) return;
+            sCtx.clearRect(0, 0, 1280, 720);
+            var thS = paletteForBg(state.theme);
+            drawStaffSlide(sCtx, sList, thS, iMap, [e1, e2].filter(Boolean));
+          });
+        });
+      }
+      if (!pend) { paintStaffEl(); }
+      else {
+        sList.forEach(function (st) {
+          if (!st.dataUrl) { if (--pend === 0) paintStaffEl(); return; }
+          getPreviewImg(st.dataUrl, function (im) { if (im) iMap[st.id] = im; if (--pend === 0) paintStaffEl(); });
+        });
+      }
+      return node;
+    }
     if (slide.kind === 'intro') {
       var introInk = effectiveIntroColor();
       if (introInk) node.style.setProperty('--intro-color', introInk);
@@ -3507,18 +3544,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     var targetLabel = document.getElementById('playerLiveTarget');
     var p = null;
     if (activePreviewPhotoId) {
-      if (state.showStaff && Array.isArray(state.staff)) {
-      var visibleStaff = state.staff.filter(function (st) {
-        if (!st || st.hidden) return false;
-        var sRole = resolveFieldVal(st.roleMode, st.roleCustom, st.role);
-        var sName = sanitizeName(st.name).trim();
-        return !!(sRole || sName || st.dataUrl);
-      });
-      if (visibleStaff.length > 0) {
-        slides.push({ kind: 'staff', staffList: visibleStaff, dur: dur });
-      }
-    }
-    for (var i = 0; i < state.photos.length; i++) {
+      for (var i = 0; i < state.photos.length; i++) {
         if (state.photos[i].id === activePreviewPhotoId) { p = state.photos[i]; break; }
       }
     }
