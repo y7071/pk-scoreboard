@@ -3,166 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>승부차기 전광판</title>
+<title>경기 점수판</title>
 <style>
-:root{--navy:#203247;--deep:#101820;--gold:#b18a43;--green:#168447;--red:#c83232;--line:#65c9b8}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html{overflow-x:hidden}
-body{margin:0;padding:10px;background:#18202a;color:#fff;font-family:Arial,"Noto Sans KR",sans-serif;overflow-x:hidden}
-.wrap{max-width:680px;margin:auto}
-.panel{position:relative;z-index:5;background:var(--deep);border:3px solid var(--line);border-radius:12px;padding:8px 10px;box-shadow:0 0 0 1px rgba(101,201,184,.3),0 0 22px rgba(101,201,184,.2);transform-origin:top center;touch-action:none;will-change:transform;cursor:grab;user-select:none;-webkit-user-select:none}
-h1{font-size:17px;line-height:1.2;text-align:center;margin:0 0 6px}
-.team{display:grid;grid-template-columns:124px minmax(0,1fr) 46px;gap:8px;align-items:center;background:var(--navy);padding:7px 8px;border-radius:7px;margin:6px 0}
-.teaminfo{min-width:0}
-.teamname{font-weight:700;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
-.first{display:inline-block;background:var(--green);color:white;font-size:10px;font-weight:800;line-height:1.2;padding:2px 6px;border-radius:4px;margin-top:3px}
-.quickbar{margin-top:10px;background:#26313d;border:1px solid #43566a;border-radius:10px;padding:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.qrow{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:5px;align-items:center}
-.qteam{font-size:13px;line-height:1.2;font-weight:800;color:#9fe6d9;white-space:nowrap}
-.qbtn{min-width:0;border:0;border-radius:6px;color:#fff;font-weight:900;font-size:17px;line-height:1.1;padding:8px 0;cursor:pointer;touch-action:manipulation}
-.qbtn.o{background:var(--green)}
-.qbtn.x{background:var(--red)}
-.qbtn.undo{background:#526174;font-size:12px}
-.score{background:#080d13;border:1px solid #506174;border-radius:5px;text-align:center;font-size:24px;line-height:1.15;font-weight:800;padding:4px 2px}
-.cells{display:grid;grid-template-columns:repeat(var(--count,5),minmax(28px,1fr));gap:3px;min-width:0;overflow-x:auto;overflow-y:hidden;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;touch-action:pan-x}
-.cell{display:flex;flex-direction:column;min-width:0;width:100%;background:transparent;border:0;border-radius:4px;padding:0;color:#fff;font:inherit;cursor:pointer;text-align:center;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-.panel.dragging{cursor:grabbing}
-.panel.locked{cursor:default}
-/* ---- 전광판 디자인 테마 ---- */
-.panel[data-theme="dark"]{background:linear-gradient(160deg,rgba(28,46,66,.92),rgba(10,18,28,.94));border-color:#65c9b8;color:#fff;box-shadow:0 0 0 1px rgba(101,201,184,.4),0 10px 26px rgba(0,0,0,.5),0 0 26px rgba(101,201,184,.24),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.panel[data-theme="dark"] h1{color:#fff;text-shadow:0 0 12px rgba(101,201,184,.55)}
-.panel[data-theme="dark"] .team{background:linear-gradient(180deg,rgba(40,62,88,.9),rgba(25,41,60,.9));box-shadow:inset 0 0 0 1px rgba(101,201,184,.22),inset 0 1px 0 rgba(255,255,255,.08),0 2px 5px rgba(0,0,0,.28)}
-.panel[data-theme="dark"] .teamname{color:#fff}
-.panel[data-theme="dark"] .first{background:linear-gradient(180deg,#34b3a3,#1f8b7e);color:#04211e}
-.panel[data-theme="dark"] .score{background:linear-gradient(180deg,#0b1520,#050b12);border-color:rgba(101,201,184,.55);color:#fff;text-shadow:0 0 10px rgba(101,201,184,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 8px rgba(101,201,184,.18)}
-.panel[data-theme="dark"] .num{background:linear-gradient(180deg,#7adccd,#49ab9c);color:#052622;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
-.panel[data-theme="dark"] .result{background:linear-gradient(180deg,#2f455d,#213347);color:rgba(214,232,245,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
-.panel[data-theme="dark"] .result.O{background:linear-gradient(180deg,#1a9455,#0d6936);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 8px rgba(22,132,71,.4)}
-.panel[data-theme="dark"] .result.X{background:linear-gradient(180deg,#d63c3c,#9a1e1e);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 8px rgba(200,50,50,.34)}
-.panel[data-theme="gold"]{background:linear-gradient(155deg,#191a1f 0%,#0c0d10 52%,#141116 100%);border-color:#e2b857;color:#fff;box-shadow:0 0 0 1px rgba(226,184,87,.55),0 10px 28px rgba(0,0,0,.65),0 0 26px rgba(226,184,87,.22),inset 0 0 0 1px rgba(226,184,87,.28),inset 0 1px 0 rgba(255,232,163,.18)}
-.panel[data-theme="gold"] h1{color:#f3d98b;letter-spacing:.04em;text-shadow:0 0 12px rgba(226,184,87,.45),0 1px 0 rgba(0,0,0,.8)}
-.panel[data-theme="gold"] .team{background:linear-gradient(180deg,#1d1e23,#111216);box-shadow:inset 0 0 0 1px rgba(226,184,87,.28),inset 0 1px 0 rgba(255,232,163,.08),0 2px 6px rgba(0,0,0,.45)}
-.panel[data-theme="gold"] .teamname{color:#f8f1de}
-.panel[data-theme="gold"] .first{background:linear-gradient(180deg,#f0cf7d,#c99733);color:#1a1407;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
-.panel[data-theme="gold"] .score{background:linear-gradient(180deg,#1c1811,#0a090b);border-color:#e2b857;color:#f5d77f;text-shadow:0 0 12px rgba(226,184,87,.5);box-shadow:inset 0 1px 0 rgba(255,232,163,.15),0 0 10px rgba(226,184,87,.18)}
-.panel[data-theme="gold"] .num{background:linear-gradient(180deg,#f7dd8f,#c99733 55%,#e2b857);color:#141006;text-shadow:0 1px 0 rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.25)}
-.panel[data-theme="gold"] .result{background:linear-gradient(180deg,#23242a,#18191d);color:rgba(210,205,190,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
-.panel[data-theme="gold"] .result.O{background:linear-gradient(180deg,#178a49,#0d6b37);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 8px rgba(23,138,73,.36)}
-.panel[data-theme="gold"] .result.X{background:linear-gradient(180deg,#c62f2f,#981d1d);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 8px rgba(198,47,47,.32)}
-.panel[data-theme="light"]{background:#f7f9fc;background:linear-gradient(180deg,#ffffff 0%,#f7f9fc 55%,#eef3fa 100%);border-color:#162b4d;color:#162b4d;box-shadow:0 0 0 1px rgba(22,43,77,.3),0 10px 24px rgba(0,0,0,.32),inset 0 1px 0 #fff}
-.panel[data-theme="light"] h1{color:#162b4d;text-shadow:none}
-.panel[data-theme="light"] .team{background:#ffffff;box-shadow:inset 0 0 0 1px rgba(22,43,77,.18),0 1px 3px rgba(16,35,63,.12)}
-.panel[data-theme="light"] .teamname{color:#162b4d}
-.panel[data-theme="light"] .first{background:#162b4d;color:#fff}
-.panel[data-theme="light"] .score{background:linear-gradient(180deg,#1f3d6b,#162b4d);border-color:#0f2038;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 4px rgba(16,35,63,.25)}
-.panel[data-theme="light"] .num{background:linear-gradient(180deg,#284f87,#162b4d);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3)}
-.panel[data-theme="light"] .result{background:#e4eaf3;color:#64748b;box-shadow:inset 0 0 0 1px rgba(22,43,77,.08)}
-.panel[data-theme="light"] .result.O{background:linear-gradient(180deg,#0f8040,#0a6b36);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
-.panel[data-theme="light"] .result.X{background:linear-gradient(180deg,#c62828,#9c1c1c);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
-.cell:hover .result{filter:brightness(1.15)}
-.cell:active .result{transform:scale(.96)}
-.num{display:block;background:var(--gold);color:#171717;font-size:11px;line-height:1.2;font-weight:800;border-radius:3px;padding:2px 0;margin-bottom:3px}
-.result{display:block;background:#26384b;color:#fff;border-radius:3px;font-weight:900;font-size:16px;line-height:1.25;min-height:27px;padding:4px 0;transition:transform .06s ease}
-.result.O{background:var(--green)}.result.X{background:var(--red)}
-.notice{font-size:11px;font-weight:700;color:#ffd77a;text-align:center;margin-top:5px;line-height:1.4;overflow-wrap:anywhere}
-.notice:empty{display:none}
-.viewtoggle{display:block;margin:8px auto 0;min-width:132px;background:#176c43;border:1px solid var(--line);font-size:13px;line-height:1.2;padding:7px 14px;border-radius:8px}
-.controlbox{background:#26313d;border-radius:9px;padding:8px;margin-top:8px}
-.editbox{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
-input[type=text]{background:#101820;color:white;border:1px solid #65778a;border-radius:5px;padding:8px;width:100%;font-size:13px}
-.settings{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:6px 0}
-.countlabel{font-size:13px;font-weight:800;color:#9fe6d9;min-width:2.5em;text-align:center}
-#zoomLabel{min-width:3.6em}
-button,select{border:0;border-radius:5px;color:white;font-weight:800;cursor:pointer}
-button{padding:8px 12px;background:#43566a;line-height:1.2;touch-action:manipulation}
-button:disabled{opacity:.45;cursor:not-allowed}
-button:focus-visible,.cell:focus-visible{outline:2px solid #9fe6d9;outline-offset:2px}
-.theme-btn{white-space:nowrap;background:#43566a;color:#e8eef5}
-.theme-btn[aria-pressed="true"]{background:linear-gradient(180deg,#7adccd,#4bb3a3);color:#052622;box-shadow:0 0 0 2px rgba(159,230,217,.9),0 0 12px rgba(101,201,184,.55)}
-.theme-btn[aria-pressed="false"]:hover{filter:brightness(1.12)}
-.add{background:#176c43}.remove{background:#526174}
-.reset{background:#9f3030}
-.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
-.hint{font-size:11px;color:#c0ccd8;text-align:center;margin-top:6px;line-height:1.45}
-@media(max-width:650px){
- body{padding:6px}
- .panel{padding:6px 7px;border-radius:9px}
- h1{font-size:15px;margin-bottom:5px}
- .team{grid-template-columns:92px minmax(0,1fr) 36px;gap:5px;padding:5px 6px;margin:5px 0}
- .teamname{font-size:11px}
- .first{font-size:9px;padding:2px 5px;margin-top:2px}
- .quickbar{margin-top:10px;padding:7px;gap:6px;border-radius:8px}
- .qrow{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:4px}
- .qteam{font-size:12px}
- .qbtn{font-size:15px;padding:8px 0}
- .qbtn.undo{font-size:12px}
- .score{font-size:21px;padding:3px 1px}
- .cells{grid-template-columns:repeat(var(--count,5),minmax(22px,1fr));gap:2px}
- .num{font-size:10px;padding:2px 0;margin-bottom:2px}
- .result{font-size:14px;min-height:25px;padding:4px 0}
- .editbox{gap:5px}
- input[type=text]{font-size:12px;padding:7px}
- button,select{font-size:12px}
- .viewtoggle{font-size:13px;padding:7px 14px;min-width:128px;margin-top:8px}
-}
-@media(min-width:461px){
- .qrow + .qrow{padding-left:8px;border-left:1px solid #43566a}
-}
-@media(max-width:460px){
- .quickbar{grid-template-columns:1fr}
-}
-@media(max-width:390px){
- .team{grid-template-columns:76px minmax(0,1fr) 32px}
- .teamname{font-size:10px}
- .qrow{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:3px}
- .qteam{font-size:11px}
- .qbtn{font-size:14px;padding:7px 0}
- .qbtn.undo{font-size:11px}
- .cells{grid-template-columns:repeat(var(--count,5),minmax(20px,1fr))}
-}
-@media (orientation:landscape) and (max-height:540px){
- body{padding:5px 8px}
- .panel{padding:6px 8px;border-radius:10px}
- h1{font-size:15px;margin-bottom:4px}
- .team{grid-template-columns:120px minmax(0,1fr) 44px;gap:7px;padding:6px 8px;margin:5px 0;border-radius:6px}
- .teamname{font-size:13px;line-height:1.15}
- .first{font-size:9px;padding:2px 5px;margin-top:2px}
- .quickbar{margin-top:8px;padding:6px;gap:6px;border-radius:8px}
- .qrow{gap:4px}
- .qteam{font-size:12px}
- .qbtn{font-size:16px;padding:7px 0}
- .qbtn.undo{font-size:12px}
- .score{font-size:22px;padding:2px 1px}
- .cells{gap:3px;padding-bottom:1px}
- .num{font-size:10px;padding:2px 0;margin-bottom:2px}
- .result{font-size:15px;min-height:26px;padding:3px 0}
- .viewtoggle{margin-top:8px}
- .controlbox{padding:7px;margin-top:6px}
- .editbox{margin-bottom:6px}
- .settings{margin:5px 0}
- .actions{margin-top:6px}
- .hint{margin-top:5px}
-}
 
-/* ---- 실시간 리모컨 ↔ 전광판 연동 UI ---- */
-.remotebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;min-height:22px}
-.sync-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;line-height:1.2;font-weight:800;color:#ffd77a;background:#26313d;border:1px solid #43566a;border-radius:999px;padding:4px 9px;white-space:nowrap}
-.sync-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffb74d;box-shadow:0 0 0 2px rgba(255,183,77,.25)}
-.sync-badge.connected{color:#9fe6d9;border-color:#2f7e72}
-.sync-badge.connected .sync-dot{background:#36d399;box-shadow:0 0 0 2px rgba(54,211,153,.25),0 0 8px rgba(54,211,153,.6)}
-.copy-url{background:#2f5f8a;color:#fff;font-size:11px;line-height:1.2;font-weight:800;padding:5px 10px;border-radius:999px;white-space:nowrap}
-.copy-url:hover{filter:brightness(1.12)}
-html.mode-display,body.mode-display{background:transparent}
-body.mode-display{padding:6px 8px}
-body.mode-display .remotebar,body.mode-display .quickbar,body.mode-display .notice,body.mode-display .viewtoggle,body.mode-display .controlbox{display:none!important}
-@media(max-width:650px){
- .remotebar{margin-bottom:5px}
-}
-@media (orientation:landscape) and (max-height:540px){
- .remotebar{margin-bottom:4px;min-height:18px}
- .sync-badge,.copy-url{font-size:10px;padding:3px 8px}
-}
 /* ==== 공통 글꼴: 한국어·숫자 모두 산세리프 계열로 통일해 상하 정중앙이 일관되게 보이도록 ==== */
 body{font-family:Arial,"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans",sans-serif}
 
@@ -864,6 +707,8 @@ body.mode-display .ev-box{display:none!important}
 .evt-icon{flex:none;display:flex;align-items:center;justify-content:center;font-size:22px;padding:8px 8px 8px 10px;line-height:1}
 .evt-icon.is-ring{width:46px;height:46px;margin:6px 8px 6px 10px;padding:0;align-self:center;border-radius:50%;background:#0f2033;border:3px solid var(--evt-logo-ring,#4b9e90);box-sizing:border-box;font-size:23px;font-weight:900;color:#f8fafc;-webkit-text-stroke:.7px #f8fafc;paint-order:stroke fill;line-height:1}
 .evt-icon[hidden]{display:none!important}
+.next-match-btn{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;height:30px;margin:4px 0 0;padding:0 10px;border-radius:8px;border:1px solid #8a3540;background:#261418;color:#fda4af;font-size:12px;font-weight:700;cursor:pointer;line-height:1}
+.next-match-btn:hover,.next-match-btn:active{background:#3a1b22;border-color:#c94c5b;color:#ffe4e6}
 .evt-logo{flex:none;display:flex;align-items:center;justify-content:center;align-self:center;width:46px;height:46px;margin:6px 8px 6px 10px;border-radius:50%;background:#ffffff;border:3px solid var(--evt-logo-ring,#ef4444);overflow:hidden;box-sizing:border-box;padding:2px}
 .evt-logo[hidden]{display:none!important}
 .evt-logo img{width:100%;height:100%;object-fit:contain;display:block;border-radius:50%}
@@ -915,6 +760,152 @@ html[data-only="br"] .scorecard-overlay,
 html[data-only="pk"] .scorecard-overlay,
 html[data-only="cel"] .scorecard-overlay{display:none!important}
 
+/* ==== 2026-12-22 13종 한눈에 리모컨 통합 개편 ==== */
+
+/* 공용 미니 팀 로고 (점수판 조작 · 교체 · 승부차기 자동 연동) */
+.mini-team-logo{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:rgba(15,32,51,.9);color:#f8fafc;border:1.5px solid rgba(255,255,255,.75);font-size:10px;font-weight:900;line-height:1;overflow:hidden;box-sizing:border-box}
+.mini-team-logo.has-img{background:#fff;padding:1px}
+.mini-team-logo img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+
+/* 1. 상단 바 한 줄 합치기: 왼쪽 실시간 연결 / 오른쪽 주소 복사 + 다음 경기 초기화 */
+body.mode-remote .remotebar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;padding:4px 8px!important;min-height:30px!important}
+.remotebar-actions{display:flex;align-items:center;gap:4px;flex:none}
+body.mode-remote .copy-url{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:24px!important;padding:0 7px!important;font-size:10.5px!important;font-weight:700!important;border-radius:6px!important;white-space:nowrap!important;line-height:1!important}
+.next-match-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;width:auto!important;height:24px!important;margin:0!important;padding:0 7px!important;border-radius:6px!important;border:1px solid #9f3e4b!important;background:#33161b!important;color:#fecdd3!important;font-size:10.5px!important;font-weight:700!important;cursor:pointer!important;line-height:1!important;white-space:nowrap!important}
+.next-match-btn:hover,.next-match-btn:active{background:#4c1f27!important;border-color:#e15b6d!important;color:#fff!important}
+
+/* 2. 보이기/숨기기 6개: 가로 3개 x 세로 2줄, 크게 + 중앙 정렬 */
+body.mode-remote .visbar{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;margin-top:5px!important}
+body.mode-remote .vis-toggle{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:4px!important;min-height:36px!important;padding:4px 6px!important;font-size:12px!important;border-radius:8px!important;line-height:1.1!important;text-align:center!important}
+body.mode-remote .vis-toggle .vis-name{font-size:12px!important;font-weight:800!important;white-space:nowrap!important}
+body.mode-remote .vis-toggle .vis-state{font-size:10px!important;padding:2px 5px!important;border-radius:999px!important;white-space:nowrap!important}
+
+/* 3. 메뉴 탭 3개: 크게 + 색상 구분 + 2줄(이름 / 열기) */
+body.mode-remote .tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin-top:6px!important}
+body.mode-remote .tab-btn{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;min-height:46px!important;padding:5px 6px!important;border-radius:10px!important;text-align:center!important;line-height:1.1!important;border-width:2px!important}
+.tab-btn .tab-main{font-size:13.5px!important;font-weight:900!important;line-height:1.1!important;letter-spacing:-.02em}
+.tab-btn .tab-sub{font-size:10.5px!important;font-weight:700!important;opacity:.92;line-height:1!important}
+body.mode-remote .tab-btn.tab-match{background:#12253f!important;border-color:#3b82f6!important;color:#bfdbfe!important}
+body.mode-remote .tab-btn.tab-match[aria-selected="true"]{background:#2563eb!important;border-color:#93c5fd!important;color:#fff!important;box-shadow:0 0 12px rgba(59,130,246,.45)!important}
+body.mode-remote .tab-btn.tab-pk{background:#102b1e!important;border-color:#22c55e!important;color:#bbf7d0!important}
+body.mode-remote .tab-btn.tab-pk[aria-selected="true"]{background:#16a34a!important;border-color:#86efac!important;color:#fff!important;box-shadow:0 0 12px rgba(34,197,94,.45)!important}
+body.mode-remote .tab-btn.tab-extra{background:#2d230d!important;border-color:#eab308!important;color:#fef08a!important}
+body.mode-remote .tab-btn.tab-extra[aria-selected="true"]{background:#ca8a04!important;border-color:#fde047!important;color:#fff!important;box-shadow:0 0 12px rgba(234,179,8,.45)!important}
+
+/* 4. 경기 점수 올리기: 좌 홈팀 / 가운데 0:0 초기화 / 우 원정팀 한 줄 */
+.qm-score-split{display:grid;grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);gap:5px;align-items:stretch}
+.qm-side{display:flex;flex-direction:column;gap:4px;background:#1a2634;border:1px solid #3c5167;border-radius:9px;padding:5px;min-width:0}
+.qm-side.home{border-color:var(--hc,#f07f2a)}
+.qm-side.away{border-color:var(--ac,#1c7ed6)}
+.qm-side-head{display:flex;align-items:center;justify-content:center;gap:4px;min-height:24px;padding:2px 6px;border-radius:6px;font-size:11.5px;font-weight:800;line-height:1.1;text-align:center;min-width:0}
+.qm-side-head.home{background:var(--hc,#f07f2a);color:var(--hct,#fff)}
+.qm-side-head.away{background:var(--ac,#1c7ed6);color:var(--act,#fff)}
+.qm-side-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.qm-side-ctl{display:grid;grid-template-columns:36px minmax(0,1fr) 42px;gap:4px;align-items:center}
+.qm-side-ctl .stepbtn{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;height:36px!important;padding:0!important;font-size:14px!important;font-weight:900!important;border-radius:7px!important;line-height:1!important}
+.qm-side-ctl .scval{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;height:36px!important;font-size:22px!important;font-weight:900!important;line-height:1!important;text-align:center!important}
+.qm-both-clear{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;padding:4px 2px!important;border-radius:9px!important;border:1px solid #8a3540!important;background:#2a151a!important;color:#fecdd3!important;font-size:10.5px!important;font-weight:800!important;line-height:1.1!important;text-align:center!important;cursor:pointer!important}
+.qm-both-clear:active{background:#461e26!important}
+
+/* 5. 경기 구분 접기/펼치기 */
+.round-fold{margin-top:5px;background:#1b2836;border:1px solid #3c5167;border-radius:8px;overflow:hidden}
+.round-fold-sum{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;padding:4px 10px;cursor:pointer;font-size:12px;font-weight:700;color:#dbe7f3;line-height:1.1}
+.round-fold-sum::-webkit-details-marker{display:none}
+.round-fold-lbl b{color:#ffd75e;font-weight:900}
+.round-fold-act{font-size:11px;font-weight:800;color:#9fd8ce;white-space:nowrap}
+.round-fold[open] .when-closed{display:none}
+.round-fold:not([open]) .when-open{display:none}
+.round-fold .roundbox{margin-top:0!important;border:0!important;border-top:1px solid #32465a!important;border-radius:0!important;padding:6px 8px!important}
+
+/* 6. 경기 상태 + 타이머 좌우 2단 배치 */
+.phase-timer-split{display:grid;grid-template-columns:34% minmax(0,1fr);gap:6px;margin-top:5px;align-items:stretch}
+.phase-col{display:grid;grid-template-rows:repeat(5,1fr);gap:4px}
+.phase-col .phasebtn{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:26px!important;padding:3px 4px!important;font-size:11.5px!important;font-weight:800!important;border-radius:7px!important;line-height:1!important;text-align:center!important;white-space:nowrap!important}
+.timer-col{display:flex;flex-direction:column;justify-content:space-between;gap:4px;background:#1a2634;border:1px solid #3c5167;border-radius:9px;padding:6px;min-width:0}
+.timer-row-main{display:grid;grid-template-columns:minmax(0,1fr) 74px 48px;gap:4px;align-items:center}
+.timer-row-main .clockctl{display:flex!important;align-items:center!important;justify-content:center!important;height:36px!important;font-size:21px!important;font-weight:900!important;line-height:1!important;font-variant-numeric:tabular-nums!important;background:#0e1722!important;border-radius:7px!important;border:1px solid #33485d!important}
+.timer-row-main .timerbtn{display:flex!important;align-items:center!important;justify-content:center!important;height:36px!important;padding:0 6px!important;font-size:12px!important;font-weight:800!important;border-radius:7px!important;line-height:1!important;white-space:nowrap!important}
+.timer-row-input{display:flex;align-items:center;justify-content:center;gap:3px}
+.timer-row-input .numinput{width:40px!important;height:30px!important;padding:2px!important;text-align:center!important;font-size:16px!important;border-radius:6px!important}
+.timer-row-input .unit{font-size:11px;font-weight:700;color:#cbd5e1}
+.timer-row-input .applybtn,.timer-row-input .clearbtn{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:30px!important;padding:0 8px!important;font-size:11.5px!important;font-weight:800!important;border-radius:6px!important;line-height:1!important;white-space:nowrap!important}
+.timer-row-stop{display:grid;grid-template-columns:auto 42px 36px minmax(0,1fr) 36px;gap:4px;align-items:center}
+.timer-row-stop .stophead{font-size:11px;font-weight:800;color:#cbd5e1;white-space:nowrap}
+.timer-row-stop .stopclear,.timer-row-stop .stopbtn{display:flex!important;align-items:center!important;justify-content:center!important;height:30px!important;padding:0 4px!important;font-size:12px!important;font-weight:800!important;border-radius:6px!important;line-height:1!important;white-space:nowrap!important}
+.timer-row-stop .stopval{display:flex!important;align-items:center!important;justify-content:center!important;height:30px!important;font-size:15px!important;font-weight:900!important;color:#ffd75e!important;line-height:1!important}
+
+/* 교체 헤더 미니 로고 정렬 */
+.ev-col-head{display:flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;text-align:center!important;line-height:1.1!important}
+.ev-col-head .mini-team-logo{width:17px;height:17px;font-size:9.5px}
+
+/* 7. 교체 아래 가로 3개 서랍 버튼 */
+.ev-drawer-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}
+.ev-drawer-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:36px;padding:4px 4px;border-radius:8px;border:1px solid #48617a;background:#1a2a3b;color:#e2edf8;font-size:11.5px;font-weight:800;line-height:1.1;text-align:center;cursor:pointer}
+.ev-drawer-btn small{font-size:10px;font-weight:700;color:#9fd8ce;line-height:1}
+.ev-drawer-btn.is-open{background:#24405c;border-color:#65c9b8;color:#fff}
+.ev-drawer-panel{margin-top:5px;padding:6px;background:#162230;border:1px solid #354b61;border-radius:8px}
+.ev-drawer-panel .ev-row{margin-top:0!important;justify-content:center!important}
+
+/* 8. 하단 큰 버튼 한 줄 2개: 팀·대회·경기장 설정 + 영상편집 만들기 */
+.bottom-action-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:7px}
+.big-action-btn{display:flex;align-items:center;justify-content:center;gap:4px;min-height:42px;padding:6px 8px;border-radius:10px;font-size:12.5px;font-weight:900;line-height:1.15;text-align:center;text-decoration:none;cursor:pointer;border:2px solid transparent;white-space:nowrap}
+.big-action-btn.settings{background:#1b4d45;border-color:#4fd1b5;color:#e6fff9}
+.big-action-btn.settings.is-open,.big-action-btn.settings:active{background:#24685d;border-color:#8ff0db;color:#fff}
+.big-action-btn.video{background:#5b2d82;border-color:#c084fc;color:#faf5ff}
+.big-action-btn.video:active{background:#6d369c;border-color:#e9d5ff;color:#fff}
+.fold-linked > .sr-only-sum{display:none!important}
+.fold-linked{margin-top:6px!important}
+
+/* 9. 전체 화면 한눈에 맞춤 + 두 손가락 확대·축소 및 4방향 드래그 허용 */
+@media (orientation: portrait){
+ body.mode-remote{touch-action:auto!important;overflow:auto!important}
+ html:has(body.mode-remote){touch-action:auto!important;overflow:auto!important}
+ body.mode-remote .wrap{zoom:.92!important}
+}
+
+/* 10. 위치·테마 7개 위젯 한 줄 압축: [품명·%] | [+ 위, - 아래] | [큰 ▲◀▼▶] | [초기화·잠금 3줄] */
+.widgetctl-compact{padding:6px 7px!important}
+.widgetctl-compact .wgrid{display:grid;grid-template-columns:62px 44px 116px minmax(0,1fr);gap:6px;align-items:center}
+.wnamecol{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;line-height:1.15}
+.wnamecol strong{font-size:11.5px;font-weight:900;color:#f1f5f9;word-break:keep-all}
+.wnamecol .countlabel{font-size:11px;font-weight:800;color:#ffd75e;padding:2px 6px;border-radius:999px;background:#102030;border:1px solid #3c546b;line-height:1.1}
+.wzoomcol{display:grid;grid-template-rows:1fr 1fr;gap:5px;height:86px}
+.wzoomcol button{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;padding:0!important;font-size:22px!important;font-weight:900!important;line-height:1!important;border-radius:8px!important;background:#1f354d!important;border:1px solid #527394!important;color:#fff!important}
+.wzoomcol button:active{background:#2d4f73!important}
+.widgetctl-compact .dpad{display:grid!important;grid-template-columns:repeat(3,36px)!important;grid-template-rows:repeat(2,40px)!important;gap:4px!important;justify-content:center!important;align-items:center!important;width:auto!important}
+.widgetctl-compact .movebtn{display:flex!important;align-items:center!important;justify-content:center!important;width:36px!important;height:40px!important;padding:0!important;font-size:16px!important;line-height:1!important;border-radius:8px!important}
+.widgetctl-compact .wbtncol{display:grid!important;grid-template-rows:repeat(3,1fr)!important;gap:4px!important;height:86px!important}
+.widgetctl-compact .wbtncol button{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;min-height:0!important;padding:0 4px!important;font-size:10.5px!important;font-weight:800!important;line-height:1!important;border-radius:7px!important;white-space:nowrap!important;text-align:center!important}
+
+/* 11. 위치·테마 상단 경기장명·슬로건·색상 박스 */
+.br-meta-box{background:#182635;border:1px solid #3c5167;border-radius:10px;padding:7px 8px;margin-top:6px;margin-bottom:6px;display:flex;flex-direction:column;gap:5px}
+.br-meta-box .mrow{margin-top:0!important}
+
+/* 12. 승부차기 하단 내용 숨기기 안 정리 (2단 세로) */
+.pk-names-row{display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:6px;align-items:end}
+.pk-names-row .editbox{margin-bottom:0!important}
+.pk-names-row .applybtn{display:flex!important;align-items:center!important;justify-content:center!important;height:36px!important;font-size:12.5px!important;font-weight:800!important;border-radius:8px!important;line-height:1!important}
+.pk-split-ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.pk-vgroup{display:flex;flex-direction:column;gap:5px;background:#1a2735;border:1px solid #3c5167;border-radius:9px;padding:7px 8px}
+.pk-vtitle{font-size:12px;font-weight:900;color:#9fd8ce;text-align:center;line-height:1.1;margin-bottom:2px}
+.pk-radio{display:flex;align-items:center;justify-content:center;gap:6px;min-height:32px;background:#243447;border-radius:7px;font-size:12.5px;font-weight:700;cursor:pointer;line-height:1}
+.pk-vgroup .add,.pk-vgroup .remove{display:flex!important;align-items:center!important;justify-content:center!important;min-height:32px!important;font-size:12.5px!important;font-weight:800!important;border-radius:7px!important;line-height:1!important}
+
+/* 13. 승부차기 O·X·취소 바: 가로 단정하게 + 왼쪽 실제 팀 이름(팀색) */
+body.mode-remote .quickbar{grid-template-columns:1fr!important;gap:6px!important;padding:7px!important}
+body.mode-remote .qrow{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important;align-items:center!important}
+body.mode-remote .qteam{display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-height:38px!important;padding:4px 8px!important;border-radius:8px!important;font-size:12.5px!important;font-weight:800!important;line-height:1.1!important;text-align:center!important;min-width:0!important}
+body.mode-remote .qteam.home{background:var(--hc,#f07f2a)!important;color:var(--hct,#fff)!important}
+body.mode-remote .qteam.away{background:var(--ac,#1c7ed6)!important;color:var(--act,#fff)!important}
+.qteam-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.qbtns{display:flex;align-items:center;gap:5px;flex:none}
+body.mode-remote .qbtn{display:flex!important;align-items:center!important;justify-content:center!important;width:54px!important;min-width:54px!important;height:38px!important;padding:0!important;font-size:15px!important;font-weight:900!important;border-radius:8px!important;line-height:1!important;text-align:center!important}
+body.mode-remote .qbtn.undo{font-size:12.5px!important;width:58px!important;min-width:58px!important}
+
+/* 기본 숨김: 기존 중복 요소 안전 정리 */
+.slide-open-bar{display:none!important}
+
+
 
 
 
@@ -926,7 +917,10 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
  <div class="toparea" id="topArea">
   <div class="remotebar" id="remoteBar" aria-label="실시간 동기화">
    <span class="sync-badge" id="syncBadge" data-status="connecting" role="status" aria-live="polite"><span class="sync-dot" aria-hidden="true"></span><span id="syncBadgeLabel">동기화 중...</span></span>
-   <button type="button" class="copy-url" id="copyDisplayUrl" title="CameraFi Live 웹 오버레이에 붙여넣을 전광판 주소를 복사합니다">전광판 주소 복사</button>
+   <div class="remotebar-actions">
+    <button type="button" class="copy-url" id="copyDisplayUrl" title="CameraFi Live 웹 오버레이에 붙여넣을 전광판 주소를 복사합니다">주소 복사</button>
+    <button type="button" class="next-match-btn" id="nextMatchResetBtn" aria-label="대회명·홈팀·위치·크기는 두고 다음 경기로 초기화">🔄 다음 경기</button>
+   </div>
   </div>
   <div class="visbar" id="visBar" role="group" aria-label="방송 화면 위젯 보이기 숨기기">
    <button type="button" class="vis-toggle" id="visMatchBtn" data-target="match" aria-pressed="true" aria-label="경기 점수판 숨기기 (현재 방송에 보임)"><span class="vis-dot" aria-hidden="true"></span><span class="vis-name">경기 점수판</span><span class="vis-state" id="visMatchState">보임</span></button>
@@ -937,9 +931,9 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
    <button type="button" class="vis-toggle" id="celebrateVisBtn" aria-pressed="false" aria-label="축하 배너 보이기 (현재 숨김)"><span class="vis-dot" aria-hidden="true"></span><span class="vis-name">축하 배너</span><span class="vis-state" id="celebrateVisState">숨김</span></button>
   </div>
   <div class="tabs" id="tabs" role="tablist" aria-label="조작할 화면 선택">
-   <button type="button" class="tab-btn" id="tabMatch" data-tab="match" role="tab" aria-selected="true" aria-controls="matchControls">경기</button>
-   <button type="button" class="tab-btn" id="tabPk" data-tab="pk" role="tab" aria-selected="false" aria-controls="controls">승부차기</button>
-   <button type="button" class="tab-btn" id="tabExtra" data-tab="extra" role="tab" aria-selected="false" aria-controls="extraControls">위치·테마</button>
+   <button type="button" class="tab-btn tab-match" id="tabMatch" data-tab="match" role="tab" aria-selected="true" aria-controls="matchControls"><span class="tab-main">경기현황판</span><span class="tab-sub">열기</span></button>
+   <button type="button" class="tab-btn tab-pk" id="tabPk" data-tab="pk" role="tab" aria-selected="false" aria-controls="controls"><span class="tab-main">승부차기</span><span class="tab-sub">열기</span></button>
+   <button type="button" class="tab-btn tab-extra" id="tabExtra" data-tab="extra" role="tab" aria-selected="false" aria-controls="extraControls"><span class="tab-main">위치·테마</span><span class="tab-sub">열기</span></button>
   </div>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
  </div>
@@ -1060,71 +1054,91 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
 
  <section class="controlbox matchcontrols match-only" id="matchControls" aria-label="경기 점수판 조작">
   <div class="quickmatch">
-   <div class="qmrow" role="group" aria-label="홈팀 점수">
-    <span class="qmteam">홈 <b id="qmHomeName">파주 HK 축구센터</b></span>
-    <button type="button" class="clearbtn tiny" id="matchHomeScoreClear" aria-label="홈팀 점수 초기화">초기화</button>
-    <button type="button" class="stepbtn" id="matchHomeMinus" aria-label="홈팀 점수 1 빼기">-1</button>
-    <span class="scval" id="matchHomeScoreCtl" aria-live="polite">0</span>
-    <button type="button" class="stepbtn plus" id="matchHomePlus" aria-label="홈팀 점수 1 더하기">+1</button>
-   </div>
-   <div class="qmrow" role="group" aria-label="어웨이팀 점수">
-    <span class="qmteam">어웨이 <b id="qmAwayName">서울 장훈고등학교</b></span>
-    <button type="button" class="clearbtn tiny" id="matchAwayScoreClear" aria-label="어웨이팀 점수 초기화">초기화</button>
-    <button type="button" class="stepbtn" id="matchAwayMinus" aria-label="어웨이팀 점수 1 빼기">-1</button>
-    <span class="scval" id="matchAwayScoreCtl" aria-live="polite">0</span>
-    <button type="button" class="stepbtn plus" id="matchAwayPlus" aria-label="어웨이팀 점수 1 더하기">+1</button>
-   </div>
-   <div class="roundbox" role="group" aria-label="경기 구분 배지">
-    <div class="qmrow roundrow">
-     <span class="roundhead">경기 구분</span>
-     <input id="matchRoundInput" type="text" maxlength="12" value="친선경기" placeholder="비우면 배지 숨김" autocomplete="off" aria-label="경기 구분 직접 입력">
-     <button type="button" class="applybtn" id="matchRoundApply" aria-label="입력한 경기 구분을 방송 화면에 적용">적용</button>
+   <div class="qm-score-split" role="group" aria-label="양 팀 점수 조절">
+    <div class="qm-side home" role="group" aria-label="홈팀 점수">
+     <div class="qm-side-head home">
+      <span class="mini-team-logo" id="qmHomeLogo">파</span>
+      <span class="qm-side-name" id="qmHomeName">파주 HK 축구센터</span>
+     </div>
+     <div class="qm-side-ctl">
+      <button type="button" class="stepbtn" id="matchHomeMinus" aria-label="홈팀 점수 1 빼기">-1</button>
+      <span class="scval" id="matchHomeScoreCtl" aria-live="polite">0</span>
+      <button type="button" class="stepbtn plus" id="matchHomePlus" aria-label="홈팀 점수 1 더하기">+1</button>
+     </div>
     </div>
-    <div class="roundchips" role="group" aria-label="경기 구분 프리셋">
-     <button type="button" class="roundchip" data-round="친선경기" aria-pressed="true">친선경기</button>
-     <button type="button" class="roundchip" data-round="예선1차전" aria-pressed="false">예선1차전</button>
-     <button type="button" class="roundchip" data-round="예선2차전" aria-pressed="false">예선2차전</button>
-     <button type="button" class="roundchip" data-round="예선3차전" aria-pressed="false">예선3차전</button>
-     <button type="button" class="roundchip" data-round="32강전" aria-pressed="false">32강전</button>
-     <button type="button" class="roundchip" data-round="20강전" aria-pressed="false">20강전</button>
-     <button type="button" class="roundchip" data-round="16강전" aria-pressed="false">16강전</button>
-     <button type="button" class="roundchip" data-round="8강전" aria-pressed="false">8강전</button>
-     <button type="button" class="roundchip" data-round="4강전" aria-pressed="false">4강전</button>
-     <button type="button" class="roundchip" data-round="결승전" aria-pressed="false">결승전</button>
+    <button type="button" class="clearbtn qm-both-clear" id="matchBothScoreClear" aria-label="양 팀 점수 0대0 초기화"><span>0:0</span><span>초기화</span></button>
+    <div class="qm-side away" role="group" aria-label="어웨이팀 점수">
+     <div class="qm-side-head away">
+      <span class="mini-team-logo" id="qmAwayLogo">서</span>
+      <span class="qm-side-name" id="qmAwayName">서울 장훈고등학교</span>
+     </div>
+     <div class="qm-side-ctl">
+      <button type="button" class="stepbtn" id="matchAwayMinus" aria-label="어웨이팀 점수 1 빼기">-1</button>
+      <span class="scval" id="matchAwayScoreCtl" aria-live="polite">0</span>
+      <button type="button" class="stepbtn plus" id="matchAwayPlus" aria-label="어웨이팀 점수 1 더하기">+1</button>
+     </div>
     </div>
    </div>
-   <div class="qmrow phases" role="group" aria-label="경기 상태">
-    <button type="button" class="phasebtn segbtn" id="matchPhaseFirst" data-phase="first" aria-pressed="true">전반</button>
-    <button type="button" class="phasebtn segbtn" id="matchPhaseSecond" data-phase="second" aria-pressed="false">후반</button>
-    <button type="button" class="phasebtn segbtn" id="matchPhaseExtra1" data-phase="extra1" aria-pressed="false">연장 전반</button>
-    <button type="button" class="phasebtn segbtn" id="matchPhaseExtra2" data-phase="extra2" aria-pressed="false">연장 후반</button>
-    <button type="button" class="phasebtn segbtn" id="matchPhaseEnd" data-phase="end" aria-pressed="false">경기종료</button>
-   </div>
-   <div class="qmrow timers" role="group" aria-label="경기 시간">
-    <button type="button" id="matchTimerReset" class="clearbtn timerbtn">초기화</button>
-    <span class="clockctl" id="matchClockCtl" aria-live="off">00:00</span>
-    <button type="button" id="matchTimerToggle" class="add timerbtn" aria-pressed="false">▶ 시작</button>
-   </div>
-   <div class="qmrow timeinput" role="group" aria-label="경기 시간 직접 입력">
-    <span class="timehead">시간 입력</span>
-    <button type="button" class="clearbtn tiny" id="matchTimeReset" aria-label="경기 시간을 00:00으로 초기화">초기화</button>
-    <input class="numinput" id="matchMinInput" type="number" inputmode="numeric" min="0" max="99" value="0" aria-label="분">
-    <span class="unit">분</span>
-    <input class="numinput" id="matchSecInput" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="초">
-    <span class="unit">초</span>
-    <button type="button" class="applybtn" id="matchTimeSet" aria-label="입력한 경기 시간을 방송 화면에 적용">시간 설정</button>
-   </div>
-   <div class="qmrow stoppage" role="group" aria-label="추가시간 조절">
-    <span class="stophead">추가시간</span>
-    <button type="button" class="clearbtn tiny stopclear" id="matchStoppageClear" aria-label="추가시간 0으로 해제" disabled>해제</button>
-    <button type="button" class="stopbtn" id="matchStoppageMinus" aria-label="추가시간 1분 빼기" disabled>-1</button>
-    <span class="stopval" id="matchStoppageCtl" aria-live="polite">+0</span>
-    <button type="button" class="stopbtn plus" id="matchStoppagePlus" aria-label="추가시간 1분 더하기">+1</button>
+   <details class="round-fold" id="matchRoundFold">
+    <summary class="round-fold-sum">
+     <span class="round-fold-lbl">경기 구분: <b id="matchRoundSummary">친선경기</b></span>
+     <span class="round-fold-act"><span class="when-closed">열기 ▼</span><span class="when-open">닫기 ▲</span></span>
+    </summary>
+    <div class="roundbox" role="group" aria-label="경기 구분 배지">
+     <div class="qmrow roundrow">
+      <span class="roundhead">직접 입력</span>
+      <input id="matchRoundInput" type="text" maxlength="12" value="친선경기" placeholder="비우면 배지 숨김" autocomplete="off" aria-label="경기 구분 직접 입력">
+      <button type="button" class="applybtn" id="matchRoundApply" aria-label="입력한 경기 구분을 방송 화면에 적용">적용</button>
+     </div>
+     <div class="roundchips" role="group" aria-label="경기 구분 프리셋">
+      <button type="button" class="roundchip" data-round="친선경기" aria-pressed="true">친선경기</button>
+      <button type="button" class="roundchip" data-round="예선1차전" aria-pressed="false">예선1차전</button>
+      <button type="button" class="roundchip" data-round="예선2차전" aria-pressed="false">예선2차전</button>
+      <button type="button" class="roundchip" data-round="예선3차전" aria-pressed="false">예선3차전</button>
+      <button type="button" class="roundchip" data-round="32강전" aria-pressed="false">32강전</button>
+      <button type="button" class="roundchip" data-round="20강전" aria-pressed="false">20강전</button>
+      <button type="button" class="roundchip" data-round="16강전" aria-pressed="false">16강전</button>
+      <button type="button" class="roundchip" data-round="8강전" aria-pressed="false">8강전</button>
+      <button type="button" class="roundchip" data-round="4강전" aria-pressed="false">4강전</button>
+      <button type="button" class="roundchip" data-round="결승전" aria-pressed="false">결승전</button>
+     </div>
+    </div>
+   </details>
+   <div class="phase-timer-split">
+    <div class="phase-col" role="group" aria-label="경기 상태">
+     <button type="button" class="phasebtn segbtn" id="matchPhaseFirst" data-phase="first" aria-pressed="true">전반</button>
+     <button type="button" class="phasebtn segbtn" id="matchPhaseSecond" data-phase="second" aria-pressed="false">후반</button>
+     <button type="button" class="phasebtn segbtn" id="matchPhaseExtra1" data-phase="extra1" aria-pressed="false">연장 전반</button>
+     <button type="button" class="phasebtn segbtn" id="matchPhaseExtra2" data-phase="extra2" aria-pressed="false">연장 후반</button>
+     <button type="button" class="phasebtn segbtn" id="matchPhaseEnd" data-phase="end" aria-pressed="false">경기종료</button>
+    </div>
+    <div class="timer-col">
+     <div class="timer-row-main" role="group" aria-label="경기 시간">
+      <span class="clockctl" id="matchClockCtl" aria-live="off">00:00</span>
+      <button type="button" id="matchTimerToggle" class="add timerbtn" aria-pressed="false">▶ 시작</button>
+      <button type="button" id="matchTimerReset" class="clearbtn timerbtn">초기화</button>
+     </div>
+     <div class="timer-row-input" role="group" aria-label="경기 시간 직접 입력">
+      <input class="numinput" id="matchMinInput" type="number" inputmode="numeric" min="0" max="99" value="0" aria-label="분">
+      <span class="unit">분</span>
+      <input class="numinput" id="matchSecInput" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="초">
+      <span class="unit">초</span>
+      <button type="button" class="applybtn" id="matchTimeSet" aria-label="입력한 경기 시간을 방송 화면에 적용">설정</button>
+      <button type="button" class="clearbtn tiny" id="matchTimeReset" aria-label="경기 시간을 00:00으로 초기화">0:00</button>
+     </div>
+     <div class="timer-row-stop" role="group" aria-label="추가시간 조절">
+      <span class="stophead">추가</span>
+      <button type="button" class="clearbtn tiny stopclear" id="matchStoppageClear" aria-label="추가시간 0으로 해제" disabled>해제</button>
+      <button type="button" class="stopbtn" id="matchStoppageMinus" aria-label="추가시간 1분 빼기" disabled>-1</button>
+      <span class="stopval" id="matchStoppageCtl" aria-live="polite">+0</span>
+      <button type="button" class="stopbtn plus" id="matchStoppagePlus" aria-label="추가시간 1분 더하기">+1</button>
+     </div>
+    </div>
    </div>
    <div class="ev-box" id="evBox" role="group" aria-label="등번호 자막 전송">
     <div class="ev-split">
      <div class="ev-col home" role="group" aria-label="홈팀 등번호 자막">
-      <div class="ev-col-head home" id="evHomeHead">홈팀</div>
+      <div class="ev-col-head home"><span class="mini-team-logo" id="evHomeLogo">파</span><span id="evHomeHead">홈팀</span></div>
       <div class="ev-row ev-col-row">
        <input class="numinput ev-num" id="evHomeNum" type="number" inputmode="numeric" min="0" max="99" placeholder="번호" aria-label="홈팀 선수 등번호">
        <button type="button" class="ev-btn goal" data-ev-side="home" data-ev-kind="goal">⚽ 골</button>
@@ -1141,7 +1155,7 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
       <button type="button" class="ev-btn sub ev-subbtn" data-ev-side="home" data-ev-kind="sub">🔄 교체</button>
      </div>
      <div class="ev-col away" role="group" aria-label="원정팀 등번호 자막">
-      <div class="ev-col-head away" id="evAwayHead">원정팀</div>
+      <div class="ev-col-head away"><span class="mini-team-logo" id="evAwayLogo">서</span><span id="evAwayHead">원정팀</span></div>
       <div class="ev-row ev-col-row">
        <input class="numinput ev-num" id="evAwayNum" type="number" inputmode="numeric" min="0" max="99" placeholder="번호" aria-label="원정팀 선수 등번호">
        <button type="button" class="ev-btn goal" data-ev-side="away" data-ev-kind="goal">⚽ 골</button>
@@ -1158,36 +1172,49 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
       <button type="button" class="ev-btn sub ev-subbtn" data-ev-side="away" data-ev-kind="sub">🔄 교체</button>
      </div>
     </div>
-    <div class="ev-row ev-durrow" role="group" aria-label="자막 표시 시간(초)">
-     <button type="button" class="ev-btn hide" id="evHideBtn" aria-label="자막 바로 숨기기">숨김</button>
-     <span class="ev-lbl">표시 시간</span>
-     <button type="button" class="ev-dur" data-sec="3" aria-pressed="false">3초</button>
-     <button type="button" class="ev-dur is-on" data-sec="5" aria-pressed="true">5초</button>
-     <button type="button" class="ev-dur" data-sec="7" aria-pressed="false">7초</button>
-     <button type="button" class="ev-dur" data-sec="10" aria-pressed="false">10초</button>
-     <input class="numinput ev-num ev-durinput" id="evSecInput" type="number" inputmode="numeric" min="1" max="30" value="5" aria-label="표시 시간 직접 입력(초)">
-     <span class="unit">초</span>
+    <div class="ev-drawer-bar" role="group" aria-label="자막·카드·전체 카드 메뉴">
+     <button type="button" class="ev-drawer-btn" data-ev-drawer="dur" aria-expanded="false"><span>숨김·표시시간</span><small id="evDurBadge">5초 ▼</small></button>
+     <button type="button" class="ev-drawer-btn" data-ev-drawer="cards" aria-expanded="false"><span>카드 수</span><small>▼</small></button>
+     <button type="button" class="ev-drawer-btn" data-ev-drawer="sc" aria-expanded="false"><span>전체 카드</span><small>▼</small></button>
     </div>
-    <div class="ev-row ev-cardsrow" role="group" aria-label="경고·퇴장 배지 숫자 조절">
-     <span class="ev-lbl">카드 수</span>
-     <button type="button" class="ev-cchip y" id="hyMinus" title="홈 경고 1장 빼기">홈🟨 <b id="hyVal">0</b> −</button>
-     <button type="button" class="ev-cchip r" id="hrMinus" title="홈 퇴장 1장 빼기">홈🟥 <b id="hrVal">0</b> −</button>
-     <button type="button" class="ev-cchip y" id="ayMinus" title="원정 경고 1장 빼기">원정🟨 <b id="ayVal">0</b> −</button>
-     <button type="button" class="ev-cchip r" id="arMinus" title="원정 퇴장 1장 빼기">원정🟥 <b id="arVal">0</b> −</button>
-     <button type="button" class="ev-btn hide" id="cardsResetBtn" style="padding:3px 6px;font-size:10px">초기화</button>
+    <div class="ev-drawer-panel" id="evDurPanel" hidden>
+     <div class="ev-row ev-durrow" role="group" aria-label="자막 표시 시간(초)">
+      <button type="button" class="ev-btn hide" id="evHideBtn" aria-label="자막 바로 숨기기">숨김</button>
+      <span class="ev-lbl">시간</span>
+      <button type="button" class="ev-dur" data-sec="3" aria-pressed="false">3초</button>
+      <button type="button" class="ev-dur is-on" data-sec="5" aria-pressed="true">5초</button>
+      <button type="button" class="ev-dur" data-sec="7" aria-pressed="false">7초</button>
+      <button type="button" class="ev-dur" data-sec="10" aria-pressed="false">10초</button>
+      <input class="numinput ev-num ev-durinput" id="evSecInput" type="number" inputmode="numeric" min="1" max="30" value="5" aria-label="표시 시간 직접 입력(초)">
+      <span class="unit">초</span>
+     </div>
+    </div>
+    <div class="ev-drawer-panel" id="evCardsPanel" hidden>
+     <div class="ev-row ev-cardsrow" role="group" aria-label="경고·퇴장 배지 숫자 조절">
+      <button type="button" class="ev-cchip y" id="hyMinus" title="홈 경고 1장 빼기">홈🟨 <b id="hyVal">0</b> −</button>
+      <button type="button" class="ev-cchip r" id="hrMinus" title="홈 퇴장 1장 빼기">홈🟥 <b id="hrVal">0</b> −</button>
+      <button type="button" class="ev-cchip y" id="ayMinus" title="원정 경고 1장 빼기">원정🟨 <b id="ayVal">0</b> −</button>
+      <button type="button" class="ev-cchip r" id="arMinus" title="원정 퇴장 1장 빼기">원정🟥 <b id="arVal">0</b> −</button>
+      <button type="button" class="ev-btn hide" id="cardsResetBtn" style="padding:4px 8px;font-size:11px">초기화</button>
+     </div>
+    </div>
+    <div class="ev-drawer-panel" id="evScPanel" hidden>
+     <div class="ev-row sc-row" role="group" aria-label="하프타임·경기종료 스코어카드">
+      <button type="button" class="ev-btn scbtn" id="scHalfBtn" data-sc="half" aria-pressed="false">⏸ 하프타임</button>
+      <button type="button" class="ev-btn scbtn" id="scEndBtn" data-sc="end" aria-pressed="false">🏁 경기종료</button>
+      <button type="button" class="ev-btn hide" id="scHideBtn" aria-label="스코어카드 닫기">닫기</button>
+     </div>
     </div>
     <div class="ev-status" id="evStatus" aria-live="polite"></div>
-    <div class="ev-row sc-row" role="group" aria-label="하프타임·경기종료 스코어카드">
-     <span class="ev-lbl">전체 카드</span>
-     <button type="button" class="ev-btn scbtn" id="scHalfBtn" data-sc="half" aria-pressed="false">⏸ 하프타임</button>
-     <button type="button" class="ev-btn scbtn" id="scEndBtn" data-sc="end" aria-pressed="false">🏁 경기종료</button>
-     <button type="button" class="ev-btn hide" id="scHideBtn" aria-label="스코어카드 닫기">닫기</button>
-    </div>
    </div>
   </div>
 
-  <details class="fold" id="matchDetails">
-   <summary>팀·대회·경기장 설정</summary>
+  <div class="bottom-action-row">
+   <button type="button" class="big-action-btn settings" id="matchDetailsToggle" aria-expanded="false" aria-controls="matchDetails">⚙ 팀·대회·경기장 설정</button>
+   <a class="big-action-btn video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html" target="_blank" rel="noopener">🎬 영상편집 만들기</a>
+  </div>
+  <details class="fold fold-linked" id="matchDetails">
+   <summary class="sr-only-sum">팀·대회·경기장 설정</summary>
    <div class="foldbody">
     <div class="mrow">
      <label class="mlabel" for="matchTitleInput">대회명</label>
@@ -1252,37 +1279,44 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
 
  <section class="quickbar pk-only" id="quickbar" aria-label="빠른 입력">
   <div class="qrow" role="group" aria-label="홈팀 빠른 입력">
-   <span class="qteam" id="homeQuickLabel">홈팀</span>
-   <button type="button" class="qbtn o" id="homeO" aria-label="홈팀 O 입력">O</button>
-   <button type="button" class="qbtn x" id="homeX" aria-label="홈팀 X 입력">X</button>
-   <button type="button" class="qbtn undo" id="homeUndo" aria-label="홈팀 마지막 입력 취소">취소</button>
+   <span class="qteam home" id="homeQuickWrap"><span class="mini-team-logo" id="homeQuickLogo">파</span><span class="qteam-name" id="homeQuickLabel">홈팀</span></span>
+   <div class="qbtns">
+    <button type="button" class="qbtn o" id="homeO" aria-label="홈팀 O 입력">O</button>
+    <button type="button" class="qbtn x" id="homeX" aria-label="홈팀 X 입력">X</button>
+    <button type="button" class="qbtn undo" id="homeUndo" aria-label="홈팀 마지막 입력 취소">취소</button>
+   </div>
   </div>
   <div class="qrow" role="group" aria-label="어웨이팀 빠른 입력">
-   <span class="qteam" id="awayQuickLabel">어웨이팀</span>
-   <button type="button" class="qbtn o" id="awayO" aria-label="어웨이팀 O 입력">O</button>
-   <button type="button" class="qbtn x" id="awayX" aria-label="어웨이팀 X 입력">X</button>
-   <button type="button" class="qbtn undo" id="awayUndo" aria-label="어웨이팀 마지막 입력 취소">취소</button>
+   <span class="qteam away" id="awayQuickWrap"><span class="mini-team-logo" id="awayQuickLogo">서</span><span class="qteam-name" id="awayQuickLabel">어웨이팀</span></span>
+   <div class="qbtns">
+    <button type="button" class="qbtn o" id="awayO" aria-label="어웨이팀 O 입력">O</button>
+    <button type="button" class="qbtn x" id="awayX" aria-label="어웨이팀 X 입력">X</button>
+    <button type="button" class="qbtn undo" id="awayUndo" aria-label="어웨이팀 마지막 입력 취소">취소</button>
+   </div>
   </div>
  </section>
 
  <button type="button" class="viewtoggle pk-only" id="toggleControls" aria-expanded="true" aria-controls="controls">내용 숨기기</button>
 
  <section class="controlbox pk-only" id="controls" aria-label="조작 영역">
-  <div class="editbox">
-   <label style="font-size:12px">홈팀 이름<input id="homeInput" type="text" maxlength="40" value="파주 HK 축구센터" autocomplete="off"></label>
-   <label style="font-size:12px">어웨이팀 이름<input id="awayInput" type="text" maxlength="40" value="서울 장훈고등학교" autocomplete="off"></label>
+  <div class="pk-names-row">
+   <div class="editbox">
+    <label style="font-size:12px">홈팀 이름<input id="homeInput" type="text" maxlength="40" value="파주 HK 축구센터" autocomplete="off"></label>
+    <label style="font-size:12px">어웨이팀 이름<input id="awayInput" type="text" maxlength="40" value="서울 장훈고등학교" autocomplete="off"></label>
+   </div>
+   <button id="applyNames" type="button" class="applybtn">적용</button>
   </div>
-  <div class="settings">
-   <strong style="font-size:13px">선축 팀</strong>
-   <label><input type="radio" name="first" value="home" checked> 홈팀</label>
-   <label><input type="radio" name="first" value="away"> 어웨이팀</label>
-   <button id="applyNames" type="button">팀 이름 적용</button>
-  </div>
-  <div class="settings">
-   <strong style="font-size:13px">인원</strong>
-   <span class="countlabel" id="countLabel" aria-live="polite">5명</span>
-   <button id="addPlayer" type="button" class="add">인원 추가</button>
-   <button id="removePlayer" type="button" class="remove">인원 취소</button>
+  <div class="pk-split-ctl">
+   <div class="pk-vgroup">
+    <strong class="pk-vtitle">선축 팀</strong>
+    <label class="pk-radio"><input type="radio" name="first" value="home" checked> 홈팀</label>
+    <label class="pk-radio"><input type="radio" name="first" value="away"> 어웨이팀</label>
+   </div>
+   <div class="pk-vgroup">
+    <strong class="pk-vtitle">인원 <span class="countlabel" id="countLabel" aria-live="polite">5명</span></strong>
+    <button id="addPlayer" type="button" class="add">인원 추가</button>
+    <button id="removePlayer" type="button" class="remove">인원 취소</button>
+   </div>
   </div>
   <div class="actions">
    <button class="reset" id="reset" type="button">전체 초기화</button>
@@ -1363,11 +1397,37 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
    </div>
    <div class="hint celhint">문구는 입력하는 동안에는 방송에 나오지 않고 [적용]을 눌렀을 때만 반영됩니다. 사진도 [사진 선택] → 미리보기 확인 → [적용]을 눌러야 방송에 나옵니다. 바탕색·글자색·사진 위치는 고르는 즉시 큰 배너·작은 알림 바 모두에 반영됩니다. 위쪽 '축하 배너' 버튼으로 보이기·숨기기를 켭니다. 사진이 없어도 문구만으로 표시됩니다.</div>
   </div>
-  <div class="widgetctl" role="group" aria-label="상단 축하 배너 위치·크기">
-   <div class="whead"><strong>상단 축하 배너</strong><span class="countlabel" id="celebrateZoomLabel" aria-live="polite">100%</span></div>
-   <div class="wrow">
-    <button type="button" id="celebrateZoomOut" aria-label="상단 축하 배너 축소">-</button>
-    <button type="button" id="celebrateZoomIn" aria-label="상단 축하 배너 확대">+</button>
+  <div class="br-meta-box" role="group" aria-label="경기장명·슬로건·색상 설정">
+   <div class="mrow" role="group" aria-label="경기장 이름">
+    <label class="mlabel" for="venueNameInput">경기장명</label>
+    <input id="venueNameInput" type="text" maxlength="40" placeholder="경기장 이름 (예: 파주 광탄 체육공원)" value="파주 광탄 체육공원" autocomplete="off">
+    <button type="button" class="applybtn" id="venueApply" aria-label="입력한 경기장명을 방송 화면에 적용">적용</button>
+   </div>
+   <div class="mrow" role="group" aria-label="팀 슬로건 문구">
+    <label class="mlabel" for="sloganTextInput">슬로건</label>
+    <input id="sloganTextInput" type="text" maxlength="40" placeholder="슬로건 문구 (비우면 숨김)" value="ONE TEAM ONE DREAM" autocomplete="off">
+    <button type="button" class="applybtn" id="sloganApply" aria-label="입력한 슬로건을 방송 화면에 적용">적용</button>
+   </div>
+   <div class="mrow" role="group" aria-label="팀 슬로건 배경색">
+    <strong class="mhead">슬로건 색상</strong>
+    <input type="color" class="colorinput" id="sloganColorInput" value="#f97316" aria-label="슬로건 배경색 고르기">
+    <span class="colorswatches">
+     <button type="button" class="swatch" data-slogan-color="#f97316" style="background:#f97316" aria-label="슬로건 주황" aria-pressed="true"></button>
+     <button type="button" class="swatch" data-slogan-color="#e03131" style="background:#e03131" aria-label="슬로건 빨강" aria-pressed="false"></button>
+     <button type="button" class="swatch" data-slogan-color="#1c7ed6" style="background:#1c7ed6" aria-label="슬로건 파랑" aria-pressed="false"></button>
+     <button type="button" class="swatch" data-slogan-color="#168447" style="background:#168447" aria-label="슬로건 초록" aria-pressed="false"></button>
+     <button type="button" class="swatch" data-slogan-color="#1f3a7a" style="background:#1f3a7a" aria-label="슬로건 남색" aria-pressed="false"></button>
+     <button type="button" class="swatch" data-slogan-color="#1a1d21" style="background:#1a1d21" aria-label="슬로건 검정" aria-pressed="false"></button>
+    </span>
+   </div>
+  </div>
+  <div class="widgetctl widgetctl-compact" role="group" aria-label="상단 축하 배너 위치·크기">
+   <div class="wgrid">
+    <div class="wnamecol"><strong>축하 배너</strong><span class="countlabel" id="celebrateZoomLabel" aria-live="polite">100%</span></div>
+    <div class="wzoomcol">
+     <button type="button" id="celebrateZoomIn" aria-label="상단 축하 배너 확대">+</button>
+     <button type="button" id="celebrateZoomOut" aria-label="상단 축하 배너 축소">-</button>
+    </div>
     <div class="dpad" role="group" aria-label="상단 축하 배너 위치 이동">
      <button type="button" class="movebtn up" id="celebrateMoveUp" aria-label="상단 축하 배너 위로 이동">▲</button>
      <button type="button" class="movebtn left" id="celebrateMoveLeft" aria-label="상단 축하 배너 왼쪽으로 이동">◀</button>
@@ -1376,16 +1436,18 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
     </div>
     <div class="wbtncol">
      <button type="button" class="clearbtn" id="celebrateMoveReset">위치 초기화</button>
-     <button type="button" class="clearbtn" id="celebrateResetView">크기까지 초기화</button>
-     <button type="button" id="celebrateLockView" aria-pressed="false">위치/크기 잠금</button>
+     <button type="button" class="clearbtn" id="celebrateResetView">크기 초기화</button>
+     <button type="button" id="celebrateLockView" aria-pressed="false">잠금</button>
     </div>
    </div>
   </div>
-  <div class="widgetctl" role="group" aria-label="경기 점수판 위치·크기">
-   <div class="whead"><strong>경기 점수판</strong><span class="countlabel" id="matchZoomLabel" aria-live="polite">100%</span></div>
-   <div class="wrow">
-    <button type="button" id="matchZoomOut" aria-label="경기 점수판 축소">-</button>
-    <button type="button" id="matchZoomIn" aria-label="경기 점수판 확대">+</button>
+  <div class="widgetctl widgetctl-compact" role="group" aria-label="경기 점수판 위치·크기">
+   <div class="wgrid">
+    <div class="wnamecol"><strong>경기 점수판</strong><span class="countlabel" id="matchZoomLabel" aria-live="polite">100%</span></div>
+    <div class="wzoomcol">
+     <button type="button" id="matchZoomIn" aria-label="경기 점수판 확대">+</button>
+     <button type="button" id="matchZoomOut" aria-label="경기 점수판 축소">-</button>
+    </div>
     <div class="dpad" role="group" aria-label="경기 점수판 위치 이동">
      <button type="button" class="movebtn up" id="matchMoveUp" aria-label="경기 점수판 위로 이동">▲</button>
      <button type="button" class="movebtn left" id="matchMoveLeft" aria-label="경기 점수판 왼쪽으로 이동">◀</button>
@@ -1394,16 +1456,18 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
     </div>
     <div class="wbtncol">
      <button type="button" class="clearbtn" id="matchMoveReset">위치 초기화</button>
-     <button type="button" class="clearbtn" id="matchResetView">크기까지 초기화</button>
-     <button type="button" id="matchLockView" aria-pressed="false">위치/크기 잠금</button>
+     <button type="button" class="clearbtn" id="matchResetView">크기 초기화</button>
+     <button type="button" id="matchLockView" aria-pressed="false">잠금</button>
     </div>
    </div>
   </div>
-  <div class="widgetctl" role="group" aria-label="승부차기 전광판 위치·크기">
-   <div class="whead"><strong>승부차기 전광판</strong><span class="countlabel" id="zoomLabel" aria-live="polite">100%</span></div>
-   <div class="wrow">
-    <button id="zoomOut" type="button" aria-label="전광판 축소">-</button>
-    <button id="zoomIn" type="button" aria-label="전광판 확대">+</button>
+  <div class="widgetctl widgetctl-compact" role="group" aria-label="승부차기 전광판 위치·크기">
+   <div class="wgrid">
+    <div class="wnamecol"><strong>승부차기</strong><span class="countlabel" id="zoomLabel" aria-live="polite">100%</span></div>
+    <div class="wzoomcol">
+     <button id="zoomIn" type="button" aria-label="전광판 확대">+</button>
+     <button id="zoomOut" type="button" aria-label="전광판 축소">-</button>
+    </div>
     <div class="dpad" role="group" aria-label="전광판 위치 이동">
      <button type="button" class="movebtn up" id="pkMoveUp" aria-label="전광판 위로 이동">▲</button>
      <button type="button" class="movebtn left" id="pkMoveLeft" aria-label="전광판 왼쪽으로 이동">◀</button>
@@ -1412,16 +1476,18 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
     </div>
     <div class="wbtncol">
      <button type="button" class="clearbtn" id="pkMoveReset">위치 초기화</button>
-     <button type="button" class="clearbtn" id="resetView">크기까지 초기화</button>
-     <button id="lockView" type="button" aria-pressed="false">위치/크기 잠금</button>
+     <button type="button" class="clearbtn" id="resetView">크기 초기화</button>
+     <button id="lockView" type="button" aria-pressed="false">잠금</button>
     </div>
    </div>
   </div>
-  <div class="widgetctl" role="group" aria-label="실시간 시계 위치·크기">
-   <div class="whead"><strong>실시간 시계</strong><span class="countlabel" id="clockZoomLabel" aria-live="polite">100%</span></div>
-   <div class="wrow">
-    <button type="button" id="clockZoomOut" aria-label="시계 축소">-</button>
-    <button type="button" id="clockZoomIn" aria-label="시계 확대">+</button>
+  <div class="widgetctl widgetctl-compact" role="group" aria-label="실시간 시계 위치·크기">
+   <div class="wgrid">
+    <div class="wnamecol"><strong>실시간 시계</strong><span class="countlabel" id="clockZoomLabel" aria-live="polite">100%</span></div>
+    <div class="wzoomcol">
+     <button type="button" id="clockZoomIn" aria-label="시계 확대">+</button>
+     <button type="button" id="clockZoomOut" aria-label="시계 축소">-</button>
+    </div>
     <div class="dpad" role="group" aria-label="시계 위치 이동">
      <button type="button" class="movebtn up" id="clockMoveUp" aria-label="시계 위로 이동">▲</button>
      <button type="button" class="movebtn left" id="clockMoveLeft" aria-label="시계 왼쪽으로 이동">◀</button>
@@ -1430,16 +1496,18 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
     </div>
     <div class="wbtncol">
      <button type="button" class="clearbtn" id="clockMoveReset">위치 초기화</button>
-     <button type="button" class="clearbtn" id="clockResetView">크기까지 초기화</button>
-     <button type="button" id="clockLockView" aria-pressed="false">위치/크기 잠금</button>
+     <button type="button" class="clearbtn" id="clockResetView">크기 초기화</button>
+     <button type="button" id="clockLockView" aria-pressed="false">잠금</button>
     </div>
    </div>
   </div>
-  <div class="widgetctl" role="group" aria-label="슬로건·경기장 묶음 위치·크기">
-   <div class="whead"><strong>슬로건·경기장 묶음</strong><span class="countlabel" id="brZoomLabel" aria-live="polite">100%</span></div>
-   <div class="wrow">
-    <button type="button" id="brZoomOut" aria-label="슬로건·경기장 묶음 축소">-</button>
-    <button type="button" id="brZoomIn" aria-label="슬로건·경기장 묶음 확대">+</button>
+  <div class="widgetctl widgetctl-compact" role="group" aria-label="슬로건·경기장 묶음 위치·크기">
+   <div class="wgrid">
+    <div class="wnamecol"><strong>슬로건<br>·경기장</strong><span class="countlabel" id="brZoomLabel" aria-live="polite">100%</span></div>
+    <div class="wzoomcol">
+     <button type="button" id="brZoomIn" aria-label="슬로건·경기장 묶음 확대">+</button>
+     <button type="button" id="brZoomOut" aria-label="슬로건·경기장 묶음 축소">-</button>
+    </div>
     <div class="dpad" role="group" aria-label="슬로건·경기장 묶음 위치 이동">
      <button type="button" class="movebtn up" id="brMoveUp" aria-label="슬로건·경기장 묶음 위로 이동">▲</button>
      <button type="button" class="movebtn left" id="brMoveLeft" aria-label="슬로건·경기장 묶음 왼쪽으로 이동">◀</button>
@@ -1448,16 +1516,18 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
     </div>
     <div class="wbtncol">
      <button type="button" class="clearbtn" id="brMoveReset">위치 초기화</button>
-     <button type="button" class="clearbtn" id="brResetView">크기까지 초기화</button>
-     <button type="button" id="brLockView" aria-pressed="false">위치/크기 잠금</button>
+     <button type="button" class="clearbtn" id="brResetView">크기 초기화</button>
+     <button type="button" id="brLockView" aria-pressed="false">잠금</button>
     </div>
    </div>
   </div>
-  <div class="widgetctl" role="group" aria-label="등번호 자막 위치·크기">
-   <div class="whead"><strong>등번호 자막 (골·경고·퇴장·교체)</strong><span class="countlabel" id="evZoomLabel" aria-live="polite">100%</span></div>
-   <div class="wrow">
-    <button type="button" id="evZoomOut" aria-label="등번호 자막 축소">-</button>
-    <button type="button" id="evZoomIn" aria-label="등번호 자막 확대">+</button>
+  <div class="widgetctl widgetctl-compact" role="group" aria-label="등번호 자막 위치·크기">
+   <div class="wgrid">
+    <div class="wnamecol"><strong>등번호<br>자막</strong><span class="countlabel" id="evZoomLabel" aria-live="polite">100%</span></div>
+    <div class="wzoomcol">
+     <button type="button" id="evZoomIn" aria-label="등번호 자막 확대">+</button>
+     <button type="button" id="evZoomOut" aria-label="등번호 자막 축소">-</button>
+    </div>
     <div class="dpad" role="group" aria-label="등번호 자막 위치 이동">
      <button type="button" class="movebtn up" id="evMoveUp" aria-label="등번호 자막 위로 이동">▲</button>
      <button type="button" class="movebtn left" id="evMoveLeft" aria-label="등번호 자막 왼쪽으로 이동">◀</button>
@@ -1466,16 +1536,18 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
     </div>
     <div class="wbtncol">
      <button type="button" class="clearbtn" id="evMoveReset">위치 초기화</button>
-     <button type="button" class="clearbtn" id="evZoomReset">크기까지 초기화</button>
-     <button type="button" id="evLockView" aria-pressed="false">위치/크기 잠금</button>
+     <button type="button" class="clearbtn" id="evZoomReset">크기 초기화</button>
+     <button type="button" id="evLockView" aria-pressed="false">잠금</button>
     </div>
    </div>
   </div>
-  <div class="widgetctl" role="group" aria-label="스코어카드 위치·크기">
-   <div class="whead"><strong>스코어카드 (하프타임·경기종료)</strong><span class="countlabel" id="scZoomLabel" aria-live="polite">100%</span></div>
-   <div class="wrow">
-    <button type="button" id="scZoomOut" aria-label="스코어카드 축소">-</button>
-    <button type="button" id="scZoomIn" aria-label="스코어카드 확대">+</button>
+  <div class="widgetctl widgetctl-compact" role="group" aria-label="스코어카드 위치·크기">
+   <div class="wgrid">
+    <div class="wnamecol"><strong>스코어<br>카드</strong><span class="countlabel" id="scZoomLabel" aria-live="polite">100%</span></div>
+    <div class="wzoomcol">
+     <button type="button" id="scZoomIn" aria-label="스코어카드 확대">+</button>
+     <button type="button" id="scZoomOut" aria-label="스코어카드 축소">-</button>
+    </div>
     <div class="dpad" role="group" aria-label="스코어카드 위치 이동">
      <button type="button" class="movebtn up" id="scMoveUp" aria-label="스코어카드 위로 이동">▲</button>
      <button type="button" class="movebtn left" id="scMoveLeft" aria-label="스코어카드 왼쪽으로 이동">◀</button>
@@ -1484,38 +1556,13 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
     </div>
     <div class="wbtncol">
      <button type="button" class="clearbtn" id="scMoveReset">위치 초기화</button>
-     <button type="button" class="clearbtn" id="scZoomReset">크기까지 초기화</button>
-     <button type="button" id="scLockView" aria-pressed="false">위치/크기 잠금</button>
+     <button type="button" class="clearbtn" id="scZoomReset">크기 초기화</button>
+     <button type="button" id="scLockView" aria-pressed="false">잠금</button>
     </div>
    </div>
   </div>
-  <div class="mrow" role="group" aria-label="경기장 이름">
-   <label class="mlabel" for="venueNameInput">경기장명</label>
-   <input id="venueNameInput" type="text" maxlength="40" placeholder="경기장 이름 (예: 파주 광탄 체육공원)" value="파주 광탄 체육공원" autocomplete="off">
-   <button type="button" class="applybtn" id="venueApply" aria-label="입력한 경기장명을 방송 화면에 적용">적용</button>
-  </div>
-  <div class="mrow" role="group" aria-label="팀 슬로건 문구">
-   <label class="mlabel" for="sloganTextInput">슬로건</label>
-   <input id="sloganTextInput" type="text" maxlength="40" placeholder="슬로건 문구 (비우면 숨김)" value="ONE TEAM ONE DREAM" autocomplete="off">
-   <button type="button" class="applybtn" id="sloganApply" aria-label="입력한 슬로건을 방송 화면에 적용">적용</button>
-  </div>
-  <div class="mrow" role="group" aria-label="팀 슬로건 배경색">
-   <strong class="mhead">슬로건 색상</strong>
-   <input type="color" class="colorinput" id="sloganColorInput" value="#f97316" aria-label="슬로건 배경색 고르기">
-   <span class="colorswatches">
-    <button type="button" class="swatch" data-slogan-color="#f97316" style="background:#f97316" aria-label="슬로건 주황" aria-pressed="true"></button>
-    <button type="button" class="swatch" data-slogan-color="#e03131" style="background:#e03131" aria-label="슬로건 빨강" aria-pressed="false"></button>
-    <button type="button" class="swatch" data-slogan-color="#1c7ed6" style="background:#1c7ed6" aria-label="슬로건 파랑" aria-pressed="false"></button>
-    <button type="button" class="swatch" data-slogan-color="#168447" style="background:#168447" aria-label="슬로건 초록" aria-pressed="false"></button>
-    <button type="button" class="swatch" data-slogan-color="#1f3a7a" style="background:#1f3a7a" aria-label="슬로건 남색" aria-pressed="false"></button>
-    <button type="button" class="swatch" data-slogan-color="#1a1d21" style="background:#1a1d21" aria-label="슬로건 검정" aria-pressed="false"></button>
-   </span>
-  </div>
-  <div class="hint">위젯마다 -/+ 로 크기(45~180%), 방향 버튼(1회 24px)으로 위치를 바꾸고 방송 화면에 바로 반영됩니다. 방향 버튼 4개(▲◀▼▶)와 [위치 초기화]·[크기까지 초기화]·[잠금]을 위젯별로 따로 조절합니다. 우측 하단의 슬로건과 경기장 배지는 위아래 한 묶음으로 함께 움직입니다. 상단 축하 배너도 이 탭에서 따로 위치·크기를 조절합니다.</div>
+  <div class="hint">위젯마다 + / - 로 크기(45~180%), 방향 버튼(1회 24px)으로 위치를 바꾸고 방송 화면에 바로 반영됩니다. 우측 하단의 슬로건과 경기장 배지는 위아래 한 묶음으로 함께 움직입니다.</div>
  </section>
- <div class="slide-open-bar" id="slideOpenBar">
-  <a class="slide-open-link" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html" target="_blank" rel="noopener">🎬 선수 슬라이드 열기</a>
- </div>
 </div>
 <script>
 const DEFAULT_COUNT = 5;
@@ -2342,10 +2389,36 @@ function updateMatchControls(){
  if (matchAwayScoreCtl) matchAwayScoreCtl.textContent = String(match.awayScore);
  if (qmHomeNameEl) qmHomeNameEl.textContent = teamName("home");
  if (qmAwayNameEl) qmAwayNameEl.textContent = teamName("away");
- const evHomeHeadEl = document.getElementById("evHomeHead");
+function syncMiniTeamLogo(el, dataUrl, fallbackName){
+ if (!el) return;
+ if (dataUrl){
+  el.classList.add("has-img");
+  el.innerHTML = "";
+  const im = document.createElement("img");
+  im.alt = "";
+  im.src = dataUrl;
+  el.appendChild(im);
+ } else {
+  el.classList.remove("has-img");
+  el.textContent = String(fallbackName || "").trim().slice(0, 1).toUpperCase() || "?";
+ }
+}
+const evHomeHeadEl = document.getElementById("evHomeHead");
  const evAwayHeadEl = document.getElementById("evAwayHead");
  if (evHomeHeadEl) evHomeHeadEl.textContent = teamName("home");
  if (evAwayHeadEl) evAwayHeadEl.textContent = teamName("away");
+ const homeQuickLabelEl = document.getElementById("homeQuickLabel");
+ const awayQuickLabelEl = document.getElementById("awayQuickLabel");
+ if (homeQuickLabelEl) homeQuickLabelEl.textContent = teamName("home");
+ if (awayQuickLabelEl) awayQuickLabelEl.textContent = teamName("away");
+ syncMiniTeamLogo(document.getElementById("qmHomeLogo"), match.homeLogo, teamName("home"));
+ syncMiniTeamLogo(document.getElementById("qmAwayLogo"), match.awayLogo, teamName("away"));
+ syncMiniTeamLogo(document.getElementById("evHomeLogo"), match.homeLogo, teamName("home"));
+ syncMiniTeamLogo(document.getElementById("evAwayLogo"), match.awayLogo, teamName("away"));
+ syncMiniTeamLogo(document.getElementById("homeQuickLogo"), match.homeLogo, teamName("home"));
+ syncMiniTeamLogo(document.getElementById("awayQuickLogo"), match.awayLogo, teamName("away"));
+ const matchRoundSummaryEl = document.getElementById("matchRoundSummary");
+ if (matchRoundSummaryEl) matchRoundSummaryEl.textContent = String(match.stage || "").trim() || "숨김";
  matchPhaseBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.phase === match.phase)));
  if (matchRoundInput && document.activeElement !== matchRoundInput && !isInputDirty(matchRoundInput)) matchRoundInput.value = String(match.stage == null ? "" : match.stage);
  matchRoundChips.forEach(btn => {
@@ -2748,8 +2821,17 @@ document.getElementById("matchHomePlus").addEventListener("click", () => changeM
 document.getElementById("matchHomeMinus").addEventListener("click", () => changeMatchScore("home", -1));
 document.getElementById("matchAwayPlus").addEventListener("click", () => changeMatchScore("away", 1));
 document.getElementById("matchAwayMinus").addEventListener("click", () => changeMatchScore("away", -1));
-document.getElementById("matchHomeScoreClear").addEventListener("click", () => clearMatchScore("home"));
-document.getElementById("matchAwayScoreClear").addEventListener("click", () => clearMatchScore("away"));
+document.getElementById("matchHomeScoreClear")?.addEventListener("click", () => clearMatchScore("home"));
+document.getElementById("matchAwayScoreClear")?.addEventListener("click", () => clearMatchScore("away"));
+document.getElementById("matchBothScoreClear")?.addEventListener("click", () => {
+ if (isDisplayMode) return;
+ if (!window.confirm("양 팀 점수를 0:0으로 초기화할까요?")) return;
+ match.homeScore = 0;
+ match.awayScore = 0;
+ renderMatch();
+ updateMatchControls();
+ commitLocalChange();
+});
 matchTimerToggleBtn.addEventListener("click", toggleMatchTimer);
 document.getElementById("matchTimerReset").addEventListener("click", resetMatchTimer);
 const matchTimeSetBtn = document.getElementById("matchTimeSet");
@@ -4334,6 +4416,51 @@ function syncEvDurUI(sec){
   b.classList.toggle("is-on", on);
   b.setAttribute("aria-pressed", String(on));
  });
+ const badge = document.getElementById("evDurBadge");
+ if (badge){
+  const btn = document.querySelector('.ev-drawer-btn[data-ev-drawer="dur"]');
+  const open = btn && btn.getAttribute("aria-expanded") === "true";
+  badge.textContent = s + "초 " + (open ? "▲" : "▼");
+ }
+}
+// 교체 아래 가로 3개 서랍 (숨김·표시시간 / 카드 수 / 전체 카드)
+const evDrawerBtns = Array.from(document.querySelectorAll(".ev-drawer-btn"));
+const evDrawerPanels = {
+ dur: document.getElementById("evDurPanel"),
+ cards: document.getElementById("evCardsPanel"),
+ sc: document.getElementById("evScPanel")
+};
+evDrawerBtns.forEach(btn => {
+ btn.addEventListener("click", () => {
+  const key = btn.dataset.evDrawer;
+  const isOpen = btn.getAttribute("aria-expanded") === "true";
+  evDrawerBtns.forEach(b => {
+   const k = b.dataset.evDrawer;
+   const on = !isOpen && k === key;
+   b.setAttribute("aria-expanded", String(on));
+   b.classList.toggle("is-open", on);
+   if (evDrawerPanels[k]) evDrawerPanels[k].hidden = !on;
+   const sm = b.querySelector("small");
+   if (sm){
+    if (k === "dur") sm.textContent = (getEvDurationSec()) + "초 " + (on ? "▲" : "▼");
+    else sm.textContent = on ? "▲" : "▼";
+   }
+  });
+ });
+});
+// 하단 팀·대회·경기장 설정 큰 버튼 ↔ #matchDetails 연동
+const matchDetailsEl = document.getElementById("matchDetails");
+const matchDetailsToggleBtn = document.getElementById("matchDetailsToggle");
+if (matchDetailsEl && matchDetailsToggleBtn){
+ matchDetailsToggleBtn.addEventListener("click", () => {
+  matchDetailsEl.open = !matchDetailsEl.open;
+  matchDetailsToggleBtn.setAttribute("aria-expanded", String(matchDetailsEl.open));
+  matchDetailsToggleBtn.classList.toggle("is-open", matchDetailsEl.open);
+ });
+ matchDetailsEl.addEventListener("toggle", () => {
+  matchDetailsToggleBtn.setAttribute("aria-expanded", String(matchDetailsEl.open));
+  matchDetailsToggleBtn.classList.toggle("is-open", matchDetailsEl.open);
+ });
 }
 evDurBtns.forEach(b => {
  b.addEventListener("click", () => {
@@ -4617,6 +4744,41 @@ document.getElementById("arMinus")?.addEventListener("click", () => adjustCardCo
 document.getElementById("cardsResetBtn")?.addEventListener("click", () => {
  extra.hy = 0; extra.hr = 0; extra.ay = 0; extra.ar = 0;
  renderCardCounts();
+ commitLocalChange();
+});
+document.getElementById("nextMatchResetBtn")?.addEventListener("click", () => {
+ if (isDisplayMode) return;
+ if (!window.confirm("다음 경기로 초기화할까요?\n\n유지: 대회명, 경기장·슬로건, 홈팀(이름·색·로고), 위치·크기·잠금\n초기화: 점수, 타이머, 추가시간, 경기 상태, 카드 수, 자막·스코어카드, 승부차기, 상대팀(이름·색·로고)")) return;
+ match.homeScore = 0;
+ match.awayScore = 0;
+ match.phase = "first";
+ match.stoppage = 0;
+ match.clock = { running: false, startedAt: 0, elapsedSec: 0 };
+ match.awayColor = DEFAULT_AWAY_COLOR;
+ match.awayLogo = "";
+ pendingLogos.away = "";
+ if (typeof matchAwayLogoInput !== "undefined" && matchAwayLogoInput) matchAwayLogoInput.value = "";
+ applyTeamColors();
+ applyTeamNames(homeLabelEl.textContent, "원정팀");
+ extra.hy = 0; extra.hr = 0; extra.ay = 0; extra.ar = 0;
+ extra.sc = "";
+ extra.ev = null;
+ hideEventToast();
+ if (typeof evStatusEl !== "undefined" && evStatusEl) evStatusEl.textContent = "";
+ ["evHomeNum", "evAwayNum", "evHomeOut", "evHomeIn", "evAwayOut", "evAwayIn"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.value = "";
+ });
+ renderCardCounts();
+ renderScorecard();
+ state.home = Array(DEFAULT_COUNT).fill("");
+ state.away = Array(DEFAULT_COUNT).fill("");
+ updateCountUI();
+ renderTeam("home");
+ renderTeam("away");
+ renderMatch();
+ updateMatchControls();
+ showNotice("다음 경기로 초기화했습니다. (대회명·홈팀·위치·크기 유지)");
  commitLocalChange();
 });
 renderCardCounts();
