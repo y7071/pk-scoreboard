@@ -1123,6 +1123,30 @@ body.mode-remote .wrap{padding:0 4px 6px!important}
 
 
 
+
+/* 15. 승부차기 현황판 가로 와이드·슬림 밸런스 (경기 점수판 비율 맞춤) */
+html.mode-display .pk-holder{width:min(560px,calc(100vw - 16px))!important}
+@media (orientation:landscape){
+ html.mode-display .pk-holder{width:min(580px,68vw)!important}
+}
+#pkPanel{padding:4px 8px!important;border-radius:11px!important;border-width:2px!important}
+#pkPanel h1{font-size:12px!important;margin:0 0 3px!important;line-height:1.1!important;letter-spacing:.02em!important}
+#pkPanel .team{grid-template-columns:minmax(148px,1.55fr) minmax(0,1.55fr) 40px!important;gap:6px!important;padding:3px 6px!important;margin:3px 0!important;border-radius:7px!important}
+#pkPanel .teaminfo{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important;min-width:0!important}
+#pkPanel .teamname{flex:1 1 auto!important;min-width:0!important;justify-content:center!important;padding:2px 7px!important;font-size:var(--pk-name-fs,10px)!important;height:22px!important;box-sizing:border-box!important}
+#pkPanel .first{flex:none!important;margin-top:0!important;padding:2px 5px!important;font-size:9px!important;border-radius:4px!important;height:18px!important;line-height:1!important;white-space:nowrap!important}
+#pkPanel .cells{gap:4px!important;padding-bottom:0!important}
+#pkPanel .num{font-size:9px!important;padding:1px 0!important;margin-bottom:2px!important;line-height:1!important}
+#pkPanel .result{font-size:13px!important;min-height:19px!important;padding:1px 0!important;line-height:1.1!important}
+#pkPanel .score{font-size:19px!important;padding:1px 2px!important;min-height:29px!important;line-height:1!important}
+@media(max-width:650px){
+ #pkPanel .team{grid-template-columns:minmax(122px,1.45fr) minmax(0,1.55fr) 36px!important;gap:4px!important;padding:3px 5px!important;margin:3px 0!important}
+ #pkPanel .teamname{height:20px!important;padding:2px 5px!important;font-size:var(--pk-name-fs,9.5px)!important}
+ #pkPanel .first{height:16px!important;font-size:8.5px!important;padding:1px 4px!important}
+ #pkPanel .result{min-height:17px!important;font-size:12px!important}
+ #pkPanel .score{min-height:26px!important;font-size:17px!important}
+}
+
 </style>
 <link rel="manifest" href="./manifest-display.json">
 <meta name="theme-color" content="#000000">
