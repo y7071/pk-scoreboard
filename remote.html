@@ -848,6 +848,9 @@ body.mode-display .ev-box{display:none!important}
 .evt-top{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;font-weight:600;color:#9fd8ce;line-height:1.1;white-space:nowrap;text-align:center}
 .evt-min{color:#ffd75e;font-weight:700;font-variant-numeric:tabular-nums}
 .evt-main{font-size:16px;font-weight:700;color:#f1f5f9;line-height:1.18;white-space:nowrap;text-align:center}
+.evt-out{color:#f87171;font-weight:800}
+.evt-in{color:#4ade80;font-weight:800}
+.evt-sub-sep{display:inline-block;width:10px}
 body.mode-remote .event-toast{bottom:10px!important;transform:translateX(-50%) scale(.88)!important;transform-origin:center bottom!important;z-index:60!important}
 body.mode-remote .m-cards-row:not([hidden]){display:flex!important}
 html[data-only="clock"] .event-toast,
@@ -4227,7 +4230,25 @@ function maybeShowEventToast(ev){
  if (evtIconEl) evtIconEl.textContent = icon;
  if (evtMinEl) evtMinEl.textContent = ev.min || "";
  if (evtTeamEl) evtTeamEl.textContent = ev.team || "";
- if (evtMainEl) evtMainEl.textContent = main;
+ if (evtMainEl) {
+  if (ev.kind === "sub") {
+   evtMainEl.textContent = "";
+   const outSp = document.createElement("span");
+   outSp.className = "evt-out";
+   outSp.textContent = "▼ OUT " + (ev.out || "?");
+   const sepSp = document.createElement("span");
+   sepSp.className = "evt-sub-sep";
+   sepSp.textContent = "  ";
+   const inSp = document.createElement("span");
+   inSp.className = "evt-in";
+   inSp.textContent = "▲ IN " + (ev.inn || "?");
+   evtMainEl.appendChild(outSp);
+   evtMainEl.appendChild(sepSp);
+   evtMainEl.appendChild(inSp);
+  } else {
+   evtMainEl.textContent = main;
+  }
+ }
  eventToastEl.classList.remove("is-hiding");
  eventToastEl.hidden = false;
  clearTimeout(evToastTimer);
