@@ -864,6 +864,8 @@ body.mode-display .ev-box{display:none!important}
 .evt-icon{flex:none;display:flex;align-items:center;justify-content:center;font-size:22px;padding:8px 8px 8px 10px;line-height:1}
 .evt-icon.is-ring{width:46px;height:46px;margin:6px 8px 6px 10px;padding:0;align-self:center;border-radius:50%;background:#0f2033;border:3px solid var(--evt-logo-ring,#4b9e90);box-sizing:border-box;font-size:23px;font-weight:900;color:#f8fafc;-webkit-text-stroke:.7px #f8fafc;paint-order:stroke fill;line-height:1}
 .evt-icon[hidden]{display:none!important}
+.next-match-btn{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;height:30px;margin:4px 0 0;padding:0 10px;border-radius:8px;border:1px solid #8a3540;background:#261418;color:#fda4af;font-size:12px;font-weight:700;cursor:pointer;line-height:1}
+.next-match-btn:hover,.next-match-btn:active{background:#3a1b22;border-color:#c94c5b;color:#ffe4e6}
 .evt-logo{flex:none;display:flex;align-items:center;justify-content:center;align-self:center;width:46px;height:46px;margin:6px 8px 6px 10px;border-radius:50%;background:#ffffff;border:3px solid var(--evt-logo-ring,#ef4444);overflow:hidden;box-sizing:border-box;padding:2px}
 .evt-logo[hidden]{display:none!important}
 .evt-logo img{width:100%;height:100%;object-fit:contain;display:block;border-radius:50%}
@@ -927,6 +929,7 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
   <div class="remotebar" id="remoteBar" aria-label="실시간 동기화">
    <span class="sync-badge" id="syncBadge" data-status="connecting" role="status" aria-live="polite"><span class="sync-dot" aria-hidden="true"></span><span id="syncBadgeLabel">동기화 중...</span></span>
   </div>
+  <button type="button" class="next-match-btn" id="nextMatchResetBtn" aria-label="대회명·홈팀·위치·크기는 두고 다음 경기로 초기화">🔄 다음 경기 초기화</button>
   <div class="visbar" id="visBar" role="group" aria-label="방송 화면 위젯 보이기 숨기기">
    <button type="button" class="vis-toggle" id="visMatchBtn" data-target="match" aria-pressed="true" aria-label="경기 점수판 숨기기 (현재 방송에 보임)"><span class="vis-dot" aria-hidden="true"></span><span class="vis-name">경기 점수판</span><span class="vis-state" id="visMatchState">보임</span></button>
    <button type="button" class="vis-toggle" id="visPkBtn" data-target="pk" aria-pressed="false" aria-label="승부차기 전광판 보이기 (현재 숨김)"><span class="vis-dot" aria-hidden="true"></span><span class="vis-name">승부차기</span><span class="vis-state" id="visPkState">숨김</span></button>
@@ -4616,6 +4619,41 @@ document.getElementById("arMinus")?.addEventListener("click", () => adjustCardCo
 document.getElementById("cardsResetBtn")?.addEventListener("click", () => {
  extra.hy = 0; extra.hr = 0; extra.ay = 0; extra.ar = 0;
  renderCardCounts();
+ commitLocalChange();
+});
+document.getElementById("nextMatchResetBtn")?.addEventListener("click", () => {
+ if (isDisplayMode) return;
+ if (!window.confirm("다음 경기로 초기화할까요?\n\n유지: 대회명, 경기장·슬로건, 홈팀(이름·색·로고), 위치·크기·잠금\n초기화: 점수, 타이머, 추가시간, 경기 상태, 카드 수, 자막·스코어카드, 승부차기, 상대팀(이름·색·로고)")) return;
+ match.homeScore = 0;
+ match.awayScore = 0;
+ match.phase = "first";
+ match.stoppage = 0;
+ match.clock = { running: false, startedAt: 0, elapsedSec: 0 };
+ match.awayColor = DEFAULT_AWAY_COLOR;
+ match.awayLogo = "";
+ pendingLogos.away = "";
+ if (typeof matchAwayLogoInput !== "undefined" && matchAwayLogoInput) matchAwayLogoInput.value = "";
+ applyTeamColors();
+ applyTeamNames(homeLabelEl.textContent, "원정팀");
+ extra.hy = 0; extra.hr = 0; extra.ay = 0; extra.ar = 0;
+ extra.sc = "";
+ extra.ev = null;
+ hideEventToast();
+ if (typeof evStatusEl !== "undefined" && evStatusEl) evStatusEl.textContent = "";
+ ["evHomeNum", "evAwayNum", "evHomeOut", "evHomeIn", "evAwayOut", "evAwayIn"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.value = "";
+ });
+ renderCardCounts();
+ renderScorecard();
+ state.home = Array(DEFAULT_COUNT).fill("");
+ state.away = Array(DEFAULT_COUNT).fill("");
+ updateCountUI();
+ renderTeam("home");
+ renderTeam("away");
+ renderMatch();
+ updateMatchControls();
+ showNotice("다음 경기로 초기화했습니다. (대회명·홈팀·위치·크기 유지)");
  commitLocalChange();
 });
 renderCardCounts();
