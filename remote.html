@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>승부차기 리모컨</title>
 <style>
 :root{--navy:#203247;--deep:#101820;--gold:#b18a43;--green:#168447;--red:#c83232;--line:#65c9b8}
@@ -850,7 +850,7 @@ body.mode-remote select{font-size:16px!important}
 body.mode-display .ev-box{display:none!important}
 
 /* ==== 방송용 등번호 자막 토스트 (무광 · 하단 중앙) ==== */
-.event-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:40;display:inline-flex;align-items:stretch;background:#0d1926;border:1.5px solid #4b9e90;border-radius:10px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.48);max-width:min(92vw,480px);pointer-events:none;opacity:1;transition:opacity .28s ease}
+.event-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) scale(var(--ev-scale,1));transform-origin:center bottom;z-index:40;display:inline-flex;align-items:stretch;background:#0d1926;border:1.5px solid #4b9e90;border-radius:10px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.48);max-width:min(92vw,480px);pointer-events:none;opacity:1;transition:opacity .28s ease}
 .event-toast[hidden]{display:none!important}
 .event-toast.is-hiding{opacity:0}
 .evt-bar{flex:none;width:6px;background:var(--hc,#f07f2a)}
@@ -862,7 +862,7 @@ body.mode-display .ev-box{display:none!important}
 .evt-out{color:#f87171;font-weight:800}
 .evt-in{color:#4ade80;font-weight:800}
 .evt-sub-sep{display:inline-block;width:10px}
-body.mode-remote .event-toast{bottom:10px!important;transform:translateX(-50%) scale(.88)!important;transform-origin:center bottom!important;z-index:60!important}
+body.mode-remote .event-toast{bottom:10px!important;transform:translateX(-50%) scale(calc(var(--ev-scale,1) * .88))!important;transform-origin:center bottom!important;z-index:60!important}
 body.mode-remote .m-cards-row:not([hidden]){display:flex!important}
 html[data-only="clock"] .event-toast,
 html[data-only="br"] .event-toast,
@@ -872,7 +872,7 @@ html[data-only="cel"] .event-toast{display:none!important}
 /* ==== 방송용 하프타임 · 경기종료 전체 스코어카드 (무광 · 중앙) ==== */
 .scorecard-overlay{position:fixed;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;background:rgba(6,12,20,.62);pointer-events:none}
 .scorecard-overlay[hidden]{display:none!important}
-.sc-card{min-width:min(88vw,500px);max-width:min(92vw,560px);background:#0d1926;border:2px solid #4b9e90;border-radius:16px;padding:18px 24px 20px;box-shadow:0 10px 30px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.sc-card{min-width:min(88vw,500px);max-width:min(92vw,560px);background:#0d1926;border:2px solid #4b9e90;border-radius:16px;padding:18px 24px 20px;box-shadow:0 10px 30px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;transform:scale(var(--sc-scale,1));transform-origin:center center}
 .sc-badge{display:inline-flex;align-items:center;justify-content:center;padding:4px 14px;border-radius:999px;background:#d99b1e;color:#1f1400;font-size:13px;font-weight:800;letter-spacing:.04em}
 .sc-title{font-size:14px;font-weight:700;color:#e6eef5;line-height:1.25}
 .sc-title:empty{display:none}
@@ -890,7 +890,7 @@ html[data-only="cel"] .event-toast{display:none!important}
 .sc-num.away{border-color:var(--ac,#1c7ed6)}
 .sc-sep{font-size:28px;font-weight:800;color:#9fd8ce;line-height:1}
 body.mode-remote .scorecard-overlay{background:transparent!important;align-items:flex-end!important;padding-bottom:12px!important;pointer-events:none!important;z-index:55!important}
-body.mode-remote .sc-card{transform:translate(var(--scx,0px),var(--scy,0px)) scale(.56)!important;transform-origin:center bottom!important;pointer-events:auto!important;cursor:grab!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important}
+body.mode-remote .sc-card{transform:translate(var(--scx,0px),var(--scy,0px)) scale(calc(var(--sc-scale,1) * .56))!important;transform-origin:center bottom!important;pointer-events:auto!important;cursor:grab!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important}
 body.mode-remote .sc-card.is-dragging{cursor:grabbing!important}
 html[data-only="clock"] .scorecard-overlay,
 html[data-only="br"] .scorecard-overlay,
@@ -1433,6 +1433,22 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
     </div>
    </div>
   </div>
+  <div class="widgetctl" role="group" aria-label="등번호 자막 크기">
+   <div class="whead"><strong>등번호 자막 (골·경고·퇴장·교체)</strong><span class="countlabel" id="evZoomLabel" aria-live="polite">100%</span></div>
+   <div class="wrow">
+    <button type="button" id="evZoomOut" aria-label="등번호 자막 축소">-</button>
+    <button type="button" id="evZoomIn" aria-label="등번호 자막 확대">+</button>
+    <button type="button" class="clearbtn" id="evZoomReset">크기 초기화</button>
+   </div>
+  </div>
+  <div class="widgetctl" role="group" aria-label="스코어카드 크기">
+   <div class="whead"><strong>스코어카드 (하프타임·경기종료)</strong><span class="countlabel" id="scZoomLabel" aria-live="polite">100%</span></div>
+   <div class="wrow">
+    <button type="button" id="scZoomOut" aria-label="스코어카드 축소">-</button>
+    <button type="button" id="scZoomIn" aria-label="스코어카드 확대">+</button>
+    <button type="button" class="clearbtn" id="scZoomReset">크기 초기화</button>
+   </div>
+  </div>
   <div class="mrow" role="group" aria-label="경기장 이름">
    <label class="mlabel" for="venueNameInput">경기장명</label>
    <input id="venueNameInput" type="text" maxlength="40" placeholder="경기장 이름 (예: 파주 광탄 체육공원)" value="파주 광탄 체육공원" autocomplete="off">
@@ -1737,7 +1753,9 @@ function buildInfoPayload(){
   hy: Math.max(0, Math.min(99, Math.floor(Number(extra.hy) || 0))),
   hr: Math.max(0, Math.min(99, Math.floor(Number(extra.hr) || 0))),
   ay: Math.max(0, Math.min(99, Math.floor(Number(extra.ay) || 0))),
-  ar: Math.max(0, Math.min(99, Math.floor(Number(extra.ar) || 0)))
+  ar: Math.max(0, Math.min(99, Math.floor(Number(extra.ar) || 0))),
+  evs: clampScale(Number(extra.evs) || 1),
+  scs: clampScale(Number(extra.scs) || 1)
  };
 }
 function saveState(){
@@ -3621,7 +3639,7 @@ function parseMatchState(raw){
 }
 function parseInfoState(raw){
  const m = (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : null;
- if (!m) return { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0 };
+ if (!m) return { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0, evs: 1, scs: 1 };
  const sloganText = typeof m.sg === "string" ? m.sg.replace(/\s+/g, " ").trim().slice(0, MAX_SLOGAN_CHARS) : DEFAULT_SLOGAN_TEXT;
  const celeText = typeof m.ct === "string" ? m.ct.replace(/\s+/g, " ").trim().slice(0, MAX_CELEBRATE_CHARS) : DEFAULT_CELEBRATE_TEXT;
  return {
@@ -3643,7 +3661,9 @@ function parseInfoState(raw){
   hy: Math.max(0, Math.min(99, Math.floor(Number(m.hy) || 0))),
   hr: Math.max(0, Math.min(99, Math.floor(Number(m.hr) || 0))),
   ay: Math.max(0, Math.min(99, Math.floor(Number(m.ay) || 0))),
-  ar: Math.max(0, Math.min(99, Math.floor(Number(m.ar) || 0)))
+  ar: Math.max(0, Math.min(99, Math.floor(Number(m.ar) || 0))),
+  evs: clampScale(Number(m.evs) || 1),
+  scs: clampScale(Number(m.scs) || 1)
  };
 }
 function parseViewState(raw){
@@ -3681,7 +3701,7 @@ function parseSyncState(payload){
  rounds = Math.min(rounds, MAX_ROUNDS);
  const visRaw = (payload.vis && typeof payload.vis === "object" && !Array.isArray(payload.vis)) ? payload.vis : null;
  const visState = visRaw ? { pk: visRaw.pk === true, match: visRaw.match === true } : { pk: true, match: false };
- const infoState = (payload.info && typeof payload.info === "object" && !Array.isArray(payload.info)) ? parseInfoState(payload.info) : { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0 };
+ const infoState = (payload.info && typeof payload.info === "object" && !Array.isArray(payload.info)) ? parseInfoState(payload.info) : { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0, evs: 1, scs: 1 };
  return {
   seq: Math.floor(seq),
   ts: Math.floor(ts),
@@ -3804,6 +3824,8 @@ function applySyncedState(s){
  extra.hr = Math.max(0, Math.min(99, Math.floor(Number(s.info.hr) || 0)));
  extra.ay = Math.max(0, Math.min(99, Math.floor(Number(s.info.ay) || 0)));
  extra.ar = Math.max(0, Math.min(99, Math.floor(Number(s.info.ar) || 0)));
+ extra.evs = clampScale(Number(s.info.evs) || 1);
+ extra.scs = clampScale(Number(s.info.scs) || 1);
  if (s.info.ev) {
   extra.ev = s.info.ev;
   maybeShowEventToast(extra.ev);
@@ -3832,6 +3854,7 @@ function applySyncedState(s){
  renderCelebrate();
  renderScorecard();
  renderCardCounts();
+ applyOverlayScales();
  updateMatchControls();
  saveState();
 }
@@ -4148,6 +4171,8 @@ function restoreSavedState(){
   extra.hr = Math.max(0, Math.min(99, Math.floor(Number(info.hr) || 0)));
   extra.ay = Math.max(0, Math.min(99, Math.floor(Number(info.ay) || 0)));
   extra.ar = Math.max(0, Math.min(99, Math.floor(Number(info.ar) || 0)));
+  extra.evs = clampScale(Number(info.evs) || 1);
+  extra.scs = clampScale(Number(info.scs) || 1);
  }
  if (data.match && typeof data.match === "object" && !Array.isArray(data.match)){
   const parsed = parseMatchState(data.match);
@@ -4471,6 +4496,42 @@ document.getElementById("cardsResetBtn")?.addEventListener("click", () => {
  commitLocalChange();
 });
 renderCardCounts();
+function applyOverlayScales(){
+ const evs = clampScale(Number(extra.evs) || 1);
+ const scs = clampScale(Number(extra.scs) || 1);
+ extra.evs = evs;
+ extra.scs = scs;
+ document.documentElement.style.setProperty("--ev-scale", String(evs));
+ document.documentElement.style.setProperty("--sc-scale", String(scs));
+ const evL = document.getElementById("evZoomLabel");
+ const scL = document.getElementById("scZoomLabel");
+ if (evL) evL.textContent = Math.round(evs * 100) + "%";
+ if (scL) scL.textContent = Math.round(scs * 100) + "%";
+}
+function bumpOverlayScale(key, delta){
+ const cur = clampScale(Number(extra[key]) || 1);
+ extra[key] = clampScale(Math.round((cur + delta) * 100) / 100);
+ applyOverlayScales();
+ commitLocalChange();
+}
+function resetOverlayScale(key){
+ extra[key] = 1;
+ applyOverlayScales();
+ commitLocalChange();
+}
+const _evZoomOut = document.getElementById("evZoomOut");
+const _evZoomIn = document.getElementById("evZoomIn");
+const _evZoomReset = document.getElementById("evZoomReset");
+const _scZoomOut = document.getElementById("scZoomOut");
+const _scZoomIn = document.getElementById("scZoomIn");
+const _scZoomReset = document.getElementById("scZoomReset");
+if (_evZoomOut) _evZoomOut.addEventListener("click", () => bumpOverlayScale("evs", -0.05));
+if (_evZoomIn) _evZoomIn.addEventListener("click", () => bumpOverlayScale("evs", 0.05));
+if (_evZoomReset) _evZoomReset.addEventListener("click", () => resetOverlayScale("evs"));
+if (_scZoomOut) _scZoomOut.addEventListener("click", () => bumpOverlayScale("scs", -0.05));
+if (_scZoomIn) _scZoomIn.addEventListener("click", () => bumpOverlayScale("scs", 0.05));
+if (_scZoomReset) _scZoomReset.addEventListener("click", () => resetOverlayScale("scs"));
+applyOverlayScales();
 renderScorecard();
 
 </script>
