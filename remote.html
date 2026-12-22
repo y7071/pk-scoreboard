@@ -850,7 +850,7 @@ body.mode-remote select{font-size:16px!important}
 body.mode-display .ev-box{display:none!important}
 
 /* ==== 방송용 등번호 자막 토스트 (무광 · 하단 중앙) ==== */
-.event-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) scale(var(--ev-scale,1));transform-origin:center bottom;z-index:40;display:inline-flex;align-items:stretch;background:#0d1926;border:1.5px solid #4b9e90;border-radius:10px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.48);max-width:min(92vw,480px);pointer-events:none;opacity:1;transition:opacity .28s ease}
+.event-toast{position:fixed;left:50%;bottom:20px;transform:translate(calc(-50% + var(--ev-x,0px)),var(--ev-y,0px)) scale(var(--ev-scale,1));transform-origin:center bottom;z-index:40;display:inline-flex;align-items:stretch;background:#0d1926;border:1.5px solid #4b9e90;border-radius:10px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.48);max-width:min(92vw,480px);pointer-events:none;opacity:1;transition:opacity .28s ease}
 .event-toast[hidden]{display:none!important}
 .event-toast.is-hiding{opacity:0}
 .evt-bar{flex:none;width:6px;background:var(--hc,#f07f2a)}
@@ -872,7 +872,7 @@ html[data-only="cel"] .event-toast{display:none!important}
 /* ==== 방송용 하프타임 · 경기종료 전체 스코어카드 (무광 · 중앙) ==== */
 .scorecard-overlay{position:fixed;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;background:rgba(6,12,20,.62);pointer-events:none}
 .scorecard-overlay[hidden]{display:none!important}
-.sc-card{min-width:min(88vw,500px);max-width:min(92vw,560px);background:#0d1926;border:2px solid #4b9e90;border-radius:16px;padding:18px 24px 20px;box-shadow:0 10px 30px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;transform:scale(var(--sc-scale,1));transform-origin:center center}
+.sc-card{min-width:min(88vw,500px);max-width:min(92vw,560px);background:#0d1926;border:2px solid #4b9e90;border-radius:16px;padding:18px 24px 20px;box-shadow:0 10px 30px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;transform:translate(var(--sc-x,0px),var(--sc-y,0px)) scale(var(--sc-scale,1));transform-origin:center center}
 .sc-badge{display:inline-flex;align-items:center;justify-content:center;padding:4px 14px;border-radius:999px;background:#d99b1e;color:#1f1400;font-size:13px;font-weight:800;letter-spacing:.04em}
 .sc-title{font-size:14px;font-weight:700;color:#e6eef5;line-height:1.25}
 .sc-title:empty{display:none}
@@ -1433,20 +1433,38 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
     </div>
    </div>
   </div>
-  <div class="widgetctl" role="group" aria-label="등번호 자막 크기">
+  <div class="widgetctl" role="group" aria-label="등번호 자막 위치·크기">
    <div class="whead"><strong>등번호 자막 (골·경고·퇴장·교체)</strong><span class="countlabel" id="evZoomLabel" aria-live="polite">100%</span></div>
    <div class="wrow">
     <button type="button" id="evZoomOut" aria-label="등번호 자막 축소">-</button>
     <button type="button" id="evZoomIn" aria-label="등번호 자막 확대">+</button>
-    <button type="button" class="clearbtn" id="evZoomReset">크기 초기화</button>
+    <div class="dpad" role="group" aria-label="등번호 자막 위치 이동">
+     <button type="button" class="movebtn up" id="evMoveUp" aria-label="등번호 자막 위로 이동">▲</button>
+     <button type="button" class="movebtn left" id="evMoveLeft" aria-label="등번호 자막 왼쪽으로 이동">◀</button>
+     <button type="button" class="movebtn down" id="evMoveDown" aria-label="등번호 자막 아래로 이동">▼</button>
+     <button type="button" class="movebtn right" id="evMoveRight" aria-label="등번호 자막 오른쪽으로 이동">▶</button>
+    </div>
+    <div class="wbtncol">
+     <button type="button" class="clearbtn" id="evMoveReset">위치 초기화</button>
+     <button type="button" class="clearbtn" id="evZoomReset">크기까지 초기화</button>
+    </div>
    </div>
   </div>
-  <div class="widgetctl" role="group" aria-label="스코어카드 크기">
+  <div class="widgetctl" role="group" aria-label="스코어카드 위치·크기">
    <div class="whead"><strong>스코어카드 (하프타임·경기종료)</strong><span class="countlabel" id="scZoomLabel" aria-live="polite">100%</span></div>
    <div class="wrow">
     <button type="button" id="scZoomOut" aria-label="스코어카드 축소">-</button>
     <button type="button" id="scZoomIn" aria-label="스코어카드 확대">+</button>
-    <button type="button" class="clearbtn" id="scZoomReset">크기 초기화</button>
+    <div class="dpad" role="group" aria-label="스코어카드 위치 이동">
+     <button type="button" class="movebtn up" id="scMoveUp" aria-label="스코어카드 위로 이동">▲</button>
+     <button type="button" class="movebtn left" id="scMoveLeft" aria-label="스코어카드 왼쪽으로 이동">◀</button>
+     <button type="button" class="movebtn down" id="scMoveDown" aria-label="스코어카드 아래로 이동">▼</button>
+     <button type="button" class="movebtn right" id="scMoveRight" aria-label="스코어카드 오른쪽으로 이동">▶</button>
+    </div>
+    <div class="wbtncol">
+     <button type="button" class="clearbtn" id="scMoveReset">위치 초기화</button>
+     <button type="button" class="clearbtn" id="scZoomReset">크기까지 초기화</button>
+    </div>
    </div>
   </div>
   <div class="mrow" role="group" aria-label="경기장 이름">
@@ -1755,7 +1773,11 @@ function buildInfoPayload(){
   ay: Math.max(0, Math.min(99, Math.floor(Number(extra.ay) || 0))),
   ar: Math.max(0, Math.min(99, Math.floor(Number(extra.ar) || 0))),
   evs: clampScale(Number(extra.evs) || 1),
-  scs: clampScale(Number(extra.scs) || 1)
+  scs: clampScale(Number(extra.scs) || 1),
+  evx: Math.max(-600, Math.min(600, Math.round(Number(extra.evx) || 0))),
+  evy: Math.max(-600, Math.min(600, Math.round(Number(extra.evy) || 0))),
+  scx: Math.max(-600, Math.min(600, Math.round(Number(extra.scx) || 0))),
+  scy: Math.max(-600, Math.min(600, Math.round(Number(extra.scy) || 0)))
  };
 }
 function saveState(){
@@ -3639,7 +3661,7 @@ function parseMatchState(raw){
 }
 function parseInfoState(raw){
  const m = (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : null;
- if (!m) return { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0, evs: 1, scs: 1 };
+ if (!m) return { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0, evs: 1, scs: 1, evx: 0, evy: 0, scx: 0, scy: 0 };
  const sloganText = typeof m.sg === "string" ? m.sg.replace(/\s+/g, " ").trim().slice(0, MAX_SLOGAN_CHARS) : DEFAULT_SLOGAN_TEXT;
  const celeText = typeof m.ct === "string" ? m.ct.replace(/\s+/g, " ").trim().slice(0, MAX_CELEBRATE_CHARS) : DEFAULT_CELEBRATE_TEXT;
  return {
@@ -3663,7 +3685,11 @@ function parseInfoState(raw){
   ay: Math.max(0, Math.min(99, Math.floor(Number(m.ay) || 0))),
   ar: Math.max(0, Math.min(99, Math.floor(Number(m.ar) || 0))),
   evs: clampScale(Number(m.evs) || 1),
-  scs: clampScale(Number(m.scs) || 1)
+  scs: clampScale(Number(m.scs) || 1),
+  evx: Math.max(-600, Math.min(600, Math.round(Number(m.evx) || 0))),
+  evy: Math.max(-600, Math.min(600, Math.round(Number(m.evy) || 0))),
+  scx: Math.max(-600, Math.min(600, Math.round(Number(m.scx) || 0))),
+  scy: Math.max(-600, Math.min(600, Math.round(Number(m.scy) || 0)))
  };
 }
 function parseViewState(raw){
@@ -3701,7 +3727,7 @@ function parseSyncState(payload){
  rounds = Math.min(rounds, MAX_ROUNDS);
  const visRaw = (payload.vis && typeof payload.vis === "object" && !Array.isArray(payload.vis)) ? payload.vis : null;
  const visState = visRaw ? { pk: visRaw.pk === true, match: visRaw.match === true } : { pk: true, match: false };
- const infoState = (payload.info && typeof payload.info === "object" && !Array.isArray(payload.info)) ? parseInfoState(payload.info) : { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0, evs: 1, scs: 1 };
+ const infoState = (payload.info && typeof payload.info === "object" && !Array.isArray(payload.info)) ? parseInfoState(payload.info) : { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0, evs: 1, scs: 1, evx: 0, evy: 0, scx: 0, scy: 0 };
  return {
   seq: Math.floor(seq),
   ts: Math.floor(ts),
@@ -3826,6 +3852,10 @@ function applySyncedState(s){
  extra.ar = Math.max(0, Math.min(99, Math.floor(Number(s.info.ar) || 0)));
  extra.evs = clampScale(Number(s.info.evs) || 1);
  extra.scs = clampScale(Number(s.info.scs) || 1);
+ extra.evx = Math.max(-600, Math.min(600, Math.round(Number(s.info.evx) || 0)));
+ extra.evy = Math.max(-600, Math.min(600, Math.round(Number(s.info.evy) || 0)));
+ extra.scx = Math.max(-600, Math.min(600, Math.round(Number(s.info.scx) || 0)));
+ extra.scy = Math.max(-600, Math.min(600, Math.round(Number(s.info.scy) || 0)));
  if (s.info.ev) {
   extra.ev = s.info.ev;
   maybeShowEventToast(extra.ev);
@@ -4173,6 +4203,10 @@ function restoreSavedState(){
   extra.ar = Math.max(0, Math.min(99, Math.floor(Number(info.ar) || 0)));
   extra.evs = clampScale(Number(info.evs) || 1);
   extra.scs = clampScale(Number(info.scs) || 1);
+  extra.evx = Math.max(-600, Math.min(600, Math.round(Number(info.evx) || 0)));
+  extra.evy = Math.max(-600, Math.min(600, Math.round(Number(info.evy) || 0)));
+  extra.scx = Math.max(-600, Math.min(600, Math.round(Number(info.scx) || 0)));
+  extra.scy = Math.max(-600, Math.min(600, Math.round(Number(info.scy) || 0)));
  }
  if (data.match && typeof data.match === "object" && !Array.isArray(data.match)){
   const parsed = parseMatchState(data.match);
@@ -4499,10 +4533,19 @@ renderCardCounts();
 function applyOverlayScales(){
  const evs = clampScale(Number(extra.evs) || 1);
  const scs = clampScale(Number(extra.scs) || 1);
- extra.evs = evs;
- extra.scs = scs;
+ const evx = Math.max(-600, Math.min(600, Math.round(Number(extra.evx) || 0)));
+ const evy = Math.max(-600, Math.min(600, Math.round(Number(extra.evy) || 0)));
+ const scx = Math.max(-600, Math.min(600, Math.round(Number(extra.scx) || 0)));
+ const scy = Math.max(-600, Math.min(600, Math.round(Number(extra.scy) || 0)));
+ extra.evs = evs; extra.scs = scs;
+ extra.evx = evx; extra.evy = evy;
+ extra.scx = scx; extra.scy = scy;
  document.documentElement.style.setProperty("--ev-scale", String(evs));
  document.documentElement.style.setProperty("--sc-scale", String(scs));
+ document.documentElement.style.setProperty("--ev-x", evx + "px");
+ document.documentElement.style.setProperty("--ev-y", evy + "px");
+ document.documentElement.style.setProperty("--sc-x", scx + "px");
+ document.documentElement.style.setProperty("--sc-y", scy + "px");
  const evL = document.getElementById("evZoomLabel");
  const scL = document.getElementById("scZoomLabel");
  if (evL) evL.textContent = Math.round(evs * 100) + "%";
@@ -4514,23 +4557,46 @@ function bumpOverlayScale(key, delta){
  applyOverlayScales();
  commitLocalChange();
 }
-function resetOverlayScale(key){
- extra[key] = 1;
+function moveOverlayPos(prefix, dx, dy){
+ extra[prefix + "x"] = Math.max(-600, Math.min(600, Math.round((Number(extra[prefix + "x"]) || 0) + dx)));
+ extra[prefix + "y"] = Math.max(-600, Math.min(600, Math.round((Number(extra[prefix + "y"]) || 0) + dy)));
+ applyOverlayScales();
+ commitLocalChange();
+}
+function resetOverlayPos(prefix){
+ extra[prefix + "x"] = 0;
+ extra[prefix + "y"] = 0;
+ applyOverlayScales();
+ commitLocalChange();
+}
+function resetOverlayScale(prefix){
+ extra[prefix + "s"] = 1;
+ extra[prefix + "x"] = 0;
+ extra[prefix + "y"] = 0;
  applyOverlayScales();
  commitLocalChange();
 }
 const _evZoomOut = document.getElementById("evZoomOut");
 const _evZoomIn = document.getElementById("evZoomIn");
 const _evZoomReset = document.getElementById("evZoomReset");
+const _evMoveReset = document.getElementById("evMoveReset");
 const _scZoomOut = document.getElementById("scZoomOut");
 const _scZoomIn = document.getElementById("scZoomIn");
 const _scZoomReset = document.getElementById("scZoomReset");
+const _scMoveReset = document.getElementById("scMoveReset");
 if (_evZoomOut) _evZoomOut.addEventListener("click", () => bumpOverlayScale("evs", -0.05));
 if (_evZoomIn) _evZoomIn.addEventListener("click", () => bumpOverlayScale("evs", 0.05));
-if (_evZoomReset) _evZoomReset.addEventListener("click", () => resetOverlayScale("evs"));
+if (_evMoveReset) _evMoveReset.addEventListener("click", () => resetOverlayPos("ev"));
+if (_evZoomReset) _evZoomReset.addEventListener("click", () => resetOverlayScale("ev"));
 if (_scZoomOut) _scZoomOut.addEventListener("click", () => bumpOverlayScale("scs", -0.05));
 if (_scZoomIn) _scZoomIn.addEventListener("click", () => bumpOverlayScale("scs", 0.05));
-if (_scZoomReset) _scZoomReset.addEventListener("click", () => resetOverlayScale("scs"));
+if (_scMoveReset) _scMoveReset.addEventListener("click", () => resetOverlayPos("sc"));
+if (_scZoomReset) _scZoomReset.addEventListener("click", () => resetOverlayScale("sc"));
+[["evMoveUp","ev",0,-24],["evMoveDown","ev",0,24],["evMoveLeft","ev",-24,0],["evMoveRight","ev",24,0],
+ ["scMoveUp","sc",0,-24],["scMoveDown","sc",0,24],["scMoveLeft","sc",-24,0],["scMoveRight","sc",24,0]].forEach(([id,p,dx,dy]) => {
+ const b = document.getElementById(id);
+ if (b) b.addEventListener("click", () => moveOverlayPos(p, dx, dy));
+});
 applyOverlayScales();
 renderScorecard();
 
