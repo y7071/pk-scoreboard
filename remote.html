@@ -1178,6 +1178,16 @@ html.mode-display .pk-holder{width:min(640px,calc(100vw - 16px))!important}
  html.mode-display .pk-holder{width:min(680px,74vw)!important}
 }
 
+
+
+/* 17. 슬로건 좌측 끝 홈팀 로고 고정 + 슬로건·경기장명 상하좌우 정중앙 정렬 */
+.br-stack .slogan-panel{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:0 7px 0 24px!important;height:24px!important;min-height:24px!important;max-height:24px!important;line-height:1!important;box-sizing:border-box!important;overflow:hidden!important}
+.br-stack .venue-panel{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:0 8px!important;height:24px!important;min-height:24px!important;max-height:24px!important;line-height:1!important;box-sizing:border-box!important;overflow:hidden!important}
+.br-stack .br-team-logo{position:absolute!important;left:4px!important;top:50%!important;transform:translateY(-50%)!important;width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;border-radius:50%!important;border:1.5px solid rgba(255,255,255,.85)!important;background:rgba(15,32,51,.92)!important;color:#fff!important;font-size:9px!important;font-weight:900!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;padding:0!important;box-sizing:border-box!important;z-index:2!important}
+.br-stack .br-team-logo.has-img{background:#fff!important}
+.br-stack .br-team-logo img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+.br-stack .slogan-txt,.br-stack .venue-txt{display:block!important;width:100%!important;text-align:center!important;letter-spacing:.02em!important;text-indent:0!important;line-height:1.1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;transform:translateY(-.5px)!important}
+
 </style>
 <link rel="manifest" href="./manifest-remote.json">
 <meta name="theme-color" content="#18202a">
@@ -1286,7 +1296,7 @@ html.mode-display .pk-holder{width:min(640px,calc(100vw - 16px))!important}
    <div class="off-ribbon" aria-hidden="true">방송 화면에 숨김 — 위 '슬로건'·'경기장' 버튼을 누르면 나타납니다</div>
    <div class="br-stack" id="brStack" data-theme="dark" role="group" aria-label="팀 슬로건·경기장 배지">
     <div class="panelholder br-row slogan-holder" id="sloganHolder">
-     <span class="slogan-panel br-item br-slogan" id="sloganPanel" data-theme="dark" aria-label="팀 슬로건"><span class="slogan-txt" id="sloganText">ONE TEAM ONE DREAM</span></span>
+     <span class="slogan-panel br-item br-slogan" id="sloganPanel" data-theme="dark" aria-label="팀 슬로건"><span class="br-team-logo mini-team-logo" id="brHomeLogo" aria-hidden="true"></span><span class="slogan-txt" id="sloganText">ONE TEAM ONE DREAM</span></span>
     </div>
     <div class="panelholder br-row venue-holder" id="venueHolder">
      <span class="wpanel venue-panel br-item br-venue" id="venuePanel" data-theme="dark" aria-label="경기장 배지"><span class="venue-txt" id="venueText">파주 광탄 체육공원</span></span>
@@ -2692,6 +2702,7 @@ const evHomeHeadEl = document.getElementById("evHomeHead");
  if (pkFirstHomeNameEl) pkFirstHomeNameEl.textContent = teamName("home");
  if (pkFirstAwayNameEl) pkFirstAwayNameEl.textContent = teamName("away");
  syncMiniTeamLogo(document.getElementById("pkHomeLogo"), match.homeLogo, teamName("home"));
+ syncMiniTeamLogo(document.getElementById("brHomeLogo"), match.homeLogo, teamName("home"));
  syncMiniTeamLogo(document.getElementById("pkAwayLogo"), match.awayLogo, teamName("away"));
  syncMiniTeamLogo(document.getElementById("qmHomeLogo"), match.homeLogo, teamName("home"));
  syncMiniTeamLogo(document.getElementById("qmAwayLogo"), match.awayLogo, teamName("away"));
