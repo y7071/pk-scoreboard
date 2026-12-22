@@ -776,9 +776,9 @@ body.mode-remote .timerbtn{padding:8px 16px!important;font-size:14px!important;f
 .ev-cchip b{font-variant-numeric:tabular-nums;margin:0 1px}
 
 /* ==== 점수판 테두리 밖 · 양쪽 팀 앰블럼 로고 바로 밑 경고·퇴장 숫자 배지 (0장이면 숨김 · 무광) ==== */
-#matchHolder{position:relative}
-.m-cards-row{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 24px;box-sizing:border-box;gap:8px;position:absolute;left:0;right:0;top:calc(100% - 20px);pointer-events:none;z-index:5}
-body.mode-remote .m-cards-row{position:relative!important;top:auto!important;margin-top:-22px!important;margin-bottom:5px!important;padding:0 24px!important}
+#matchStatus{position:relative;width:100%}
+.m-cards-row{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 10px;box-sizing:border-box;gap:8px;position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);pointer-events:none;z-index:5}
+body.mode-remote .m-cards-row{padding:0 10px!important}
 .m-cards-row[hidden]{display:none!important}
 .m-cards{display:inline-flex;align-items:center;gap:3px;min-height:15px}
 .m-card{display:inline-flex;align-items:center;justify-content:center;min-width:13px;height:15px;padding:0 3px;border-radius:3px;font-size:9.5px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.5)}
@@ -926,18 +926,20 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
     <span class="m-name away" id="matchAwayName"><span class="m-name-txt">서울 장훈고등학교</span></span>
     <span class="m-logo away is-empty" id="matchAwayLogo" hidden><img id="matchAwayLogoImg" alt="어웨이팀 로고"></span>
    </div>
-   <div class="m-status" id="matchStatus"><span class="m-round" id="matchRound">친선경기</span><span class="m-timerbadge" id="matchTimerBadge"><span class="m-phase" id="matchPhase">전반</span><span class="m-time" id="matchTimer">00:00</span><span class="m-stoppage" id="matchStoppage" hidden>+0</span></span></div>
+   <div class="m-status" id="matchStatus">
+    <div class="m-cards-row" id="matchCardsRow" hidden>
+     <div class="m-cards home" id="matchHomeCards" aria-label="홈팀 경고·퇴장">
+      <span class="m-card yellow" id="matchHomeYC" hidden>0</span>
+      <span class="m-card red" id="matchHomeRC" hidden>0</span>
+     </div>
+     <div class="m-cards away" id="matchAwayCards" aria-label="원정팀 경고·퇴장">
+      <span class="m-card yellow" id="matchAwayYC" hidden>0</span>
+      <span class="m-card red" id="matchAwayRC" hidden>0</span>
+     </div>
+    </div>
+    <span class="m-round" id="matchRound">친선경기</span><span class="m-timerbadge" id="matchTimerBadge"><span class="m-phase" id="matchPhase">전반</span><span class="m-time" id="matchTimer">00:00</span><span class="m-stoppage" id="matchStoppage" hidden>+0</span></span>
+   </div>
   </section>
-  <div class="m-cards-row" id="matchCardsRow" hidden>
-   <div class="m-cards home" id="matchHomeCards" aria-label="홈팀 경고·퇴장">
-    <span class="m-card yellow" id="matchHomeYC" hidden>0</span>
-    <span class="m-card red" id="matchHomeRC" hidden>0</span>
-   </div>
-   <div class="m-cards away" id="matchAwayCards" aria-label="원정팀 경고·퇴장">
-    <span class="m-card yellow" id="matchAwayYC" hidden>0</span>
-    <span class="m-card red" id="matchAwayRC" hidden>0</span>
-   </div>
-  </div>
  </div>
 
  <div class="panelholder pk-holder pk-only" id="pkHolder">
