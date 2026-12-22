@@ -752,7 +752,7 @@ body.mode-remote .timerbtn{padding:8px 16px!important;font-size:14px!important;f
 .ev-col{display:flex;flex-direction:column;gap:4px;padding:5px;border-radius:8px;background:rgba(16,32,48,.75);border:1.5px solid #355068;min-width:0}
 .ev-col.home{border-color:var(--hc,#f07f2a)}
 .ev-col.away{border-color:var(--ac,#1c7ed6)}
-.ev-col-head{text-align:center;font-size:11px;font-weight:800;padding:2px 4px;border-radius:5px;line-height:1.2}
+.ev-col-head{text-align:center;font-size:11px;font-weight:800;padding:3px 5px;border-radius:5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev-col-head.home{background:var(--hc,#f07f2a);color:var(--hct,#fff)}
 .ev-col-head.away{background:var(--ac,#1c7ed6);color:var(--act,#fff)}
 .ev-col-row{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:nowrap!important}
@@ -1102,7 +1102,7 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
    <div class="ev-box" id="evBox" role="group" aria-label="등번호 자막 전송">
     <div class="ev-split">
      <div class="ev-col home" role="group" aria-label="홈팀 등번호 자막">
-      <div class="ev-col-head home">홈팀</div>
+      <div class="ev-col-head home" id="evHomeHead">홈팀</div>
       <div class="ev-row ev-col-row">
        <input class="numinput ev-num" id="evHomeNum" type="number" inputmode="numeric" min="0" max="99" placeholder="번호" aria-label="홈팀 선수 등번호">
        <button type="button" class="ev-btn goal" data-ev-side="home" data-ev-kind="goal">⚽ 골</button>
@@ -1119,7 +1119,7 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
       <button type="button" class="ev-btn sub ev-subbtn" data-ev-side="home" data-ev-kind="sub">🔄 교체</button>
      </div>
      <div class="ev-col away" role="group" aria-label="원정팀 등번호 자막">
-      <div class="ev-col-head away">원정팀</div>
+      <div class="ev-col-head away" id="evAwayHead">원정팀</div>
       <div class="ev-row ev-col-row">
        <input class="numinput ev-num" id="evAwayNum" type="number" inputmode="numeric" min="0" max="99" placeholder="번호" aria-label="원정팀 선수 등번호">
        <button type="button" class="ev-btn goal" data-ev-side="away" data-ev-kind="goal">⚽ 골</button>
@@ -2224,7 +2224,7 @@ function applyTeamColors(){
  match.awayColor = ac;
  const hct = contrastTextColor(hc);
  const act = contrastTextColor(ac);
- [panelEl, matchPanelEl].forEach(el => {
+ [panelEl, matchPanelEl, document.documentElement].forEach(el => {
   if (!el) return;
   el.style.setProperty("--hc", hc);
   el.style.setProperty("--ac", ac);
@@ -2253,6 +2253,10 @@ function updateMatchControls(){
  if (matchAwayScoreCtl) matchAwayScoreCtl.textContent = String(match.awayScore);
  if (qmHomeNameEl) qmHomeNameEl.textContent = teamName("home");
  if (qmAwayNameEl) qmAwayNameEl.textContent = teamName("away");
+ const evHomeHeadEl = document.getElementById("evHomeHead");
+ const evAwayHeadEl = document.getElementById("evAwayHead");
+ if (evHomeHeadEl) evHomeHeadEl.textContent = teamName("home");
+ if (evAwayHeadEl) evAwayHeadEl.textContent = teamName("away");
  matchPhaseBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.phase === match.phase)));
  if (matchRoundInput && document.activeElement !== matchRoundInput && !isInputDirty(matchRoundInput)) matchRoundInput.value = String(match.stage == null ? "" : match.stage);
  matchRoundChips.forEach(btn => {
