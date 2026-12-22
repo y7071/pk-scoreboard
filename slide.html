@@ -2935,7 +2935,6 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     ctx.restore();
   }
 
-    if (slide.kind === 'staff') { drawStaffSlide(ctx, slide.staffList || (slide.staff ? [slide.staff] : []), th, img, emblemList); return; }
   function drawPlayerSlide(ctx, slide, th, img, emblemList, prevLogoImg) {
     // 2단 프로 중계 다크·골드형(A) · 77.8% 안전 영역 + 사용자 미세 조정 (cardScale, cardOffsetY)
     var PX = 248, PY = 172, PW = 360, PH = 390, PR = 22;
@@ -3687,6 +3686,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     drawSlideBg(ctx, th);
     if (slide.kind === 'intro') drawIntroSlide(ctx, slide, th);
+    else if (slide.kind === 'staff') drawStaffSlide(ctx, slide.staffList || [], th, images, [images.__emblem || null, images.__emblem2 || null]);
     else drawPlayerSlide(ctx, slide, th, images[slide.photo.id] || null, [images.__emblem || null, images.__emblem2 || null]);
     ctx.restore();
   }
