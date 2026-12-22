@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes">
 <title>승부차기 리모컨</title>
 <style>
 :root{--navy:#203247;--deep:#101820;--gold:#b18a43;--green:#168447;--red:#c83232;--line:#65c9b8}
@@ -784,6 +784,49 @@ body.mode-remote .timerbtn{padding:8px 16px!important;font-size:14px!important;f
 .m-card.yellow{background:#facc15;color:#1c1917;border:1px solid #a16207}
 .m-card.red{background:#dc2626;color:#fff;border:1px solid #7f1d1d}
 .sc-row{padding-top:4px;border-top:1px solid rgba(75,158,144,.25)}
+
+/* ==== 리모컨 세로 화면 한눈에 보기 (초컴팩트 + 손가락 확대·축소 자유) ==== */
+@media (orientation: portrait){
+ body.mode-remote{font-size:11px!important}
+ body.mode-remote .wrap{padding:3px 4px 6px!important;touch-action:pinch-zoom pan-y!important}
+ body.mode-remote .toparea{padding-bottom:2px!important;margin-bottom:2px!important}
+ body.mode-remote .sync-badge{padding:4px 8px!important;font-size:12px!important;border-radius:7px!important}
+ body.mode-remote .visbar{gap:2px!important;margin-top:2px!important}
+ body.mode-remote .vis-toggle{padding:3px 2px!important;font-size:9.5px!important;border-radius:6px!important;gap:2px!important}
+ body.mode-remote .tabs{margin-top:2px!important;gap:2px!important}
+ body.mode-remote .tab-btn{padding:3.5px 4px!important;font-size:10.5px!important;border-radius:6px!important}
+ body.mode-remote .notice{display:none!important}
+ body.mode-remote .mpanel{padding:3px 5px 4px!important;margin-bottom:2px!important}
+ body.mode-remote .mpanel .m-title{font-size:9.5px!important;padding:1.5px 8px!important}
+ body.mode-remote .mpanel .m-bar{padding:2.5px 4px!important;gap:3px!important}
+ body.mode-remote .mpanel .m-score{font-size:16px!important;padding:1px 4px!important}
+ body.mode-remote .mpanel .m-status{font-size:11.5px!important;gap:4px!important}
+ body.mode-remote .mpanel .m-timerbadge{padding:2px 7px!important}
+ body.mode-remote .quickmatch{padding:4px 5px!important;gap:2.5px!important}
+ body.mode-remote .qmrow{margin:1px 0!important;gap:3px!important}
+ body.mode-remote .qmrow .stepbtn{min-width:34px!important;padding:3.5px 6px!important;font-size:12.5px!important}
+ body.mode-remote .qmrow .scval{min-width:1.4em!important;font-size:15px!important}
+ body.mode-remote .qmrow .clearbtn.tiny{padding:3px 5px!important;font-size:10px!important}
+ body.mode-remote .qmteam{font-size:10.5px!important}
+ body.mode-remote .roundchip{padding:3px 4px 1.5px 4px!important;font-size:9.5px!important}
+ body.mode-remote .phasebtn.segbtn{padding:3.5px 4px!important;font-size:10px!important}
+ body.mode-remote .qmrow.timers .clockctl{font-size:15px!important;min-width:3em!important}
+ body.mode-remote .timerbtn{padding:4px 10px!important;font-size:12px!important;min-height:28px!important}
+ body.mode-remote .numinput{padding:3px 3px!important;font-size:11px!important;width:36px!important}
+ body.mode-remote .applybtn{padding:3.5px 7px!important;font-size:10.5px!important}
+ body.mode-remote .stopbtn{padding:3px 7px!important;font-size:11px!important}
+ body.mode-remote .ev-box{margin-top:3px!important;padding:4px 5px!important;gap:3px!important}
+ body.mode-remote .ev-row{gap:2.5px!important}
+ body.mode-remote .ev-side{padding:3px 6px!important;font-size:10px!important}
+ body.mode-remote .ev-num{width:38px!important;min-width:38px!important;padding:3px 2px!important;font-size:11px!important}
+ body.mode-remote .ev-btn{padding:3.5px 6px!important;font-size:10.5px!important}
+ body.mode-remote .ev-dur{padding:2.5px 5px!important;font-size:10px!important}
+ body.mode-remote .ev-durinput{width:32px!important;min-width:32px!important;padding:2.5px 2px!important;font-size:10.5px!important}
+ body.mode-remote .ev-cchip{padding:2px 4.5px!important;font-size:9.5px!important}
+ body.mode-remote .sc-row{padding-top:2px!important}
+ body.mode-remote .fold{margin-top:2px!important}
+ body.mode-remote .fold > summary{padding:4px 7px!important;font-size:10.5px!important}
+}
 body.mode-display .ev-box{display:none!important}
 
 /* ==== 방송용 등번호 자막 토스트 (무광 · 하단 중앙) ==== */
