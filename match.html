@@ -5204,7 +5204,7 @@ renderScorecard();
    gbtn.disabled = globalStack.length === 0;
   }
   KEYS.forEach(function(k){
-   const b = document.querySelector("[data-wundo="" + k + ""]");
+   const b = document.querySelector('[data-wundo="' + k + '"]');
    if (!b) return;
    const n = perStack[k].length;
    b.textContent = "↩ 직전 (" + n + ")";
