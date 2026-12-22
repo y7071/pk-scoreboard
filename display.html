@@ -4365,7 +4365,7 @@ function maybeShowEventToast(ev){
  const isSub = (ev.kind === "sub");
  eventToastEl.classList.toggle("is-sub", isSub);
  const teamColor = ev.color || (ev.side === "away" ? match.awayColor : match.homeColor);
- eventToastEl.style.borderColor = (ev.kind === "yellow" || ev.kind === "red" || ev.kind === "sub") ? teamColor : "#4b9e90";
+ eventToastEl.style.borderColor = teamColor;
  if (evtBarEl) evtBarEl.style.background = teamColor;
  const evtLogoEl = document.getElementById("evtLogo");
  const evtLogoImgEl = document.getElementById("evtLogoImg");

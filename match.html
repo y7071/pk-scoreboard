@@ -504,7 +504,7 @@ body.mode-remote .panelholder.is-off .slogan-panel{opacity:.34;filter:grayscale(
 
 /* ==== 우측 하단 2단 묶음: 팀 슬로건(위) + 경기장 배지(아래) ==== */
 .br-holder{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
-.br-stack{display:inline-flex;flex-direction:column;align-items:stretch;width:max-content;max-width:min(320px,70vw);min-width:0;border-radius:10px;transform-origin:top left;touch-action:none;will-change:transform;cursor:grab;user-select:none;-webkit-user-select:none}
+.br-stack{display:inline-flex;flex-direction:column;align-items:stretch;width:196px!important;max-width:196px!important;min-width:196px!important;box-sizing:border-box!important;border-radius:10px;transform-origin:top left;touch-action:none;will-change:transform;cursor:grab;user-select:none;-webkit-user-select:none}
 .br-stack.dragging{cursor:grabbing}
 .br-stack.locked{cursor:default}
 .br-row{display:flex;align-items:stretch;width:100%;min-width:0;position:relative}
@@ -668,8 +668,10 @@ body.mode-remote .slide-open-link{padding:7px 14px;font-size:12px}
 .wpanel[data-theme="light"]{background:#f2f5f9!important;border-color:#23406e!important;color:#162b4d!important;box-shadow:0 2px 8px rgba(0,0,0,.22)!important}
 .clock-date{font-weight:600!important}
 .clock-time{font-weight:700!important}
-.venue-panel{font-weight:600!important}
-.slogan-panel{font-weight:600!important;background:var(--sgc,#d96418)!important;color:var(--sgt,#f2f5f9)!important;box-shadow:none!important}
+.venue-panel{font-weight:600!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;height:28px!important;min-height:28px!important;padding:1px 10px 0!important;line-height:1!important;letter-spacing:0!important;box-sizing:border-box!important}
+.venue-txt{display:block!important;width:100%!important;font-size:var(--venue-fs,14px)!important;text-align:center!important;line-height:1!important;letter-spacing:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.slogan-panel{font-weight:600!important;background:var(--sgc,#d96418)!important;color:var(--sgt,#f2f5f9)!important;box-shadow:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;height:28px!important;min-height:28px!important;padding:1px 10px 0!important;line-height:1!important;letter-spacing:0!important;box-sizing:border-box!important}
+.slogan-txt{display:block!important;width:100%!important;font-size:var(--slogan-fs,14px)!important;text-align:center!important;line-height:1!important;letter-spacing:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
 .br-stack[data-theme="dark"],.br-stack[data-theme="gold"],.br-stack[data-theme="light"]{box-shadow:0 2px 8px rgba(0,0,0,.35)!important}
 /* 4) 상단 우승·축하 배너: 무광 */
 .celebrate-panel .cel-text{font-weight:700!important}
@@ -2226,9 +2228,21 @@ function fitPanelNames(panel, els, cssVar, minFs){
  }
  panel.classList.toggle("names-clipped", list.some(textOverflowsBox));
 }
+function fitBrLine(el, cssVar, maxFs, minFs){
+ if (!el || el.clientWidth <= 0) return;
+ let fs = maxFs;
+ el.style.setProperty(cssVar, fs + "px");
+ let guard = 0;
+ while (fs > minFs + 0.01 && el.scrollWidth > el.clientWidth + 0.5 && guard++ < 40){
+  fs = Math.max(minFs, Math.round((fs - 0.5) * 10) / 10);
+  el.style.setProperty(cssVar, fs + "px");
+ }
+}
 function fitAllNames(){
  fitPanelNames(matchPanelEl, [matchHomeNameEl, matchAwayNameEl], "--name-fs", 6.5);
  fitPanelNames(panelEl, [homeLabelEl, awayLabelEl], "--pk-name-fs", 7.5);
+ fitBrLine(document.getElementById("sloganText"), "--slogan-fs", 14, 7.5);
+ fitBrLine(document.getElementById("venueText"), "--venue-fs", 14, 7.5);
 }
 let nameFitTimer = null;
 function scheduleFitNames(){
@@ -2759,6 +2773,7 @@ function renderVenue(){
  else if (venuePanelEl) venuePanelEl.textContent = txt;
  if (venuePanelEl) venuePanelEl.hidden = !txt;
  updateBundleUI();
+ fitBrLine(inner, "--venue-fs", 14, 7.5);
 }
 function renderSlogan(){
  const txt = String(extra.sloganText || "").trim();
@@ -2779,6 +2794,7 @@ function renderSlogan(){
  document.body.dataset.sloganColor = color;
  document.body.dataset.sloganTextColor = contrastTextColor(color);
  updateBundleUI();
+ fitBrLine(inner, "--slogan-fs", 14, 7.5);
 }
 function setExtraVisibility(target, visible){
  if (target === "clock") extra.clockVisible = visible === true;
@@ -4349,7 +4365,7 @@ function maybeShowEventToast(ev){
  const isSub = (ev.kind === "sub");
  eventToastEl.classList.toggle("is-sub", isSub);
  const teamColor = ev.color || (ev.side === "away" ? match.awayColor : match.homeColor);
- eventToastEl.style.borderColor = (ev.kind === "yellow" || ev.kind === "red" || ev.kind === "sub") ? teamColor : "#4b9e90";
+ eventToastEl.style.borderColor = teamColor;
  if (evtBarEl) evtBarEl.style.background = teamColor;
  const evtLogoEl = document.getElementById("evtLogo");
  const evtLogoImgEl = document.getElementById("evtLogoImg");
