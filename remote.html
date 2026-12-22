@@ -858,6 +858,7 @@ body.mode-display .ev-box{display:none!important}
 .evt-bar{flex:none;width:6px;background:var(--hc,#f07f2a)}
 /* sub bar uses team color via inline style */
 .evt-icon{flex:none;display:flex;align-items:center;justify-content:center;font-size:22px;padding:8px 8px 8px 10px;line-height:1}
+.evt-icon.is-ring{width:46px;height:46px;margin:6px 8px 6px 10px;padding:0;align-self:center;border-radius:50%;background:#0f2033;border:3px solid var(--evt-logo-ring,#4b9e90);box-sizing:border-box;font-size:22px;line-height:1}
 .evt-icon[hidden]{display:none!important}
 .evt-logo{flex:none;display:flex;align-items:center;justify-content:center;align-self:center;width:46px;height:46px;margin:6px 8px 6px 10px;border-radius:50%;background:#ffffff;border:3px solid var(--evt-logo-ring,#ef4444);overflow:hidden;box-sizing:border-box;padding:2px}
 .evt-logo[hidden]{display:none!important}
@@ -4362,6 +4363,7 @@ function maybeShowEventToast(ev){
  else if (ev.kind === "sub") { icon = "🔄"; main = "OUT " + (ev.out || "?") + " → IN " + (ev.inn || "?"); }
  else return;
  const isSub = (ev.kind === "sub");
+ const isLogoRing = (ev.kind === "sub" || ev.kind === "goal");
  eventToastEl.classList.toggle("is-sub", isSub);
  const teamColor = ev.color || (ev.side === "away" ? match.awayColor : match.homeColor);
  eventToastEl.style.borderColor = teamColor;
@@ -4369,14 +4371,19 @@ function maybeShowEventToast(ev){
  const evtLogoEl = document.getElementById("evtLogo");
  const evtLogoImgEl = document.getElementById("evtLogoImg");
  const teamLogoUrl = ev.side === "away" ? (match.awayLogo || "") : (match.homeLogo || "");
- if (isSub && teamLogoUrl && evtLogoEl && evtLogoImgEl) {
+ if (isLogoRing && teamLogoUrl && evtLogoEl && evtLogoImgEl) {
   evtLogoImgEl.src = teamLogoUrl;
   evtLogoEl.style.setProperty("--evt-logo-ring", teamColor);
   evtLogoEl.hidden = false;
-  if (evtIconEl) evtIconEl.hidden = true;
+  if (evtIconEl) { evtIconEl.classList.remove("is-ring"); evtIconEl.hidden = true; }
  } else {
   if (evtLogoEl) evtLogoEl.hidden = true;
-  if (evtIconEl) { evtIconEl.textContent = icon; evtIconEl.hidden = false; }
+  if (evtIconEl) {
+   evtIconEl.textContent = icon;
+   evtIconEl.classList.toggle("is-ring", isLogoRing);
+   if (isLogoRing) evtIconEl.style.setProperty("--evt-logo-ring", teamColor);
+   evtIconEl.hidden = false;
+  }
  }
  if (evtMinEl) {
   evtMinEl.textContent = ev.min || "";
