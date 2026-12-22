@@ -1178,6 +1178,12 @@ html.mode-display .pk-holder{width:min(640px,calc(100vw - 16px))!important}
  html.mode-display .pk-holder{width:min(680px,74vw)!important}
 }
 
+
+/* 18. 위치·크기 최대 10단계 되돌리기 버튼 */
+.layout-undo-bar{margin:4px 0 6px}
+.layout-undo-btn{width:100%;height:32px;border-radius:8px;border:1px solid rgba(56,189,248,.55);background:rgba(14,116,144,.25);color:#7dd3fc;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.layout-undo-btn:disabled{opacity:.42;border-color:rgba(148,163,184,.3);background:rgba(30,41,59,.45);color:#94a3b8;cursor:default}
+.layout-undo-btn:not(:disabled):active{background:rgba(56,189,248,.35);transform:scale(.98)}
 </style>
 </head>
 <body class="mode-display">
@@ -1689,6 +1695,9 @@ html.mode-display .pk-holder{width:min(640px,calc(100vw - 16px))!important}
     </span>
    </div>
   </div>
+  <div class="layout-undo-bar">
+   <button type="button" id="layoutUndoBtn" class="layout-undo-btn" disabled>↩ 이전 위치·크기로 되돌리기 (0/10)</button>
+  </div>
   <div class="widgetctl widgetctl-compact" role="group" aria-label="상단 축하 배너 위치·크기">
    <div class="wgrid">
     <div class="wnamecol"><strong>축하 배너</strong><span class="countlabel" id="celebrateZoomLabel" aria-live="polite">100%</span></div>
@@ -2180,6 +2189,7 @@ function saveState(){
 }
 function commitLocalChange(){
  if (!storageReady) return;
+ if (typeof recordLayoutUndoSnapshot === "function") recordLayoutUndoSnapshot();
  if (isDisplayMode){
   saveState();
   return;
@@ -5146,6 +5156,102 @@ if (_scZoomReset) _scZoomReset.addEventListener("click", () => resetOverlayScale
 applyOverlayScales();
 renderScorecard();
 
+
+/* === 10단계 위치·크기 되돌리기 === */
+(function(){
+ const MAX_UNDO = 10;
+ const stack = [];
+ let lastSnap = null;
+ let restoring = false;
+
+ function snapNow(){
+  try {
+   return JSON.stringify({
+    v:  { tx: view.tx, ty: view.ty, scale: view.scale },
+    m:  { tx: mview.tx, ty: mview.ty, scale: mview.scale },
+    c:  { tx: cview.tx, ty: cview.ty, scale: cview.scale },
+    b:  { tx: brview.tx, ty: brview.ty, scale: brview.scale },
+    cl: { tx: celview.tx, ty: celview.ty, scale: celview.scale },
+    ev: { x: Number(extra.evx)||0, y: Number(extra.evy)||0, s: Number(extra.evs)||1 },
+    sc: { x: Number(extra.scx)||0, y: Number(extra.scy)||0, s: Number(extra.scs)||1 }
+   });
+  } catch (e) { return null; }
+ }
+
+ function updateUndoBtn(){
+  const btn = document.getElementById("layoutUndoBtn");
+  if (!btn) return;
+  btn.textContent = "↩ 이전 위치·크기로 되돌리기 (" + stack.length + "/" + MAX_UNDO + ")";
+  btn.disabled = stack.length === 0;
+ }
+
+ window.recordLayoutUndoSnapshot = function(){
+  const cur = snapNow();
+  if (!cur) return;
+  if (lastSnap === null){
+   lastSnap = cur;
+   updateUndoBtn();
+   return;
+  }
+  if (restoring){
+   lastSnap = cur;
+   updateUndoBtn();
+   return;
+  }
+  if (cur !== lastSnap){
+   stack.push(lastSnap);
+   if (stack.length > MAX_UNDO) stack.shift();
+   lastSnap = cur;
+   updateUndoBtn();
+  }
+ };
+
+ function applySnap(json){
+  const d = JSON.parse(json);
+  view.tx = d.v.tx; view.ty = d.v.ty; view.scale = d.v.scale;
+  mview.tx = d.m.tx; mview.ty = d.m.ty; mview.scale = d.m.scale;
+  cview.tx = d.c.tx; cview.ty = d.c.ty; cview.scale = d.c.scale;
+  brview.tx = d.b.tx; brview.ty = d.b.ty; brview.scale = d.b.scale;
+  celview.tx = d.cl.tx; celview.ty = d.cl.ty; celview.scale = d.cl.scale;
+  extra.evx = d.ev.x; extra.evy = d.ev.y; extra.evs = d.ev.s;
+  extra.scx = d.sc.x; extra.scy = d.sc.y; extra.scs = d.sc.s;
+  if (typeof applyAllViews === "function") applyAllViews();
+  else {
+   try { if (typeof applyPanelViews === "function") applyPanelViews(); } catch (e) {}
+   try { if (typeof applyScPos === "function") applyScPos(); } catch (e) {}
+   try { if (typeof applyOverlayScales === "function") applyOverlayScales(); } catch (e) {}
+  }
+  try { if (typeof updateZoomLabels === "function") updateZoomLabels(); } catch (e) {}
+  try {
+   const setZ = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = Math.round(v * 100) + "%"; };
+   setZ("zoomLabel", view.scale);
+   setZ("matchZoomLabel", mview.scale);
+   setZ("clockZoomLabel", cview.scale);
+   setZ("brZoomLabel", brview.scale);
+   setZ("celebrateZoomLabel", celview.scale);
+   setZ("evZoomLabel", extra.evs);
+   setZ("scZoomLabel", extra.scs);
+  } catch (e) {}
+ }
+
+ document.addEventListener("click", function(ev){
+  const btn = ev.target && ev.target.closest ? ev.target.closest("#layoutUndoBtn") : null;
+  if (!btn || !stack.length) return;
+  const prev = stack.pop();
+  restoring = true;
+  try {
+   applySnap(prev);
+   commitLocalChange();
+   if (typeof showNotice === "function") showNotice("이전 위치·크기로 되돌렸어요 (남은 단계: " + stack.length + ")");
+  } finally {
+   restoring = false;
+   updateUndoBtn();
+  }
+ });
+
+ // 초기 기준 스냅샷 저장 (약간 대기 후 로드 완료 시점)
+ setTimeout(function(){ lastSnap = snapNow(); updateUndoBtn(); }, 800);
+})();
 </script>
 </body>
 </html>
