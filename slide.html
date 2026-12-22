@@ -631,6 +631,49 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
   box-shadow: 0 4px 0 0 #38bdf8;
 }
 
+
+/* 슬라이더 미세 조정 (- / +) 버튼 */
+.step-btn {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid rgba(250, 204, 21, .45);
+  background: rgba(30, 41, 59, .92);
+  color: #fde047;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+.step-btn:active {
+  background: rgba(250, 204, 21, .28);
+  transform: scale(.94);
+}
+.step-btn.is-sm {
+  width: 30px;
+  height: 30px;
+  font-size: 16px;
+}
+.photo-scale-control {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+.photo-scale-control input[type="range"] {
+  flex: 1 1 auto !important;
+  min-width: 72px !important;
+}
+.photo-y-row {
+  gap: 6px !important;
+}
+
 </style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
@@ -823,7 +866,9 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       <div class="setting-row">
         <div class="setting-label"><strong>사진 크기</strong><small>70% ~ 130% · 기본 100%</small></div>
         <div class="setting-control photo-scale-control">
+          <button type="button" class="step-btn" data-step-target="photoScaleRange" data-step-delta="-1" aria-label="사진 크기 1% 줄이기">−</button>
           <input id="photoScaleRange" type="range" min="70" max="130" step="1" value="100" aria-label="사진 크기">
+          <button type="button" class="step-btn" data-step-target="photoScaleRange" data-step-delta="1" aria-label="사진 크기 1% 키우기">+</button>
           <span id="photoScaleLabel" class="volume-label">100%</span>
         </div>
       </div>
@@ -831,7 +876,9 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       <div class="setting-row">
         <div class="setting-label"><strong>영상 카드 크기</strong><small>70% ~ 115% · 기본 100%</small></div>
         <div class="setting-control photo-scale-control">
+          <button type="button" class="step-btn" data-step-target="cardScaleRange" data-step-delta="-1" aria-label="영상 카드 크기 1% 줄이기">−</button>
           <input id="cardScaleRange" type="range" min="70" max="115" step="1" value="100" aria-label="영상 카드 크기">
+          <button type="button" class="step-btn" data-step-target="cardScaleRange" data-step-delta="1" aria-label="영상 카드 크기 1% 키우기">+</button>
           <span id="cardScaleLabel" class="volume-label">100%</span>
         </div>
       </div>
@@ -839,7 +886,9 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       <div class="setting-row">
         <div class="setting-label"><strong>영상 카드 위·아래 위치</strong><small>-60 ~ +60 · 기본 0 (중앙)</small></div>
         <div class="setting-control photo-scale-control">
-          <input id="cardOffsetYRange" type="range" min="-60" max="60" step="2" value="0" aria-label="영상 카드 위아래 위치">
+          <button type="button" class="step-btn" data-step-target="cardOffsetYRange" data-step-delta="-1" aria-label="영상 카드 위로 1">−</button>
+          <input id="cardOffsetYRange" type="range" min="-60" max="60" step="1" value="0" aria-label="영상 카드 위아래 위치">
+          <button type="button" class="step-btn" data-step-target="cardOffsetYRange" data-step-delta="1" aria-label="영상 카드 아래로 1">+</button>
           <span id="cardOffsetYLabel" class="volume-label">0</span>
         </div>
       </div>
@@ -2044,8 +2093,30 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         scheduleSave();
         schedulePlayerLivePreview(p.id);
       });
+      var pyMinus = document.createElement('button');
+      pyMinus.type = 'button';
+      pyMinus.className = 'step-btn is-sm';
+      pyMinus.textContent = '−';
+      pyMinus.setAttribute('aria-label', '사진 위로 1%');
+      var pyPlus = document.createElement('button');
+      pyPlus.type = 'button';
+      pyPlus.className = 'step-btn is-sm';
+      pyPlus.textContent = '+';
+      pyPlus.setAttribute('aria-label', '사진 아래로 1%');
+      on(pyMinus, 'click', function () {
+        var nv = Math.max(0, Number(pyRange.value) - 1);
+        pyRange.value = String(nv);
+        pyRange.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      on(pyPlus, 'click', function () {
+        var nv = Math.min(100, Number(pyRange.value) + 1);
+        pyRange.value = String(nv);
+        pyRange.dispatchEvent(new Event('input', { bubbles: true }));
+      });
       pyRow.appendChild(pyLbl);
+      pyRow.appendChild(pyMinus);
       pyRow.appendChild(pyRange);
+      pyRow.appendChild(pyPlus);
       pyRow.appendChild(pyVal);
       detailDrawer.appendChild(pyRow);
 
@@ -3316,8 +3387,106 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       }
     }
 
-    // 1) 상단 앰블럼 + 팀명
-    var cy = IY + 26;
+    var hasExtraProfile = !!(pos || grade || heightTxt || foot || prevTeam || (prevLogoImg && prevLogoImg.naturalWidth) || motto);
+    var CX = IX + IW / 2;
+
+    if (!hasExtraProfile) {
+      // 프로필이 비어 있거나 이름만 있을 때: 상하·좌우 정중앙 밸런스 배치!
+      var estH = 0;
+      if (activeEmblems.length > 0) estH += 68;
+      estH += 42; // PAJU HK FOOTBALL CENTER
+      if (num) estH += 30;
+      if (name) {
+        var sNf = name.length > 10 ? 34 : (name.length > 6 ? 42 : 48);
+        estH += Math.round(sNf * 1.15) + 8;
+      }
+      var sy = IY + Math.round((IH - 34 - estH) / 2);
+      if (activeEmblems.length > 0) {
+        var emSz = 56, emGap = 12;
+        var emTotalW = activeEmblems.length * emSz + (activeEmblems.length - 1) * emGap;
+        var emStartX = CX - emTotalW / 2;
+        for (var sek = 0; sek < activeEmblems.length; sek++) {
+          var sex = emStartX + sek * (emSz + emGap);
+          ctx.save();
+          rrect(ctx, sex, sy, emSz, emSz, 12);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.clip();
+          drawContainOrBox(ctx, activeEmblems[sek], sex + 3, sy + 3, emSz - 6, emSz - 6);
+          ctx.restore();
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = 'rgba(250,204,21,0.5)';
+          rrect(ctx, sex, sy, emSz, emSz, 12);
+          ctx.stroke();
+        }
+        sy += emSz + 12;
+      }
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#facc15';
+      ctx.font = '800 13px ' + FONT_STACK;
+      setLetterSpacing(ctx, '2.4px');
+      ctx.fillText('PAJU HK', CX, sy + 10);
+      ctx.fillText('FOOTBALL CENTER', CX, sy + 27);
+      setLetterSpacing(ctx, '0px');
+      sy += 48;
+      if (num) {
+        ctx.fillStyle = '#fb923c';
+        ctx.font = '900 19px ' + FONT_STACK;
+        setLetterSpacing(ctx, '1.5px');
+        ctx.fillText('NO. ' + num, CX, sy + 10);
+        setLetterSpacing(ctx, '0px');
+        sy += 30;
+      }
+      if (name) {
+        var cNf = name.length > 10 ? 34 : (name.length > 6 ? 42 : 48);
+        ctx.font = '900 ' + cNf + 'px ' + FONT_STACK;
+        var cCapR = isCaptain ? 66 : 0;
+        while (cNf > 22 && ctx.measureText(name).width > maxW - cCapR) {
+          cNf -= 2;
+          ctx.font = '900 ' + cNf + 'px ' + FONT_STACK;
+        }
+        var cNw = ctx.measureText(name).width;
+        ctx.fillStyle = '#f8fafc';
+        ctx.textBaseline = 'top';
+        if (isCaptain) {
+          var grpW = cNw + 10 + 56;
+          ctx.textAlign = 'left';
+          ctx.fillText(name, CX - grpW / 2, sy);
+          var cBx = CX - grpW / 2 + cNw + 10;
+          var cBy = sy + Math.round(cNf * 0.5) - 12;
+          rrect(ctx, cBx, cBy, 56, 24, 12);
+          ctx.fillStyle = '#facc15';
+          ctx.fill();
+          ctx.fillStyle = '#111827';
+          ctx.font = '900 12.5px ' + FONT_STACK;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('C 주장', cBx + 28, cBy + 12.5);
+        } else {
+          ctx.textAlign = 'center';
+          ctx.fillText(name, CX, sy);
+        }
+      }
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.55)';
+      ctx.font = '800 10.5px ' + FONT_STACK;
+      setLetterSpacing(ctx, '2px');
+      ctx.fillText('ONE TEAM ONE DREAM', CX, IY + IH - 16);
+      setLetterSpacing(ctx, '0px');
+      ctx.restore();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.42)';
+      rrect(ctx, IX + 1, IY + 1, IW - 2, IH - 2, IR);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    // 1) 상단 앰블럼 + 팀명 (프로필이 있는 경우: 좌측 정렬 + 세로 중앙 밸런스)
+    var estFullH = 60 + (num ? 26 : 0) + (name ? 52 : 0) + ((pos || grade || heightTxt || foot) ? 35 : 0) + ((prevTeam || (prevLogoImg && prevLogoImg.naturalWidth)) ? 34 : 0) + (motto ? 42 : 0);
+    var cy = IY + Math.max(22, Math.min(72, Math.round((IH - 36 - estFullH) / 2)));
     var tx = LX;
     if (activeEmblems.length > 0) {
       for (var ek = 0; ek < activeEmblems.length; ek++) {
@@ -5067,6 +5236,25 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     });
     on(document, 'visibilitychange', function () {
       if (document.visibilityState === 'hidden' && dirty) saveNow();
+    });
+  }
+
+
+  if (!window.__stepBtnsBound) {
+    window.__stepBtnsBound = true;
+    document.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('.step-btn[data-step-target]') : null;
+      if (!btn) return;
+      var target = document.getElementById(btn.getAttribute('data-step-target'));
+      if (!target) return;
+      var delta = Number(btn.getAttribute('data-step-delta')) || 0;
+      var min = target.min !== '' ? Number(target.min) : -999;
+      var max = target.max !== '' ? Number(target.max) : 999;
+      var cur = Number(target.value);
+      if (!isFinite(cur)) cur = 0;
+      var next = Math.max(min, Math.min(max, cur + delta));
+      target.value = String(next);
+      target.dispatchEvent(new Event('input', { bubbles: true }));
     });
   }
 
