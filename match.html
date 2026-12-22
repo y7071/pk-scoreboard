@@ -1181,8 +1181,8 @@ html.mode-display .pk-holder{width:min(640px,calc(100vw - 16px))!important}
 
 /* 18. 위치·크기 최대 10단계 되돌리기 버튼 */
 .layout-undo-bar{margin:4px 0 6px}
-.layout-undo-btn{width:100%;height:32px;border-radius:8px;border:1px solid rgba(56,189,248,.55);background:rgba(14,116,144,.25);color:#7dd3fc;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.layout-undo-btn:disabled{opacity:.42;border-color:rgba(148,163,184,.3);background:rgba(30,41,59,.45);color:#94a3b8;cursor:default}
+.layout-undo-btn{width:100%;height:34px;border-radius:8px;border:1.5px solid #38bdf8;background:#0369a1;color:#ffffff;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(56,189,248,.28)}
+.layout-undo-btn:disabled{opacity:.9;border:1.5px solid rgba(125,211,252,.65);background:#1e3a5f;color:#e0f2fe;cursor:default;box-shadow:none}
 .layout-undo-btn:not(:disabled):active{background:rgba(56,189,248,.35);transform:scale(.98)}
 
 /* 19. 승부차기 팀명 축소·OX 칸 확대 + 우하단 슬로건/경기장명 정중앙·우측 잘림 방지 */
@@ -1196,6 +1196,10 @@ html.mode-display .pk-holder{width:min(640px,calc(100vw - 16px))!important}
 .br-stack #sloganText,.br-stack #venueText{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;max-width:100%!important;height:100%!important;line-height:1!important;text-align:center!important;white-space:nowrap!important;letter-spacing:0!important;margin:0!important;padding:0!important;transform:none!important}
 .br-stack #sloganText{font-size:var(--slogan-fs,10px)!important}
 .br-stack #venueText{font-size:var(--venue-fs,10.5px)!important}
+
+.w-undo-btn{margin-top:3px!important;width:100%!important;height:21px!important;min-height:21px!important;padding:0 3px!important;border-radius:6px!important;border:1px solid #38bdf8!important;background:#0369a1!important;color:#fff!important;font-size:9.5px!important;font-weight:800!important;line-height:1!important;cursor:pointer!important;display:flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important}
+.w-undo-btn:disabled{opacity:.85!important;border-color:rgba(125,211,252,.55)!important;background:#1e3a5f!important;color:#dbeafe!important;cursor:default!important}
+.w-undo-btn:not(:disabled):active{transform:scale(.96)}
 </style>
 </head>
 <body class="mode-display">
@@ -1708,11 +1712,11 @@ html.mode-display .pk-holder{width:min(640px,calc(100vw - 16px))!important}
    </div>
   </div>
   <div class="layout-undo-bar">
-   <button type="button" id="layoutUndoBtn" class="layout-undo-btn" disabled>↩ 이전 위치·크기로 되돌리기 (0/10)</button>
+   <button type="button" id="layoutUndoBtn" class="layout-undo-btn" disabled>↩ 전체 되돌리기 (0/10)</button>
   </div>
   <div class="widgetctl widgetctl-compact" role="group" aria-label="상단 축하 배너 위치·크기">
    <div class="wgrid">
-    <div class="wnamecol"><strong>축하 배너</strong><span class="countlabel" id="celebrateZoomLabel" aria-live="polite">100%</span></div>
+    <div class="wnamecol"><strong>축하 배너</strong><span class="countlabel" id="celebrateZoomLabel" aria-live="polite">100%</span><button type="button" class="w-undo-btn" data-wundo="cl" disabled>↩ 직전 (0)</button></div>
     <div class="wzoomcol">
      <button type="button" id="celebrateZoomIn" aria-label="상단 축하 배너 확대">+</button>
      <button type="button" id="celebrateZoomOut" aria-label="상단 축하 배너 축소">-</button>
@@ -1732,7 +1736,7 @@ html.mode-display .pk-holder{width:min(640px,calc(100vw - 16px))!important}
   </div>
   <div class="widgetctl widgetctl-compact" role="group" aria-label="경기 점수판 위치·크기">
    <div class="wgrid">
-    <div class="wnamecol"><strong>경기 점수판</strong><span class="countlabel" id="matchZoomLabel" aria-live="polite">100%</span></div>
+    <div class="wnamecol"><strong>경기 점수판</strong><span class="countlabel" id="matchZoomLabel" aria-live="polite">100%</span><button type="button" class="w-undo-btn" data-wundo="m" disabled>↩ 직전 (0)</button></div>
     <div class="wzoomcol">
      <button type="button" id="matchZoomIn" aria-label="경기 점수판 확대">+</button>
      <button type="button" id="matchZoomOut" aria-label="경기 점수판 축소">-</button>
@@ -1752,7 +1756,7 @@ html.mode-display .pk-holder{width:min(640px,calc(100vw - 16px))!important}
   </div>
   <div class="widgetctl widgetctl-compact" role="group" aria-label="승부차기 전광판 위치·크기">
    <div class="wgrid">
-    <div class="wnamecol"><strong>승부차기</strong><span class="countlabel" id="zoomLabel" aria-live="polite">100%</span></div>
+    <div class="wnamecol"><strong>승부차기</strong><span class="countlabel" id="zoomLabel" aria-live="polite">100%</span><button type="button" class="w-undo-btn" data-wundo="v" disabled>↩ 직전 (0)</button></div>
     <div class="wzoomcol">
      <button id="zoomIn" type="button" aria-label="전광판 확대">+</button>
      <button id="zoomOut" type="button" aria-label="전광판 축소">-</button>
@@ -1772,7 +1776,7 @@ html.mode-display .pk-holder{width:min(640px,calc(100vw - 16px))!important}
   </div>
   <div class="widgetctl widgetctl-compact" role="group" aria-label="실시간 시계 위치·크기">
    <div class="wgrid">
-    <div class="wnamecol"><strong>실시간 시계</strong><span class="countlabel" id="clockZoomLabel" aria-live="polite">100%</span></div>
+    <div class="wnamecol"><strong>실시간 시계</strong><span class="countlabel" id="clockZoomLabel" aria-live="polite">100%</span><button type="button" class="w-undo-btn" data-wundo="c" disabled>↩ 직전 (0)</button></div>
     <div class="wzoomcol">
      <button type="button" id="clockZoomIn" aria-label="시계 확대">+</button>
      <button type="button" id="clockZoomOut" aria-label="시계 축소">-</button>
@@ -1792,7 +1796,7 @@ html.mode-display .pk-holder{width:min(640px,calc(100vw - 16px))!important}
   </div>
   <div class="widgetctl widgetctl-compact" role="group" aria-label="슬로건·경기장 묶음 위치·크기">
    <div class="wgrid">
-    <div class="wnamecol"><strong>슬로건<br>·경기장</strong><span class="countlabel" id="brZoomLabel" aria-live="polite">100%</span></div>
+    <div class="wnamecol"><strong>슬로건<br>·경기장</strong><span class="countlabel" id="brZoomLabel" aria-live="polite">100%</span><button type="button" class="w-undo-btn" data-wundo="b" disabled>↩ 직전 (0)</button></div>
     <div class="wzoomcol">
      <button type="button" id="brZoomIn" aria-label="슬로건·경기장 묶음 확대">+</button>
      <button type="button" id="brZoomOut" aria-label="슬로건·경기장 묶음 축소">-</button>
@@ -1812,7 +1816,7 @@ html.mode-display .pk-holder{width:min(640px,calc(100vw - 16px))!important}
   </div>
   <div class="widgetctl widgetctl-compact" role="group" aria-label="등번호 자막 위치·크기">
    <div class="wgrid">
-    <div class="wnamecol"><strong>등번호<br>자막</strong><span class="countlabel" id="evZoomLabel" aria-live="polite">100%</span></div>
+    <div class="wnamecol"><strong>등번호<br>자막</strong><span class="countlabel" id="evZoomLabel" aria-live="polite">100%</span><button type="button" class="w-undo-btn" data-wundo="ev" disabled>↩ 직전 (0)</button></div>
     <div class="wzoomcol">
      <button type="button" id="evZoomIn" aria-label="등번호 자막 확대">+</button>
      <button type="button" id="evZoomOut" aria-label="등번호 자막 축소">-</button>
@@ -1832,7 +1836,7 @@ html.mode-display .pk-holder{width:min(640px,calc(100vw - 16px))!important}
   </div>
   <div class="widgetctl widgetctl-compact" role="group" aria-label="스코어카드 위치·크기">
    <div class="wgrid">
-    <div class="wnamecol"><strong>스코어<br>카드</strong><span class="countlabel" id="scZoomLabel" aria-live="polite">100%</span></div>
+    <div class="wnamecol"><strong>스코어<br>카드</strong><span class="countlabel" id="scZoomLabel" aria-live="polite">100%</span><button type="button" class="w-undo-btn" data-wundo="sc" disabled>↩ 직전 (0)</button></div>
     <div class="wzoomcol">
      <button type="button" id="scZoomIn" aria-label="스코어카드 확대">+</button>
      <button type="button" id="scZoomOut" aria-label="스코어카드 축소">-</button>
@@ -5169,16 +5173,19 @@ applyOverlayScales();
 renderScorecard();
 
 
-/* === 10단계 위치·크기 되돌리기 === */
+/* === 10단계 위치·크기 되돌리기 (전체 + 위젯별 개별) === */
 (function(){
  const MAX_UNDO = 10;
- const stack = [];
+ const KEYS = ["v","m","c","b","cl","ev","sc"];
+ const NAMES = { v:"승부차기", m:"경기 점수판", c:"실시간 시계", b:"슬로건·경기장", cl:"축하 배너", ev:"등번호 자막", sc:"스코어카드" };
+ const globalStack = [];
+ const perStack = { v:[], m:[], c:[], b:[], cl:[], ev:[], sc:[] };
  let lastSnap = null;
  let restoring = false;
 
- function snapNow(){
+ function snapObj(){
   try {
-   return JSON.stringify({
+   return {
     v:  { tx: view.tx, ty: view.ty, scale: view.scale },
     m:  { tx: mview.tx, ty: mview.ty, scale: mview.scale },
     c:  { tx: cview.tx, ty: cview.ty, scale: cview.scale },
@@ -5186,47 +5193,36 @@ renderScorecard();
     cl: { tx: celview.tx, ty: celview.ty, scale: celview.scale },
     ev: { x: Number(extra.evx)||0, y: Number(extra.evy)||0, s: Number(extra.evs)||1 },
     sc: { x: Number(extra.scx)||0, y: Number(extra.scy)||0, s: Number(extra.scs)||1 }
-   });
+   };
   } catch (e) { return null; }
  }
 
- function updateUndoBtn(){
-  const btn = document.getElementById("layoutUndoBtn");
-  if (!btn) return;
-  btn.textContent = "↩ 이전 위치·크기로 되돌리기 (" + stack.length + "/" + MAX_UNDO + ")";
-  btn.disabled = stack.length === 0;
+ function updateBtns(){
+  const gbtn = document.getElementById("layoutUndoBtn");
+  if (gbtn){
+   gbtn.textContent = "↩ 전체 되돌리기 (" + globalStack.length + "/" + MAX_UNDO + ")";
+   gbtn.disabled = globalStack.length === 0;
+  }
+  KEYS.forEach(function(k){
+   const b = document.querySelector("[data-wundo="" + k + ""]");
+   if (!b) return;
+   const n = perStack[k].length;
+   b.textContent = "↩ 직전 (" + n + ")";
+   b.disabled = n === 0;
+  });
  }
 
- window.recordLayoutUndoSnapshot = function(){
-  const cur = snapNow();
-  if (!cur) return;
-  if (lastSnap === null){
-   lastSnap = cur;
-   updateUndoBtn();
-   return;
-  }
-  if (restoring){
-   lastSnap = cur;
-   updateUndoBtn();
-   return;
-  }
-  if (cur !== lastSnap){
-   stack.push(lastSnap);
-   if (stack.length > MAX_UNDO) stack.shift();
-   lastSnap = cur;
-   updateUndoBtn();
-  }
- };
+ function applyOne(k, val){
+  if (k === "v") { view.tx = val.tx; view.ty = val.ty; view.scale = val.scale; }
+  else if (k === "m") { mview.tx = val.tx; mview.ty = val.ty; mview.scale = val.scale; }
+  else if (k === "c") { cview.tx = val.tx; cview.ty = val.ty; cview.scale = val.scale; }
+  else if (k === "b") { brview.tx = val.tx; brview.ty = val.ty; brview.scale = val.scale; }
+  else if (k === "cl") { celview.tx = val.tx; celview.ty = val.ty; celview.scale = val.scale; }
+  else if (k === "ev") { extra.evx = val.x; extra.evy = val.y; extra.evs = val.s; }
+  else if (k === "sc") { extra.scx = val.x; extra.scy = val.y; extra.scs = val.s; }
+ }
 
- function applySnap(json){
-  const d = JSON.parse(json);
-  view.tx = d.v.tx; view.ty = d.v.ty; view.scale = d.v.scale;
-  mview.tx = d.m.tx; mview.ty = d.m.ty; mview.scale = d.m.scale;
-  cview.tx = d.c.tx; cview.ty = d.c.ty; cview.scale = d.c.scale;
-  brview.tx = d.b.tx; brview.ty = d.b.ty; brview.scale = d.b.scale;
-  celview.tx = d.cl.tx; celview.ty = d.cl.ty; celview.scale = d.cl.scale;
-  extra.evx = d.ev.x; extra.evy = d.ev.y; extra.evs = d.ev.s;
-  extra.scx = d.sc.x; extra.scy = d.sc.y; extra.scs = d.sc.s;
+ function refreshViews(){
   if (typeof applyAllViews === "function") applyAllViews();
   else {
    try { if (typeof applyPanelViews === "function") applyPanelViews(); } catch (e) {}
@@ -5246,23 +5242,72 @@ renderScorecard();
   } catch (e) {}
  }
 
+ window.recordLayoutUndoSnapshot = function(){
+  const cur = snapObj();
+  if (!cur) return;
+  if (lastSnap === null){
+   lastSnap = cur;
+   updateBtns();
+   return;
+  }
+  if (restoring){
+   lastSnap = cur;
+   updateBtns();
+   return;
+  }
+  let anyChanged = false;
+  KEYS.forEach(function(k){
+   const a = JSON.stringify(lastSnap[k]);
+   const b = JSON.stringify(cur[k]);
+   if (a !== b){
+    anyChanged = true;
+    perStack[k].push(lastSnap[k]);
+    if (perStack[k].length > MAX_UNDO) perStack[k].shift();
+   }
+  });
+  if (anyChanged){
+   globalStack.push(JSON.parse(JSON.stringify(lastSnap)));
+   if (globalStack.length > MAX_UNDO) globalStack.shift();
+   lastSnap = cur;
+   updateBtns();
+  }
+ };
+
  document.addEventListener("click", function(ev){
-  const btn = ev.target && ev.target.closest ? ev.target.closest("#layoutUndoBtn") : null;
-  if (!btn || !stack.length) return;
-  const prev = stack.pop();
-  restoring = true;
-  try {
-   applySnap(prev);
-   commitLocalChange();
-   if (typeof showNotice === "function") showNotice("이전 위치·크기로 되돌렸어요 (남은 단계: " + stack.length + ")");
-  } finally {
-   restoring = false;
-   updateUndoBtn();
+  const gbtn = ev.target && ev.target.closest ? ev.target.closest("#layoutUndoBtn") : null;
+  if (gbtn && globalStack.length){
+   const prev = globalStack.pop();
+   restoring = true;
+   try {
+    KEYS.forEach(function(k){ applyOne(k, prev[k]); });
+    refreshViews();
+    commitLocalChange();
+    if (typeof showNotice === "function") showNotice("전체 이전 위치·크기로 되돌렸어요 (남은 단계: " + globalStack.length + ")");
+   } finally {
+    restoring = false;
+    updateBtns();
+   }
+   return;
+  }
+  const wbtn = ev.target && ev.target.closest ? ev.target.closest("[data-wundo]") : null;
+  if (wbtn){
+   const k = wbtn.getAttribute("data-wundo");
+   if (!k || !perStack[k] || !perStack[k].length) return;
+   const prev = perStack[k].pop();
+   restoring = true;
+   try {
+    applyOne(k, prev);
+    refreshViews();
+    commitLocalChange();
+    if (typeof showNotice === "function") showNotice(NAMES[k] + " 직전 위치·크기로 되돌렸어요 (남은 단계: " + perStack[k].length + ")");
+   } finally {
+    restoring = false;
+    updateBtns();
+   }
   }
  });
 
- // 초기 기준 스냅샷 저장 (약간 대기 후 로드 완료 시점)
- setTimeout(function(){ lastSnap = snapNow(); updateUndoBtn(); }, 800);
+ setTimeout(function(){ lastSnap = snapObj(); updateBtns(); }, 800);
 })();
 </script>
 </body>
