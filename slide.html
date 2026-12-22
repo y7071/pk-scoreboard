@@ -428,6 +428,22 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 .s-info.is-design-a .s-a-motto { margin-top: 2px; padding: 7px 12px; border-radius: 8px; background: rgba(255,255,255,.06); border-left: 3px solid #facc15; color: #e2e8f0; font-size: 14.5px; font-weight: 700; line-height: 1.3; z-index: 1; max-width: 100%; word-break: keep-all; }
 .s-info.is-design-a .s-a-slogan { margin-top: auto; padding-top: 6px; font-size: 11px; font-weight: 800; letter-spacing: 2.2px; color: rgba(250, 204, 21, .75); z-index: 1; border-top: 1px solid rgba(255,255,255,.1); width: 100%; }
 
+/* ===== 2026-12-23 추가: 전소속팀 로고 · 학년 · 주발 · 선수별 사진 Y 위치 · 영상 카드 미세 조정 ===== */
+.photo-card .prev-logo-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.photo-card .prev-logo-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 8px; border: 1px solid rgba(250, 204, 21, .45); background: rgba(250, 204, 21, .12); color: #fde047; font-size: 12px; font-weight: 800; cursor: pointer; }
+.photo-card .prev-logo-thumb { width: 24px; height: 24px; border-radius: 6px; background: #fff; padding: 2px; object-fit: contain; border: 1px solid rgba(255,255,255,.35); }
+.photo-card .prev-logo-clear { padding: 4px 8px; border-radius: 7px; border: 1px solid rgba(248,113,113,.45); background: rgba(239,68,68,.16); color: #fca5a5; font-size: 11px; font-weight: 800; cursor: pointer; }
+.photo-card .photo-y-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.photo-card .photo-y-row span { font-size: 11px; color: #93a4c0; font-weight: 700; white-space: nowrap; }
+.photo-card .photo-y-row input[type="range"] { flex: 1 1 auto; accent-color: #facc15; height: 24px; }
+.photo-card .photo-y-row .photo-y-val { min-width: 34px; text-align: right; color: #fde047; font-size: 11px; font-weight: 800; }
+
+.s-info.is-design-a .s-a-grade { padding: 4px 10px; border-radius: 6px; background: rgba(56, 189, 248, .18); border: 1px solid rgba(56, 189, 248, .5); color: #bae6fd; font-size: 13.5px; font-weight: 800; line-height: 1.1; }
+.s-info.is-design-a .s-a-foot { padding: 4px 10px; border-radius: 6px; background: rgba(148, 163, 184, .18); border: 1px solid rgba(148, 163, 184, .42); color: #e2e8f0; font-size: 13.5px; font-weight: 800; line-height: 1.1; }
+.s-info.is-design-a .s-a-prev { display: flex; align-items: center; gap: 6px; }
+.s-info.is-design-a .s-a-prev-logo { width: 24px; height: 24px; border-radius: 6px; background: #fff; padding: 2px; object-fit: contain; flex: none; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.slide .s-player-group { position: absolute; inset: 0; transform-origin: 640px 367px; transform: translateY(var(--card-offset-y, 0px)) scale(var(--card-scale, 1)); }
+
 </style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
@@ -608,6 +624,22 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
           <span id="photoScaleLabel" class="volume-label">100%</span>
         </div>
       </div>
+
+      <div class="setting-row">
+        <div class="setting-label"><strong>영상 카드 크기</strong><small>70% ~ 115% · 기본 100%</small></div>
+        <div class="setting-control photo-scale-control">
+          <input id="cardScaleRange" type="range" min="70" max="115" step="1" value="100" aria-label="영상 카드 크기">
+          <span id="cardScaleLabel" class="volume-label">100%</span>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label"><strong>영상 카드 위·아래 위치</strong><small>-60 ~ +60 · 기본 0 (중앙)</small></div>
+        <div class="setting-control photo-scale-control">
+          <input id="cardOffsetYRange" type="range" min="-60" max="60" step="2" value="0" aria-label="영상 카드 위아래 위치">
+          <span id="cardOffsetYLabel" class="volume-label">0</span>
+        </div>
+      </div>
     </section>
 
     <!-- 4. 배경 음악 -->
@@ -771,7 +803,9 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     loop: true,
     theme: 'dark',
     photoFit: 'cover', // 'contain' = 안 잘리게 전체, 'cover' = 칸에 꽉 채우기
-    photoScale: 100,     // 사진 크기 70~130 (%)
+    photoScale: 100,
+    cardScale: 100,
+    cardOffsetY: 0,     // 사진 크기 70~130 (%)
     emblemDataUrl: '',   // 팀 앰블럼 1 이미지 (data URL)
     emblem2DataUrl: '',  // 학교 앰블럼 2 이미지 (data URL)
     exportRepeats: 1,
@@ -1002,7 +1036,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       emblem2DataUrl: state.emblem2DataUrl || '',
       exportRepeats: state.exportRepeats,
       volume: state.volume,
-      photos: state.photos.map(function (p) { return { id: p.id, num: p.num, name: p.name, pos: p.pos || '', prevTeam: p.prevTeam || '', height: p.height || '', motto: p.motto || '', dataUrl: p.dataUrl }; }),
+      photos: state.photos.map(function (p) { return { id: p.id, num: p.num, name: p.name, pos: p.pos || '', grade: p.grade || '', foot: p.foot || '', prevTeam: p.prevTeam || '', prevLogo: p.prevLogo || '', height: p.height || '', motto: p.motto || '', photoY: (typeof p.photoY === 'number' ? p.photoY : 18), dataUrl: p.dataUrl }; }),
       musicMeta: selected ? { id: selected.id, name: selected.name, type: selected.type, size: selected.size, duration: selected.duration || 0 } : null,
       selectedMusicId: state.selectedMusicId || null,
       savedAt: Date.now()
@@ -1122,7 +1156,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         state.photos = [];
         main.photos.slice(0, MAX_PHOTOS_SOFT).forEach(function (p) {
           if (!p || typeof p.dataUrl !== 'string' || p.dataUrl.indexOf('data:image') !== 0) return;
-          state.photos.push({ id: String(p.id || uid()), num: sanitizeNum(p.num), name: sanitizeName(p.name), pos: sanitizeShort(p.pos, 16), prevTeam: sanitizeShort(p.prevTeam, 24), height: sanitizeShort(p.height, 12), motto: sanitizeShort(p.motto, 36), dataUrl: p.dataUrl });
+          state.photos.push({ id: String(p.id || uid()), num: sanitizeNum(p.num), name: sanitizeName(p.name), pos: sanitizeShort(p.pos, 16), grade: sanitizeShort(p.grade, 12), foot: sanitizeShort(p.foot, 10), prevTeam: sanitizeShort(p.prevTeam, 24), prevLogo: (p.prevLogo || ''), height: sanitizeShort(p.height, 12), motto: sanitizeShort(p.motto, 36), photoY: (typeof p.photoY === 'number' ? p.photoY : 18), dataUrl: p.dataUrl });
         });
       }
     }
@@ -1566,9 +1600,95 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       on(nameInput, 'input', function () { schedulePlayerLivePreview(p.id); });
       on(thumb, 'click', function () { schedulePlayerLivePreview(p.id); });
       fields.appendChild(makeOptField('포지션', 'pos', 16, 'FW/MF/DF/GK', 'span-half'));
+      fields.appendChild(makeOptField('학년', 'grade', 12, '예: 3학년', 'span-half'));
       fields.appendChild(makeOptField('키', 'height', 12, '예: 178cm', 'span-half'));
+      fields.appendChild(makeOptField('주발', 'foot', 10, '오른발/왼발/양발', 'span-half'));
       fields.appendChild(makeOptField('전소속팀', 'prevTeam', 24, '전 소속팀 (선택)', 'span-full'));
+
+      var plRow = document.createElement('div');
+      plRow.className = 'prev-logo-row';
+      var plInput = document.createElement('input');
+      plInput.type = 'file';
+      plInput.accept = 'image/*';
+      plInput.hidden = true;
+      var plBtn = document.createElement('button');
+      plBtn.type = 'button';
+      plBtn.className = 'prev-logo-btn';
+      plBtn.textContent = p.prevLogo ? '🛡️ 전소속 로고 변경' : '🛡️ 전소속 로고 추가';
+      on(plBtn, 'click', function () { plInput.click(); });
+      on(plInput, 'change', function () {
+        var f = plInput.files && plInput.files[0];
+        plInput.value = '';
+        if (!f) return;
+        var rd = new FileReader();
+        rd.onload = function () {
+          var im = new Image();
+          im.onload = function () {
+            var side = 220;
+            var sc = Math.min(1, side / Math.max(im.naturalWidth || 1, im.naturalHeight || 1));
+            var tw = Math.max(1, Math.round((im.naturalWidth || 1) * sc));
+            var th = Math.max(1, Math.round((im.naturalHeight || 1) * sc));
+            var c = document.createElement('canvas');
+            c.width = tw; c.height = th;
+            var cx = c.getContext('2d');
+            if (cx) cx.drawImage(im, 0, 0, tw, th);
+            p.prevLogo = c.toDataURL('image/png');
+            scheduleSave();
+            renderPhotoList();
+            schedulePlayerLivePreview(p.id);
+          };
+          im.src = rd.result;
+        };
+        rd.readAsDataURL(f);
+      });
+      plRow.appendChild(plBtn);
+      plRow.appendChild(plInput);
+      if (p.prevLogo) {
+        var plThumb = document.createElement('img');
+        plThumb.className = 'prev-logo-thumb';
+        plThumb.src = p.prevLogo;
+        plThumb.alt = '전소속 로고';
+        var plClear = document.createElement('button');
+        plClear.type = 'button';
+        plClear.className = 'prev-logo-clear';
+        plClear.textContent = '삭제';
+        on(plClear, 'click', function () {
+          p.prevLogo = '';
+          scheduleSave();
+          renderPhotoList();
+          schedulePlayerLivePreview(p.id);
+        });
+        plRow.appendChild(plThumb);
+        plRow.appendChild(plClear);
+      }
+      fields.appendChild(plRow);
+
       fields.appendChild(makeOptField('좌우명', 'motto', 36, '좌우명 (선택 · 비우면 숨김)', 'span-full'));
+
+      var pyRow = document.createElement('div');
+      pyRow.className = 'photo-y-row';
+      var pyLbl = document.createElement('span');
+      pyLbl.textContent = '사진 위·아래';
+      var pyRange = document.createElement('input');
+      pyRange.type = 'range';
+      pyRange.min = '0';
+      pyRange.max = '100';
+      pyRange.step = '1';
+      var curPy = (typeof p.photoY === 'number' && isFinite(p.photoY)) ? Math.round(p.photoY) : 18;
+      pyRange.value = String(curPy);
+      var pyVal = document.createElement('span');
+      pyVal.className = 'photo-y-val';
+      pyVal.textContent = curPy + '%';
+      on(pyRange, 'input', function () {
+        p.photoY = Number(pyRange.value);
+        pyVal.textContent = p.photoY + '%';
+        scheduleSave();
+        schedulePlayerLivePreview(p.id);
+      });
+      pyRow.appendChild(pyLbl);
+      pyRow.appendChild(pyRange);
+      pyRow.appendChild(pyVal);
+      fields.appendChild(pyRow);
 
       var actions = document.createElement('div');
       actions.className = 'card-actions';
@@ -2068,8 +2188,8 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
           '</div>' +
           '<div class="s-a-no" hidden></div>' +
           '<div class="s-a-name" hidden></div>' +
-          '<div class="s-a-meta" hidden><span class="s-a-pos" hidden></span><span class="s-a-height" hidden></span></div>' +
-          '<div class="s-a-prev" hidden><b>전 소속</b><span class="s-a-prev-txt"></span></div>' +
+          '<div class="s-a-meta" hidden><span class="s-a-pos" hidden></span><span class="s-a-grade" hidden></span><span class="s-a-height" hidden></span><span class="s-a-foot" hidden></span></div>' +
+          '<div class="s-a-prev" hidden><b>전 소속</b><img class="s-a-prev-logo" alt="전소속팀 로고" hidden><span class="s-a-prev-txt"></span></div>' +
           '<div class="s-a-motto" hidden></div>' +
           '<div class="s-a-slogan">ONE TEAM ONE DREAM</div>' +
         '</div>';
@@ -2084,6 +2204,8 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       var img = node.querySelector('.s-photo');
       img.src = p.dataUrl;
       img.alt = (name || '선수') + ' 사진';
+      var py = (typeof p.photoY === 'number' && isFinite(p.photoY)) ? Math.max(0, Math.min(100, p.photoY)) : 18;
+      img.style.objectPosition = '50% ' + py + '%';
       var wmEl = node.querySelector('.s-wm-num');
       var noEl = node.querySelector('.s-a-no');
       if (num) {
@@ -2104,10 +2226,21 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       var htEl = node.querySelector('.s-a-height');
       if (posTxt && posEl) { posEl.textContent = posTxt; posEl.hidden = false; }
       if (htTxt && htEl) { htEl.textContent = htTxt; htEl.hidden = false; }
-      if ((posTxt || htTxt) && metaEl) metaEl.hidden = false;
+      var gradeTxt = sanitizeShort(p.grade, 12).trim();
+      var footTxt = sanitizeShort(p.foot, 10).trim();
+      var gradeEl = node.querySelector('.s-a-grade');
+      var footEl = node.querySelector('.s-a-foot');
+      if (gradeTxt && gradeEl) { gradeEl.textContent = gradeTxt; gradeEl.hidden = false; }
+      if (footTxt && footEl) { footEl.textContent = footTxt; footEl.hidden = false; }
+      if ((posTxt || htTxt || gradeTxt || footTxt) && metaEl) metaEl.hidden = false;
       var prevTxt = sanitizeShort(p.prevTeam, 24).trim();
       var prevEl = node.querySelector('.s-a-prev');
-      if (prevTxt && prevEl) { prevEl.querySelector('.s-a-prev-txt').textContent = prevTxt; prevEl.hidden = false; }
+      var prevLogoImg = node.querySelector('.s-a-prev-logo');
+      if (p.prevLogo && prevLogoImg) { prevLogoImg.src = p.prevLogo; prevLogoImg.hidden = false; }
+      if ((prevTxt || p.prevLogo) && prevEl) {
+        if (prevTxt) prevEl.querySelector('.s-a-prev-txt').textContent = prevTxt;
+        prevEl.hidden = false;
+      }
       var mottoTxt = sanitizeShort(p.motto, 36).trim();
       var mottoEl = node.querySelector('.s-a-motto');
       if (mottoTxt && mottoEl) { mottoEl.textContent = '"' + mottoTxt + '"'; mottoEl.hidden = false; }
@@ -2479,7 +2612,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
   //  · fit='contain' (안 잘리게 전체): 전체 사진이 사진 칸 안에 다 들어오게 맞추고 가운데 정렬 (기본)
   //  · fit='cover'   (칸에 꽉 채우기): 사진 칸을 가득 채우고 넘치는 부분은 잘라낸다 (세로 사진은 위쪽 28% 기준)
   //  · scalePct (70~130): CSS transform: scale(k) (transform-origin: 50% 50%) 와 동일하게 사진 칸 중심 기준으로 확대·축소
-  function drawPhotoImage(ctx, img, x, y, w, h, fit, scalePct) {
+  function drawPhotoImage(ctx, img, x, y, w, h, fit, scalePct, photoYPct) {
     var iw = img.naturalWidth || img.width || 0;
     var ih = img.naturalHeight || img.height || 0;
     if (!iw || !ih) return false;
@@ -2489,7 +2622,8 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       var coverScale = Math.max(w / iw, h / ih);
       dw = iw * coverScale; dh = ih * coverScale;
       dx = x + (w - dw) * 0.5;
-      dy = y + (h - dh) * 0.18;
+      var yp = (typeof photoYPct === 'number' && isFinite(photoYPct)) ? Math.max(0, Math.min(100, photoYPct)) / 100 : 0.18;
+      dy = y + (h - dh) * yp;
     } else {
       var fitScale = Math.min(w / iw, h / ih);
       dw = iw * fitScale; dh = ih * fitScale;
@@ -2583,17 +2717,27 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     ctx.restore();
   }
 
-  function drawPlayerSlide(ctx, slide, th, img, emblemList) {
-    // 2단 프로 중계 다크·골드형(A) · 77.8% 안전 영역 (1280×720) — 상단 점수판·시계, 하단 슬로건·경기장명 완전 확보
+  function drawPlayerSlide(ctx, slide, th, img, emblemList, prevLogoImg) {
+    // 2단 프로 중계 다크·골드형(A) · 77.8% 안전 영역 + 사용자 미세 조정 (cardScale, cardOffsetY)
     var PX = 248, PY = 172, PW = 360, PH = 390, PR = 22;
     var IX = 628, IY = 172, IW = 404, IH = 390, IR = 22;
     var p = slide.photo || {};
     var num = sanitizeNum(p.num).trim();
     var name = sanitizeName(p.name).trim();
     var pos = sanitizeShort(p.pos, 16).trim();
+    var grade = sanitizeShort(p.grade, 12).trim();
+    var foot = sanitizeShort(p.foot, 10).trim();
     var prevTeam = sanitizeShort(p.prevTeam, 24).trim();
     var heightTxt = sanitizeShort(p.height, 12).trim();
     var motto = sanitizeShort(p.motto, 36).trim();
+    var pyVal = (typeof p.photoY === 'number' && isFinite(p.photoY)) ? p.photoY : 18;
+    var cs = Math.max(0.7, Math.min(1.15, (Number(state.cardScale) || 100) / 100));
+    var coy = Math.max(-60, Math.min(60, Number(state.cardOffsetY) || 0));
+
+    ctx.save();
+    ctx.translate(640, 367 + coy);
+    ctx.scale(cs, cs);
+    ctx.translate(-640, -367);
 
     // 왼쪽 사진 액자
     ctx.save();
@@ -2608,7 +2752,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     ctx.save();
     rrect(ctx, PX, PY, PW, PH, PR);
     ctx.clip();
-    if (!img || !drawPhotoImage(ctx, img, PX, PY, PW, PH, state.photoFit, state.photoScale)) drawPhotoPlaceholder(ctx, PX, PY, PW, PH, th);
+    if (!img || !drawPhotoImage(ctx, img, PX, PY, PW, PH, state.photoFit, state.photoScale, pyVal)) drawPhotoPlaceholder(ctx, PX, PY, PW, PH, th);
     ctx.restore();
 
     ctx.lineWidth = 2.5;
@@ -2629,7 +2773,6 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     ctx.fill();
     ctx.restore();
 
-    // 클립 영역 내부 요소
     ctx.save();
     rrect(ctx, IX, IY, IW, IH, IR);
     ctx.clip();
@@ -2664,7 +2807,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     }
 
     // 1) 상단 앰블럼 + 팀명
-    var cy = IY + 28;
+    var cy = IY + 26;
     var tx = LX;
     if (activeEmblems.length > 0) {
       for (var ek = 0; ek < activeEmblems.length; ek++) {
@@ -2692,21 +2835,21 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     ctx.fillText('FOOTBALL CENTER', tx, cy + 29);
     setLetterSpacing(ctx, '0px');
 
-    var y = cy + 62;
+    var y = cy + 60;
 
-    // 2) 등번호 (미입력 시 숨김)
+    // 2) 등번호
     if (num) {
       ctx.fillStyle = '#fb923c';
       ctx.font = '900 16px ' + FONT_STACK;
       setLetterSpacing(ctx, '1.2px');
       ctx.fillText('NO. ' + num, LX, y + 10);
       setLetterSpacing(ctx, '0px');
-      y += 28;
+      y += 26;
     }
 
-    // 3) 이름 (미입력 시 아예 숨김 — 안내 문구 없음!)
+    // 3) 이름 (미입력 시 숨김)
     if (name) {
-      var nf = name.length > 12 ? 28 : (name.length > 8 ? 36 : 46);
+      var nf = name.length > 12 ? 28 : (name.length > 8 ? 36 : 44);
       ctx.font = '900 ' + nf + 'px ' + FONT_STACK;
       while (nf > 22 && ctx.measureText(name).width > maxW) {
         nf -= 2;
@@ -2715,63 +2858,69 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       ctx.fillStyle = '#f8fafc';
       ctx.textBaseline = 'top';
       ctx.fillText(name, LX, y);
-      y += Math.round(nf * 1.15) + 10;
+      y += Math.round(nf * 1.15) + 8;
     }
 
-    // 4) 포지션 | 키 배지 (각각 입력된 것만 표시)
-    if (pos || heightTxt) {
+    // 4) 배지 줄: 포지션 · 학년 · 키 · 주발 (각각 입력된 것만!)
+    var badges = [];
+    if (pos) badges.push({ text: pos, bg: '#f97316', fg: '#ffffff', bd: '' });
+    if (grade) badges.push({ text: grade, bg: 'rgba(56,189,248,0.18)', fg: '#bae6fd', bd: 'rgba(56,189,248,0.5)' });
+    if (heightTxt) badges.push({ text: heightTxt, bg: 'rgba(250,204,21,0.16)', fg: '#fde047', bd: 'rgba(250,204,21,0.45)' });
+    if (foot) badges.push({ text: foot, bg: 'rgba(148,163,184,0.18)', fg: '#e2e8f0', bd: 'rgba(148,163,184,0.45)' });
+    if (badges.length > 0) {
       var bx = LX;
       ctx.textBaseline = 'middle';
-      if (pos) {
-        ctx.font = '900 14px ' + FONT_STACK;
-        var pw = ctx.measureText(pos).width + 22;
-        rrect(ctx, bx, y, pw, 28, 6);
-        var pg = ctx.createLinearGradient(bx, y, bx + pw, y + 28);
-        pg.addColorStop(0, '#f97316');
-        pg.addColorStop(1, '#ea580c');
-        ctx.fillStyle = pg;
+      ctx.font = '800 13px ' + FONT_STACK;
+      for (var bi = 0; bi < badges.length; bi++) {
+        var b = badges[bi];
+        var bw = ctx.measureText(b.text).width + 18;
+        if (bx > LX && bx + bw > LX + maxW) { bx = LX; y += 30; }
+        rrect(ctx, bx, y, bw, 25, 6);
+        ctx.fillStyle = b.bg;
         ctx.fill();
-        ctx.fillStyle = '#ffffff';
+        if (b.bd) { ctx.lineWidth = 1; ctx.strokeStyle = b.bd; ctx.stroke(); }
+        ctx.fillStyle = b.fg;
         ctx.textAlign = 'center';
-        ctx.fillText(pos, bx + pw / 2, y + 14.5);
-        bx += pw + 8;
-      }
-      if (heightTxt) {
-        ctx.font = '800 14px ' + FONT_STACK;
-        var hw = ctx.measureText(heightTxt).width + 22;
-        rrect(ctx, bx, y, hw, 28, 6);
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
-        ctx.fill();
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
-        ctx.stroke();
-        ctx.fillStyle = '#fde047';
-        ctx.textAlign = 'center';
-        ctx.fillText(heightTxt, bx + hw / 2, y + 14.5);
+        ctx.fillText(b.text, bx + bw / 2, y + 13);
+        bx += bw + 6;
       }
       ctx.textAlign = 'left';
-      y += 40;
+      y += 35;
     }
 
-    // 5) 전소속팀 (입력된 경우에만)
-    if (prevTeam) {
+    // 5) 전소속팀 + 로고 배지 (입력된 경우에만!)
+    var hasPrevLogo = prevLogoImg && prevLogoImg.naturalWidth;
+    if (prevTeam || hasPrevLogo) {
       ctx.textBaseline = 'middle';
+      var pxCur = LX;
       ctx.fillStyle = '#facc15';
       ctx.font = '800 13px ' + FONT_STACK;
-      ctx.fillText('전 소속', LX, y + 10);
-      var lblW = ctx.measureText('전 소속').width + 10;
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '700 15px ' + FONT_STACK;
-      var pt = prevTeam;
-      while (pt.length > 1 && ctx.measureText(pt).width > maxW - lblW) pt = pt.slice(0, -1);
-      ctx.fillText(pt, LX + lblW, y + 10);
-      y += 30;
+      ctx.fillText('전 소속', pxCur, y + 12);
+      pxCur += ctx.measureText('전 소속').width + 8;
+      if (hasPrevLogo) {
+        ctx.save();
+        rrect(ctx, pxCur, y, 24, 24, 6);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.clip();
+        drawContainOrBox(ctx, prevLogoImg, pxCur + 2, y + 2, 20, 20);
+        ctx.restore();
+        pxCur += 30;
+      }
+      if (prevTeam) {
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 14.5px ' + FONT_STACK;
+        var pt = prevTeam;
+        while (pt.length > 1 && ctx.measureText(pt).width > (LX + maxW - pxCur)) pt = pt.slice(0, -1);
+        ctx.fillText(pt, pxCur, y + 12);
+      }
+      y += 32;
     }
 
-    // 6) 좌우명 (입력된 경우에만)
+    // 6) 좌우명
     if (motto) {
       var mText = '"' + motto + '"';
-      ctx.font = '700 14.5px ' + FONT_STACK;
+      ctx.font = '700 14px ' + FONT_STACK;
       var lines = [];
       var cur = '';
       for (var ci = 0; ci < mText.length; ci++) {
@@ -2785,8 +2934,8 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         }
       }
       if (lines.length < 2 && cur) lines.push(cur);
-      var mh = lines.length * 20 + 14;
-      var my = Math.min(y + 2, IY + IH - 44 - mh);
+      var mh = lines.length * 19 + 12;
+      var my = Math.min(y + 2, IY + IH - 42 - mh);
       if (my >= y - 4) {
         rrect(ctx, LX, my, maxW, mh, 8);
         ctx.fillStyle = 'rgba(255,255,255,0.06)';
@@ -2796,13 +2945,13 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         ctx.fillStyle = '#e2e8f0';
         ctx.textBaseline = 'middle';
         for (var li = 0; li < lines.length; li++) {
-          ctx.fillText(lines[li], LX + 12, my + 17 + li * 20);
+          ctx.fillText(lines[li], LX + 12, my + 15 + li * 19);
         }
       }
     }
 
     // 7) 하단 구분선 + 슬로건
-    var lineY = IY + IH - 38;
+    var lineY = IY + IH - 36;
     ctx.strokeStyle = 'rgba(255,255,255,0.12)';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -2813,16 +2962,17 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     ctx.font = '800 11px ' + FONT_STACK;
     setLetterSpacing(ctx, '2.2px');
     ctx.textBaseline = 'middle';
-    ctx.fillText('ONE TEAM ONE DREAM', LX, IY + IH - 20);
+    ctx.fillText('ONE TEAM ONE DREAM', LX, IY + IH - 18);
     setLetterSpacing(ctx, '0px');
 
     ctx.restore();
 
-    // 카드 테두리
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
     rrect(ctx, IX + 0.75, IY + 0.75, IW - 1.5, IH - 1.5, IR);
     ctx.stroke();
+
+    ctx.restore();
   }
 
   function drawContainOrBox(ctx, img, x, y, w, h) {
@@ -2866,7 +3016,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       var thEmpty = paletteForBg(state.theme);
       ctx.save(); ctx.scale(0.5, 0.5);
       drawSlideBg(ctx, thEmpty);
-      drawPlayerSlide(ctx, { photo: { num: '10', name: '홍길동', pos: 'FW', height: '178cm', prevTeam: '파주중학교', motto: '끝까지 뛰자' } }, thEmpty, null, []);
+      drawPlayerSlide(ctx, { photo: { num: '10', name: '홍길동', pos: 'FW', grade: '3학년', height: '178cm', foot: '양발', prevTeam: '파주중학교', motto: '끝까지 뛰자' } }, thEmpty, null, [], null);
       ctx.restore();
       if (targetLabel) targetLabel.textContent = '예시 화면 (사진을 넣으면 바로 보입니다)';
       return;
@@ -2880,12 +3030,14 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     getPreviewImg(p.dataUrl, function (pImg) {
       getPreviewImg(state.emblemDataUrl, function (e1) {
         getPreviewImg(state.emblem2DataUrl, function (e2) {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          var th = paletteForBg(state.theme);
-          ctx.save(); ctx.scale(0.5, 0.5);
-          drawSlideBg(ctx, th);
-          drawPlayerSlide(ctx, { photo: p }, th, pImg, [e1, e2].filter(Boolean));
-          ctx.restore();
+          getPreviewImg(p.prevLogo || '', function (plImg) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            var th = paletteForBg(state.theme);
+            ctx.save(); ctx.scale(0.5, 0.5);
+            drawSlideBg(ctx, th);
+            drawPlayerSlide(ctx, { photo: p }, th, pImg, [e1, e2].filter(Boolean), plImg);
+            ctx.restore();
+          });
         });
       });
     });
@@ -3869,6 +4021,28 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       syncSettings();
       scheduleSave();
     });
+    var csr = $('cardScaleRange'), csl = $('cardScaleLabel');
+    var cor = $('cardOffsetYRange'), col = $('cardOffsetYLabel');
+    if (csr) {
+      csr.value = String(state.cardScale || 100);
+      if (csl) csl.textContent = (state.cardScale || 100) + '%';
+      on(csr, 'input', function () {
+        state.cardScale = Math.max(70, Math.min(115, Number(csr.value) || 100));
+        if (csl) csl.textContent = state.cardScale + '%';
+        schedulePlayerLivePreview();
+        scheduleSave();
+      });
+    }
+    if (cor) {
+      cor.value = String(state.cardOffsetY || 0);
+      if (col) col.textContent = String(state.cardOffsetY || 0);
+      on(cor, 'input', function () {
+        state.cardOffsetY = Math.max(-60, Math.min(60, Number(cor.value) || 0));
+        if (col) col.textContent = String(state.cardOffsetY);
+        schedulePlayerLivePreview();
+        scheduleSave();
+      });
+    }
 
     // 4. 음악 보관함
     on(el.musicInput, 'change', function () {
