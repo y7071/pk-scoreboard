@@ -1625,7 +1625,7 @@ const urlParams = new URLSearchParams(location.search);
 /* 이 파일은 '방송용 전광판' 전용 빌드입니다. 주소에 파라미터를 붙이지 않아도
    기본 모드가 display(전광판 전용)입니다. (?mode=remote 로 리모컨 모드 강제 가능) */
 const rawModeParam = String(urlParams.get("mode") || "").toLowerCase();
-const modeParam = rawModeParam || "display";
+const modeParam = rawModeParam || "remote";
 const viewParam = String(urlParams.get("view") || "").toLowerCase();
 const isDisplayMode = modeParam === "display" || viewParam === "1" || viewParam === "true";
 const onlyParam = String(urlParams.get("only") || "").toLowerCase();
