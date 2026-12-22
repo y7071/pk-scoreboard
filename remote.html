@@ -4362,7 +4362,11 @@ function maybeShowEventToast(ev){
   if (evtLogoEl) evtLogoEl.hidden = true;
   if (evtIconEl) { evtIconEl.textContent = icon; evtIconEl.hidden = false; }
  }
- if (evtMinEl) { evtMinEl.textContent = ev.min || ""; evtMinEl.hidden = !ev.min; }
+ if (evtMinEl) {
+  evtMinEl.textContent = ev.min || "";
+  evtMinEl.hidden = !ev.min;
+  evtMinEl.style.color = ev.kind === "yellow" ? "#facc15" : (ev.kind === "red" ? "#f87171" : (ev.kind === "goal" ? "#4ade80" : "#ffd75e"));
+ }
  if (evtTeamEl) evtTeamEl.textContent = ev.team || "";
  if (evtMainEl) {
   evtMainEl.textContent = "";
