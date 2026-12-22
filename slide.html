@@ -590,6 +590,47 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
   white-space: nowrap !important;
 }
 
+
+/* 손가락 드래그 순서 변경 */
+.photo-card .card-actions {
+  justify-content: space-between !important;
+  align-items: center !important;
+}
+.photo-card .drag-handle {
+  margin-right: auto;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px dashed rgba(148, 163, 184, .5);
+  background: rgba(30, 41, 59, .75);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 700;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  white-space: nowrap;
+}
+.photo-card .drag-handle:active {
+  cursor: grabbing;
+  background: rgba(56, 189, 248, .22);
+  border-color: #38bdf8;
+  color: #7dd3fc;
+}
+.photo-card.is-dragging {
+  opacity: .55;
+  transform: scale(.98);
+  outline: 2px solid #38bdf8;
+  z-index: 20;
+}
+.photo-card.drop-before {
+  box-shadow: 0 -4px 0 0 #38bdf8;
+}
+.photo-card.drop-after {
+  box-shadow: 0 4px 0 0 #38bdf8;
+}
+
 </style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
@@ -2011,6 +2052,19 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       var actions = document.createElement('div');
       actions.className = 'card-actions';
 
+      var dragHandle = document.createElement('button');
+      dragHandle.type = 'button';
+      dragHandle.className = 'drag-handle';
+      dragHandle.textContent = '⠿ 순서 이동';
+      dragHandle.setAttribute('aria-label', (idx + 1) + '번 선수 드래그로 순서 이동');
+      on(dragHandle, 'pointerdown', function (ev) {
+        if (state.photos.length < 2) return;
+        if (ev.button && ev.button !== 0) return;
+        ev.preventDefault();
+        startPhotoDrag(ev, li, p.id);
+      });
+      actions.appendChild(dragHandle);
+
       var upBtn = document.createElement('button');
       upBtn.type = 'button';
       upBtn.className = 'icon-btn up';
@@ -2052,6 +2106,98 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       li.appendChild(detailDrawer);
       list.appendChild(li);
     });
+  }
+
+  function startPhotoDrag(ev, cardEl, photoId) {
+    var list = el.photoList;
+    if (!list) return;
+    var pointerId = ev.pointerId;
+    try { ev.currentTarget && ev.currentTarget.setPointerCapture && ev.currentTarget.setPointerCapture(pointerId); } catch (e) {}
+    var fromIdx = -1;
+    for (var i = 0; i < state.photos.length; i++) {
+      if (state.photos[i].id === photoId) { fromIdx = i; break; }
+    }
+    if (fromIdx < 0) return;
+
+    cardEl.classList.add('is-dragging');
+    var lastTargetIdx = fromIdx;
+    var lastY = ev.clientY;
+    var scrollTimer = 0;
+
+    function clearDropMarks() {
+      var cards = list.querySelectorAll('.photo-card');
+      for (var c = 0; c < cards.length; c++) {
+        cards[c].classList.remove('drop-before');
+        cards[c].classList.remove('drop-after');
+      }
+    }
+
+    function updateDropTarget(clientY) {
+      lastY = clientY;
+      var cards = Array.prototype.slice.call(list.querySelectorAll('.photo-card'));
+      if (!cards.length) return;
+      clearDropMarks();
+      var insertIdx = cards.length;
+      for (var k = 0; k < cards.length; k++) {
+        var r = cards[k].getBoundingClientRect();
+        var mid = r.top + r.height / 2;
+        if (clientY < mid) {
+          insertIdx = k;
+          cards[k].classList.add('drop-before');
+          break;
+        }
+      }
+      if (insertIdx === cards.length) {
+        cards[cards.length - 1].classList.add('drop-after');
+      }
+      lastTargetIdx = insertIdx;
+    }
+
+    function autoScrollStep() {
+      var vh = window.innerHeight || document.documentElement.clientHeight || 700;
+      var topZone = 90;
+      var botZone = vh - 110;
+      var delta = 0;
+      if (lastY < topZone) delta = -Math.max(6, Math.round((topZone - lastY) * 0.28));
+      else if (lastY > botZone) delta = Math.max(6, Math.round((lastY - botZone) * 0.28));
+      if (delta !== 0) {
+        window.scrollBy(0, delta);
+        updateDropTarget(lastY);
+      }
+      scrollTimer = window.requestAnimationFrame(autoScrollStep);
+    }
+
+    function onMove(me) {
+      if (me.pointerId !== pointerId) return;
+      me.preventDefault();
+      updateDropTarget(me.clientY);
+    }
+
+    function finishDrag(fe) {
+      if (fe && fe.pointerId !== pointerId) return;
+      if (scrollTimer) { window.cancelAnimationFrame(scrollTimer); scrollTimer = 0; }
+      window.removeEventListener('pointermove', onMove, true);
+      window.removeEventListener('pointerup', finishDrag, true);
+      window.removeEventListener('pointercancel', finishDrag, true);
+      cardEl.classList.remove('is-dragging');
+      clearDropMarks();
+
+      var toIdx = lastTargetIdx;
+      if (toIdx > fromIdx) toIdx -= 1;
+      toIdx = Math.max(0, Math.min(state.photos.length - 1, toIdx));
+      if (toIdx !== fromIdx) {
+        var moved = state.photos.splice(fromIdx, 1)[0];
+        state.photos.splice(toIdx, 0, moved);
+        renderPhotoList();
+        scheduleSave();
+      }
+    }
+
+    window.addEventListener('pointermove', onMove, { passive: false, capture: true });
+    window.addEventListener('pointerup', finishDrag, true);
+    window.addEventListener('pointercancel', finishDrag, true);
+    updateDropTarget(ev.clientY);
+    scrollTimer = window.requestAnimationFrame(autoScrollStep);
   }
 
   function movePhoto(id, dir) {
