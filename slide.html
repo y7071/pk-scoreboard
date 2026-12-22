@@ -473,6 +473,123 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 .s-a-name-row { display: flex; align-items: center; gap: 8px; max-width: 100%; z-index: 1; }
 .s-a-cap-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 3px 8px; border-radius: 999px; background: #facc15; color: #111827; font-size: 12px; font-weight: 900; letter-spacing: .2px; line-height: 1.1; }
 
+
+/* 초슬림 선수 카드: 사진 비율 고정 + 상세 열기/접기 서랍 */
+.photo-card {
+  display: grid !important;
+  grid-template-columns: 72px minmax(0, 1fr) !important;
+  column-gap: 10px !important;
+  row-gap: 6px !important;
+  align-items: start !important;
+  padding: 8px !important;
+}
+.photo-card .thumb {
+  grid-row: 1 !important;
+  width: 72px !important;
+  height: 86px !important;
+  min-height: 86px !important;
+  max-height: 86px !important;
+  border-radius: 10px !important;
+  flex: none !important;
+}
+.photo-card .thumb img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+.photo-card .fields {
+  grid-row: 1 !important;
+  display: grid !important;
+  grid-template-columns: 58px minmax(0, 1fr) !important;
+  gap: 6px 8px !important;
+  align-content: start !important;
+  min-width: 0 !important;
+}
+.photo-card .field input {
+  height: 36px !important;
+  font-size: 14px !important;
+}
+.photo-card .player-top-ctrl {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+.photo-card .player-top-ctrl .cap-toggle-btn {
+  grid-column: auto !important;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 32px;
+  padding: 0 6px !important;
+  font-size: 11px !important;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.photo-card .detail-toggle-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 32px;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, .45);
+  background: rgba(14, 116, 144, .22);
+  color: #7dd3fc;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.photo-card .detail-toggle-btn.is-open {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, .16);
+  color: #fde047;
+}
+.photo-card .card-actions {
+  grid-column: 1 / -1 !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 6px !important;
+  margin-top: 0 !important;
+}
+.photo-card .card-actions .icon-btn {
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+}
+.photo-card .player-detail-drawer {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(148, 163, 184, .28);
+  min-width: 0;
+}
+.photo-card .player-detail-drawer[hidden] {
+  display: none !important;
+}
+.photo-card .player-detail-drawer .opt-select-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+.photo-card .player-detail-drawer .opt-select-box select,
+.photo-card .player-detail-drawer .opt-select-box input,
+.photo-card .player-detail-drawer .field input {
+  font-size: 14px !important;
+  height: 38px !important;
+  min-width: 0 !important;
+}
+.photo-card .player-detail-drawer .hide-toggle-btn {
+  height: 38px !important;
+  padding: 0 9px !important;
+  font-size: 12px !important;
+  white-space: nowrap !important;
+}
+
 </style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
@@ -1602,6 +1719,8 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       img.alt = (p.name || ('선수 ' + (idx + 1))) + ' 사진';
       img.src = p.dataUrl;
       img.draggable = false;
+      var initPy = (typeof p.photoY === 'number' && isFinite(p.photoY)) ? Math.round(p.photoY) : 18;
+      img.style.objectPosition = '50% ' + initPy + '%';
       thumb.appendChild(img);
 
       var fields = document.createElement('div');
@@ -1680,16 +1799,16 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       var capBtn = document.createElement('button');
       capBtn.type = 'button';
       capBtn.className = 'cap-toggle-btn' + (p.isCaptain ? ' is-captain' : '');
-      capBtn.textContent = p.isCaptain ? '© 주장 ON (이름 옆 표시)' : '© 주장 지정';
+      capBtn.textContent = p.isCaptain ? '© 주장 ON' : '© 주장 지정';
       on(capBtn, 'click', function () {
         p.isCaptain = !p.isCaptain;
         capBtn.className = 'cap-toggle-btn' + (p.isCaptain ? ' is-captain' : '');
-        capBtn.textContent = p.isCaptain ? '© 주장 ON (이름 옆 표시)' : '© 주장 지정';
+        capBtn.textContent = p.isCaptain ? '© 주장 ON' : '© 주장 지정';
         scheduleSave();
         activePreviewStaffId = null;
         schedulePlayerLivePreview(p.id);
       });
-      fields.appendChild(capBtn);
+      /* capBtn moves to compact action row below */
 
       function makeSelectField(labelText, modeKey, customKey, rawKey, opts) {
         var box = document.createElement('div');
@@ -1704,7 +1823,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
           else if (opts.indexOf(rv) >= 0) curMode = rv;
           else { curMode = '__CUSTOM__'; p[customKey] = rv; }
         }
-        var optList = [['', '선택(비움→숨김)']].concat(opts.map(function (o) {
+        var optList = [['', '미선택(숨김)']].concat(opts.map(function (o) {
           if (o === '__HIDE__') return [o, '숨김'];
           if (o === '__CUSTOM__') return [o, '직접입력'];
           return [o, o];
@@ -1742,6 +1861,24 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         return box;
       }
 
+      if (!window.__openPlayerDetail) window.__openPlayerDetail = {};
+      var isDetailOpen = !!window.__openPlayerDetail[p.id];
+      var detailBtn = document.createElement('button');
+      detailBtn.type = 'button';
+      detailBtn.className = 'detail-toggle-btn' + (isDetailOpen ? ' is-open' : '');
+      detailBtn.textContent = isDetailOpen ? '상세 접기 ▲' : '상세 열기 ▼';
+      var detailDrawer = document.createElement('div');
+      detailDrawer.className = 'player-detail-drawer';
+      detailDrawer.hidden = !isDetailOpen;
+      on(detailBtn, 'click', function () {
+        var next = detailDrawer.hidden;
+        window.__openPlayerDetail[p.id] = next;
+        detailDrawer.hidden = !next;
+        detailBtn.className = 'detail-toggle-btn' + (next ? ' is-open' : '');
+        detailBtn.textContent = next ? '상세 접기 ▲' : '상세 열기 ▼';
+        if (next) { activePreviewStaffId = null; schedulePlayerLivePreview(p.id); }
+      });
+
       var selGrid = document.createElement('div');
       selGrid.className = 'opt-select-row';
       selGrid.appendChild(makeSelectField('포지션', 'posMode', 'posCustom', 'pos', ['__HIDE__', 'GK', 'DF', 'MF', 'FW', '__CUSTOM__']));
@@ -1757,7 +1894,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       var htInp = document.createElement('input');
       htInp.type = 'text';
       htInp.maxLength = 12;
-      htInp.placeholder = '예: 178cm';
+      htInp.placeholder = '178cm';
       htInp.value = p.height || '';
       var htHide = document.createElement('button');
       htHide.type = 'button';
@@ -1782,8 +1919,8 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       htBox.appendChild(htSp);
       htBox.appendChild(htWrap);
       selGrid.appendChild(htBox);
-      fields.appendChild(selGrid);
-      fields.appendChild(makeOptField('전소속팀', 'prevTeam', 24, '전 소속팀 (선택)', 'span-full'));
+      detailDrawer.appendChild(selGrid);
+      detailDrawer.appendChild(makeOptField('전소속팀', 'prevTeam', 24, '전 소속팀 (선택)', 'span-full'));
 
       var plRow = document.createElement('div');
       plRow.className = 'prev-logo-row';
@@ -1841,9 +1978,9 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         plRow.appendChild(plThumb);
         plRow.appendChild(plClear);
       }
-      fields.appendChild(plRow);
+      detailDrawer.appendChild(plRow);
 
-      fields.appendChild(makeOptField('좌우명', 'motto', 36, '좌우명 (선택 · 비우면 숨김)', 'span-full'));
+      detailDrawer.appendChild(makeOptField('좌우명', 'motto', 36, '좌우명 (선택 · 비우면 숨김)', 'span-full'));
 
       var pyRow = document.createElement('div');
       pyRow.className = 'photo-y-row';
@@ -1862,13 +1999,14 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       on(pyRange, 'input', function () {
         p.photoY = Number(pyRange.value);
         pyVal.textContent = p.photoY + '%';
+        img.style.objectPosition = '50% ' + p.photoY + '%';
         scheduleSave();
         schedulePlayerLivePreview(p.id);
       });
       pyRow.appendChild(pyLbl);
       pyRow.appendChild(pyRange);
       pyRow.appendChild(pyVal);
-      fields.appendChild(pyRow);
+      detailDrawer.appendChild(pyRow);
 
       var actions = document.createElement('div');
       actions.className = 'card-actions';
@@ -1902,9 +2040,16 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       actions.appendChild(downBtn);
       actions.appendChild(delBtn);
 
+      var topCtrlRow = document.createElement('div');
+      topCtrlRow.className = 'player-top-ctrl';
+      topCtrlRow.appendChild(capBtn);
+      topCtrlRow.appendChild(detailBtn);
+      fields.appendChild(topCtrlRow);
+
       li.appendChild(thumb);
       li.appendChild(fields);
       li.appendChild(actions);
+      li.appendChild(detailDrawer);
       list.appendChild(li);
     });
   }
