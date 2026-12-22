@@ -769,6 +769,20 @@ body.mode-remote .timerbtn{padding:8px 16px!important;font-size:14px!important;f
 .ev-dur{padding:4px 7px;font-size:11px;font-weight:700;border-radius:6px;background:#1c3144;border:1px solid #355068;color:#c9d8e5;white-space:nowrap;cursor:pointer}
 .ev-dur.is-on{background:#0f766e;color:#fff;border-color:#5eead4}
 .ev-durinput{width:40px!important;min-width:40px!important;padding:4px 3px!important;font-size:12px!important}
+.ev-cardsrow{gap:3px;padding-top:3px;border-top:1px dashed rgba(75,158,144,.25)}
+.ev-cchip{padding:3px 6px;font-size:10.5px;font-weight:700;border-radius:6px;border:1px solid #355068;background:#1c3144;color:#e2e8f0;white-space:nowrap;cursor:pointer}
+.ev-cchip.y{border-color:rgba(250,204,21,.55)}
+.ev-cchip.r{border-color:rgba(248,113,113,.55)}
+.ev-cchip b{font-variant-numeric:tabular-nums;margin:0 1px}
+
+/* ==== 점수판 홈·원정 경고·퇴장 숫자 사각 배지 (0장이면 숨김 · 무광) ==== */
+.m-cards-row{display:flex;align-items:center;justify-content:space-between;width:100%;padding:2px 6px 1px;box-sizing:border-box;gap:8px}
+.m-cards-row[hidden]{display:none!important}
+.m-cards{display:inline-flex;align-items:center;gap:3px;min-height:14px}
+.m-card{display:inline-flex;align-items:center;justify-content:center;min-width:13px;height:15px;padding:0 3px;border-radius:3px;font-size:9.5px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;box-sizing:border-box}
+.m-card[hidden]{display:none!important}
+.m-card.yellow{background:#facc15;color:#1c1917;border:1px solid #a16207}
+.m-card.red{background:#dc2626;color:#fff;border:1px solid #7f1d1d}
 .sc-row{padding-top:4px;border-top:1px solid rgba(75,158,144,.25)}
 body.mode-display .ev-box{display:none!important}
 
@@ -856,6 +870,16 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
     </span>
     <span class="m-name away" id="matchAwayName"><span class="m-name-txt">서울 장훈고등학교</span></span>
     <span class="m-logo away is-empty" id="matchAwayLogo" hidden><img id="matchAwayLogoImg" alt="어웨이팀 로고"></span>
+   </div>
+   <div class="m-cards-row" id="matchCardsRow" hidden>
+    <div class="m-cards home" id="matchHomeCards" aria-label="홈팀 경고·퇴장">
+     <span class="m-card yellow" id="matchHomeYC" hidden>0</span>
+     <span class="m-card red" id="matchHomeRC" hidden>0</span>
+    </div>
+    <div class="m-cards away" id="matchAwayCards" aria-label="원정팀 경고·퇴장">
+     <span class="m-card yellow" id="matchAwayYC" hidden>0</span>
+     <span class="m-card red" id="matchAwayRC" hidden>0</span>
+    </div>
    </div>
    <div class="m-status" id="matchStatus"><span class="m-round" id="matchRound">친선경기</span><span class="m-timerbadge" id="matchTimerBadge"><span class="m-phase" id="matchPhase">전반</span><span class="m-time" id="matchTimer">00:00</span><span class="m-stoppage" id="matchStoppage" hidden>+0</span></span></div>
   </section>
@@ -1032,6 +1056,14 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
      <button type="button" class="ev-dur" data-sec="10" aria-pressed="false">10초</button>
      <input class="numinput ev-num ev-durinput" id="evSecInput" type="number" inputmode="numeric" min="1" max="30" value="5" aria-label="표시 시간 직접 입력(초)">
      <span class="unit">초</span>
+    </div>
+    <div class="ev-row ev-cardsrow" role="group" aria-label="경고·퇴장 배지 숫자 조절">
+     <span class="ev-lbl">카드 수</span>
+     <button type="button" class="ev-cchip y" id="hyMinus" title="홈 경고 1장 빼기">홈🟨 <b id="hyVal">0</b> −</button>
+     <button type="button" class="ev-cchip r" id="hrMinus" title="홈 퇴장 1장 빼기">홈🟥 <b id="hrVal">0</b> −</button>
+     <button type="button" class="ev-cchip y" id="ayMinus" title="원정 경고 1장 빼기">원정🟨 <b id="ayVal">0</b> −</button>
+     <button type="button" class="ev-cchip r" id="arMinus" title="원정 퇴장 1장 빼기">원정🟥 <b id="arVal">0</b> −</button>
+     <button type="button" class="ev-btn hide" id="cardsResetBtn" style="padding:3px 6px;font-size:10px">초기화</button>
     </div>
     <div class="ev-status" id="evStatus" aria-live="polite"></div>
     <div class="ev-row sc-row" role="group" aria-label="하프타임·경기종료 스코어카드">
@@ -1441,7 +1473,7 @@ const match = {
  clock: { running: false, startedAt: 0, elapsedSec: 0 }
 };
 const vis = { pk: false, match: true };
-const extra = { clockVisible: true, venueVisible: true, venueName: DEFAULT_VENUE_NAME, sloganVisible: true, sloganText: DEFAULT_SLOGAN_TEXT, sloganColor: DEFAULT_SLOGAN_COLOR, ev: null, sc: "" };
+const extra = { clockVisible: true, venueVisible: true, venueName: DEFAULT_VENUE_NAME, sloganVisible: true, sloganText: DEFAULT_SLOGAN_TEXT, sloganColor: DEFAULT_SLOGAN_COLOR, ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0 };
 /* 상단 축하 배너: 처음에는 숨김, 문구·사진·모양은 [적용] 때만 방송으로 보낸다 */
 const celebrate = { visible: false, style: "banner", text: DEFAULT_CELEBRATE_TEXT, photo: "", photoPos: "left", bg: "", fg: "" };
 const CELEBRATE_PHOTO_POSITIONS = ["left", "top", "right"];
@@ -1610,7 +1642,11 @@ function buildInfoPayload(){
   cf: normalizeOptionalColor(celebrate.fg),
   cpos: normalizeCelebratePhotoPos(celebrate.photoPos),
   ev: extra.ev ? { id: String(extra.ev.id || ""), kind: String(extra.ev.kind || ""), side: String(extra.ev.side || ""), num: String(extra.ev.num || ""), out: String(extra.ev.out || ""), inn: String(extra.ev.inn || ""), min: String(extra.ev.min || ""), team: String(extra.ev.team || ""), color: String(extra.ev.color || ""), dur: Math.min(30, Math.max(1, Number(extra.ev.dur) || 5)), ts: Number(extra.ev.ts) || 0 } : null,
-  sc: (extra.sc === "half" || extra.sc === "end") ? extra.sc : ""
+  sc: (extra.sc === "half" || extra.sc === "end") ? extra.sc : "",
+  hy: Math.max(0, Math.min(99, Math.floor(Number(extra.hy) || 0))),
+  hr: Math.max(0, Math.min(99, Math.floor(Number(extra.hr) || 0))),
+  ay: Math.max(0, Math.min(99, Math.floor(Number(extra.ay) || 0))),
+  ar: Math.max(0, Math.min(99, Math.floor(Number(extra.ar) || 0)))
  };
 }
 function saveState(){
@@ -3490,7 +3526,7 @@ function parseMatchState(raw){
 }
 function parseInfoState(raw){
  const m = (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : null;
- if (!m) return { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "" };
+ if (!m) return { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0 };
  const sloganText = typeof m.sg === "string" ? m.sg.replace(/\s+/g, " ").trim().slice(0, MAX_SLOGAN_CHARS) : DEFAULT_SLOGAN_TEXT;
  const celeText = typeof m.ct === "string" ? m.ct.replace(/\s+/g, " ").trim().slice(0, MAX_CELEBRATE_CHARS) : DEFAULT_CELEBRATE_TEXT;
  return {
@@ -3508,7 +3544,11 @@ function parseInfoState(raw){
   celeFg: normalizeOptionalColor(m.cf),
   celePhotoPos: normalizeCelebratePhotoPos(m.cpos),
   ev: (m.ev && typeof m.ev === "object" && typeof m.ev.id === "string" && m.ev.id) ? { id: m.ev.id.slice(0, 60), kind: String(m.ev.kind || "").slice(0, 12), side: m.ev.side === "away" ? "away" : "home", num: String(m.ev.num || "").slice(0, 6), out: String(m.ev.out || "").slice(0, 6), inn: String(m.ev.inn || "").slice(0, 6), min: String(m.ev.min || "").slice(0, 12), team: String(m.ev.team || "").slice(0, 40), color: normalizeHexColor(m.ev.color, DEFAULT_HOME_COLOR), dur: Math.min(30, Math.max(1, Number(m.ev.dur) || 5)), ts: Number(m.ev.ts) || 0 } : null,
-  sc: (m.sc === "half" || m.sc === "end") ? m.sc : ""
+  sc: (m.sc === "half" || m.sc === "end") ? m.sc : "",
+  hy: Math.max(0, Math.min(99, Math.floor(Number(m.hy) || 0))),
+  hr: Math.max(0, Math.min(99, Math.floor(Number(m.hr) || 0))),
+  ay: Math.max(0, Math.min(99, Math.floor(Number(m.ay) || 0))),
+  ar: Math.max(0, Math.min(99, Math.floor(Number(m.ar) || 0)))
  };
 }
 function parseViewState(raw){
@@ -3546,7 +3586,7 @@ function parseSyncState(payload){
  rounds = Math.min(rounds, MAX_ROUNDS);
  const visRaw = (payload.vis && typeof payload.vis === "object" && !Array.isArray(payload.vis)) ? payload.vis : null;
  const visState = visRaw ? { pk: visRaw.pk === true, match: visRaw.match === true } : { pk: true, match: false };
- const infoState = (payload.info && typeof payload.info === "object" && !Array.isArray(payload.info)) ? parseInfoState(payload.info) : { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "" };
+ const infoState = (payload.info && typeof payload.info === "object" && !Array.isArray(payload.info)) ? parseInfoState(payload.info) : { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0 };
  return {
   seq: Math.floor(seq),
   ts: Math.floor(ts),
@@ -3665,6 +3705,10 @@ function applySyncedState(s){
  extra.sloganText = s.info.sloganText;
  extra.sloganColor = s.info.sloganColor;
  extra.sc = (s.info.sc === "half" || s.info.sc === "end") ? s.info.sc : "";
+ extra.hy = Math.max(0, Math.min(99, Math.floor(Number(s.info.hy) || 0)));
+ extra.hr = Math.max(0, Math.min(99, Math.floor(Number(s.info.hr) || 0)));
+ extra.ay = Math.max(0, Math.min(99, Math.floor(Number(s.info.ay) || 0)));
+ extra.ar = Math.max(0, Math.min(99, Math.floor(Number(s.info.ar) || 0)));
  if (s.info.ev) {
   extra.ev = s.info.ev;
   maybeShowEventToast(extra.ev);
@@ -3692,6 +3736,7 @@ function applySyncedState(s){
  renderSlogan();
  renderCelebrate();
  renderScorecard();
+ renderCardCounts();
  updateMatchControls();
  saveState();
 }
@@ -4004,6 +4049,10 @@ function restoreSavedState(){
   celebrate.fg = info.celeFg || "";
   celebrate.photoPos = normalizeCelebratePhotoPos(info.celePhotoPos);
   extra.sc = (info.sc === "half" || info.sc === "end") ? info.sc : "";
+  extra.hy = Math.max(0, Math.min(99, Math.floor(Number(info.hy) || 0)));
+  extra.hr = Math.max(0, Math.min(99, Math.floor(Number(info.hr) || 0)));
+  extra.ay = Math.max(0, Math.min(99, Math.floor(Number(info.ay) || 0)));
+  extra.ar = Math.max(0, Math.min(99, Math.floor(Number(info.ar) || 0)));
  }
  if (data.match && typeof data.match === "object" && !Array.isArray(data.match)){
   const parsed = parseMatchState(data.match);
@@ -4151,6 +4200,15 @@ function sendMatchEvent(kind){
  const out = evOutInput ? String(evOutInput.value || "").trim().slice(0, 4) : "";
  const inn = evInInput ? String(evInInput.value || "").trim().slice(0, 4) : "";
  const dur = getEvDurSec();
+ if (kind === "yellow") {
+  if (side === "away") extra.ay = Math.min(99, (Number(extra.ay) || 0) + 1);
+  else extra.hy = Math.min(99, (Number(extra.hy) || 0) + 1);
+  renderCardCounts();
+ } else if (kind === "red") {
+  if (side === "away") extra.ar = Math.min(99, (Number(extra.ar) || 0) + 1);
+  else extra.hr = Math.min(99, (Number(extra.hr) || 0) + 1);
+  renderCardCounts();
+ }
  const ev = { id: kind + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), kind, side, num, out, inn, min, team, color, dur, ts: Date.now() };
  extra.ev = ev;
  commitLocalChange();
@@ -4209,6 +4267,47 @@ document.getElementById("evHideBtn")?.addEventListener("click", () => sendMatchE
 if (scHalfBtn) scHalfBtn.addEventListener("click", () => setScorecardMode("half"));
 if (scEndBtn) scEndBtn.addEventListener("click", () => setScorecardMode("end"));
 if (scHideBtn) scHideBtn.addEventListener("click", () => setScorecardMode(""));
+
+function renderCardCounts(){
+ const hy = Math.max(0, Math.min(99, Math.floor(Number(extra.hy) || 0)));
+ const hr = Math.max(0, Math.min(99, Math.floor(Number(extra.hr) || 0)));
+ const ay = Math.max(0, Math.min(99, Math.floor(Number(extra.ay) || 0)));
+ const ar = Math.max(0, Math.min(99, Math.floor(Number(extra.ar) || 0)));
+ const row = document.getElementById("matchCardsRow");
+ const hYC = document.getElementById("matchHomeYC");
+ const hRC = document.getElementById("matchHomeRC");
+ const aYC = document.getElementById("matchAwayYC");
+ const aRC = document.getElementById("matchAwayRC");
+ if (hYC) { hYC.textContent = String(hy); hYC.hidden = hy <= 0; }
+ if (hRC) { hRC.textContent = String(hr); hRC.hidden = hr <= 0; }
+ if (aYC) { aYC.textContent = String(ay); aYC.hidden = ay <= 0; }
+ if (aRC) { aRC.textContent = String(ar); aRC.hidden = ar <= 0; }
+ if (row) row.hidden = (hy + hr + ay + ar) <= 0;
+ const hyVal = document.getElementById("hyVal");
+ const hrVal = document.getElementById("hrVal");
+ const ayVal = document.getElementById("ayVal");
+ const arVal = document.getElementById("arVal");
+ if (hyVal) hyVal.textContent = String(hy);
+ if (hrVal) hrVal.textContent = String(hr);
+ if (ayVal) ayVal.textContent = String(ay);
+ if (arVal) arVal.textContent = String(ar);
+}
+function adjustCardCount(key, delta){
+ if (key !== "hy" && key !== "hr" && key !== "ay" && key !== "ar") return;
+ extra[key] = Math.max(0, Math.min(99, Math.floor(Number(extra[key]) || 0) + delta));
+ renderCardCounts();
+ commitLocalChange();
+}
+document.getElementById("hyMinus")?.addEventListener("click", () => adjustCardCount("hy", -1));
+document.getElementById("hrMinus")?.addEventListener("click", () => adjustCardCount("hr", -1));
+document.getElementById("ayMinus")?.addEventListener("click", () => adjustCardCount("ay", -1));
+document.getElementById("arMinus")?.addEventListener("click", () => adjustCardCount("ar", -1));
+document.getElementById("cardsResetBtn")?.addEventListener("click", () => {
+ extra.hy = 0; extra.hr = 0; extra.ay = 0; extra.ar = 0;
+ renderCardCounts();
+ commitLocalChange();
+});
+renderCardCounts();
 
 </script>
 </body>
