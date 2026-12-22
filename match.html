@@ -854,7 +854,7 @@ body.mode-display .ev-box{display:none!important}
 .event-toast[hidden]{display:none!important}
 .event-toast.is-hiding{opacity:0}
 .evt-bar{flex:none;width:6px;background:var(--hc,#f07f2a)}
-.event-toast.is-sub .evt-bar{background:#ef4444!important}
+/* sub bar uses team color via inline style */
 .evt-icon{flex:none;display:flex;align-items:center;justify-content:center;font-size:22px;padding:8px 8px 8px 10px;line-height:1}
 .evt-icon[hidden]{display:none!important}
 .evt-logo{flex:none;display:flex;align-items:center;justify-content:center;align-self:center;width:46px;height:46px;margin:6px 8px 6px 10px;border-radius:50%;background:#ffffff;border:3px solid var(--evt-logo-ring,#ef4444);overflow:hidden;box-sizing:border-box;padding:2px}
@@ -4346,7 +4346,7 @@ function maybeShowEventToast(ev){
  eventToastEl.classList.toggle("is-sub", isSub);
  const teamColor = ev.color || (ev.side === "away" ? match.awayColor : match.homeColor);
  eventToastEl.style.borderColor = (ev.kind === "yellow" || ev.kind === "red" || ev.kind === "sub") ? teamColor : "#4b9e90";
- if (evtBarEl) evtBarEl.style.background = isSub ? "#ef4444" : teamColor;
+ if (evtBarEl) evtBarEl.style.background = teamColor;
  const evtLogoEl = document.getElementById("evtLogo");
  const evtLogoImgEl = document.getElementById("evtLogoImg");
  const teamLogoUrl = ev.side === "away" ? (match.awayLogo || "") : (match.homeLogo || "");
