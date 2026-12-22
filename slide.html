@@ -802,6 +802,13 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
   color: #fca5a5;
 }
 
+/* 선수 사진 목록 맨 위 코칭스태프 고정 안내 카드 */
+.staff-pinned-card{display:flex!important;align-items:center!important;gap:10px!important;padding:10px 12px!important;margin-bottom:8px!important;border:1.5px solid rgba(250,204,21,.62)!important;background:linear-gradient(135deg,rgba(15,23,42,.96),rgba(30,41,59,.96))!important;border-radius:12px!important;cursor:pointer!important}
+.staff-pin-badge{flex:none;background:linear-gradient(135deg,#f97316,#facc15);color:#0f172a;font-size:11px;font-weight:900;padding:5px 8px;border-radius:8px;white-space:nowrap}
+.staff-pin-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.staff-pin-info strong{color:#facc15;font-size:13px;font-weight:800}
+.staff-pin-info span{color:#cbd5e1;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 </style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
@@ -1955,6 +1962,17 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     if (typeof bindStaffUi === 'function' && !window.__staffUiBound) { window.__staffUiBound = true; bindStaffUi(); }
     schedulePlayerLivePreview();
 
+    var visStaff = Array.isArray(state.staff) ? state.staff.filter(function (st) { return st && !st.hidden; }) : [];
+    if (visStaff.length > 0 && !state.staffHidden) {
+      var pin = document.createElement('li');
+      pin.className = 'photo-card staff-pinned-card';
+      pin.innerHTML = '<div class="staff-pin-badge">★ 1번 순서</div><div class="staff-pin-info"><strong>코칭스태프 단체 카드 (총 ' + visStaff.length + '명)</strong><span>영상 재생 시 1번 선수보다 먼저 나와요 · 눌러서 위에서 편집 ↑</span></div>';
+      pin.addEventListener('click', function () {
+        var sec = document.getElementById('secStaff');
+        if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      list.appendChild(pin);
+    }
     state.photos.forEach(function (p, idx) {
       var li = document.createElement('li');
       li.className = 'photo-card';
@@ -3884,7 +3902,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       if (leftIsPhoto) {
         drawPhotoImage(ctx, leftImg, PX, PY, PW, PH, state.photoFit || 'cover', state.photoScale || 100, 18);
       } else {
-        drawContainOrBox(ctx, leftImg, PX + 18, PY + 22, PW - 36, PH - 44);
+        drawContainOrBox(ctx, leftImg, PX + 6, PY + 6, PW - 12, PH - 12);
       }
       ctx.restore();
 
@@ -3913,26 +3931,39 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     ctx.fillStyle = bg; ctx.fillRect(IX, IY, 6, IH);
 
     var CX = IX + IW / 2;
-    var headY = IY + 24;
+    // 우측 상단 로고 + COACHING STAFF + 명단 전체를 한 묶음으로 세로 정중앙 밸런스 배치
+    var cols = list.length <= 4 ? 1 : 2;
+    var rows = Math.ceil(list.length / cols);
+    var gapX = 12, gapY = 10;
+    var innerW = IW - 52;
+    var cellW = cols === 1 ? Math.min(400, innerW) : (innerW - gapX) / 2;
+    var tlSz = 50, tlGap = 12;
+    var logoBlockH = topLogos.length > 0 ? (tlSz + 18) : 0;
+    var titleBlockH = 38; // COACHING STAFF + divider + bottom gap
+    var safeTop = IY + 18;
+    var safeBot = IY + IH - 34;
+    var safeH = Math.max(120, safeBot - safeTop);
+    var maxListH = Math.max(58, safeH - logoBlockH - titleBlockH);
+    var cellH = Math.min(64, Math.max(38, (maxListH - gapY * (rows - 1)) / rows));
+    var gridH = rows * cellH + (rows - 1) * gapY;
+    var totalH = logoBlockH + titleBlockH + gridH;
+    var groupTop = safeTop + Math.max(0, (safeH - totalH) / 2);
+    var headY = groupTop;
 
-    // 오른쪽 상단 작은 앰블럼 (선택 반영, 기본 2개 나란히)
     if (topLogos.length > 0) {
-      var tlSz = 42, tlGap = 10;
       var tlW = topLogos.length * tlSz + (topLogos.length - 1) * tlGap;
       var tlX0 = CX - tlW / 2;
       for (var tk = 0; tk < topLogos.length; tk++) {
         var tkX = tlX0 + tk * (tlSz + tlGap);
         ctx.save();
-        rrect(ctx, tkX, headY, tlSz, tlSz, 9);
+        rrect(ctx, tkX, headY, tlSz, tlSz, 10);
         ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.clip();
         drawContainOrBox(ctx, topLogos[tk], tkX + 3, headY + 3, tlSz - 6, tlSz - 6);
         ctx.restore();
-        ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(250, 204, 21, 0.5)';
-        rrect(ctx, tkX, headY, tlSz, tlSz, 9); ctx.stroke();
+        ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(250, 204, 21, 0.58)';
+        rrect(ctx, tkX, headY, tlSz, tlSz, 10); ctx.stroke();
       }
-      headY += tlSz + 16;
-    } else {
-      headY += 12;
+      headY += tlSz + 18;
     }
 
     ctx.textAlign = 'center';
@@ -3943,25 +3974,14 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     ctx.fillText('COACHING STAFF', CX, headY);
     setLetterSpacing(ctx, '0px');
 
-    ctx.strokeStyle = 'rgba(250, 204, 21, 0.28)';
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.30)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(IX + 30, headY + 18);
-    ctx.lineTo(IX + IW - 30, headY + 18);
+    ctx.moveTo(IX + 30, headY + 16);
+    ctx.lineTo(IX + IW - 30, headY + 16);
     ctx.stroke();
 
-    // 명단 그리드 (1열 ≤4명, 2열 ≥5명) — 양끝 정렬!
-    var areaTop = headY + 30;
-    var areaBot = IY + IH - 40;
-    var areaH = Math.max(70, areaBot - areaTop);
-    var cols = list.length <= 4 ? 1 : 2;
-    var rows = Math.ceil(list.length / cols);
-    var gapX = 12, gapY = 10;
-    var innerW = IW - 52;
-    var cellW = cols === 1 ? Math.min(400, innerW) : (innerW - gapX) / 2;
-    var cellH = Math.min(64, Math.max(38, (areaH - gapY * (rows - 1)) / rows));
-    var gridH = rows * cellH + (rows - 1) * gapY;
-    var startY = areaTop + (areaH - gridH) / 2;
+    var startY = headY + 38;
     var startX = cols === 1 ? (CX - cellW / 2) : (IX + 26);
 
     for (var i = 0; i < list.length; i++) {
