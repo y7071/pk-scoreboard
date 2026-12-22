@@ -1,0 +1,19 @@
+{
+  "name": "HK 축구 리모컨",
+  "short_name": "HK 리모컨",
+  "description": "파주 HK 축구센터 라이브 방송 리모컨",
+  "start_url": "./remote.html?pwa=1",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#18202a",
+  "theme_color": "#18202a",
+  "icons": [
+    {
+      "src": "./icon-remote.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
