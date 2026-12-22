@@ -370,6 +370,64 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 .slide[data-chroma="1"] .s-photo-wrap { box-shadow: none !important; }
 .overlay-empty-box button { background: #f97316; color: #fff; border: 0; border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 800; cursor: pointer; }
 
+/* ===== 2026-12-23 개편: 프로 중계 다크·골드형(A) · 77% 안전 영역 · 실시간 미리보기 · 정보 4칸 ===== */
+.player-live-wrap { margin-top: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+.player-live-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.player-live-target { font-size: 11px; color: #facc15; font-weight: 800; }
+.player-live-frame { position: relative; width: 100%; max-width: 520px; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1.5px solid rgba(250, 204, 21, .38); background: #0a1220; box-shadow: 0 8px 22px rgba(0,0,0,.38); }
+.player-live-frame canvas { width: 100%; height: 100%; display: block; }
+
+.photo-card .fields { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 6px 8px; min-width: 0; }
+.photo-card .fields .field.span-half { grid-column: auto; }
+.photo-card .fields .field.span-full { grid-column: 1 / -1; }
+.photo-card .fields input { font-size: 14px; }
+.photo-card.is-preview-active { border-color: rgba(250, 204, 21, .65); box-shadow: 0 0 0 1px rgba(250, 204, 21, .35), 0 8px 20px rgba(0,0,0,.28); }
+
+/* 방송 화면 슬라이드 — 77.8% 아담한 안전 영역 (상단 점수판·시계 / 하단 슬로건·경기장명 완전 확보) */
+.s-photo-wrap { left: 248px !important; top: 172px !important; width: 360px !important; height: 390px !important; border-radius: 22px !important; border: 2.5px solid rgba(250, 204, 21, .52) !important; box-shadow: 0 14px 34px rgba(0,0,0,.52), 0 0 24px rgba(249,115,22,.16) !important; }
+.slide[data-fit="cover"] .s-photo { object-fit: cover !important; object-position: 50% 18% !important; }
+.slide[data-fit="contain"] .s-photo { object-fit: contain !important; object-position: 50% 50% !important; }
+
+/* A. 프로 중계 다크·골드형 정보 카드 */
+.s-info.is-design-a {
+  left: 628px !important; top: 172px !important; width: 404px !important; height: 390px !important;
+  border-radius: 22px !important;
+  background: linear-gradient(155deg, rgba(11, 19, 34, .94) 0%, rgba(17, 29, 48, .94) 100%) !important;
+  border: 1.5px solid rgba(250, 204, 21, .45) !important;
+  box-shadow: 0 14px 34px rgba(0,0,0,.52) !important;
+  padding: 22px 24px 20px 30px !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  text-align: left !important;
+  gap: 9px !important;
+  position: absolute !important;
+  overflow: hidden !important;
+}
+.s-info.is-design-a::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+  background: linear-gradient(180deg, #f97316 0%, #facc15 100%);
+}
+.s-info.is-design-a .s-wm-num {
+  position: absolute; right: 16px; top: 6px; font-size: 112px; font-weight: 900;
+  line-height: 1; letter-spacing: -4px; color: rgba(250, 204, 21, .11);
+  pointer-events: none; user-select: none;
+}
+.s-info.is-design-a .s-a-top { display: flex; align-items: center; gap: 10px; z-index: 1; }
+.s-info.is-design-a .s-emblem-row { gap: 8px; justify-content: flex-start; }
+.s-info.is-design-a .s-emblem { width: 42px; height: 42px; border-radius: 9px; border: 1.5px solid rgba(250,204,21,.45); }
+.s-info.is-design-a .s-a-team { font-size: 11.5px; font-weight: 800; letter-spacing: 2px; color: #facc15; text-transform: uppercase; line-height: 1.2; }
+.s-info.is-design-a .s-a-no { font-size: 15px; font-weight: 900; color: #fb923c; letter-spacing: 1px; z-index: 1; line-height: 1.1; }
+.s-info.is-design-a .s-a-name { font-size: 46px; font-weight: 900; color: #f8fafc; letter-spacing: -1.2px; line-height: 1.08; z-index: 1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s-info.is-design-a .s-a-name.is-long { font-size: 36px; }
+.s-info.is-design-a .s-a-name.is-xlong { font-size: 28px; }
+.s-info.is-design-a .s-a-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; z-index: 1; }
+.s-info.is-design-a .s-a-pos { padding: 4px 11px; border-radius: 6px; background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; font-size: 14px; font-weight: 900; letter-spacing: .5px; line-height: 1.1; }
+.s-info.is-design-a .s-a-height { padding: 4px 11px; border-radius: 6px; background: rgba(250, 204, 21, .16); border: 1px solid rgba(250, 204, 21, .45); color: #fde047; font-size: 14px; font-weight: 800; line-height: 1.1; }
+.s-info.is-design-a .s-a-prev { font-size: 15px; font-weight: 700; color: #cbd5e1; z-index: 1; line-height: 1.25; }
+.s-info.is-design-a .s-a-prev b { color: #facc15; font-weight: 800; margin-right: 6px; font-size: 13px; }
+.s-info.is-design-a .s-a-motto { margin-top: 2px; padding: 7px 12px; border-radius: 8px; background: rgba(255,255,255,.06); border-left: 3px solid #facc15; color: #e2e8f0; font-size: 14.5px; font-weight: 700; line-height: 1.3; z-index: 1; max-width: 100%; word-break: keep-all; }
+.s-info.is-design-a .s-a-slogan { margin-top: auto; padding-top: 6px; font-size: 11px; font-weight: 800; letter-spacing: 2.2px; color: rgba(250, 204, 21, .75); z-index: 1; border-top: 1px solid rgba(255,255,255,.1); width: 100%; }
+
 </style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
@@ -530,6 +588,16 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
             <button type="button" class="chip is-active" data-fit="contain" aria-pressed="true">안 잘리게 전체</button>
             <button type="button" class="chip" data-fit="cover" aria-pressed="false">칸에 꽉 채우기</button>
           </div>
+        </div>
+      </div>
+
+      <div class="player-live-wrap" id="playerLiveWrap">
+        <div class="player-live-head">
+          <span class="intro-style-label">실시간 선수 카드 미리보기 <span class="intro-preview-note">방송 화면 비율 · 크기 조절 즉시 반영</span></span>
+          <span class="player-live-target" id="playerLiveTarget"></span>
+        </div>
+        <div class="player-live-frame">
+          <canvas id="playerLiveCanvas" width="640" height="360" aria-label="선수 카드 실시간 미리보기"></canvas>
         </div>
       </div>
 
@@ -702,7 +770,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     duration: 3,
     loop: true,
     theme: 'dark',
-    photoFit: 'contain', // 'contain' = 안 잘리게 전체, 'cover' = 칸에 꽉 채우기
+    photoFit: 'cover', // 'contain' = 안 잘리게 전체, 'cover' = 칸에 꽉 채우기
     photoScale: 100,     // 사진 크기 70~130 (%)
     emblemDataUrl: '',   // 팀 앰블럼 1 이미지 (data URL)
     emblem2DataUrl: '',  // 학교 앰블럼 2 이미지 (data URL)
@@ -712,6 +780,8 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     musicList: [], // { id, name, type, size, buffer(ArrayBuffer), srcUrl, duration }
     selectedMusicId: null // 현재 배경 음악으로 고른 곡 id (null이면 무음/선택 없음)
   };
+  var activePreviewPhotoId = null;
+  function sanitizeShort(v, maxLen) { return String(v || '').replace(/[\r\n]+/g, ' ').slice(0, maxLen || 24); }
   var INTRO_SIZES = [80, 100, 125];   // 글자 크기 빠른 버튼
   var INTRO_SIZE_MIN = 50, INTRO_SIZE_MAX = 160;
   var PHOTO_FITS = ['contain', 'cover'];
@@ -932,7 +1002,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       emblem2DataUrl: state.emblem2DataUrl || '',
       exportRepeats: state.exportRepeats,
       volume: state.volume,
-      photos: state.photos.map(function (p) { return { id: p.id, num: p.num, name: p.name, dataUrl: p.dataUrl }; }),
+      photos: state.photos.map(function (p) { return { id: p.id, num: p.num, name: p.name, pos: p.pos || '', prevTeam: p.prevTeam || '', height: p.height || '', motto: p.motto || '', dataUrl: p.dataUrl }; }),
       musicMeta: selected ? { id: selected.id, name: selected.name, type: selected.type, size: selected.size, duration: selected.duration || 0 } : null,
       selectedMusicId: state.selectedMusicId || null,
       savedAt: Date.now()
@@ -1052,7 +1122,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         state.photos = [];
         main.photos.slice(0, MAX_PHOTOS_SOFT).forEach(function (p) {
           if (!p || typeof p.dataUrl !== 'string' || p.dataUrl.indexOf('data:image') !== 0) return;
-          state.photos.push({ id: String(p.id || uid()), num: sanitizeNum(p.num), name: sanitizeName(p.name), dataUrl: p.dataUrl });
+          state.photos.push({ id: String(p.id || uid()), num: sanitizeNum(p.num), name: sanitizeName(p.name), pos: sanitizeShort(p.pos, 16), prevTeam: sanitizeShort(p.prevTeam, 24), height: sanitizeShort(p.height, 12), motto: sanitizeShort(p.motto, 36), dataUrl: p.dataUrl });
         });
       }
     }
@@ -1322,6 +1392,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     }
     if (el.photoScaleRange) el.photoScaleRange.value = String(state.photoScale);
     if (el.photoScaleLabel) el.photoScaleLabel.textContent = state.photoScale + '%';
+    schedulePlayerLivePreview();
     if (el.overlay) {
       el.overlay.dataset.photoFit = state.photoFit;
       el.overlay.dataset.photoScale = String(state.photoScale);
@@ -1406,6 +1477,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     el.photoEmpty.hidden = n > 0;
     el.photoCount.textContent = n + '명';
     if (el.photoBottomActions) el.photoBottomActions.hidden = n < 1;
+    schedulePlayerLivePreview();
 
     state.photos.forEach(function (p, idx) {
       var li = document.createElement('li');
@@ -1466,6 +1538,37 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 
       fields.appendChild(numLabel);
       fields.appendChild(nameLabel);
+
+      function makeOptField(labelText, valKey, maxLen, placeholderText, spanClass) {
+        var lbl = document.createElement('label');
+        lbl.className = 'field ' + (spanClass || '');
+        var sp = document.createElement('span');
+        sp.textContent = labelText;
+        var inp = document.createElement('input');
+        inp.type = 'text';
+        inp.maxLength = maxLen;
+        inp.placeholder = placeholderText;
+        inp.autocomplete = 'off';
+        inp.value = p[valKey] || '';
+        on(inp, 'focus', function () { schedulePlayerLivePreview(p.id); });
+        on(inp, 'input', function () {
+          p[valKey] = sanitizeShort(inp.value, maxLen);
+          scheduleSave();
+          schedulePlayerLivePreview(p.id);
+        });
+        lbl.appendChild(sp);
+        lbl.appendChild(inp);
+        return lbl;
+      }
+      on(numInput, 'focus', function () { schedulePlayerLivePreview(p.id); });
+      on(numInput, 'input', function () { schedulePlayerLivePreview(p.id); });
+      on(nameInput, 'focus', function () { schedulePlayerLivePreview(p.id); });
+      on(nameInput, 'input', function () { schedulePlayerLivePreview(p.id); });
+      on(thumb, 'click', function () { schedulePlayerLivePreview(p.id); });
+      fields.appendChild(makeOptField('포지션', 'pos', 16, 'FW/MF/DF/GK', 'span-half'));
+      fields.appendChild(makeOptField('키', 'height', 12, '예: 178cm', 'span-half'));
+      fields.appendChild(makeOptField('전소속팀', 'prevTeam', 24, '전 소속팀 (선택)', 'span-full'));
+      fields.appendChild(makeOptField('좌우명', 'motto', 36, '좌우명 (선택 · 비우면 숨김)', 'span-full'));
 
       var actions = document.createElement('div');
       actions.className = 'card-actions';
@@ -1954,15 +2057,21 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       var hasAnyEmb = !!(state.emblemDataUrl || state.emblem2DataUrl);
       node.innerHTML = deco +
         '<div class="s-photo-wrap"><img class="s-photo" alt="" draggable="false"></div>' +
-        '<div class="s-info">' +
-          '<div class="s-emblem-row"' + (hasAnyEmb ? '' : ' hidden') + '>' +
-            '<div class="s-emblem-wrap"' + (state.emblemDataUrl ? '' : ' hidden') + '><img class="s-emblem e1" alt="팀 앰블럼" draggable="false"></div>' +
-            '<div class="s-emblem-wrap"' + (state.emblem2DataUrl ? '' : ' hidden') + '><img class="s-emblem e2" alt="학교 앰블럼" draggable="false"></div>' +
+        '<div class="s-info is-design-a">' +
+          '<div class="s-wm-num"></div>' +
+          '<div class="s-a-top">' +
+            '<div class="s-emblem-row"' + ((state.emblemDataUrl || state.emblem2DataUrl) ? '' : ' hidden') + '>' +
+              '<div class="s-emblem-box e1"' + (state.emblemDataUrl ? '' : ' hidden') + '><img class="s-emblem e1" alt="팀 앰블럼" draggable="false"></div>' +
+              '<div class="s-emblem-box e2"' + (state.emblem2DataUrl ? '' : ' hidden') + '><img class="s-emblem e2" alt="학교 앰블럼" draggable="false"></div>' +
+            '</div>' +
+            '<div class="s-a-team">PAJU HK<br>FOOTBALL CENTER</div>' +
           '</div>' +
-          '<div class="s-team">PAJU HK FOOTBALL CENTER</div>' +
-          '<div class="s-badge"><span class="s-no">NO.</span><span class="s-num"></span></div>' +
-          '<div class="s-nameblock"><span class="s-name"></span></div>' +
-          '<div class="s-slogan">ONE TEAM ONE DREAM</div>' +
+          '<div class="s-a-no" hidden></div>' +
+          '<div class="s-a-name" hidden></div>' +
+          '<div class="s-a-meta" hidden><span class="s-a-pos" hidden></span><span class="s-a-height" hidden></span></div>' +
+          '<div class="s-a-prev" hidden><b>전 소속</b><span class="s-a-prev-txt"></span></div>' +
+          '<div class="s-a-motto" hidden></div>' +
+          '<div class="s-a-slogan">ONE TEAM ONE DREAM</div>' +
         '</div>';
       if (state.emblemDataUrl) {
         var embImg1 = node.querySelector('.s-emblem.e1');
@@ -1975,22 +2084,33 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       var img = node.querySelector('.s-photo');
       img.src = p.dataUrl;
       img.alt = (name || '선수') + ' 사진';
-      var badge = node.querySelector('.s-badge');
+      var wmEl = node.querySelector('.s-wm-num');
+      var noEl = node.querySelector('.s-a-no');
       if (num) {
-        badge.querySelector('.s-num').textContent = num;
-        if (num.length >= 3) badge.classList.add('is-3');
-      } else {
-        badge.classList.add('is-empty');
+        if (wmEl) wmEl.textContent = num;
+        if (noEl) { noEl.textContent = 'NO. ' + num; noEl.hidden = false; }
       }
-      var nameEl = node.querySelector('.s-name');
-      if (name) {
+      var nameEl = node.querySelector('.s-a-name');
+      if (name && nameEl) {
         nameEl.textContent = name;
-        if (name.length > 14) nameEl.classList.add('is-xlong');
-        else if (name.length > 10) nameEl.classList.add('is-long');
-      } else {
-        nameEl.textContent = '이름을 입력해 주세요';
-        nameEl.classList.add('is-placeholder');
+        nameEl.hidden = false;
+        if (name.length > 12) nameEl.classList.add('is-xlong');
+        else if (name.length > 8) nameEl.classList.add('is-long');
       }
+      var posTxt = sanitizeShort(p.pos, 16).trim();
+      var htTxt = sanitizeShort(p.height, 12).trim();
+      var metaEl = node.querySelector('.s-a-meta');
+      var posEl = node.querySelector('.s-a-pos');
+      var htEl = node.querySelector('.s-a-height');
+      if (posTxt && posEl) { posEl.textContent = posTxt; posEl.hidden = false; }
+      if (htTxt && htEl) { htEl.textContent = htTxt; htEl.hidden = false; }
+      if ((posTxt || htTxt) && metaEl) metaEl.hidden = false;
+      var prevTxt = sanitizeShort(p.prevTeam, 24).trim();
+      var prevEl = node.querySelector('.s-a-prev');
+      if (prevTxt && prevEl) { prevEl.querySelector('.s-a-prev-txt').textContent = prevTxt; prevEl.hidden = false; }
+      var mottoTxt = sanitizeShort(p.motto, 36).trim();
+      var mottoEl = node.querySelector('.s-a-motto');
+      if (mottoTxt && mottoEl) { mottoEl.textContent = '"' + mottoTxt + '"'; mottoEl.hidden = false; }
       node.dataset.number = num;
       node.dataset.name = name;
     }
@@ -2369,7 +2489,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       var coverScale = Math.max(w / iw, h / ih);
       dw = iw * coverScale; dh = ih * coverScale;
       dx = x + (w - dw) * 0.5;
-      dy = y + (h - dh) * 0.28;
+      dy = y + (h - dh) * 0.18;
     } else {
       var fitScale = Math.min(w / iw, h / ih);
       dw = iw * fitScale; dh = ih * fitScale;
@@ -2464,14 +2584,22 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
   }
 
   function drawPlayerSlide(ctx, slide, th, img, emblemList) {
-    // 2단 프로 중계 아담한 안전 영역 레이아웃 (1280×720 좌표계) — 상단 점수판(106px)·하단 슬로건/경기장(94px) 여백 확보
-    var PX = 136, PY = 106, PW = 490, PH = 520, PR = 28;
-    var IX = 654, IY = 106, IW = 490, IH = 520, IR = 28;
+    // 2단 프로 중계 다크·골드형(A) · 77.8% 안전 영역 (1280×720) — 상단 점수판·시계, 하단 슬로건·경기장명 완전 확보
+    var PX = 248, PY = 172, PW = 360, PH = 390, PR = 22;
+    var IX = 628, IY = 172, IW = 404, IH = 390, IR = 22;
+    var p = slide.photo || {};
+    var num = sanitizeNum(p.num).trim();
+    var name = sanitizeName(p.name).trim();
+    var pos = sanitizeShort(p.pos, 16).trim();
+    var prevTeam = sanitizeShort(p.prevTeam, 24).trim();
+    var heightTxt = sanitizeShort(p.height, 12).trim();
+    var motto = sanitizeShort(p.motto, 36).trim();
 
-    // 왼쪽 세로 사진 액자
+    // 왼쪽 사진 액자
     ctx.save();
-    ctx.shadowColor = th.glow;
-    ctx.shadowBlur = 44;
+    ctx.shadowColor = 'rgba(0,0,0,0.48)';
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetY = 8;
     rrect(ctx, PX, PY, PW, PH, PR);
     ctx.fillStyle = th.phA;
     ctx.fill();
@@ -2483,203 +2611,289 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     if (!img || !drawPhotoImage(ctx, img, PX, PY, PW, PH, state.photoFit, state.photoScale)) drawPhotoPlaceholder(ctx, PX, PY, PW, PH, th);
     ctx.restore();
 
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = th.ring;
-    rrect(ctx, PX + 1.5, PY + 1.5, PW - 3, PH - 3, PR);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.52)';
+    rrect(ctx, PX + 1.25, PY + 1.25, PW - 2.5, PH - 2.5, PR);
     ctx.stroke();
 
-    // 오른쪽 정보 패널
+    // 오른쪽 정보 카드 (A. 프로 중계 다크·골드형)
     ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.35)';
-    ctx.shadowBlur = 30;
-    ctx.shadowOffsetY = 10;
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetY = 8;
     rrect(ctx, IX, IY, IW, IH, IR);
-    ctx.fillStyle = th.card;
+    var cardGrad = ctx.createLinearGradient(IX, IY, IX + IW, IY + IH);
+    cardGrad.addColorStop(0, 'rgba(11, 19, 34, 0.94)');
+    cardGrad.addColorStop(1, 'rgba(17, 29, 48, 0.94)');
+    ctx.fillStyle = cardGrad;
     ctx.fill();
     ctx.restore();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = th.cardBorder;
-    rrect(ctx, IX + 1, IY + 1, IW - 2, IH - 2, IR);
-    ctx.stroke();
 
-    var CX = IX + IW / 2; // 939
-    var num = sanitizeNum(slide.photo.num).trim();
-    var name = sanitizeName(slide.photo.name).trim();
-    var hasNum = !!num;
+    // 클립 영역 내부 요소
+    ctx.save();
+    rrect(ctx, IX, IY, IW, IH, IR);
+    ctx.clip();
+
+    // 좌측 세로 주황→골드 포인트 바
+    var barGrad = ctx.createLinearGradient(IX, IY, IX, IY + IH);
+    barGrad.addColorStop(0, '#f97316');
+    barGrad.addColorStop(1, '#facc15');
+    ctx.fillStyle = barGrad;
+    ctx.fillRect(IX, IY, 6, IH);
+
+    // 우상단 반투명 대형 등번호 워터마크 (입력된 경우에만)
+    if (num) {
+      ctx.save();
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.11)';
+      ctx.font = '900 112px ' + FONT_STACK;
+      setLetterSpacing(ctx, '-4px');
+      ctx.fillText(num, IX + IW - 16, IY + 6);
+      setLetterSpacing(ctx, '0px');
+      ctx.restore();
+    }
+
+    var LX = IX + 30;
+    var maxW = IW - 54;
     var activeEmblems = [];
     if (Array.isArray(emblemList)) {
       for (var ei = 0; ei < emblemList.length; ei++) {
         if (emblemList[ei] && emblemList[ei].naturalWidth) activeEmblems.push(emblemList[ei]);
       }
     }
-    var hasEmblem = activeEmblems.length > 0;
-    var digits = num.length;
-    var teamText = 'PAJU HK FOOTBALL CENTER';
-    var sloganText = 'ONE TEAM ONE DREAM';
-    var gap = 12;
-    var embSize = 80;
 
-    // 팀 라벨 pill 크기
-    ctx.font = '800 14.5px ' + FONT_STACK;
-    setLetterSpacing(ctx, '3px');
-    var teamW = ctx.measureText(teamText).width;
-    setLetterSpacing(ctx, '0px');
-    var teamPillW = teamW + 38, teamPillH = 34;
-
-    // 등번호 배지 크기
-    var badgeW = digits >= 3 ? 250 : 204, badgeH = 128;
-
-    // 이름 글자 크기 자동 조절 (최대 폭 440px = 패널 안쪽 폭)
-    var maxNameW = 440;
-    var nf = 76;
-    if (name.length > 14) nf = 42;
-    else if (name.length > 10) nf = 56;
-    var nameW = 0;
-    if (name) {
-      ctx.font = '900 ' + nf + 'px ' + FONT_STACK;
-      setLetterSpacing(ctx, '-2px');
-      while (nf > 34 && ctx.measureText(name).width > maxNameW) {
-        nf -= 4;
-        ctx.font = '900 ' + nf + 'px ' + FONT_STACK;
-      }
-      nameW = ctx.measureText(name).width;
-      setLetterSpacing(ctx, '0px');
-    } else {
-      ctx.font = '700 38px ' + FONT_STACK;
-      nameW = ctx.measureText('이름을 입력해 주세요').width;
-    }
-    var nameH = name ? Math.round(nf * 1.04) : 44;
-
-    // 슬로건 pill 크기
-    ctx.font = '900 19px ' + FONT_STACK;
-    setLetterSpacing(ctx, '3px');
-    var slogW = ctx.measureText(sloganText).width;
-    setLetterSpacing(ctx, '0px');
-    var slogPillW = slogW + 48, slogPillH = 44;
-
-    // 전체 블록 높이 → 패널 세로 중앙 정렬
-    var blocks = [];
-    if (hasEmblem) blocks.push(embSize);
-    blocks.push(teamPillH);
-    if (hasNum) blocks.push(badgeH);
-    blocks.push(nameH);
-    blocks.push(slogPillH);
-    var totalH = 0;
-    for (var bi = 0; bi < blocks.length; bi++) totalH += blocks[bi];
-    totalH += gap * (blocks.length - 1);
-    var y = IY + (IH - totalH) / 2;
-
-    // 0) 팀·학교 앰블럼 (1장 또는 2장, 둥근 사각형)
-    if (hasEmblem) {
-      var embGap = 18;
-      var totalEmbW = activeEmblems.length * embSize + (activeEmblems.length - 1) * embGap;
-      var exStart = CX - totalEmbW / 2;
+    // 1) 상단 앰블럼 + 팀명
+    var cy = IY + 28;
+    var tx = LX;
+    if (activeEmblems.length > 0) {
       for (var ek = 0; ek < activeEmblems.length; ek++) {
-        var eImg = activeEmblems[ek];
-        var ex = exStart + ek * (embSize + embGap);
-        var ey = y;
+        var ex = tx + ek * 50;
         ctx.save();
-        ctx.shadowColor = th.glow;
-        ctx.shadowBlur = 20;
-        rrect(ctx, ex, ey, embSize, embSize, 18);
+        rrect(ctx, ex, cy, 42, 42, 9);
         ctx.fillStyle = '#ffffff';
         ctx.fill();
-        ctx.restore();
-        ctx.save();
-        rrect(ctx, ex + 4, ey + 4, embSize - 8, embSize - 8, 12);
         ctx.clip();
-        var ew = eImg.naturalWidth, eh = eImg.naturalHeight;
-        var innerD = embSize - 10;
-        var es = Math.min(innerD / ew, innerD / eh);
-        ctx.drawImage(eImg, ex + embSize / 2 - (ew * es) / 2, ey + embSize / 2 - (eh * es) / 2, ew * es, eh * es);
+        drawContainOrBox(ctx, activeEmblems[ek], ex + 2, cy + 2, 38, 38);
         ctx.restore();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = th.accent;
-        rrect(ctx, ex + 1.5, ey + 1.5, embSize - 3, embSize - 3, 18);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(250,204,21,0.45)';
+        rrect(ctx, ex, cy, 42, 42, 9);
         ctx.stroke();
       }
-      y += embSize + gap;
+      tx += activeEmblems.length * 50 + 4;
     }
-
-    // 1) 상단 팀 라벨 pill
-    var tpX = CX - teamPillW / 2;
-    rrect(ctx, tpX, y, teamPillW, teamPillH, teamPillH / 2);
-    ctx.fillStyle = 'rgba(148,163,184,0.10)';
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = th.cardBorder;
-    ctx.stroke();
-    ctx.fillStyle = th.tag;
-    ctx.font = '800 14.5px ' + FONT_STACK;
-    ctx.textAlign = 'center';
+    ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    setLetterSpacing(ctx, '3px');
-    ctx.fillText(teamText, CX + 1.5, y + teamPillH / 2 + 1);
+    ctx.fillStyle = '#facc15';
+    ctx.font = '800 11.5px ' + FONT_STACK;
+    setLetterSpacing(ctx, '2px');
+    ctx.fillText('PAJU HK', tx, cy + 14);
+    ctx.fillText('FOOTBALL CENTER', tx, cy + 29);
     setLetterSpacing(ctx, '0px');
-    y += teamPillH + gap;
 
-    // 2) 큰 등번호 배지 (NO. + 거대한 등번호)
-    if (hasNum) {
-      var bx = CX - badgeW / 2, by = y;
-      ctx.save();
-      ctx.shadowColor = th.glow;
-      ctx.shadowBlur = 20;
-      var bg = ctx.createLinearGradient(bx, by, bx + badgeW, by + badgeH);
-      bg.addColorStop(0, th.badgeA);
-      bg.addColorStop(1, th.badgeB);
-      rrect(ctx, bx, by, badgeW, badgeH, 30);
-      ctx.fillStyle = bg;
-      ctx.fill();
-      ctx.restore();
-      ctx.fillStyle = th.badgeInk;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = '800 17px ' + FONT_STACK;
-      setLetterSpacing(ctx, '4px');
-      ctx.fillText('NO.', CX + 2, by + 23);
+    var y = cy + 62;
+
+    // 2) 등번호 (미입력 시 숨김)
+    if (num) {
+      ctx.fillStyle = '#fb923c';
+      ctx.font = '900 16px ' + FONT_STACK;
+      setLetterSpacing(ctx, '1.2px');
+      ctx.fillText('NO. ' + num, LX, y + 10);
       setLetterSpacing(ctx, '0px');
-      ctx.font = '900 ' + (digits >= 3 ? 70 : 86) + 'px ' + FONT_STACK;
-      setLetterSpacing(ctx, '-2px');
-      ctx.fillText(num, CX, by + (digits >= 3 ? 79 : 77));
-      setLetterSpacing(ctx, '0px');
-      y += badgeH + gap;
+      y += 28;
     }
 
-    // 3) 선수 이름
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    // 3) 이름 (미입력 시 아예 숨김 — 안내 문구 없음!)
     if (name) {
-      ctx.fillStyle = th.ink;
+      var nf = name.length > 12 ? 28 : (name.length > 8 ? 36 : 46);
       ctx.font = '900 ' + nf + 'px ' + FONT_STACK;
-      setLetterSpacing(ctx, '-2px');
-      ctx.fillText(name, CX, y + nameH / 2);
-      setLetterSpacing(ctx, '0px');
-    } else {
-      ctx.fillStyle = th.inkSoft;
-      ctx.font = '700 38px ' + FONT_STACK;
-      ctx.fillText('이름을 입력해 주세요', CX, y + nameH / 2);
+      while (nf > 22 && ctx.measureText(name).width > maxW) {
+        nf -= 2;
+        ctx.font = '900 ' + nf + 'px ' + FONT_STACK;
+      }
+      ctx.fillStyle = '#f8fafc';
+      ctx.textBaseline = 'top';
+      ctx.fillText(name, LX, y);
+      y += Math.round(nf * 1.15) + 10;
     }
-    y += nameH + gap;
 
-    // 4) 하단 팀 슬로건 배지
-    var spX = CX - slogPillW / 2;
-    ctx.save();
-    ctx.shadowColor = th.glow;
-    ctx.shadowBlur = 20;
-    var sg = ctx.createLinearGradient(spX, 0, spX + slogPillW, 0);
-    sg.addColorStop(0, th.accent);
-    sg.addColorStop(1, th.accent2);
-    rrect(ctx, spX, y, slogPillW, slogPillH, slogPillH / 2);
-    ctx.fillStyle = sg;
-    ctx.fill();
-    ctx.restore();
-    ctx.fillStyle = th.pillInk;
-    ctx.font = '900 22px ' + FONT_STACK;
-    ctx.textAlign = 'center';
+    // 4) 포지션 | 키 배지 (각각 입력된 것만 표시)
+    if (pos || heightTxt) {
+      var bx = LX;
+      ctx.textBaseline = 'middle';
+      if (pos) {
+        ctx.font = '900 14px ' + FONT_STACK;
+        var pw = ctx.measureText(pos).width + 22;
+        rrect(ctx, bx, y, pw, 28, 6);
+        var pg = ctx.createLinearGradient(bx, y, bx + pw, y + 28);
+        pg.addColorStop(0, '#f97316');
+        pg.addColorStop(1, '#ea580c');
+        ctx.fillStyle = pg;
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.fillText(pos, bx + pw / 2, y + 14.5);
+        bx += pw + 8;
+      }
+      if (heightTxt) {
+        ctx.font = '800 14px ' + FONT_STACK;
+        var hw = ctx.measureText(heightTxt).width + 22;
+        rrect(ctx, bx, y, hw, 28, 6);
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+        ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.textAlign = 'center';
+        ctx.fillText(heightTxt, bx + hw / 2, y + 14.5);
+      }
+      ctx.textAlign = 'left';
+      y += 40;
+    }
+
+    // 5) 전소속팀 (입력된 경우에만)
+    if (prevTeam) {
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#facc15';
+      ctx.font = '800 13px ' + FONT_STACK;
+      ctx.fillText('전 소속', LX, y + 10);
+      var lblW = ctx.measureText('전 소속').width + 10;
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '700 15px ' + FONT_STACK;
+      var pt = prevTeam;
+      while (pt.length > 1 && ctx.measureText(pt).width > maxW - lblW) pt = pt.slice(0, -1);
+      ctx.fillText(pt, LX + lblW, y + 10);
+      y += 30;
+    }
+
+    // 6) 좌우명 (입력된 경우에만)
+    if (motto) {
+      var mText = '"' + motto + '"';
+      ctx.font = '700 14.5px ' + FONT_STACK;
+      var lines = [];
+      var cur = '';
+      for (var ci = 0; ci < mText.length; ci++) {
+        var ch = mText[ci];
+        if (ctx.measureText(cur + ch).width > maxW - 22 && cur.length > 0) {
+          lines.push(cur);
+          cur = ch;
+          if (lines.length === 2) break;
+        } else {
+          cur += ch;
+        }
+      }
+      if (lines.length < 2 && cur) lines.push(cur);
+      var mh = lines.length * 20 + 14;
+      var my = Math.min(y + 2, IY + IH - 44 - mh);
+      if (my >= y - 4) {
+        rrect(ctx, LX, my, maxW, mh, 8);
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        ctx.fill();
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(LX, my + 2, 3.5, mh - 4);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.textBaseline = 'middle';
+        for (var li = 0; li < lines.length; li++) {
+          ctx.fillText(lines[li], LX + 12, my + 17 + li * 20);
+        }
+      }
+    }
+
+    // 7) 하단 구분선 + 슬로건
+    var lineY = IY + IH - 38;
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(LX, lineY);
+    ctx.lineTo(IX + IW - 24, lineY);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.78)';
+    ctx.font = '800 11px ' + FONT_STACK;
+    setLetterSpacing(ctx, '2.2px');
     ctx.textBaseline = 'middle';
-    setLetterSpacing(ctx, '3.5px');
-    ctx.fillText(sloganText, CX + 2, y + slogPillH / 2 + 1);
+    ctx.fillText('ONE TEAM ONE DREAM', LX, IY + IH - 20);
     setLetterSpacing(ctx, '0px');
+
+    ctx.restore();
+
+    // 카드 테두리
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+    rrect(ctx, IX + 0.75, IY + 0.75, IW - 1.5, IH - 1.5, IR);
+    ctx.stroke();
+  }
+
+  function drawContainOrBox(ctx, img, x, y, w, h) {
+    var iw = img.naturalWidth || img.width || 0;
+    var ih = img.naturalHeight || img.height || 0;
+    if (!iw || !ih) return;
+    var sc = Math.min(w / iw, h / ih);
+    var dw = iw * sc, dh = ih * sc;
+    try { ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh); } catch (e) {}
+  }
+
+  var livePreviewTimer = null;
+  var livePreviewCache = {};
+  function getPreviewImg(url, cb) {
+    if (!url) { cb(null); return; }
+    if (livePreviewCache[url] && livePreviewCache[url].complete) { cb(livePreviewCache[url]); return; }
+    var im = new Image();
+    im.onload = function () { livePreviewCache[url] = im; cb(im); };
+    im.onerror = function () { cb(null); };
+    im.src = url;
+  }
+  function updatePlayerLivePreview(forceId) {
+    if (forceId) activePreviewPhotoId = forceId;
+    var canvas = document.getElementById('playerLiveCanvas');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    var targetLabel = document.getElementById('playerLiveTarget');
+    var p = null;
+    if (activePreviewPhotoId) {
+      for (var i = 0; i < state.photos.length; i++) {
+        if (state.photos[i].id === activePreviewPhotoId) { p = state.photos[i]; break; }
+      }
+    }
+    if (!p && state.photos.length > 0) {
+      p = state.photos[0];
+      activePreviewPhotoId = p.id;
+    }
+    if (!p) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      var thEmpty = paletteForBg(state.theme);
+      ctx.save(); ctx.scale(0.5, 0.5);
+      drawSlideBg(ctx, thEmpty);
+      drawPlayerSlide(ctx, { photo: { num: '10', name: '홍길동', pos: 'FW', height: '178cm', prevTeam: '파주중학교', motto: '끝까지 뛰자' } }, thEmpty, null, []);
+      ctx.restore();
+      if (targetLabel) targetLabel.textContent = '예시 화면 (사진을 넣으면 바로 보입니다)';
+      return;
+    }
+    if (targetLabel) targetLabel.textContent = (p.num ? ('NO.' + p.num + ' ') : '') + (p.name || '선택 선수') + ' 미리보기';
+    // Highlight selected card
+    var cards = document.querySelectorAll('.photo-card');
+    for (var ci = 0; ci < cards.length; ci++) {
+      cards[ci].classList.toggle('is-preview-active', cards[ci].dataset.id === p.id);
+    }
+    getPreviewImg(p.dataUrl, function (pImg) {
+      getPreviewImg(state.emblemDataUrl, function (e1) {
+        getPreviewImg(state.emblem2DataUrl, function (e2) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          var th = paletteForBg(state.theme);
+          ctx.save(); ctx.scale(0.5, 0.5);
+          drawSlideBg(ctx, th);
+          drawPlayerSlide(ctx, { photo: p }, th, pImg, [e1, e2].filter(Boolean));
+          ctx.restore();
+        });
+      });
+    });
+  }
+  function schedulePlayerLivePreview(forceId) {
+    if (forceId) activePreviewPhotoId = forceId;
+    if (livePreviewTimer) clearTimeout(livePreviewTimer);
+    livePreviewTimer = setTimeout(function () { livePreviewTimer = null; updatePlayerLivePreview(); }, 25);
   }
 
   function drawIntroSlide(ctx, slide, th) {

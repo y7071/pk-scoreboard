@@ -1147,6 +1147,37 @@ html.mode-display .pk-holder{width:min(560px,calc(100vw - 16px))!important}
  #pkPanel .score{min-height:26px!important;font-size:17px!important}
 }
 
+
+
+/* 16. 승부차기 팀명 동일 크기·좌측 로고·선축 골드 + 우측 하단 배지 축소 */
+#pkPanel .teaminfo{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important;min-width:0!important;width:100%!important}
+#pkPanel .teamname{position:relative!important;flex:1 1 auto!important;min-width:0!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:2px 6px 2px 24px!important;height:24px!important;line-height:1!important;box-sizing:border-box!important;overflow:hidden!important}
+#pkPanel .teamname .teamname-txt{display:block!important;width:100%!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;line-height:1.1!important;font-size:var(--pk-name-fs,10px)!important}
+#pkPanel .pk-team-logo{position:absolute!important;left:3px!important;top:50%!important;transform:translateY(-50%)!important;width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;border-radius:50%!important;border:1.5px solid rgba(255,255,255,.78)!important;background:rgba(15,32,51,.92)!important;color:#fff!important;font-size:9px!important;font-weight:900!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;padding:0!important;box-sizing:border-box!important}
+#pkPanel .pk-team-logo.has-img{background:#fff!important}
+#pkPanel .pk-team-logo img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+#pkPanel .first{flex:0 0 32px!important;width:32px!important;min-width:32px!important;height:18px!important;padding:0!important;margin:0!important;border-radius:4px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;font-size:9px!important;font-weight:900!important;line-height:1!important;letter-spacing:-.02em!important;background:#facc15!important;color:#111827!important;border:1px solid #fde047!important;box-shadow:0 1px 4px rgba(0,0,0,.35)!important;text-shadow:none!important;white-space:nowrap!important;box-sizing:border-box!important;visibility:visible!important}
+#pkPanel .first[hidden]{display:inline-flex!important;visibility:hidden!important;pointer-events:none!important}
+@media(max-width:650px){
+ #pkPanel .teamname{height:22px!important;padding:2px 5px 2px 22px!important}
+ #pkPanel .pk-team-logo{left:2.5px!important;width:15px!important;height:15px!important;min-width:15px!important;min-height:15px!important;font-size:8.5px!important}
+ #pkPanel .first{flex:0 0 30px!important;width:30px!important;min-width:30px!important;height:17px!important;font-size:8.5px!important}
+}
+
+/* 우측 하단 슬로건·경기장명 축소 (196px x 28px -> 160px x 24px) */
+.br-stack{width:160px!important;max-width:160px!important;min-width:160px!important}
+.slogan-panel,.venue-panel{height:24px!important;min-height:24px!important;max-height:24px!important;padding:1px 8px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;box-sizing:border-box!important}
+.slogan-txt{font-size:var(--slogan-fs,11.5px)!important;line-height:1.1!important;text-align:center!important}
+.venue-txt{font-size:var(--venue-fs,11.5px)!important;line-height:1.1!important;text-align:center!important}
+
+
+
+/* 16b. 승부차기 현황판 가로만 더 넓게 (세로 높이 유지) */
+html.mode-display .pk-holder{width:min(640px,calc(100vw - 16px))!important}
+@media (orientation:landscape){
+ html.mode-display .pk-holder{width:min(680px,74vw)!important}
+}
+
 </style>
 </head>
 <body class="mode-display">
@@ -1211,7 +1242,7 @@ html.mode-display .pk-holder{width:min(560px,calc(100vw - 16px))!important}
    <h1>승부차기 현황판</h1>
    <div class="team home-team">
     <div class="teaminfo">
-     <div class="teamname" id="homeLabel"><span class="teamname-txt">파주 HK 축구센터</span></div>
+     <div class="teamname" id="homeLabel"><span class="pk-team-logo mini-team-logo" id="pkHomeLogo" aria-hidden="true"></span><span class="teamname-txt">파주 HK 축구센터</span></div>
      <span class="first" id="homeFirst">선축</span>
     </div>
     <div class="cells" id="homeCells" role="group" aria-label="홈팀 순번별 결과"></div>
@@ -1219,7 +1250,7 @@ html.mode-display .pk-holder{width:min(560px,calc(100vw - 16px))!important}
    </div>
    <div class="team away-team">
     <div class="teaminfo">
-     <div class="teamname" id="awayLabel"><span class="teamname-txt">서울 장훈고등학교</span></div>
+     <div class="teamname" id="awayLabel"><span class="pk-team-logo mini-team-logo" id="pkAwayLogo" aria-hidden="true"></span><span class="teamname-txt">서울 장훈고등학교</span></div>
      <span class="first" id="awayFirst" hidden>선축</span>
     </div>
     <div class="cells" id="awayCells" role="group" aria-label="어웨이팀 순번별 결과"></div>
@@ -2543,8 +2574,8 @@ function fitBrLine(el, cssVar, maxFs, minFs){
 function fitAllNames(){
  fitPanelNames(matchPanelEl, [matchHomeNameEl, matchAwayNameEl], "--name-fs", 6.5);
  fitPanelNames(panelEl, [homeLabelEl, awayLabelEl], "--pk-name-fs", 7.5);
- fitBrLine(document.getElementById("sloganText"), "--slogan-fs", 14, 7.5);
- fitBrLine(document.getElementById("venueText"), "--venue-fs", 14, 7.5);
+ fitBrLine(document.getElementById("sloganText"), "--slogan-fs", 12.5, 6.5);
+ fitBrLine(document.getElementById("venueText"), "--venue-fs", 12.5, 6.5);
 }
 let nameFitTimer = null;
 function scheduleFitNames(){
@@ -2652,6 +2683,8 @@ const evHomeHeadEl = document.getElementById("evHomeHead");
  const pkFirstAwayNameEl = document.getElementById("pkFirstAwayName");
  if (pkFirstHomeNameEl) pkFirstHomeNameEl.textContent = teamName("home");
  if (pkFirstAwayNameEl) pkFirstAwayNameEl.textContent = teamName("away");
+ syncMiniTeamLogo(document.getElementById("pkHomeLogo"), match.homeLogo, teamName("home"));
+ syncMiniTeamLogo(document.getElementById("pkAwayLogo"), match.awayLogo, teamName("away"));
  syncMiniTeamLogo(document.getElementById("qmHomeLogo"), match.homeLogo, teamName("home"));
  syncMiniTeamLogo(document.getElementById("qmAwayLogo"), match.awayLogo, teamName("away"));
  syncMiniTeamLogo(document.getElementById("evHomeLogo"), match.homeLogo, teamName("home"));
