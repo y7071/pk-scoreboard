@@ -839,7 +839,8 @@ body.mode-display .ev-box{display:none!important}
 .evt-top{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:#9fd8ce;line-height:1.1;white-space:nowrap}
 .evt-min{color:#ffd75e;font-weight:700;font-variant-numeric:tabular-nums}
 .evt-main{font-size:16px;font-weight:700;color:#f1f5f9;line-height:1.18;white-space:nowrap}
-body.mode-remote .event-toast{display:none!important}
+body.mode-remote .event-toast{bottom:10px!important;transform:translateX(-50%) scale(.88)!important;transform-origin:center bottom!important;z-index:60!important}
+body.mode-remote .m-cards-row:not([hidden]){display:flex!important}
 html[data-only="clock"] .event-toast,
 html[data-only="br"] .event-toast,
 html[data-only="pk"] .event-toast,
@@ -4207,7 +4208,7 @@ function maybeShowEventToast(ev){
  if (ev.ts && Math.abs(Date.now() - ev.ts) > 20000) { lastShownEvId = ev.id; return; }
  lastShownEvId = ev.id;
  if (ev.kind === "hide") { hideEventToast(); return; }
- if (!eventToastEl || isRemoteModeOnly()) return;
+ if (!eventToastEl) return;
  let icon = "⚽", main = "";
  if (ev.kind === "goal") { icon = "⚽"; main = (ev.num ? "NO." + ev.num + " " : "") + "득점!"; }
  else if (ev.kind === "yellow") { icon = "🟨"; main = (ev.num ? "NO." + ev.num + " " : "") + "경고"; }
@@ -4253,6 +4254,8 @@ function sendMatchEvent(kind){
  }
  const ev = { id: kind + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), kind, side, num, out, inn, min, team, color, dur, ts: Date.now() };
  extra.ev = ev;
+ if (kind === "hide") hideEventToast();
+ else maybeShowEventToast(ev);
  commitLocalChange();
  if (evStatusEl) {
   if (kind === "hide") evStatusEl.textContent = "자막을 숨겼습니다.";
