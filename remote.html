@@ -864,6 +864,10 @@ body.mode-display .ev-box{display:none!important}
 .evt-top{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;font-weight:600;color:#9fd8ce;line-height:1.1;white-space:nowrap;text-align:center}
 .evt-min{color:#ffd75e;font-size:14px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .evt-main{font-size:16px;font-weight:700;color:#f1f5f9;line-height:1.18;white-space:nowrap;text-align:center}
+.evt-num{color:#f1f5f9;font-weight:800}
+.evt-word-yellow{color:#facc15;font-weight:800}
+.evt-word-red{color:#f87171;font-weight:800}
+.evt-word-goal{color:#4ade80;font-weight:800}
 .evt-out{color:#f87171;font-weight:800}
 .evt-in{color:#4ade80;font-weight:800}
 .evt-sub-sep{display:inline-block;width:10px}
@@ -4361,8 +4365,8 @@ function maybeShowEventToast(ev){
  if (evtMinEl) { evtMinEl.textContent = ev.min || ""; evtMinEl.hidden = !ev.min; }
  if (evtTeamEl) evtTeamEl.textContent = ev.team || "";
  if (evtMainEl) {
+  evtMainEl.textContent = "";
   if (ev.kind === "sub") {
-   evtMainEl.textContent = "";
    const outSp = document.createElement("span");
    outSp.className = "evt-out";
    outSp.textContent = "▼ OUT " + (ev.out || "?");
@@ -4376,7 +4380,16 @@ function maybeShowEventToast(ev){
    evtMainEl.appendChild(sepSp);
    evtMainEl.appendChild(inSp);
   } else {
-   evtMainEl.textContent = main;
+   if (ev.num) {
+    const numSp = document.createElement("span");
+    numSp.className = "evt-num";
+    numSp.textContent = "NO." + ev.num + " ";
+    evtMainEl.appendChild(numSp);
+   }
+   const wSp = document.createElement("span");
+   wSp.className = ev.kind === "yellow" ? "evt-word-yellow" : (ev.kind === "red" ? "evt-word-red" : "evt-word-goal");
+   wSp.textContent = ev.kind === "yellow" ? "경고" : (ev.kind === "red" ? "퇴장" : "득점!");
+   evtMainEl.appendChild(wSp);
   }
  }
  eventToastEl.classList.remove("is-hiding");
