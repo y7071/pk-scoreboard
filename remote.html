@@ -748,6 +748,17 @@ body.mode-remote .timerbtn{padding:8px 16px!important;font-size:14px!important;f
 
 /* ==== 등번호 자막 리모컨 UI (골·경고·퇴장·교체) & 전체 카드 ==== */
 .ev-box{margin-top:6px;padding:6px 8px;border-radius:10px;background:rgba(13,25,38,.78);border:1px solid rgba(75,158,144,.45);display:flex;flex-direction:column;gap:5px}
+.ev-split{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ev-col{display:flex;flex-direction:column;gap:4px;padding:5px;border-radius:8px;background:rgba(16,32,48,.75);border:1.5px solid #355068;min-width:0}
+.ev-col.home{border-color:var(--hc,#f07f2a)}
+.ev-col.away{border-color:var(--ac,#1c7ed6)}
+.ev-col-head{text-align:center;font-size:11px;font-weight:800;padding:2px 4px;border-radius:5px;line-height:1.2}
+.ev-col-head.home{background:var(--hc,#f07f2a);color:var(--hct,#fff)}
+.ev-col-head.away{background:var(--ac,#1c7ed6);color:var(--act,#fff)}
+.ev-col-row{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:nowrap!important}
+.ev-col-row .ev-btn{flex:1 1 0;min-width:0;padding:5px 4px;text-align:center}
+.ev-col-row .ev-num{flex:1 1 0;width:0!important;min-width:0!important}
+.ev-subbtn{width:100%;padding:5px 4px;text-align:center}
 .ev-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .ev-lbl{font-size:11px;font-weight:700;color:#b8d4d0;white-space:nowrap;margin-right:2px}
 .ev-arrow{font-size:12px;color:#8fa6bb;font-weight:700}
@@ -1089,23 +1100,44 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
     <button type="button" class="stopbtn plus" id="matchStoppagePlus" aria-label="추가시간 1분 더하기">+1</button>
    </div>
    <div class="ev-box" id="evBox" role="group" aria-label="등번호 자막 전송">
-    <div class="ev-row">
-     <button type="button" class="ev-side is-on" id="evSideHome" data-side="home" aria-pressed="true">홈팀</button>
-     <button type="button" class="ev-side" id="evSideAway" data-side="away" aria-pressed="false">원정팀</button>
-     <input class="numinput ev-num" id="evNumInput" type="number" inputmode="numeric" min="0" max="99" placeholder="번호" aria-label="선수 등번호">
-     <button type="button" class="ev-btn goal" id="evGoalBtn">⚽ 골</button>
-     <button type="button" class="ev-btn yellow" id="evYellowBtn">🟨 경고</button>
-     <button type="button" class="ev-btn red" id="evRedBtn">🟥 퇴장</button>
-    </div>
-    <div class="ev-row ev-subrow">
-     <span class="ev-lbl">교체</span>
-     <input class="numinput ev-num" id="evOutInput" type="number" inputmode="numeric" min="0" max="99" placeholder="OUT" aria-label="나가는 선수 등번호">
-     <span class="ev-arrow">→</span>
-     <input class="numinput ev-num" id="evInInput" type="number" inputmode="numeric" min="0" max="99" placeholder="IN" aria-label="들어오는 선수 등번호">
-     <button type="button" class="ev-btn sub" id="evSubBtn">🔄 교체</button>
-     <button type="button" class="ev-btn hide" id="evHideBtn" aria-label="자막 바로 숨기기">숨김</button>
+    <div class="ev-split">
+     <div class="ev-col home" role="group" aria-label="홈팀 등번호 자막">
+      <div class="ev-col-head home">홈팀</div>
+      <div class="ev-row ev-col-row">
+       <input class="numinput ev-num" id="evHomeNum" type="number" inputmode="numeric" min="0" max="99" placeholder="번호" aria-label="홈팀 선수 등번호">
+       <button type="button" class="ev-btn goal" data-ev-side="home" data-ev-kind="goal">⚽ 골</button>
+      </div>
+      <div class="ev-row ev-col-row">
+       <button type="button" class="ev-btn yellow" data-ev-side="home" data-ev-kind="yellow">🟨 경고</button>
+       <button type="button" class="ev-btn red" data-ev-side="home" data-ev-kind="red">🟥 퇴장</button>
+      </div>
+      <div class="ev-row ev-col-row ev-subrow">
+       <input class="numinput ev-num ev-subnum" id="evHomeOut" type="number" inputmode="numeric" min="0" max="99" placeholder="OUT" aria-label="홈팀 나가는 선수 등번호">
+       <span class="ev-arrow">→</span>
+       <input class="numinput ev-num ev-subnum" id="evHomeIn" type="number" inputmode="numeric" min="0" max="99" placeholder="IN" aria-label="홈팀 들어오는 선수 등번호">
+      </div>
+      <button type="button" class="ev-btn sub ev-subbtn" data-ev-side="home" data-ev-kind="sub">🔄 교체</button>
+     </div>
+     <div class="ev-col away" role="group" aria-label="원정팀 등번호 자막">
+      <div class="ev-col-head away">원정팀</div>
+      <div class="ev-row ev-col-row">
+       <input class="numinput ev-num" id="evAwayNum" type="number" inputmode="numeric" min="0" max="99" placeholder="번호" aria-label="원정팀 선수 등번호">
+       <button type="button" class="ev-btn goal" data-ev-side="away" data-ev-kind="goal">⚽ 골</button>
+      </div>
+      <div class="ev-row ev-col-row">
+       <button type="button" class="ev-btn yellow" data-ev-side="away" data-ev-kind="yellow">🟨 경고</button>
+       <button type="button" class="ev-btn red" data-ev-side="away" data-ev-kind="red">🟥 퇴장</button>
+      </div>
+      <div class="ev-row ev-col-row ev-subrow">
+       <input class="numinput ev-num ev-subnum" id="evAwayOut" type="number" inputmode="numeric" min="0" max="99" placeholder="OUT" aria-label="원정팀 나가는 선수 등번호">
+       <span class="ev-arrow">→</span>
+       <input class="numinput ev-num ev-subnum" id="evAwayIn" type="number" inputmode="numeric" min="0" max="99" placeholder="IN" aria-label="원정팀 들어오는 선수 등번호">
+      </div>
+      <button type="button" class="ev-btn sub ev-subbtn" data-ev-side="away" data-ev-kind="sub">🔄 교체</button>
+     </div>
     </div>
     <div class="ev-row ev-durrow" role="group" aria-label="자막 표시 시간(초)">
+     <button type="button" class="ev-btn hide" id="evHideBtn" aria-label="자막 바로 숨기기">숨김</button>
      <span class="ev-lbl">표시 시간</span>
      <button type="button" class="ev-dur" data-sec="3" aria-pressed="false">3초</button>
      <button type="button" class="ev-dur is-on" data-sec="5" aria-pressed="true">5초</button>
@@ -4265,14 +4297,17 @@ function setEvSide(side){
  if (evSideHomeBtn) { evSideHomeBtn.classList.toggle("is-on", evSide === "home"); evSideHomeBtn.setAttribute("aria-pressed", String(evSide === "home")); }
  if (evSideAwayBtn) { evSideAwayBtn.classList.toggle("is-on", evSide === "away"); evSideAwayBtn.setAttribute("aria-pressed", String(evSide === "away")); }
 }
-function sendMatchEvent(kind){
- const side = evSide;
+function sendMatchEvent(kind, explicitSide){
+ const side = (explicitSide === "away" || explicitSide === "home") ? explicitSide : evSide;
  const team = side === "away" ? String(document.getElementById("awayLabel")?.textContent || "원정팀").trim() : String(document.getElementById("homeLabel")?.textContent || "홈팀").trim();
  const color = side === "away" ? match.awayColor : match.homeColor;
  const min = getCurrentMatchMinLabel();
- const num = evNumInput ? String(evNumInput.value || "").trim().slice(0, 4) : "";
- const out = evOutInput ? String(evOutInput.value || "").trim().slice(0, 4) : "";
- const inn = evInInput ? String(evInInput.value || "").trim().slice(0, 4) : "";
+ const numEl = document.getElementById(side === "away" ? "evAwayNum" : "evHomeNum") || evNumInput;
+ const outEl = document.getElementById(side === "away" ? "evAwayOut" : "evHomeOut") || evOutInput;
+ const inEl = document.getElementById(side === "away" ? "evAwayIn" : "evHomeIn") || evInInput;
+ const num = numEl ? String(numEl.value || "").trim().slice(0, 4) : "";
+ const out = outEl ? String(outEl.value || "").trim().slice(0, 4) : "";
+ const inn = inEl ? String(inEl.value || "").trim().slice(0, 4) : "";
  const dur = getEvDurSec();
  if (kind === "yellow") {
   if (side === "away") extra.ay = Math.min(99, (Number(extra.ay) || 0) + 1);
@@ -4296,8 +4331,8 @@ function sendMatchEvent(kind){
    evStatusEl.textContent = "전송됨(" + dur + "초): " + label + " " + (min ? min + " " : "") + team + (num ? " NO." + num : "");
   }
  }
- if (kind === "goal" || kind === "yellow" || kind === "red") { if (evNumInput) evNumInput.value = ""; }
- if (kind === "sub") { if (evOutInput) evOutInput.value = ""; if (evInInput) evInInput.value = ""; }
+ if (kind === "goal" || kind === "yellow" || kind === "red") { if (numEl) numEl.value = ""; }
+ if (kind === "sub") { if (outEl) outEl.value = ""; if (inEl) inEl.value = ""; }
 }
 function renderScorecard(){
  const mode = (extra.sc === "half" || extra.sc === "end") ? extra.sc : "";
@@ -4335,6 +4370,9 @@ function setScorecardMode(mode){
 }
 if (evSideHomeBtn) evSideHomeBtn.addEventListener("click", () => setEvSide("home"));
 if (evSideAwayBtn) evSideAwayBtn.addEventListener("click", () => setEvSide("away"));
+document.querySelectorAll("[data-ev-side][data-ev-kind]").forEach(btn => {
+ btn.addEventListener("click", () => sendMatchEvent(btn.getAttribute("data-ev-kind"), btn.getAttribute("data-ev-side")));
+});
 document.getElementById("evGoalBtn")?.addEventListener("click", () => sendMatchEvent("goal"));
 document.getElementById("evYellowBtn")?.addEventListener("click", () => sendMatchEvent("yellow"));
 document.getElementById("evRedBtn")?.addEventListener("click", () => sendMatchEvent("red"));
