@@ -945,6 +945,18 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
 .br-stack .br-team-logo img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
 .br-stack .slogan-txt,.br-stack .venue-txt{display:block!important;width:100%!important;text-align:center!important;letter-spacing:.02em!important;text-indent:0!important;line-height:1.1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;transform:translateY(-.5px)!important}
 
+
+/* 19. 승부차기 팀명 축소·OX 칸 확대 + 우하단 슬로건/경기장명 정중앙·우측 잘림 방지 */
+#pkPanel .team{grid-template-columns:minmax(132px,0.88fr) minmax(0,1.85fr) 38px!important;gap:6px!important}
+#pkPanel .teaminfo{min-width:0!important;width:100%!important}
+#pkPanel .cells{gap:3px!important;width:100%!important;min-width:0!important}
+#pkPanel .cell{min-width:0!important;height:26px!important}
+.br-stack{width:172px!important;max-width:172px!important;min-width:172px!important}
+.br-stack .slogan-panel{padding:0 6px 0 24px!important;height:24px!important;min-height:24px!important;max-height:24px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;overflow:hidden!important}
+.br-stack .venue-panel{padding:0 8px!important;height:24px!important;min-height:24px!important;max-height:24px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;overflow:hidden!important}
+.br-stack #sloganText,.br-stack #venueText{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;max-width:100%!important;height:100%!important;line-height:1!important;text-align:center!important;white-space:nowrap!important;letter-spacing:0!important;margin:0!important;padding:0!important;transform:none!important}
+.br-stack #sloganText{font-size:var(--slogan-fs,10px)!important}
+.br-stack #venueText{font-size:var(--venue-fs,10.5px)!important}
 </style>
 </head>
 <body class="mode-display">
@@ -2266,7 +2278,7 @@ function fitBrLine(el, cssVar, maxFs, minFs){
  let fs = maxFs;
  el.style.setProperty(cssVar, fs + "px");
  let guard = 0;
- while (fs > minFs + 0.01 && el.scrollWidth > el.clientWidth + 0.5 && guard++ < 40){
+ while (fs > minFs + 0.01 && el.scrollWidth > el.clientWidth - 2 && guard++ < 50){
   fs = Math.max(minFs, Math.round((fs - 0.5) * 10) / 10);
   el.style.setProperty(cssVar, fs + "px");
  }
@@ -2274,8 +2286,8 @@ function fitBrLine(el, cssVar, maxFs, minFs){
 function fitAllNames(){
  fitPanelNames(matchPanelEl, [matchHomeNameEl, matchAwayNameEl], "--name-fs", 6.5);
  fitPanelNames(panelEl, [homeLabelEl, awayLabelEl], "--pk-name-fs", 7.5);
- fitBrLine(document.getElementById("sloganText"), "--slogan-fs", 12.5, 6.5);
- fitBrLine(document.getElementById("venueText"), "--venue-fs", 12.5, 6.5);
+ fitBrLine(document.getElementById("sloganText"), "--slogan-fs", 11.5, 6.0);
+ fitBrLine(document.getElementById("venueText"), "--venue-fs", 11.5, 6.0);
 }
 let nameFitTimer = null;
 function scheduleFitNames(){
