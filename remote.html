@@ -829,6 +829,13 @@ body.mode-remote .m-cards-row{position:static!important;padding:3px 10px 2px!imp
  body.mode-remote .fold{margin-top:2px!important}
  body.mode-remote .fold > summary{padding:4px 7px!important;font-size:10.5px!important}
 }
+/* ==== 모바일 입력칸 터치 시 자동 확대 방지 (iOS/Android input 16px 규칙) ==== */
+body.mode-remote input[type="text"],
+body.mode-remote input[type="number"],
+body.mode-remote input[type="search"],
+body.mode-remote input:not([type]),
+body.mode-remote textarea,
+body.mode-remote select{font-size:16px!important}
 body.mode-display .ev-box{display:none!important}
 
 /* ==== 방송용 등번호 자막 토스트 (무광 · 하단 중앙) ==== */
