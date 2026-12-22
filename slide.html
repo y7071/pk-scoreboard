@@ -922,24 +922,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       </div>
     </section>
 
-    <!-- 2. 선수 사진 -->
-    <section class="panel" id="secPhotos">
-      <div class="panel-head"><span class="step">2</span><h2>선수 사진 · 등번호 · 이름</h2><span class="count-badge" id="photoCount">0명</span></div>
-      <div class="add-row">
-        <label class="btn btn-primary" for="photoInputMulti">📷 사진 여러 장 추가</label>
-        <input id="photoInputMulti" type="file" accept="image/*" multiple hidden>
-        <label class="btn btn-secondary" for="photoInputSingle">🖼 한 장씩 추가</label>
-        <input id="photoInputSingle" type="file" accept="image/*" hidden>
-      </div>
-      <div class="empty-state" id="photoEmpty">아직 사진이 없어요. 휴대폰 갤러리에서 선수 사진을 골라 주세요.</div>
-      <ol class="photo-list" id="photoList" aria-label="선수 사진 목록"></ol>
-      <div class="add-row photo-bottom-actions" id="photoBottomActions" hidden>
-        <label class="btn btn-primary" for="photoInputMulti">📷 선수 사진 더 추가하기</label>
-      </div>
-    </section>
-
-    
-    <!-- 2-1. 코칭스태프 (단장·감독·코치 등) -->
+<!-- 2-1. 코칭스태프 (단장·감독·코치 등) -->
     <section class="panel" id="secStaff">
       <div class="panel-head">
         <span class="step" style="background:linear-gradient(135deg,#0284c7,#38bdf8)">★</span>
@@ -977,7 +960,24 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       <ul class="photo-list staff-list" id="staffList" aria-label="코칭스태프 목록"></ul>
     </section>
 
-    <!-- 3. 재생 설정 -->
+    <!-- 2. 선수 사진 -->
+    <section class="panel" id="secPhotos">
+      <div class="panel-head"><span class="step">2</span><h2>선수 사진 · 등번호 · 이름</h2><span class="count-badge" id="photoCount">0명</span></div>
+      <div class="add-row">
+        <label class="btn btn-primary" for="photoInputMulti">📷 사진 여러 장 추가</label>
+        <input id="photoInputMulti" type="file" accept="image/*" multiple hidden>
+        <label class="btn btn-secondary" for="photoInputSingle">🖼 한 장씩 추가</label>
+        <input id="photoInputSingle" type="file" accept="image/*" hidden>
+      </div>
+      <div class="empty-state" id="photoEmpty">아직 사진이 없어요. 휴대폰 갤러리에서 선수 사진을 골라 주세요.</div>
+      <ol class="photo-list" id="photoList" aria-label="선수 사진 목록"></ol>
+      <div class="add-row photo-bottom-actions" id="photoBottomActions" hidden>
+        <label class="btn btn-primary" for="photoInputMulti">📷 선수 사진 더 추가하기</label>
+      </div>
+    </section>
+
+    
+        <!-- 3. 재생 설정 -->
     <section class="panel" id="secPlay">
       <div class="panel-head"><span class="step">3</span><h2>재생 설정</h2></div>
 
