@@ -698,6 +698,110 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
   border-radius: 8px;
 }
 
+
+/* 통합 미리보기 + 초슬림 한 줄 크기·위치 조절 서랍 + 코칭스태프 로고 선택 */
+.unified-preview-panel {
+  padding: 10px 10px 8px !important;
+}
+.size-drawer-bar {
+  margin-top: 8px;
+}
+.size-drawer-toggle {
+  width: 100%;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(250, 204, 21, .38);
+  background: rgba(30, 41, 59, .85);
+  color: #fde047;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.size-drawer-body {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(148, 163, 184, .28);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.size-drawer-body[hidden] { display: none !important; }
+.slim-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.slim-lbl {
+  flex: none;
+  width: 52px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+.slim-slider-row input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+.slim-val {
+  flex: none;
+  width: 40px;
+  text-align: right;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fde047;
+  white-space: nowrap;
+}
+.staff-logo-cfg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+  margin: 6px 0 8px;
+  padding: 8px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, .75);
+  border: 1px solid rgba(148, 163, 184, .25);
+}
+.staff-cfg-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.staff-cfg-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  color: #93c5fd;
+}
+.staff-cfg-item select {
+  width: 100%;
+  height: 32px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, .38);
+  background: rgba(7, 12, 22, .9);
+  color: #f8fafc;
+  font-size: 12.5px;
+  padding: 0 6px;
+}
+.staff-cfg-btn {
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid rgba(56, 189, 248, .48);
+  background: rgba(14, 116, 144, .25);
+  color: #7dd3fc;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.staff-cfg-btn.is-del {
+  border-color: rgba(248, 113, 113, .45);
+  background: rgba(127, 29, 29, .28);
+  color: #fca5a5;
+}
+
 </style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
@@ -779,6 +883,45 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       <p class="hint">영상 맨 앞에 나오는 설명이에요. 줄바꿈도 그대로 표시돼요. <strong>비워 두면 건너뛰고 바로 첫 번째 선수 사진으로 시작해요.</strong> (인트로도 설정한 간격만큼 보여요)</p>
     </section>
 
+    <!-- 통합 실시간 미리보기 (선수 + 코칭스태프 공용) -->
+    <section class="panel unified-preview-panel" id="secUnifiedPreview">
+      <div class="player-live-wrap" id="playerLiveWrap" style="margin:0;padding:0;border:0;background:transparent;">
+        <div class="player-live-head" style="margin-bottom:6px;">
+          <span class="intro-style-label">실시간 미리보기 <span class="intro-preview-note">선수·코칭스태프 통합</span></span>
+          <span class="player-live-target" id="playerLiveTarget"></span>
+        </div>
+        <div class="player-live-frame">
+          <canvas id="playerLiveCanvas" width="640" height="360" aria-label="실시간 통합 미리보기"></canvas>
+        </div>
+      </div>
+      <div class="size-drawer-bar">
+        <button type="button" class="size-drawer-toggle" id="toggleSizeDrawerBtn" aria-expanded="false">크기·위치 조절 열기 ▼</button>
+      </div>
+      <div class="size-drawer-body" id="sizeDrawerBody" hidden>
+        <div class="slim-slider-row">
+          <span class="slim-lbl">사진 크기</span>
+          <button type="button" class="step-btn is-sm" data-step-target="photoScaleRange" data-step-delta="-1" aria-label="사진 크기 1% 줄이기">−</button>
+          <input id="photoScaleRange" type="range" min="70" max="130" step="1" value="100" aria-label="사진 크기">
+          <button type="button" class="step-btn is-sm" data-step-target="photoScaleRange" data-step-delta="1" aria-label="사진 크기 1% 키우기">+</button>
+          <span id="photoScaleLabel" class="slim-val">100%</span>
+        </div>
+        <div class="slim-slider-row">
+          <span class="slim-lbl">카드 크기</span>
+          <button type="button" class="step-btn is-sm" data-step-target="cardScaleRange" data-step-delta="-1" aria-label="영상 카드 크기 1% 줄이기">−</button>
+          <input id="cardScaleRange" type="range" min="70" max="115" step="1" value="100" aria-label="영상 카드 크기">
+          <button type="button" class="step-btn is-sm" data-step-target="cardScaleRange" data-step-delta="1" aria-label="영상 카드 크기 1% 키우기">+</button>
+          <span id="cardScaleLabel" class="slim-val">100%</span>
+        </div>
+        <div class="slim-slider-row">
+          <span class="slim-lbl">카드 위치</span>
+          <button type="button" class="step-btn is-sm" data-step-target="cardOffsetYRange" data-step-delta="-1" aria-label="영상 카드 위로 1">−</button>
+          <input id="cardOffsetYRange" type="range" min="-60" max="60" step="1" value="0" aria-label="영상 카드 위아래 위치">
+          <button type="button" class="step-btn is-sm" data-step-target="cardOffsetYRange" data-step-delta="1" aria-label="영상 카드 아래로 1">+</button>
+          <span id="cardOffsetYLabel" class="slim-val">0</span>
+        </div>
+      </div>
+    </section>
+
     <!-- 2. 선수 사진 -->
     <section class="panel" id="secPhotos">
       <div class="panel-head"><span class="step">2</span><h2>선수 사진 · 등번호 · 이름</h2><span class="count-badge" id="photoCount">0명</span></div>
@@ -808,9 +951,28 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         <button type="button" class="chip" id="toggleAllStaffBtn" aria-pressed="true">코칭스태프 보임</button>
       </div>
       <p class="helper-note" style="margin:6px 0 8px;font-size:12px;color:#93a4c0;">인트로 다음, 1번 선수 앞에 나옵니다. 사진을 안 넣으면 이름·직책만 멋지게 들어가고, 숨기면 지우지 않고도 영상에서 빠집니다.</p>
-      <div id="staffInlinePreviewBox" class="inline-staff-preview" hidden>
-        <div class="inline-staff-preview-head" id="staffInlinePreviewTitle">코칭스태프 실시간 미리보기</div>
-        <canvas id="staffInlineCanvas" width="640" height="360"></canvas>
+      <div class="staff-logo-cfg" id="staffLogoCfg">
+        <div class="staff-cfg-item">
+          <span class="staff-cfg-lbl">왼쪽 큰 사진</span>
+          <select id="staffLeftMode">
+            <option value="emblem1">앰블럼 1 (팀)</option>
+            <option value="emblem2">앰블럼 2 (학교)</option>
+            <option value="custom">직접 사진</option>
+            <option value="none">숨김</option>
+          </select>
+          <button type="button" class="staff-cfg-btn" id="staffLeftUploadBtn" hidden>사진 선택</button>
+          <input type="file" id="staffLeftFileInput" accept="image/*" hidden>
+          <button type="button" class="staff-cfg-btn is-del" id="staffLeftClearBtn" hidden>삭제</button>
+        </div>
+        <div class="staff-cfg-item">
+          <span class="staff-cfg-lbl">오른쪽 상단 로고</span>
+          <select id="staffTopLogosMode">
+            <option value="both">둘 다 (1+2)</option>
+            <option value="emblem1">앰블럼 1만</option>
+            <option value="emblem2">앰블럼 2만</option>
+            <option value="none">숨김</option>
+          </select>
+        </div>
       </div>
       <ul class="photo-list staff-list" id="staffList" aria-label="코칭스태프 목록"></ul>
     </section>
@@ -881,45 +1043,6 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         </div>
       </div>
 
-      <div class="player-live-wrap" id="playerLiveWrap">
-        <div class="player-live-head">
-          <span class="intro-style-label">실시간 선수 카드 미리보기 <span class="intro-preview-note">방송 화면 비율 · 크기 조절 즉시 반영</span></span>
-          <span class="player-live-target" id="playerLiveTarget"></span>
-        </div>
-        <div class="player-live-frame">
-          <canvas id="playerLiveCanvas" width="640" height="360" aria-label="선수 카드 실시간 미리보기"></canvas>
-        </div>
-      </div>
-
-      <div class="setting-row">
-        <div class="setting-label"><strong>사진 크기</strong><small>70% ~ 130% · 기본 100%</small></div>
-        <div class="setting-control photo-scale-control">
-          <button type="button" class="step-btn" data-step-target="photoScaleRange" data-step-delta="-1" aria-label="사진 크기 1% 줄이기">−</button>
-          <input id="photoScaleRange" type="range" min="70" max="130" step="1" value="100" aria-label="사진 크기">
-          <button type="button" class="step-btn" data-step-target="photoScaleRange" data-step-delta="1" aria-label="사진 크기 1% 키우기">+</button>
-          <span id="photoScaleLabel" class="volume-label">100%</span>
-        </div>
-      </div>
-
-      <div class="setting-row">
-        <div class="setting-label"><strong>영상 카드 크기</strong><small>70% ~ 115% · 기본 100%</small></div>
-        <div class="setting-control photo-scale-control">
-          <button type="button" class="step-btn" data-step-target="cardScaleRange" data-step-delta="-1" aria-label="영상 카드 크기 1% 줄이기">−</button>
-          <input id="cardScaleRange" type="range" min="70" max="115" step="1" value="100" aria-label="영상 카드 크기">
-          <button type="button" class="step-btn" data-step-target="cardScaleRange" data-step-delta="1" aria-label="영상 카드 크기 1% 키우기">+</button>
-          <span id="cardScaleLabel" class="volume-label">100%</span>
-        </div>
-      </div>
-
-      <div class="setting-row">
-        <div class="setting-label"><strong>영상 카드 위·아래 위치</strong><small>-60 ~ +60 · 기본 0 (중앙)</small></div>
-        <div class="setting-control photo-scale-control">
-          <button type="button" class="step-btn" data-step-target="cardOffsetYRange" data-step-delta="-1" aria-label="영상 카드 위로 1">−</button>
-          <input id="cardOffsetYRange" type="range" min="-60" max="60" step="1" value="0" aria-label="영상 카드 위아래 위치">
-          <button type="button" class="step-btn" data-step-target="cardOffsetYRange" data-step-delta="1" aria-label="영상 카드 아래로 1">+</button>
-          <span id="cardOffsetYLabel" class="volume-label">0</span>
-        </div>
-      </div>
     </section>
 
     <!-- 4. 배경 음악 -->
@@ -1346,6 +1469,9 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       photoScale: state.photoScale,
       emblemDataUrl: state.emblemDataUrl || '',
       emblem2DataUrl: state.emblem2DataUrl || '',
+      staffLeftMode: state.staffLeftMode || 'emblem1',
+      staffTopLogosMode: state.staffTopLogosMode || 'both',
+      staffLeftCustomDataUrl: state.staffLeftCustomDataUrl || '',
       exportRepeats: state.exportRepeats,
       volume: state.volume,
       photos: state.photos.map(function (p) { return { id: p.id, num: p.num, name: p.name, pos: p.pos || '', posMode: p.posMode || '', posCustom: p.posCustom || '', grade: p.grade || '', gradeMode: p.gradeMode || '', gradeCustom: p.gradeCustom || '', foot: p.foot || '', footMode: p.footMode || '', footCustom: p.footCustom || '', prevTeam: p.prevTeam || '', prevLogo: p.prevLogo || '', height: p.height || '', hideHeight: !!p.hideHeight, isCaptain: !!p.isCaptain, motto: p.motto || '', photoY: (typeof p.photoY === 'number' ? p.photoY : 18), dataUrl: p.dataUrl }; }),
@@ -1462,6 +1588,9 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       if (main.photoScale != null && isFinite(Number(main.photoScale))) state.photoScale = clampPhotoScale(main.photoScale);
       if (typeof main.emblemDataUrl === 'string' && (!main.emblemDataUrl || main.emblemDataUrl.indexOf('data:image') === 0)) state.emblemDataUrl = main.emblemDataUrl;
       if (typeof main.emblem2DataUrl === 'string' && (!main.emblem2DataUrl || main.emblem2DataUrl.indexOf('data:image') === 0)) state.emblem2DataUrl = main.emblem2DataUrl;
+      if (['emblem1','emblem2','custom','none'].indexOf(main.staffLeftMode) >= 0) state.staffLeftMode = main.staffLeftMode;
+      if (['both','emblem1','emblem2','none'].indexOf(main.staffTopLogosMode) >= 0) state.staffTopLogosMode = main.staffTopLogosMode;
+      if (typeof main.staffLeftCustomDataUrl === 'string' && (!main.staffLeftCustomDataUrl || main.staffLeftCustomDataUrl.indexOf('data:image') === 0)) state.staffLeftCustomDataUrl = main.staffLeftCustomDataUrl;
       if ([1, 2, 3, 5, 10].indexOf(Number(main.exportRepeats)) >= 0) state.exportRepeats = Number(main.exportRepeats);
       if (main.volume != null && isFinite(Number(main.volume))) state.volume = Math.min(1, Math.max(0, Number(main.volume)));
       if (Array.isArray(main.photos)) {
@@ -3702,7 +3831,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
   }
 
 
-  function drawStaffSlide(ctx, staffListOrItem, th, imgOrMap, emblemList) {
+  function drawStaffSlide(ctx, staffListOrItem, th, imgOrMap, emblemList, staffLeftCustomImg) {
     var list = Array.isArray(staffListOrItem) ? staffListOrItem : (staffListOrItem ? [staffListOrItem] : []);
     list = list.filter(function (st) { return st && !st.hidden; });
     if (!list.length) return;
@@ -3710,13 +3839,24 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     var cs = Math.max(0.7, Math.min(1.15, (Number(state.cardScale) || 100) / 100));
     var coy = Math.max(-60, Math.min(60, Number(state.cardOffsetY) || 0));
 
-    var activeEmblems = [];
-    if (Array.isArray(emblemList)) {
-      for (var ei = 0; ei < emblemList.length; ei++) {
-        if (emblemList[ei] && emblemList[ei].naturalWidth) activeEmblems.push(emblemList[ei]);
-      }
-    }
-    var teamLogo = activeEmblems.length > 0 ? activeEmblems[0] : null;
+    var em1 = (Array.isArray(emblemList) && emblemList[0] && emblemList[0].naturalWidth) ? emblemList[0] : null;
+    var em2 = (Array.isArray(emblemList) && emblemList[1] && emblemList[1].naturalWidth) ? emblemList[1] : null;
+    var customLeft = (staffLeftCustomImg && staffLeftCustomImg.naturalWidth) ? staffLeftCustomImg : null;
+    var teamLogo = em1 || em2 || null;
+
+    var leftMode = state.staffLeftMode || 'emblem1';
+    var leftImg = null;
+    var leftIsPhoto = false;
+    if (leftMode === 'emblem1') leftImg = em1 || em2;
+    else if (leftMode === 'emblem2') leftImg = em2 || em1;
+    else if (leftMode === 'custom') { leftImg = customLeft || em1; leftIsPhoto = !!customLeft; }
+    else if (leftMode === 'none') leftImg = null;
+
+    var topMode = state.staffTopLogosMode || 'both';
+    var topLogos = [];
+    if (topMode === 'both') { if (em1) topLogos.push(em1); if (em2) topLogos.push(em2); }
+    else if (topMode === 'emblem1') { if (em1) topLogos.push(em1); }
+    else if (topMode === 'emblem2') { if (em2) topLogos.push(em2); }
 
     ctx.save();
     ctx.translate(640, 367 + coy);
@@ -3725,30 +3865,26 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 
     var PX = 248, PY = 172, PW = 300, PH = 390, PR = 22;
     var IX = 568, IY = 172, IW = 464, IH = 390, IR = 22;
-    if (!activeEmblems.length) {
+    if (!leftImg) {
       IX = 290; IW = 700;
     }
 
-    // 1) 좌측 팀 앰블럼 카드 (앰블럼이 있을 때 크게!)
-    if (activeEmblems.length > 0) {
+    // 1) 좌측 큰 사진 카드 (선택한 1장만!)
+    if (leftImg) {
       ctx.save();
       ctx.shadowColor = 'rgba(0,0,0,0.48)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 8;
       rrect(ctx, PX, PY, PW, PH, PR);
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = leftIsPhoto ? '#0b1220' : '#ffffff';
       ctx.fill();
       ctx.restore();
 
       ctx.save();
       rrect(ctx, PX, PY, PW, PH, PR);
       ctx.clip();
-      if (activeEmblems.length === 1) {
-        drawContainOrBox(ctx, activeEmblems[0], PX + 20, PY + 24, PW - 40, PH - 48);
+      if (leftIsPhoto) {
+        drawPhotoImage(ctx, leftImg, PX, PY, PW, PH, state.photoFit || 'cover', state.photoScale || 100, 18);
       } else {
-        drawContainOrBox(ctx, activeEmblems[0], PX + 24, PY + 22, PW - 48, 224);
-        ctx.strokeStyle = 'rgba(203,213,225,0.65)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(PX + 42, PY + 258); ctx.lineTo(PX + PW - 42, PY + 258); ctx.stroke();
-        drawContainOrBox(ctx, activeEmblems[1], PX + 46, PY + 268, PW - 92, 102);
+        drawContainOrBox(ctx, leftImg, PX + 18, PY + 22, PW - 36, PH - 44);
       }
       ctx.restore();
 
@@ -3777,12 +3913,32 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     ctx.fillStyle = bg; ctx.fillRect(IX, IY, 6, IH);
 
     var CX = IX + IW / 2;
-    var headY = IY + 34;
+    var headY = IY + 24;
+
+    // 오른쪽 상단 작은 앰블럼 (선택 반영, 기본 2개 나란히)
+    if (topLogos.length > 0) {
+      var tlSz = 42, tlGap = 10;
+      var tlW = topLogos.length * tlSz + (topLogos.length - 1) * tlGap;
+      var tlX0 = CX - tlW / 2;
+      for (var tk = 0; tk < topLogos.length; tk++) {
+        var tkX = tlX0 + tk * (tlSz + tlGap);
+        ctx.save();
+        rrect(ctx, tkX, headY, tlSz, tlSz, 9);
+        ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.clip();
+        drawContainOrBox(ctx, topLogos[tk], tkX + 3, headY + 3, tlSz - 6, tlSz - 6);
+        ctx.restore();
+        ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(250, 204, 21, 0.5)';
+        rrect(ctx, tkX, headY, tlSz, tlSz, 9); ctx.stroke();
+      }
+      headY += tlSz + 16;
+    } else {
+      headY += 12;
+    }
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#facc15';
-    ctx.font = '900 13.5px ' + FONT_STACK;
+    ctx.font = '900 13px ' + FONT_STACK;
     setLetterSpacing(ctx, '3px');
     ctx.fillText('COACHING STAFF', CX, headY);
     setLetterSpacing(ctx, '0px');
@@ -3790,23 +3946,23 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     ctx.strokeStyle = 'rgba(250, 204, 21, 0.28)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(IX + 34, headY + 20);
-    ctx.lineTo(IX + IW - 34, headY + 20);
+    ctx.moveTo(IX + 30, headY + 18);
+    ctx.lineTo(IX + IW - 30, headY + 18);
     ctx.stroke();
 
-    // 명단 그리드 (1열 ≤4명, 2열 ≥5명) — 우측 빈 공간 최소화 + 세로 중앙
-    var areaTop = headY + 34;
-    var areaBot = IY + IH - 42;
-    var areaH = Math.max(80, areaBot - areaTop);
+    // 명단 그리드 (1열 ≤4명, 2열 ≥5명) — 양끝 정렬!
+    var areaTop = headY + 30;
+    var areaBot = IY + IH - 40;
+    var areaH = Math.max(70, areaBot - areaTop);
     var cols = list.length <= 4 ? 1 : 2;
     var rows = Math.ceil(list.length / cols);
-    var gapX = 12, gapY = 12;
-    var innerW = IW - 56;
-    var cellW = cols === 1 ? Math.min(390, innerW) : (innerW - gapX) / 2;
-    var cellH = Math.min(68, Math.max(42, (areaH - gapY * (rows - 1)) / rows));
+    var gapX = 12, gapY = 10;
+    var innerW = IW - 52;
+    var cellW = cols === 1 ? Math.min(400, innerW) : (innerW - gapX) / 2;
+    var cellH = Math.min(64, Math.max(38, (areaH - gapY * (rows - 1)) / rows));
     var gridH = rows * cellH + (rows - 1) * gapY;
     var startY = areaTop + (areaH - gridH) / 2;
-    var startX = cols === 1 ? (CX - cellW / 2) : (IX + 28);
+    var startX = cols === 1 ? (CX - cellW / 2) : (IX + 26);
 
     for (var i = 0; i < list.length; i++) {
       var st = list[i];
@@ -3835,9 +3991,9 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 
       var tx = x + 12;
       var midY = y + cellH / 2;
-      var ps = Math.min(46, cellH - 12);
+      var ps = Math.min(44, cellH - 10);
 
-      // 사진이 있으면 원형 사진, 없으면 자동으로 팀 로고!
+      // 왼쪽: 원형 사진 (없으면 팀 로고 자동)
       var drawAvatar = pImg || teamLogo;
       if (drawAvatar) {
         var px = tx;
@@ -3845,29 +4001,23 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         ctx.save();
         ctx.beginPath();
         ctx.arc(px + ps / 2, py + ps / 2, ps / 2, 0, Math.PI * 2);
-        if (!pImg) {
-          ctx.fillStyle = '#ffffff';
-          ctx.fill();
-        }
+        if (!pImg) { ctx.fillStyle = '#ffffff'; ctx.fill(); }
         ctx.clip();
-        if (pImg) {
-          drawPhotoImage(ctx, pImg, px, py, ps, ps, 'cover', 100, 18);
-        } else {
-          drawContainOrBox(ctx, teamLogo, px + 3, py + 3, ps - 6, ps - 6);
-        }
+        if (pImg) drawPhotoImage(ctx, pImg, px, py, ps, ps, 'cover', 100, 18);
+        else drawContainOrBox(ctx, teamLogo, px + 3, py + 3, ps - 6, ps - 6);
         ctx.restore();
         ctx.lineWidth = 1.6;
         ctx.strokeStyle = '#facc15';
         ctx.beginPath();
         ctx.arc(px + ps / 2, py + ps / 2, ps / 2, 0, Math.PI * 2);
         ctx.stroke();
-        tx += ps + 12;
+        tx += ps + 10;
       }
 
-      // 직책 배지
+      // 왼쪽: 직책 배지
       if (role) {
         ctx.font = '800 13px ' + FONT_STACK;
-        var rw = Math.max(54, ctx.measureText(role).width + 16);
+        var rw = Math.max(52, ctx.measureText(role).width + 16);
         var rh = 26;
         rrect(ctx, tx, midY - rh / 2, rw, rh, 7);
         ctx.fillStyle = '#f97316';
@@ -3876,22 +4026,22 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(role, tx + rw / 2, midY + 0.5);
-        tx += rw + 12;
+        tx += rw + 10;
       }
 
-      // 이름
+      // 오른쪽 끝 정렬: 이름! (양끝 정렬로 빈 공간 Zero 느낌)
       if (name) {
-        var nf = Math.min(26, Math.max(17, Math.round(cellH * 0.42)));
+        var nf = Math.min(26, Math.max(17, Math.round(cellH * 0.44)));
         ctx.font = '900 ' + nf + 'px ' + FONT_STACK;
-        var maxNameW = (x + cellW - 14) - tx;
+        var maxNameW = (x + cellW - 18) - tx;
         while (nf > 13 && ctx.measureText(name).width > maxNameW) {
           nf -= 1;
           ctx.font = '900 ' + nf + 'px ' + FONT_STACK;
         }
         ctx.fillStyle = '#f8fafc';
-        ctx.textAlign = 'left';
+        ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
-        ctx.fillText(name, tx, midY + 0.5);
+        ctx.fillText(name, x + cellW - 18, midY + 0.5);
       }
     }
 
@@ -3901,7 +4051,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     ctx.fillStyle = 'rgba(250, 204, 21, 0.72)';
     ctx.font = '800 11px ' + FONT_STACK;
     setLetterSpacing(ctx, '2.4px');
-    ctx.fillText('ONE TEAM ONE DREAM', CX, IY + IH - 19);
+    ctx.fillText('ONE TEAM ONE DREAM', CX, IY + IH - 18);
     setLetterSpacing(ctx, '0px');
 
     ctx.restore();
@@ -3931,6 +4081,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
   }
 
   function renderStaffList() {
+    if (typeof syncStaffLogoCfgUi === 'function') syncStaffLogoCfgUi();
     if (typeof syncStaffInlinePreview === 'function') setTimeout(syncStaffInlinePreview, 30);
     var list = document.getElementById('staffList');
     var cnt = document.getElementById('staffCount');
@@ -4087,7 +4238,6 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 
   function updatePlayerLivePreview(forceId) {
     if (forceId) activePreviewPhotoId = forceId;
-    if (typeof syncStaffInlinePreview === 'function') syncStaffInlinePreview();
     var canvas = document.getElementById('playerLiveCanvas');
     if (!canvas) return;
     var ctx = canvas.getContext('2d');
@@ -4108,12 +4258,14 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         function drawGrp() {
           getPreviewImg(state.emblemDataUrl, function (e1) {
             getPreviewImg(state.emblem2DataUrl, function (e2) {
-              ctx.clearRect(0, 0, canvas.width, canvas.height);
-              var th = paletteForBg(state.theme);
-              ctx.save(); ctx.scale(0.5, 0.5);
-              drawSlideBg(ctx, th);
-              drawStaffSlide(ctx, visStaff, th, imgMap, [e1, e2].filter(Boolean));
-              ctx.restore();
+              getPreviewImg(state.staffLeftCustomDataUrl || '', function (lc) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                var th2 = paletteForBg(state.theme);
+                ctx.save(); ctx.scale(0.5, 0.5);
+                drawSlideBg(ctx, th2);
+                drawStaffSlide(ctx, visStaff, th2, imgMap, [e1, e2], lc);
+                ctx.restore();
+              });
             });
           });
         }
@@ -4238,7 +4390,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     drawSlideBg(ctx, th);
     if (slide.kind === 'intro') drawIntroSlide(ctx, slide, th);
-    else if (slide.kind === 'staff') drawStaffSlide(ctx, slide.staffList || [], th, images, [images.__emblem || null, images.__emblem2 || null]);
+    else if (slide.kind === 'staff') drawStaffSlide(ctx, slide.staffList || [], th, images, [images.__emblem || null, images.__emblem2 || null], images.__staffLeft || null);
     else drawPlayerSlide(ctx, slide, th, images[slide.photo.id] || null, [images.__emblem || null, images.__emblem2 || null]);
     ctx.restore();
   }
@@ -4799,6 +4951,9 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
           if (state.emblem2DataUrl) {
             tasks.push(loadImageForCanvas(state.emblem2DataUrl).then(function (img) { images.__emblem2 = img; }));
           }
+          if (state.staffLeftCustomDataUrl) {
+            tasks.push(loadImageForCanvas(state.staffLeftCustomDataUrl).then(function (img) { images.__staffLeft = img; }));
+          }
           return Promise.all(tasks);
         })
         .then(function () {
@@ -5348,6 +5503,79 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       target.value = String(next);
       target.dispatchEvent(new Event('input', { bubbles: true }));
     });
+  }
+
+
+  if (!window.__v22UiBound) {
+    window.__v22UiBound = true;
+    document.addEventListener('click', function (ev) {
+      var tb = ev.target && ev.target.closest ? ev.target.closest('#toggleSizeDrawerBtn') : null;
+      if (tb) {
+        var bd = document.getElementById('sizeDrawerBody');
+        if (bd) {
+          var nextOpen = bd.hidden;
+          bd.hidden = !nextOpen;
+          tb.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+          tb.textContent = nextOpen ? '크기·위치 조절 접기 ▲' : '크기·위치 조절 열기 ▼';
+        }
+        return;
+      }
+      var ub = ev.target && ev.target.closest ? ev.target.closest('#staffLeftUploadBtn') : null;
+      if (ub) {
+        var fi = document.getElementById('staffLeftFileInput');
+        if (fi) fi.click();
+        return;
+      }
+      var cb = ev.target && ev.target.closest ? ev.target.closest('#staffLeftClearBtn') : null;
+      if (cb) {
+        state.staffLeftCustomDataUrl = '';
+        scheduleSave();
+        syncStaffLogoCfgUi();
+        if (Array.isArray(state.staff) && state.staff.length) activePreviewStaffId = state.staff[0].id;
+        schedulePlayerLivePreview();
+      }
+    });
+    document.addEventListener('change', function (ev) {
+      var t = ev.target;
+      if (!t) return;
+      if (t.id === 'staffLeftMode') {
+        state.staffLeftMode = t.value;
+        scheduleSave();
+        syncStaffLogoCfgUi();
+        if (Array.isArray(state.staff) && state.staff.length) activePreviewStaffId = state.staff[0].id;
+        schedulePlayerLivePreview();
+      } else if (t.id === 'staffTopLogosMode') {
+        state.staffTopLogosMode = t.value;
+        scheduleSave();
+        if (Array.isArray(state.staff) && state.staff.length) activePreviewStaffId = state.staff[0].id;
+        schedulePlayerLivePreview();
+      } else if (t.id === 'staffLeftFileInput') {
+        var f = t.files && t.files[0];
+        t.value = '';
+        if (!f) return;
+        var rd = new FileReader();
+        rd.onload = function () {
+          state.staffLeftCustomDataUrl = rd.result;
+          state.staffLeftMode = 'custom';
+          scheduleSave();
+          syncStaffLogoCfgUi();
+          if (Array.isArray(state.staff) && state.staff.length) activePreviewStaffId = state.staff[0].id;
+          schedulePlayerLivePreview();
+        };
+        rd.readAsDataURL(f);
+      }
+    });
+  }
+  function syncStaffLogoCfgUi() {
+    var lm = document.getElementById('staffLeftMode');
+    var tm = document.getElementById('staffTopLogosMode');
+    var ub = document.getElementById('staffLeftUploadBtn');
+    var cb = document.getElementById('staffLeftClearBtn');
+    var mode = state.staffLeftMode || 'emblem1';
+    if (lm) lm.value = mode;
+    if (tm) tm.value = state.staffTopLogosMode || 'both';
+    if (ub) { ub.hidden = mode !== 'custom'; ub.textContent = state.staffLeftCustomDataUrl ? '사진 변경' : '사진 선택'; }
+    if (cb) cb.hidden = !(mode === 'custom' && state.staffLeftCustomDataUrl);
   }
 
   /* ---------------- 초기화 ---------------- */
