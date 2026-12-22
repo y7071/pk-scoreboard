@@ -4616,7 +4616,7 @@ evDrawerBtns.forEach(btn => {
    if (evDrawerPanels[k]) evDrawerPanels[k].hidden = !on;
    const sm = b.querySelector("small");
    if (sm){
-    if (k === "dur") sm.textContent = (getEvDurationSec()) + "초 " + (on ? "▲" : "▼");
+    if (k === "dur") sm.textContent = (getEvDurSec()) + "초 " + (on ? "▲" : "▼");
     else sm.textContent = on ? "▲" : "▼";
    }
   });
