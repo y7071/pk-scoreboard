@@ -3490,33 +3490,116 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
                 for (var k = slides.length - 1; k >= 0; k--) { if (ms >= slideStarts[k]) return k; }
                 return 0;
               }
-              function encodeFrame(f) {
+              /* 153: 영상 슬라이드는 seek 없이 play() 1배속 연속 캡처 (15초 영상 ≈ 15초!) */
+              var globalFrame = 0;
+              function encodeStaticSlide(idx) {
+                var durMs = slideDurs[idx];
+                var nFrames = Math.max(1, Math.round((durMs / 1000) * fps));
+                function step(localF) {
+                  if (cancelledNow || exp.cancelled) return Promise.reject(new Error("cancelled"));
+                  if (encErr) return Promise.reject(encErr);
+                  if (localF >= nFrames) return Promise.resolve();
+                  return waitDrain(videoEncoder, 8).then(function () {
+                    var within = Math.min((localF / fps) * 1000, Math.max(0, durMs - 1));
+                    drawExportFrame(ctx, slides, idx, within, fadeMs, images, state.theme);
+                    var vf = new VideoFrame(canvas, { timestamp: globalFrame * frameDurUs, duration: frameDurUs });
+                    videoEncoder.encode(vf, { keyFrame: (globalFrame % fps === 0) });
+                    vf.close();
+                    globalFrame++;
+                    if (globalFrame % 12 === 0 || globalFrame >= totalFrames) {
+                      var pct = Math.min(90, Math.floor((globalFrame / totalFrames) * 90));
+                      updateExportProgress(pct, "MP4 고속 인코딩 중…", "MP4 · " + Math.round(totalMs / 1000) + "초 · 장면 " + (idx + 1) + "/" + slides.length);
+                    }
+                    return (localF % 4 === 0 ? nextTick(0) : Promise.resolve()).then(function () { return step(localF + 1); });
+                  });
+                }
+                return step(0);
+              }
+              function encodeVideoSlideRealtime(idx, vEl) {
+                var durMs = slideDurs[idx];
+                var nFrames = Math.max(1, Math.round((durMs / 1000) * fps));
+                var startFrame = globalFrame;
+                return new Promise(function (resolve, reject) {
+                  var finished = false;
+                  var lastEncoded = -1;
+                  var wallStart = 0;
+                  function cleanup() {
+                    try { vEl.pause(); } catch (e) {}
+                    vEl.onended = null;
+                    vEl.onerror = null;
+                  }
+                  function finishOk() {
+                    if (finished) return;
+                    finished = true;
+                    cleanup();
+                    // 부족한 끝 프레임이 있으면 마지막 프레임으로 매끈하게 채움
+                    while (lastEncoded < nFrames - 1) {
+                      lastEncoded++;
+                      try {
+                        drawContainVideo(ctx, vEl, 1280, 720);
+                        var vfPad = new VideoFrame(canvas, { timestamp: (startFrame + lastEncoded) * frameDurUs, duration: frameDurUs });
+                        videoEncoder.encode(vfPad, { keyFrame: ((startFrame + lastEncoded) % fps === 0) });
+                        vfPad.close();
+                      } catch (e) {}
+                    }
+                    globalFrame = startFrame + nFrames;
+                    resolve();
+                  }
+                  function fail(err) {
+                    if (finished) return;
+                    finished = true;
+                    cleanup();
+                    reject(err);
+                  }
+                  function pump() {
+                    if (finished) return;
+                    if (cancelledNow || exp.cancelled) { fail(new Error("cancelled")); return; }
+                    if (encErr) { fail(encErr); return; }
+                    var curSec = vEl.currentTime || 0;
+                    var elapsedSec = Math.max(curSec, (performance.now() - wallStart) / 1000);
+                    var targetLocal = Math.min(nFrames - 1, Math.floor(elapsedSec * fps));
+                    drawContainVideo(ctx, vEl, 1280, 720);
+                    while (lastEncoded < targetLocal) {
+                      lastEncoded++;
+                      var gf = startFrame + lastEncoded;
+                      var vf = new VideoFrame(canvas, { timestamp: gf * frameDurUs, duration: frameDurUs });
+                      videoEncoder.encode(vf, { keyFrame: (gf % fps === 0) });
+                      vf.close();
+                    }
+                    if (lastEncoded % 10 === 0 || lastEncoded >= nFrames - 1) {
+                      var pct = Math.min(90, Math.floor(((startFrame + lastEncoded + 1) / totalFrames) * 90));
+                      updateExportProgress(pct, "영상 클립 1배속 캡처 중…", "MP4 · " + Math.round(totalMs / 1000) + "초 · 장면 " + (idx + 1) + "/" + slides.length);
+                    }
+                    if (lastEncoded >= nFrames - 1 || vEl.ended || (durMs > 500 && elapsedSec * 1000 >= durMs + 250)) {
+                      finishOk();
+                      return;
+                    }
+                    setTimeout(pump, 16);
+                  }
+                  vEl.muted = true;
+                  vEl.playsInline = true;
+                  vEl.playbackRate = 1.0;
+                  try { vEl.currentTime = 0; } catch (e) {}
+                  vEl.onended = function () { finishOk(); };
+                  vEl.onerror = function () { finishOk(); };
+                  var pp = vEl.play();
+                  wallStart = performance.now();
+                  if (pp && pp.then) {
+                    pp.then(function () { wallStart = performance.now(); setTimeout(pump, 0); }, function () { setTimeout(pump, 0); });
+                  } else {
+                    setTimeout(pump, 0);
+                  }
+                });
+              }
+              function encodeAllSlides(idx) {
                 if (cancelledNow || exp.cancelled) return Promise.reject(new Error("cancelled"));
                 if (encErr) return Promise.reject(encErr);
-                if (f >= totalFrames) return Promise.resolve();
-                return waitDrain(videoEncoder, 6).then(function () {
-                  var elapsedMs = Math.min((f / fps) * 1000, totalMs - 1);
-                  var idx = slideIdxAt(elapsedMs);
-                  var within = elapsedMs - slideStarts[idx];
-                  var cur = slides[idx];
-                  var renderP;
-                  if (cur.kind === "video" && cur.clip && clipMap[cur.clip.id]) {
-                    var vEl = clipMap[cur.clip.id].vEl;
-                    renderP = seekExportVideo(vEl, within / 1000).then(function () { drawContainVideo(ctx, vEl, 1280, 720); });
-                  } else {
-                    renderP = Promise.resolve().then(function () { drawExportFrame(ctx, slides, idx, within, fadeMs, images, state.theme); });
-                  }
-                  return renderP.then(function () {
-                    var vf = new VideoFrame(canvas, { timestamp: f * frameDurUs, duration: frameDurUs });
-                    videoEncoder.encode(vf, { keyFrame: (f % fps === 0) });
-                    vf.close();
-                    if (f % 10 === 0 || f === totalFrames - 1) {
-                      var pct = Math.min(90, Math.floor(((f + 1) / totalFrames) * 90));
-                      updateExportProgress(pct, "영상 클립 포함 MP4 인코딩 중…", "MP4 · " + Math.round(totalMs / 1000) + "초 · 장면 " + (idx + 1) + "/" + slides.length);
-                    }
-                    return (f % 4 === 0 ? nextTick(0) : Promise.resolve()).then(function () { return encodeFrame(f + 1); });
-                  });
-                });
+                if (idx >= slides.length) return Promise.resolve();
+                var cur = slides[idx];
+                var stepP = (cur.kind === "video" && cur.clip && clipMap[cur.clip.id])
+                  ? encodeVideoSlideRealtime(idx, clipMap[cur.clip.id].vEl)
+                  : encodeStaticSlide(idx);
+                return stepP.then(function () { return encodeAllSlides(idx + 1); });
               }
               function encodeMixedAudio() {
                 if (!audioEncoder || !aCfg) return Promise.resolve();
@@ -3569,7 +3652,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
                 }
                 return stepAudio(0);
               }
-              return encodeFrame(0)
+              return encodeAllSlides(0)
                 .then(function () { return encodeMixedAudio(); })
                 .then(function () { return videoEncoder.flush(); })
                 .then(function () { return audioEncoder ? audioEncoder.flush() : null; })
