@@ -1210,6 +1210,14 @@ html.mode-display .pk-holder{width:min(640px,calc(100vw - 16px))!important}
 .w-undo-btn{margin-top:3px!important;width:100%!important;height:21px!important;min-height:21px!important;padding:0 3px!important;border-radius:6px!important;border:1px solid #38bdf8!important;background:#0369a1!important;color:#fff!important;font-size:9.5px!important;font-weight:800!important;line-height:1!important;cursor:pointer!important;display:flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important}
 .w-undo-btn:disabled{opacity:.85!important;border-color:rgba(125,211,252,.55)!important;background:#1e3a5f!important;color:#dbeafe!important;cursor:default!important}
 .w-undo-btn:not(:disabled):active{transform:scale(.96)}
+
+/* 20. 승부차기 숫자+OX 통합 칸 (비면 1~5, O/X 입력 시 덮어쓰기, 취소 시 숫자 복구) + 축하배너 글자색 !important 충돌 수정 */
+#pkPanel .cell{position:relative!important;height:26px!important;min-height:26px!important;max-height:26px!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:4px!important;overflow:hidden!important}
+#pkPanel .cell .num{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:13px!important;font-weight:900!important;line-height:1!important;margin:0!important;padding:0!important;border-radius:4px!important;z-index:1!important}
+#pkPanel .cell .result{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:16px!important;font-weight:900!important;line-height:1!important;margin:0!important;padding:0!important;border-radius:4px!important;border:0!important;background:transparent!important;color:transparent!important;box-shadow:none!important;z-index:2!important}
+#pkPanel .cell .result.O{background:#16a34a!important;color:#ffffff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28)!important}
+#pkPanel .cell .result.X{background:#dc2626!important;color:#ffffff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28)!important}
+body .celebrate-panel[data-custom-fg="1"] .cel-text,.celebrate-panel[data-theme][data-custom-fg="1"] .cel-text{color:var(--cel-fg)!important;text-shadow:none!important}
 </style>
 <link rel="manifest" href="./manifest-display.json">
 <meta name="theme-color" content="#000000">

@@ -2192,8 +2192,8 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 
       var selGrid = document.createElement('div');
       selGrid.className = 'opt-select-row';
-      selGrid.appendChild(makeSelectField('포지션', 'posMode', 'posCustom', 'pos', ['__HIDE__', 'GK', 'DF', 'MF', 'FW', '__CUSTOM__']));
       selGrid.appendChild(makeSelectField('학년', 'gradeMode', 'gradeCustom', 'grade', ['__HIDE__', '1학년', '2학년', '3학년', '__CUSTOM__']));
+      selGrid.appendChild(makeSelectField('포지션', 'posMode', 'posCustom', 'pos', ['__HIDE__', 'GK', 'DF', 'MF', 'FW', '__CUSTOM__']));
       selGrid.appendChild(makeSelectField('주발', 'footMode', 'footCustom', 'foot', ['__HIDE__', '오른발', '왼발', '양발', '__CUSTOM__']));
 
       var htBox = document.createElement('div');
@@ -3730,7 +3730,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       ctx.fillStyle = 'rgba(250, 204, 21, 0.55)';
       ctx.font = '800 10.5px ' + FONT_STACK;
       setLetterSpacing(ctx, '2px');
-      ctx.fillText('ONE TEAM ONE DREAM', CX, IY + IH - 16);
+      ctx.fillText('ONE TEAM ONE DREAM', CX, IY + IH - 24);
       setLetterSpacing(ctx, '0px');
       ctx.restore();
       ctx.lineWidth = 2;
@@ -3742,8 +3742,8 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     }
 
     // 1) 상단 앰블럼(중앙) + 팀명(바로 아래 중앙) — NO.·이름과 100% 일직선!
-    var estFullH = (activeEmblems.length > 0 ? 52 : 0) + 36 + (num ? 24 : 0) + (name ? 50 : 0) + ((pos || grade || heightTxt || foot) ? 33 : 0) + ((prevTeam || (prevLogoImg && prevLogoImg.naturalWidth)) ? 32 : 0) + (motto ? 40 : 0);
-    var cy = IY + Math.max(20, Math.min(58, Math.round((IH - 38 - estFullH) / 2)));
+    var estFullH = (activeEmblems.length > 0 ? 52 : 0) + 36 + (num ? 24 : 0) + (name ? 50 : 0) + ((pos || grade || heightTxt || foot) ? 33 : 0) + ((prevTeam || (prevLogoImg && prevLogoImg.naturalWidth)) ? 32 : 0) + (motto ? 38 : 0);
+    var cy = IY + Math.max(18, Math.round((IH - 46 - estFullH) / 2));
     if (activeEmblems.length > 0) {
       var hEmSz = 42, hEmGap = 10;
       var hEmTotalW = activeEmblems.length * hEmSz + (activeEmblems.length - 1) * hEmGap;
@@ -3904,7 +3904,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       }
       if (lines.length < 2 && cur) lines.push(cur);
       var mh = lines.length * 19 + 12;
-      var my = Math.min(y + 2, IY + IH - 42 - mh);
+      var my = Math.min(y + 2, IY + IH - 52 - mh);
       if (my >= y - 4) {
         var mMaxW = 0;
         for (var mw = 0; mw < lines.length; mw++) mMaxW = Math.max(mMaxW, ctx.measureText(lines[mw]).width);
@@ -3927,7 +3927,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     }
 
     // 7) 하단 구분선 + 슬로건
-    var lineY = IY + IH - 36;
+    var lineY = IY + IH - 46;
     ctx.strokeStyle = 'rgba(255,255,255,0.12)';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -3939,7 +3939,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     setLetterSpacing(ctx, '2.2px');
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('ONE TEAM ONE DREAM', CX, IY + IH - 18);
+    ctx.fillText('ONE TEAM ONE DREAM', CX, IY + IH - 26);
     setLetterSpacing(ctx, '0px');
 
     ctx.restore();
@@ -4045,7 +4045,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     var logoBlockH = topLogos.length > 0 ? (tlSz + 14) : 0;
     var titleBlockH = 36; // COACHING STAFF + divider + bottom gap
     var safeTop = IY + 26;
-    var safeBot = IY + IH - 36;
+    var safeBot = IY + IH - 44;
     var safeH = Math.max(120, safeBot - safeTop);
     var maxListH = Math.max(58, safeH - logoBlockH - titleBlockH);
     var cellMaxH = rows >= 4 ? 52 : 64;
@@ -4190,7 +4190,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     ctx.fillStyle = 'rgba(250, 204, 21, 0.72)';
     ctx.font = '800 11px ' + FONT_STACK;
     setLetterSpacing(ctx, '2.4px');
-    ctx.fillText('ONE TEAM ONE DREAM', CX, IY + IH - 18);
+    ctx.fillText('ONE TEAM ONE DREAM', CX, IY + IH - 26);
     setLetterSpacing(ctx, '0px');
 
     ctx.restore();
