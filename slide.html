@@ -809,9 +809,29 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 .staff-pin-info strong{color:#facc15;font-size:13px;font-weight:800}
 .staff-pin-info span{color:#cbd5e1;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
+/* 화면 상단 고정 미니 실시간 미리보기 + 닫기 */
+.float-preview-dock{position:fixed;top:8px;left:8px;right:8px;z-index:999;background:rgba(11,19,34,.96);border:1.5px solid rgba(250,204,21,.75);border-radius:14px;padding:6px 8px 8px;box-shadow:0 12px 32px rgba(0,0,0,.65);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.float-preview-dock[hidden]{display:none!important}
+.float-preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.float-preview-title{color:#facc15;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.float-preview-close{flex:none;border:1px solid rgba(250,204,21,.6);background:rgba(30,41,59,.95);color:#fff;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:8px;cursor:pointer}
+.float-preview-close:active{transform:scale(.96)}
+#floatingPreviewCanvas{display:block;width:100%;max-height:190px;object-fit:contain;border-radius:8px;background:#070d18}
+.staff-card.is-selected,#secStaff.is-staff-active .staff-card{border-color:rgba(250,204,21,.9)!important;box-shadow:0 0 0 2px rgba(250,204,21,.35)!important}
+.photo-card.is-preview-active{border-color:rgba(250,204,21,.95)!important;box-shadow:0 0 0 2px rgba(250,204,21,.35)!important}
+.photo-card.is-preview-muted{border-color:rgba(148,163,184,.22)!important;box-shadow:none!important}
+
 </style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
+<div id="floatingPreviewDock" class="float-preview-dock" hidden>
+  <div class="float-preview-head">
+    <span id="floatingPreviewTitle" class="float-preview-title">미리보기</span>
+    <button type="button" id="floatingPreviewClose" class="float-preview-close">✕ 닫기</button>
+  </div>
+  <canvas id="floatingPreviewCanvas" width="1280" height="720"></canvas>
+</div>
+
 <div class="app" id="app">
   <header class="app-header">
     <div class="brand">
@@ -5716,6 +5736,97 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+
+/* === 상단 고정 떠 있는 미니 미리보기 + 코칭스태프/선수 상호 배타 노란 테두리 === */
+(function(){
+  var floatingOpen = false;
+
+  function isMainPreviewVisible(){
+    var main = document.getElementById("secUnifiedPreview");
+    if (!main) return false;
+    var r = main.getBoundingClientRect();
+    return r.bottom > 90 && r.top < window.innerHeight;
+  }
+
+  function syncFloatCanvas(){
+    var dock = document.getElementById("floatingPreviewDock");
+    if (!dock) return;
+    if (!floatingOpen || isMainPreviewVisible()) {
+      dock.hidden = true;
+      return;
+    }
+    var src = document.getElementById("playerLiveCanvas");
+    var dst = document.getElementById("floatingPreviewCanvas");
+    var srcT = document.getElementById("playerLiveTarget");
+    var dstT = document.getElementById("floatingPreviewTitle");
+    if (srcT && dstT) dstT.textContent = srcT.textContent || "미리보기";
+    if (src && dst) {
+      var dctx = dst.getContext("2d");
+      if (dctx) {
+        dctx.clearRect(0, 0, dst.width, dst.height);
+        try { dctx.drawImage(src, 0, 0, dst.width, dst.height); } catch (e) {}
+      }
+    }
+    dock.hidden = false;
+  }
+
+  function applyExclusiveBorder(mode, id){
+    var staffSec = document.getElementById("secStaff");
+    var staffCards = document.querySelectorAll(".staff-card");
+    var photoCards = document.querySelectorAll(".photo-card:not(.staff-pinned-card)");
+    if (staffSec) staffSec.classList.toggle("is-staff-active", mode === "staff");
+    for (var i = 0; i < staffCards.length; i++) {
+      staffCards[i].classList.toggle("is-selected", mode === "staff");
+    }
+    for (var j = 0; j < photoCards.length; j++) {
+      var match = (mode === "player" && photoCards[j].dataset && photoCards[j].dataset.id === id);
+      photoCards[j].classList.toggle("is-preview-active", match);
+      photoCards[j].classList.toggle("is-selected", match);
+      photoCards[j].classList.toggle("is-preview-muted", !match);
+    }
+  }
+
+  document.addEventListener("click", function(ev){
+    var closeBtn = ev.target && ev.target.closest ? ev.target.closest("#floatingPreviewClose") : null;
+    if (closeBtn) {
+      floatingOpen = false;
+      var dock = document.getElementById("floatingPreviewDock");
+      if (dock) dock.hidden = true;
+      return;
+    }
+    var staffHit = ev.target && ev.target.closest ? ev.target.closest("#secStaff .staff-card, #secStaff button, #secStaff select, #secStaff input") : null;
+    if (staffHit) {
+      applyExclusiveBorder("staff", null);
+      floatingOpen = true;
+      setTimeout(syncFloatCanvas, 80);
+      setTimeout(syncFloatCanvas, 260);
+      return;
+    }
+    var pCard = ev.target && ev.target.closest ? ev.target.closest(".photo-card:not(.staff-pinned-card)") : null;
+    if (pCard && pCard.dataset && pCard.dataset.id) {
+      applyExclusiveBorder("player", pCard.dataset.id);
+      floatingOpen = true;
+      setTimeout(syncFloatCanvas, 80);
+      setTimeout(syncFloatCanvas, 260);
+    }
+  }, true);
+
+  document.addEventListener("input", function(){
+    if (floatingOpen) {
+      setTimeout(syncFloatCanvas, 60);
+      setTimeout(syncFloatCanvas, 220);
+    }
+  }, true);
+
+  window.addEventListener("scroll", function(){
+    if (!floatingOpen) return;
+    var dock = document.getElementById("floatingPreviewDock");
+    if (!dock) return;
+    if (isMainPreviewVisible()) dock.hidden = true;
+    else syncFloatCanvas();
+  }, { passive: true });
+})();
+
 })();
 
 </script>
