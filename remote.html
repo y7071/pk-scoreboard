@@ -1519,7 +1519,7 @@ html.mode-display .pk-holder{width:min(640px,calc(100vw - 16px))!important}
 
   <div class="bottom-action-row">
    <button type="button" class="big-action-btn settings" id="matchDetailsToggle" aria-expanded="false" aria-controls="matchDetails">⚙ 팀·대회·경기장 설정</button>
-   <a class="big-action-btn video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html" target="_blank" rel="noopener">🎬 영상편집 만들기</a>
+   <a class="big-action-btn video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=25" target="_blank" rel="noopener">🎬 영상편집 만들기</a>
   </div>
   <details class="fold fold-linked" id="matchDetails">
    <summary class="sr-only-sum">팀·대회·경기장 설정</summary>
@@ -5328,6 +5328,7 @@ renderScorecard();
 
  setTimeout(function(){ lastSnap = snapObj(); updateBtns(); }, 800);
 })();
+document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=25&t="+Date.now();}},true);
 </script>
 </body>
 </html>
