@@ -1519,7 +1519,7 @@ html.mode-display .pk-holder{width:min(640px,calc(100vw - 16px))!important}
 
   <div class="bottom-action-row">
    <button type="button" class="big-action-btn settings" id="matchDetailsToggle" aria-expanded="false" aria-controls="matchDetails">⚙ 팀·대회·경기장 설정</button>
-   <a class="big-action-btn video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=25" target="_blank" rel="noopener">🎬 영상편집 만들기</a>
+   <a class="big-action-btn video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=29" target="_blank" rel="noopener">🎬 영상편집 만들기</a>
   </div>
   <details class="fold fold-linked" id="matchDetails">
    <summary class="sr-only-sum">팀·대회·경기장 설정</summary>
@@ -2190,8 +2190,8 @@ function saveState(){
    cely: celview.ty,
    celscale: celview.scale,
    cellocked: celview.locked,
-   homeName: homeLabelEl.textContent,
-   awayName: awayLabelEl.textContent,
+   homeName: getTeamLabelText(homeLabelEl),
+   awayName: getTeamLabelText(awayLabelEl),
    first: checked ? checked.value : "home",
    count: state.home.length,
    home: state.home.slice(),
@@ -2358,14 +2358,19 @@ function applyTeamNames(homeRaw, awayRaw){
  const a = String(awayRaw == null ? "" : awayRaw).trim() || "어웨이팀";
  setTeamLabelText(homeLabelEl, h);
  setTeamLabelText(awayLabelEl, a);
- if (!isInputDirty(homeInputEl)) homeInputEl.value = h;
- if (!isInputDirty(awayInputEl)) awayInputEl.value = a;
- if (!isInputDirty(matchHomeNameInput)) matchHomeNameInput.value = h;
- if (!isInputDirty(matchAwayNameInput)) matchAwayNameInput.value = a;
+ if (document.activeElement !== homeInputEl && !isInputDirty(homeInputEl)) homeInputEl.value = h;
+ if (document.activeElement !== awayInputEl && !isInputDirty(awayInputEl)) awayInputEl.value = a;
+ if (document.activeElement !== matchHomeNameInput && !isInputDirty(matchHomeNameInput)) matchHomeNameInput.value = h;
+ if (document.activeElement !== matchAwayNameInput && !isInputDirty(matchAwayNameInput)) matchAwayNameInput.value = a;
  renderTeam("home");
  renderTeam("away");
  renderMatch();
  updateMatchControls();
+}
+function getTeamLabelText(el){
+ if (!el) return "";
+ const inner = el.querySelector(".teamname-txt");
+ return String(inner ? inner.textContent : el.textContent || "").trim();
 }
 function setTeamLabelText(el, text){
  if (!el) return;
@@ -4226,8 +4231,8 @@ function buildSyncPayload(){
   v: SYNC_VERSION,
   seq: syncSeq,
   ts: syncTs,
-  homeName: homeLabelEl.textContent,
-  awayName: awayLabelEl.textContent,
+  homeName: getTeamLabelText(homeLabelEl),
+  awayName: getTeamLabelText(awayLabelEl),
   firstKick: checked && checked.value === "away" ? "away" : "home",
   rounds: state.home.length,
   homeKicks: state.home.slice(),
@@ -4616,8 +4621,8 @@ function restoreSavedState(){
  const sameRoom = !data.room || data.room === currentRoom;
  if (!sameRoom) return;
  if (typeof data.theme === "string" && THEMES.includes(data.theme)) currentTheme = data.theme;
- let hName = homeLabelEl.textContent;
- let aName = awayLabelEl.textContent;
+ let hName = getTeamLabelText(homeLabelEl);
+ let aName = getTeamLabelText(awayLabelEl);
  if (typeof data.homeName === "string" && data.homeName.trim()) hName = data.homeName;
  if (typeof data.awayName === "string" && data.awayName.trim()) aName = data.awayName;
  let count = parseInt(data.count, 10);
@@ -5078,7 +5083,7 @@ document.getElementById("nextMatchResetBtn")?.addEventListener("click", () => {
  pendingLogos.away = "";
  if (typeof matchAwayLogoInput !== "undefined" && matchAwayLogoInput) matchAwayLogoInput.value = "";
  applyTeamColors();
- applyTeamNames(homeLabelEl.textContent, "원정팀");
+ applyTeamNames(getTeamLabelText(homeLabelEl), "원정팀");
  extra.hy = 0; extra.hr = 0; extra.ay = 0; extra.ar = 0;
  extra.sc = "";
  extra.ev = null;
@@ -5328,7 +5333,7 @@ renderScorecard();
 
  setTimeout(function(){ lastSnap = snapObj(); updateBtns(); }, 800);
 })();
-document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=25&t="+Date.now();}},true);
+document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=29&t="+Date.now();}},true);
 </script>
 </body>
 </html>
