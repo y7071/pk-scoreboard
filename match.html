@@ -1242,6 +1242,7 @@ body[data-ac-dark="1"] .panel .team.away-team .score{
    <div class="remotebar-actions">
     <button type="button" class="copy-url" id="copyDisplayUrl" title="CameraFi Live 웹 오버레이에 붙여넣을 전광판 주소를 복사합니다">주소 복사</button>
     <button type="button" class="next-match-btn" id="nextMatchResetBtn" aria-label="대회명·홈팀·위치·크기는 두고 다음 경기로 초기화">🔄 다음 경기</button>
+    <button type="button" class="next-match-btn" id="hardReloadBtn" aria-label="최신 버전으로 새로고침" style="background:#0f766e;color:#f0fdfa;border:1.5px solid #5eead4;font-weight:800;padding:6px 11px;min-height:32px;font-size:12.5px;white-space:nowrap">↻ 새로고침</button>
    </div>
   </div>
   <div class="visbar" id="visBar" role="group" aria-label="방송 화면 위젯 보이기 숨기기">
@@ -5453,6 +5454,21 @@ function evSaveColors(bg, fg){
  if (fgIn) fgIn.addEventListener("input", () => { const c = evLoadColors(); pushEvCol(c.bg, fgIn.value); });
  if (bgAu) bgAu.addEventListener("click", () => { const c = evLoadColors(); pushEvCol("", c.fg); });
  if (fgAu) fgAu.addEventListener("click", () => { const c = evLoadColors(); pushEvCol(c.bg, ""); });
+})();
+
+/* === 23. 캐시 무시 최신 버전 새로고침 버튼 (아이폰·안드로이드 앱 대응) === */
+(function bindHardReloadBtn(){
+ const b = document.getElementById("hardReloadBtn");
+ if (!b) return;
+ b.addEventListener("click", () => {
+  try {
+   const u = new URL(location.href);
+   u.searchParams.set("t", String(Date.now()));
+   location.replace(u.toString());
+  } catch (e) {
+   location.reload();
+  }
+ });
 })();
 </script>
 </body>
