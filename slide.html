@@ -821,6 +821,31 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 .photo-card.is-preview-active{border-color:rgba(250,204,21,.95)!important;box-shadow:0 0 0 2px rgba(250,204,21,.35)!important}
 .photo-card.is-preview-muted{border-color:rgba(148,163,184,.22)!important;box-shadow:none!important}
 
+/* === 151. 홍보 · 하이라이트 영상 클립 서랍 & 재생 === */
+.video-head{gap:8px}
+.video-toggle-btn{margin-left:auto;padding:5px 10px;font-size:12px;font-weight:700;border:1px solid rgba(250,204,21,.45);background:rgba(250,204,21,.1);color:#fde68a;border-radius:8px;cursor:pointer;white-space:nowrap}
+.video-drawer{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+.video-drawer[hidden]{display:none!important}
+.video-hint{margin:0;font-size:12px;line-height:1.48;color:#cbd5e1;background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.25);border-radius:10px;padding:9px 11px}
+.video-slot{background:rgba(15,23,42,.48);border:1px solid rgba(148,163,184,.26);border-radius:12px;padding:10px}
+.video-slot-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.video-slot-title{font-size:13px;font-weight:800;color:#f8fafc}
+.video-add-btn{padding:6px 10px;font-size:12px;font-weight:700;border:1px solid rgba(56,189,248,.5);background:rgba(56,189,248,.14);color:#bae6fd;border-radius:8px;cursor:pointer;white-space:nowrap}
+.video-clip-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.video-clip-list:empty{display:none}
+.video-clip-row{display:flex;flex-direction:column;gap:7px;padding:9px 10px;border-radius:10px;background:rgba(30,41,59,.72);border:1px solid rgba(148,163,184,.25)}
+.video-clip-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.video-clip-name{font-size:12.5px;font-weight:700;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.video-clip-dur{font-size:11.5px;font-weight:700;color:#93c5fd;white-space:nowrap;flex:none}
+.video-clip-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.v-btn{padding:5px 9px;font-size:11.5px;font-weight:700;border-radius:7px;border:1px solid rgba(148,163,184,.38);background:rgba(15,23,42,.65);color:#e2e8f0;cursor:pointer;white-space:nowrap}
+.v-btn.is-video-snd{border-color:rgba(250,204,21,.65);background:rgba(250,204,21,.16);color:#fde68a}
+.v-btn.is-bgm-snd{border-color:rgba(45,212,191,.65);background:rgba(45,212,191,.16);color:#99f6e4}
+.v-btn.is-del{border-color:rgba(248,113,113,.5);color:#fca5a5;margin-left:auto}
+.v-pos-sel{padding:5px 7px;font-size:11.5px;font-weight:700;border-radius:7px;border:1px solid rgba(148,163,184,.38);background:#0f172a;color:#e2e8f0;max-width:155px}
+.slide.slide-video{background:#000!important}
+.slide.slide-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:block}
+
 </style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
@@ -1004,6 +1029,43 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     </section>
 
     
+    <!-- 2-1. 홍보·하이라이트 영상 클립 (기본 접힘) -->
+    <section class="panel" id="secVideos">
+      <div class="panel-head video-head">
+        <span class="step">🎬</span>
+        <h2>홍보 · 하이라이트 영상</h2>
+        <span class="count-badge" id="videoCount">0개</span>
+        <button type="button" class="btn-chip video-toggle-btn" id="videoDrawerToggle" aria-expanded="false">열기 ▼</button>
+      </div>
+      <div class="video-drawer" id="videoDrawer" hidden>
+        <p class="video-hint">• <strong>앞 홍보영상 → 선수/스태프 → 중간 하이라이트 → 뒤 홍보영상</strong> 순서로 재생·저장돼요.<br>• 영상마다 <strong>원래 소리</strong> / <strong>배경음악 유지</strong>를 따로 고를 수 있어요.<br>• 큰 영상은 새로고침하면 다시 첨부해야 해요 (MP4 저장은 1080p 이하 짧은 클립 추천).</p>
+        <div class="video-slot">
+          <div class="video-slot-head">
+            <span class="video-slot-title">앞 홍보영상 (인트로)</span>
+            <label class="btn-chip video-add-btn" for="videoIntroInput">➕ 영상 선택</label>
+            <input id="videoIntroInput" type="file" accept="video/*" hidden>
+          </div>
+          <div id="videoIntroList" class="video-clip-list"></div>
+        </div>
+        <div class="video-slot">
+          <div class="video-slot-head">
+            <span class="video-slot-title">중간 하이라이트 영상</span>
+            <label class="btn-chip video-add-btn" for="videoMiddleInput">➕ 영상 추가</label>
+            <input id="videoMiddleInput" type="file" accept="video/*" multiple hidden>
+          </div>
+          <div id="videoMiddleList" class="video-clip-list"></div>
+        </div>
+        <div class="video-slot">
+          <div class="video-slot-head">
+            <span class="video-slot-title">뒤 홍보영상 (아웃트로)</span>
+            <label class="btn-chip video-add-btn" for="videoOutroInput">➕ 영상 선택</label>
+            <input id="videoOutroInput" type="file" accept="video/*" hidden>
+          </div>
+          <div id="videoOutroList" class="video-clip-list"></div>
+        </div>
+      </div>
+    </section>
+
         <!-- 3. 재생 설정 -->
     <section class="panel" id="secPlay">
       <div class="panel-head"><span class="step">3</span><h2>재생 설정</h2></div>
@@ -2014,7 +2076,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     el.photoEmpty.hidden = n > 0;
     el.photoCount.textContent = n + '명';
     if (el.photoBottomActions) el.photoBottomActions.hidden = n < 1;
-    if (typeof bindStaffUi === 'function' && !window.__staffUiBound) { window.__staffUiBound = true; bindStaffUi(); }
+    if (typeof bindStaffUi === 'function' && !window.__staffUiBound) { window.__staffUiBound = true; bindStaffUi(); bindVideoClipsUi(); }
     schedulePlayerLivePreview();
 
     var visStaff = Array.isArray(state.staff) ? state.staff.filter(function (st) { return st && !st.hidden; }) : [];
@@ -2271,7 +2333,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
             if (cx) cx.drawImage(im, 0, 0, tw, th);
             p.prevLogo = c.toDataURL('image/png');
             scheduleSave();
-            renderPhotoList(); if (typeof bindStaffUi === 'function' && !window.__staffUiBound) { window.__staffUiBound = true; bindStaffUi(); } else if (typeof renderStaffList === 'function') { renderStaffList(); }
+            renderPhotoList(); if (typeof bindStaffUi === 'function' && !window.__staffUiBound) { window.__staffUiBound = true; bindStaffUi(); bindVideoClipsUi(); } else if (typeof renderStaffList === 'function') { renderStaffList(); }
             schedulePlayerLivePreview(p.id);
           };
           im.src = rd.result;
@@ -2996,6 +3058,520 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
   /* ============================================================
      슬라이드 구성 & 플레이어
      ============================================================ */
+  /* === 151. 홍보 · 하이라이트 영상 클립 상태 & 도우미 (in-memory, 기존 저장 무영향) === */
+  var videoClips = { intro: null, middle: [], outro: null };
+  var videoUidSeq = 1;
+  var videoPausedBgm = false;
+  var activeVideoEl = null;
+  var videoUiBound = false;
+
+  function hasAnyVideoClip() {
+    return !!(videoClips.intro || videoClips.outro || (videoClips.middle && videoClips.middle.length > 0));
+  }
+  function countVideoClips() {
+    return (videoClips.intro ? 1 : 0) + (videoClips.outro ? 1 : 0) + (videoClips.middle ? videoClips.middle.length : 0);
+  }
+  function fmtClipDur(sec) {
+    sec = Math.max(0, Number(sec) || 0);
+    if (!sec) return "길이 확인 중…";
+    var m = Math.floor(sec / 60);
+    var s = Math.round(sec % 60);
+    if (s === 60) { m++; s = 0; }
+    return m > 0 ? (m + "분 " + String(s).padStart(2, "0") + "초") : (s + "초");
+  }
+  function makeVideoClipObj(file, slot) {
+    var url = URL.createObjectURL(file);
+    var clip = {
+      id: "vc_" + (videoUidSeq++),
+      slot: slot,
+      name: file.name || "영상.mp4",
+      file: file,
+      url: url,
+      duration: 0,
+      width: 1280,
+      height: 720,
+      sound: "video",      // "video" = 원래 소리(배경음악 자동 일시정지), "bgm" = 배경음악 유지(영상 음소거)
+      insertPos: "end"     // middle 전용: "after-staff" | "after-player:N" | "end"
+    };
+    var probe = document.createElement("video");
+    probe.preload = "metadata";
+    probe.muted = true;
+    probe.playsInline = true;
+    probe.onloadedmetadata = function () {
+      if (isFinite(probe.duration) && probe.duration > 0) clip.duration = probe.duration;
+      if (probe.videoWidth) clip.width = probe.videoWidth;
+      if (probe.videoHeight) clip.height = probe.videoHeight;
+      try { probe.src = ""; } catch (e) {}
+      renderVideoClipsUi();
+    };
+    probe.onerror = function () {
+      showNotice("영상 정보를 읽지 못했어요. MP4(H.264) 파일을 권장해요.", "warn");
+      renderVideoClipsUi();
+    };
+    probe.src = url;
+    return clip;
+  }
+  function stopActiveVideo() {
+    if (activeVideoEl) {
+      try { activeVideoEl.pause(); } catch (e) {}
+      try { activeVideoEl.onended = null; } catch (e) {}
+      activeVideoEl = null;
+    }
+  }
+  function slideDurationMs(s) {
+    if (s && s.kind === "video" && s.clip) {
+      var d = Number(s.clip.duration) || 0;
+      if (d > 0.2) return Math.round(d * 1000);
+      return Math.max(3000, state.duration * 1000);
+    }
+    return state.duration * 1000;
+  }
+  function renderVideoClipsUi() {
+    var cntEl = document.getElementById("videoCount");
+    if (cntEl) cntEl.textContent = countVideoClips() + "개";
+    function buildRow(clip, slot, idx, listLen) {
+      var row = document.createElement("div");
+      row.className = "video-clip-row";
+      var top = document.createElement("div");
+      top.className = "video-clip-top";
+      var nm = document.createElement("span");
+      nm.className = "video-clip-name";
+      nm.textContent = clip.name;
+      nm.title = clip.name;
+      var dr = document.createElement("span");
+      dr.className = "video-clip-dur";
+      dr.textContent = fmtClipDur(clip.duration);
+      top.appendChild(nm);
+      top.appendChild(dr);
+      row.appendChild(top);
+
+      var act = document.createElement("div");
+      act.className = "video-clip-actions";
+
+      var sndBtn = document.createElement("button");
+      sndBtn.type = "button";
+      sndBtn.className = "v-btn " + (clip.sound === "bgm" ? "is-bgm-snd" : "is-video-snd");
+      sndBtn.textContent = clip.sound === "bgm" ? "🎵 배경음악 유지" : "🔊 원래 소리";
+      sndBtn.onclick = function () {
+        clip.sound = (clip.sound === "bgm") ? "video" : "bgm";
+        renderVideoClipsUi();
+      };
+      act.appendChild(sndBtn);
+
+      if (slot === "middle") {
+        var posSel = document.createElement("select");
+        posSel.className = "v-pos-sel";
+        posSel.title = "삽입 위치";
+        var optStaff = document.createElement("option");
+        optStaff.value = "after-staff";
+        optStaff.textContent = "위치: 코칭스태프 뒤";
+        posSel.appendChild(optStaff);
+        for (var pi = 0; pi < state.photos.length; pi++) {
+          var p = state.photos[pi];
+          var optP = document.createElement("option");
+          optP.value = "after-player:" + pi;
+          var pLabel = (sanitizeNum(p.num) ? sanitizeNum(p.num) + "번 " : "") + (sanitizeName(p.name) || ("선수 " + (pi + 1)));
+          optP.textContent = "위치: " + pLabel + " 뒤";
+          posSel.appendChild(optP);
+        }
+        var optEnd = document.createElement("option");
+        optEnd.value = "end";
+        optEnd.textContent = "위치: 선수 목록 뒤";
+        posSel.appendChild(optEnd);
+        posSel.value = clip.insertPos || "end";
+        if (posSel.value !== (clip.insertPos || "end")) posSel.value = "end";
+        posSel.onchange = function () { clip.insertPos = posSel.value; };
+        act.appendChild(posSel);
+
+        var upBtn = document.createElement("button");
+        upBtn.type = "button";
+        upBtn.className = "v-btn";
+        upBtn.textContent = "▲";
+        upBtn.disabled = idx <= 0;
+        upBtn.onclick = function () {
+          if (idx <= 0) return;
+          var tmp = videoClips.middle[idx - 1];
+          videoClips.middle[idx - 1] = videoClips.middle[idx];
+          videoClips.middle[idx] = tmp;
+          renderVideoClipsUi();
+        };
+        act.appendChild(upBtn);
+
+        var dnBtn = document.createElement("button");
+        dnBtn.type = "button";
+        dnBtn.className = "v-btn";
+        dnBtn.textContent = "▼";
+        dnBtn.disabled = idx >= listLen - 1;
+        dnBtn.onclick = function () {
+          if (idx >= listLen - 1) return;
+          var tmp = videoClips.middle[idx + 1];
+          videoClips.middle[idx + 1] = videoClips.middle[idx];
+          videoClips.middle[idx] = tmp;
+          renderVideoClipsUi();
+        };
+        act.appendChild(dnBtn);
+      }
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "v-btn is-del";
+      delBtn.textContent = "✕ 삭제";
+      delBtn.onclick = function () {
+        if (!confirm('이 영상 클립("' + clip.name + '")을 삭제할까요?')) return;
+        try { URL.revokeObjectURL(clip.url); } catch (e) {}
+        if (slot === "intro") videoClips.intro = null;
+        else if (slot === "outro") videoClips.outro = null;
+        else videoClips.middle.splice(idx, 1);
+        renderVideoClipsUi();
+      };
+      act.appendChild(delBtn);
+      row.appendChild(act);
+      return row;
+    }
+
+    var introEl = document.getElementById("videoIntroList");
+    if (introEl) {
+      introEl.innerHTML = "";
+      if (videoClips.intro) introEl.appendChild(buildRow(videoClips.intro, "intro", 0, 1));
+    }
+    var midEl = document.getElementById("videoMiddleList");
+    if (midEl) {
+      midEl.innerHTML = "";
+      for (var mi = 0; mi < videoClips.middle.length; mi++) {
+        midEl.appendChild(buildRow(videoClips.middle[mi], "middle", mi, videoClips.middle.length));
+      }
+    }
+    var outEl = document.getElementById("videoOutroList");
+    if (outEl) {
+      outEl.innerHTML = "";
+      if (videoClips.outro) outEl.appendChild(buildRow(videoClips.outro, "outro", 0, 1));
+    }
+  }
+  function bindVideoClipsUi() {
+    if (videoUiBound) return;
+    videoUiBound = true;
+    var tog = document.getElementById("videoDrawerToggle");
+    var drw = document.getElementById("videoDrawer");
+    if (tog && drw) {
+      tog.addEventListener("click", function () {
+        var open = drw.hidden;
+        drw.hidden = !open;
+        tog.setAttribute("aria-expanded", open ? "true" : "false");
+        tog.textContent = open ? "닫기 ▲" : "열기 ▼";
+        if (open) renderVideoClipsUi();
+      });
+    }
+    var iIn = document.getElementById("videoIntroInput");
+    if (iIn) iIn.addEventListener("change", function () {
+      var f = iIn.files && iIn.files[0];
+      iIn.value = "";
+      if (!f) return;
+      if (videoClips.intro) { try { URL.revokeObjectURL(videoClips.intro.url); } catch (e) {} }
+      videoClips.intro = makeVideoClipObj(f, "intro");
+      renderVideoClipsUi();
+    });
+    var mIn = document.getElementById("videoMiddleInput");
+    if (mIn) mIn.addEventListener("change", function () {
+      var fs = mIn.files;
+      if (!fs || !fs.length) return;
+      for (var k = 0; k < fs.length; k++) {
+        videoClips.middle.push(makeVideoClipObj(fs[k], "middle"));
+      }
+      mIn.value = "";
+      renderVideoClipsUi();
+    });
+    var oIn = document.getElementById("videoOutroInput");
+    if (oIn) oIn.addEventListener("change", function () {
+      var f = oIn.files && oIn.files[0];
+      oIn.value = "";
+      if (!f) return;
+      if (videoClips.outro) { try { URL.revokeObjectURL(videoClips.outro.url); } catch (e) {} }
+      videoClips.outro = makeVideoClipObj(f, "outro");
+      renderVideoClipsUi();
+    });
+    renderVideoClipsUi();
+  }
+
+  /* MP4 저장용: 영상 클립이 포함됐을 때만 사용하는 가변 길이 WebCodecs 내보내기 */
+  function seekExportVideo(vEl, sec) {
+    return new Promise(function (resolve) {
+      var target = Math.max(0, Math.min(Math.max(0, (vEl.duration || 0) - 0.03), sec));
+      if (Math.abs((vEl.currentTime || 0) - target) < 0.025 && vEl.readyState >= 2) {
+        resolve(); return;
+      }
+      var done = false;
+      function fin() { if (done) return; done = true; vEl.removeEventListener("seeked", fin); clearTimeout(tm); resolve(); }
+      var tm = setTimeout(fin, 900);
+      vEl.addEventListener("seeked", fin);
+      try { vEl.currentTime = target; } catch (e) { fin(); }
+    });
+  }
+  function drawContainVideo(ctx, vEl, W, H) {
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(0, 0, W, H);
+    var vw = vEl.videoWidth || W, vh = vEl.videoHeight || H;
+    var scale = Math.min(W / vw, H / vh);
+    var dw = vw * scale, dh = vh * scale;
+    var dx = (W - dw) / 2, dy = (H - dh) / 2;
+    try { ctx.drawImage(vEl, dx, dy, dw, dh); } catch (e) {}
+  }
+  function tryExportWebCodecsWithClips(canvas, ctx, slides, slideDurs, fadeMs, totalMs, images, exportMusic) {
+    if (typeof Mp4Muxer === "undefined" || typeof VideoEncoder !== "function" || typeof VideoFrame !== "function") {
+      return Promise.resolve(null);
+    }
+    var fps = 30;
+    var candidates = ["avc1.42001f", "avc1.42E01F", "avc1.4D401F"];
+    var vConfig = null;
+    var clipMap = {};
+    var slideStarts = [];
+    var acc = 0;
+    for (var si = 0; si < slides.length; si++) {
+      slideStarts.push(acc);
+      acc += slideDurs[si];
+    }
+    function pickVideo(idx) {
+      if (idx >= candidates.length) return Promise.resolve(null);
+      var cfg = { codec: candidates[idx], width: 1280, height: 720, bitrate: 3200000, framerate: fps };
+      return VideoEncoder.isConfigSupported(cfg).then(function (res) {
+        return (res && res.supported) ? cfg : pickVideo(idx + 1);
+      }).catch(function () { return pickVideo(idx + 1); });
+    }
+    function decodeBuf(ac, ab) {
+      return new Promise(function (res) {
+        try {
+          var pr = ac.decodeAudioData(ab.slice(0), function (b) { res(b); }, function () { res(null); });
+          if (pr && pr.then) pr.then(res, function () { res(null); });
+        } catch (e) { res(null); }
+      });
+    }
+    function preloadClip(clip) {
+      if (clipMap[clip.id]) return Promise.resolve();
+      return new Promise(function (resolve) {
+        var vEl = document.createElement("video");
+        vEl.muted = true;
+        vEl.playsInline = true;
+        vEl.preload = "auto";
+        var settled = false;
+        function fin() {
+          if (settled) return;
+          settled = true;
+          clipMap[clip.id] = { vEl: vEl, audioBuf: null };
+          resolve();
+        }
+        var tm = setTimeout(fin, 4500);
+        vEl.onloadeddata = function () { clearTimeout(tm); fin(); };
+        vEl.onerror = function () { clearTimeout(tm); fin(); };
+        vEl.src = clip.url;
+        vEl.load();
+      });
+    }
+    function findTrimRange(decoded, sr, ch) {
+      var rawLen = decoded.length;
+      var chs = [];
+      for (var c = 0; c < ch; c++) chs.push(decoded.getChannelData(Math.min(c, decoded.numberOfChannels - 1)));
+      var win = Math.max(1, Math.round(sr * 0.05));
+      var numWin = Math.floor(rawLen / win);
+      var winRms = new Float32Array(numWin);
+      var sumRms = 0;
+      for (var w = 0; w < numWin; w++) {
+        var baseW = w * win, sq = 0, cnt = 0;
+        for (var k = 0; k < win; k += 4) {
+          for (var sc = 0; sc < ch; sc++) { var v = chs[sc][baseW + k]; sq += v * v; cnt++; }
+        }
+        var r = Math.sqrt(sq / Math.max(1, cnt));
+        winRms[w] = r; sumRms += r;
+      }
+      var thresh = Math.max(0.025, (numWin > 0 ? sumRms / numWin : 0) * 0.28);
+      var sW = 0, eW = numWin;
+      for (var a = 0; a < numWin; a++) { if (winRms[a] >= thresh) { sW = a; break; } }
+      for (var b = numWin - 1; b > sW; b--) { if (winRms[b] >= thresh) { eW = b + 1; break; } }
+      var startIdx = sW * win, endIdx = Math.min(rawLen, eW * win);
+      if (endIdx - startIdx < sr * 2) { startIdx = 0; endIdx = rawLen; }
+      return { startIdx: startIdx, endIdx: endIdx, chs: chs };
+    }
+
+    return pickVideo(0).then(function (cfg) {
+      if (!cfg) return null;
+      vConfig = cfg;
+      var uniqClips = [], seen = {};
+      for (var i = 0; i < slides.length; i++) {
+        var s = slides[i];
+        if (s.kind === "video" && s.clip && !seen[s.clip.id]) {
+          seen[s.clip.id] = true;
+          uniqClips.push(s.clip);
+        }
+      }
+      return uniqClips.reduce(function (p, c) {
+        return p.then(function () { return preloadClip(c); });
+      }, Promise.resolve()).then(function () {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        var ac = AC ? new AC() : null;
+        var bgmP = (ac && exportMusic && exportMusic.buffer) ? decodeBuf(ac, exportMusic.buffer) : Promise.resolve(null);
+        return bgmP.then(function (bgmBuf) {
+          var clipAudioP = uniqClips.reduce(function (p, c) {
+            return p.then(function () {
+              if (!ac || c.sound === "bgm" || !c.file) return;
+              return c.file.arrayBuffer().then(function (ab) {
+                return decodeBuf(ac, ab).then(function (db) {
+                  if (clipMap[c.id]) clipMap[c.id].audioBuf = db;
+                });
+              }).catch(function () {});
+            });
+          }, Promise.resolve());
+          return clipAudioP.then(function () {
+            var wantAudio = !!(typeof AudioEncoder === "function" && typeof AudioData === "function" && ac && (bgmBuf || uniqClips.some(function (c) { return clipMap[c.id] && clipMap[c.id].audioBuf; })));
+            var audioCfgP = wantAudio ? (function () {
+              var sr = (bgmBuf && bgmBuf.sampleRate) || 44100;
+              var acfg = { codec: "mp4a.40.2", sampleRate: sr, numberOfChannels: 2, bitrate: 128000 };
+              return AudioEncoder.isConfigSupported(acfg).then(function (r) {
+                return (r && r.supported) ? acfg : null;
+              }).catch(function () { return null; });
+            })() : Promise.resolve(null);
+
+            return audioCfgP.then(function (aCfg) {
+              var target = new Mp4Muxer.ArrayBufferTarget();
+              var muxOpts = { target: target, video: { codec: "avc", width: 1280, height: 720 }, fastStart: "in-memory" };
+              if (aCfg) muxOpts.audio = { codec: "aac", numberOfChannels: aCfg.numberOfChannels, sampleRate: aCfg.sampleRate };
+              var muxer = new Mp4Muxer.Muxer(muxOpts);
+              var encErr = null;
+              var videoEncoder = new VideoEncoder({
+                output: function (chunk, meta) { try { muxer.addVideoChunk(chunk, meta); } catch (e) { encErr = e; } },
+                error: function (e) { encErr = e; }
+              });
+              videoEncoder.configure(vConfig);
+              var audioEncoder = null;
+              if (aCfg) {
+                audioEncoder = new AudioEncoder({
+                  output: function (chunk, meta) { try { muxer.addAudioChunk(chunk, meta); } catch (e) { encErr = e; } },
+                  error: function () { exp.audioFailed = true; }
+                });
+                audioEncoder.configure(aCfg);
+              }
+              var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
+              var frameDurUs = Math.round(1000000 / fps);
+              var cancelledNow = false;
+              exp.cancelRequest = function () { cancelledNow = true; };
+              el.exportWebmNote.hidden = true;
+              updateExportProgress(0, "영상 클립 포함 MP4 인코딩 중…", "MP4 · " + Math.round(totalMs / 1000) + "초 · 1280×720");
+
+              function nextTick(ms) { return new Promise(function (r) { setTimeout(r, ms || 0); }); }
+              function waitDrain(enc, maxQ) {
+                if (!enc || enc.encodeQueueSize < maxQ) return Promise.resolve();
+                return nextTick(16).then(function () {
+                  if (cancelledNow || exp.cancelled) return Promise.reject(new Error("cancelled"));
+                  if (encErr) return Promise.reject(encErr);
+                  return waitDrain(enc, maxQ);
+                });
+              }
+              function slideIdxAt(ms) {
+                for (var k = slides.length - 1; k >= 0; k--) { if (ms >= slideStarts[k]) return k; }
+                return 0;
+              }
+              function encodeFrame(f) {
+                if (cancelledNow || exp.cancelled) return Promise.reject(new Error("cancelled"));
+                if (encErr) return Promise.reject(encErr);
+                if (f >= totalFrames) return Promise.resolve();
+                return waitDrain(videoEncoder, 6).then(function () {
+                  var elapsedMs = Math.min((f / fps) * 1000, totalMs - 1);
+                  var idx = slideIdxAt(elapsedMs);
+                  var within = elapsedMs - slideStarts[idx];
+                  var cur = slides[idx];
+                  var renderP;
+                  if (cur.kind === "video" && cur.clip && clipMap[cur.clip.id]) {
+                    var vEl = clipMap[cur.clip.id].vEl;
+                    renderP = seekExportVideo(vEl, within / 1000).then(function () { drawContainVideo(ctx, vEl, 1280, 720); });
+                  } else {
+                    renderP = Promise.resolve().then(function () { drawExportFrame(ctx, slides, idx, within, fadeMs, images, state.theme); });
+                  }
+                  return renderP.then(function () {
+                    var vf = new VideoFrame(canvas, { timestamp: f * frameDurUs, duration: frameDurUs });
+                    videoEncoder.encode(vf, { keyFrame: (f % fps === 0) });
+                    vf.close();
+                    if (f % 10 === 0 || f === totalFrames - 1) {
+                      var pct = Math.min(90, Math.floor(((f + 1) / totalFrames) * 90));
+                      updateExportProgress(pct, "영상 클립 포함 MP4 인코딩 중…", "MP4 · " + Math.round(totalMs / 1000) + "초 · 장면 " + (idx + 1) + "/" + slides.length);
+                    }
+                    return (f % 4 === 0 ? nextTick(0) : Promise.resolve()).then(function () { return encodeFrame(f + 1); });
+                  });
+                });
+              }
+              function encodeMixedAudio() {
+                if (!audioEncoder || !aCfg) return Promise.resolve();
+                var sr = aCfg.sampleRate, ch = aCfg.numberOfChannels;
+                var vol = Math.max(0, Math.min(1, state.volume));
+                var totalSamples = Math.round((totalMs / 1000) * sr);
+                var chunkSize = 1024;
+                var bgmTrim = bgmBuf ? findTrimRange(bgmBuf, sr, ch) : null;
+                var bgmLen = bgmTrim ? Math.max(1, bgmTrim.endIdx - bgmTrim.startIdx) : 0;
+                var bgmCursor = 0;
+                function sampleAt(globalSample, c) {
+                  var ms = (globalSample / sr) * 1000;
+                  var idx = slideIdxAt(Math.min(ms, totalMs - 1));
+                  var s = slides[idx];
+                  if (s.kind === "video" && s.clip && s.clip.sound !== "bgm") {
+                    var ab = clipMap[s.clip.id] && clipMap[s.clip.id].audioBuf;
+                    if (!ab) return 0;
+                    var localSec = (ms - slideStarts[idx]) / 1000;
+                    var aIdx = Math.floor(localSec * ab.sampleRate);
+                    if (aIdx < 0 || aIdx >= ab.length) return 0;
+                    var chData = ab.getChannelData(Math.min(c, ab.numberOfChannels - 1));
+                    return (chData[aIdx] || 0) * vol;
+                  }
+                  if (!bgmTrim || !bgmLen) return 0;
+                  var pos = bgmTrim.startIdx + (bgmCursor % bgmLen);
+                  return (bgmTrim.chs[c][pos] || 0) * vol;
+                }
+                function stepAudio(offset) {
+                  if (cancelledNow || exp.cancelled) return Promise.reject(new Error("cancelled"));
+                  if (offset >= totalSamples) return Promise.resolve();
+                  return waitDrain(audioEncoder, 16).then(function () {
+                    var n = Math.min(chunkSize, totalSamples - offset);
+                    var planar = new Float32Array(n * ch);
+                    for (var i = 0; i < n; i++) {
+                      var g = offset + i;
+                      var ms = (g / sr) * 1000;
+                      var s = slides[slideIdxAt(Math.min(ms, totalMs - 1))];
+                      var isVidSnd = (s.kind === "video" && s.clip && s.clip.sound !== "bgm");
+                      for (var c = 0; c < ch; c++) { planar[c * n + i] = Math.max(-1, Math.min(1, sampleAt(g, c))); }
+                      if (!isVidSnd && bgmLen) bgmCursor++;
+                    }
+                    var ad = new AudioData({ format: "f32-planar", sampleRate: sr, numberOfFrames: n, numberOfChannels: ch, timestamp: Math.round((offset / sr) * 1000000), data: planar });
+                    audioEncoder.encode(ad);
+                    ad.close();
+                    if ((offset % (chunkSize * 20)) === 0) {
+                      updateExportProgress(90 + Math.min(8, Math.floor((offset / totalSamples) * 8)), "오디오 합치는 중…", "원래 소리 / 배경음악 자동 혼합 중");
+                    }
+                    return (offset % (chunkSize * 8) === 0 ? nextTick(0) : Promise.resolve()).then(function () { return stepAudio(offset + n); });
+                  });
+                }
+                return stepAudio(0);
+              }
+              return encodeFrame(0)
+                .then(function () { return encodeMixedAudio(); })
+                .then(function () { return videoEncoder.flush(); })
+                .then(function () { return audioEncoder ? audioEncoder.flush() : null; })
+                .then(function () {
+                  try { videoEncoder.close(); } catch (e) {}
+                  if (audioEncoder) { try { audioEncoder.close(); } catch (e) {} }
+                  if (ac) { try { ac.close(); } catch (e) {} }
+                  muxer.finalize();
+                  var blob = new Blob([target.buffer], { type: "video/mp4" });
+                  updateExportProgress(100, "완료!", "MP4 생성 완료");
+                  return { blob: blob, ext: "mp4", mime: "video/mp4", requested: "video/mp4" };
+                }).catch(function (err) {
+                  try { videoEncoder.close(); } catch (e) {}
+                  if (audioEncoder) { try { audioEncoder.close(); } catch (e) {} }
+                  if (ac) { try { ac.close(); } catch (e) {} }
+                  if (err && err.message === "cancelled") return Promise.reject(err);
+                  return null;
+                });
+            });
+          });
+        });
+      });
+    });
+  }
+
   function buildSlidePlan() {
     var plan = [];
     var intro = String(state.introText == null ? '' : state.introText).replace(/\r\n?/g, '\n').replace(/^\s*\n+/, '').replace(/\s+$/, '');
@@ -3009,7 +3585,24 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       });
       if (visibleStaff.length > 0) plan.push({ kind: 'staff', staffList: visibleStaff });
     }
-    state.photos.forEach(function (p) { plan.push({ kind: 'player', photo: p }); });
+    if (videoClips.intro) plan.unshift({ kind: 'video', clip: videoClips.intro });
+    var mids = Array.isArray(videoClips.middle) ? videoClips.middle : [];
+    for (var m0 = 0; m0 < mids.length; m0++) {
+      if (mids[m0].insertPos === 'after-staff') plan.push({ kind: 'video', clip: mids[m0] });
+    }
+    state.photos.forEach(function (p, pi) {
+      plan.push({ kind: 'player', photo: p });
+      var key = 'after-player:' + pi;
+      for (var m1 = 0; m1 < mids.length; m1++) {
+        if (mids[m1].insertPos === key) plan.push({ kind: 'video', clip: mids[m1] });
+      }
+    });
+    for (var m2 = 0; m2 < mids.length; m2++) {
+      var ip = mids[m2].insertPos || 'end';
+      var isPlayerSlot = ip.indexOf('after-player:') === 0 && Number(ip.split(':')[1]) >= 0 && Number(ip.split(':')[1]) < state.photos.length;
+      if (ip !== 'after-staff' && !isPlayerSlot) plan.push({ kind: 'video', clip: mids[m2] });
+    }
+    if (videoClips.outro) plan.push({ kind: 'video', clip: videoClips.outro });
     return plan;
   }
 
@@ -3023,6 +3616,17 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     node.style.setProperty('--intro-scale', String(introScaleValue()));
     applyBgToNode(node);
     var deco = '<div class="s-bg"></div><div class="s-pitch"></div><div class="s-deco d1"></div><div class="s-deco d2"></div><div class="s-deco d3"></div>';
+    if (slide.kind === 'video' && slide.clip) {
+      var vid = document.createElement('video');
+      vid.src = slide.clip.url;
+      vid.playsInline = true;
+      vid.setAttribute('playsinline', '');
+      vid.preload = 'auto';
+      vid.muted = (slide.clip.sound === 'bgm');
+      vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:block;';
+      node.appendChild(vid);
+      return node;
+    }
     if (slide.kind === 'staff') {
       var cv = document.createElement('canvas');
       cv.width = 1280; cv.height = 720;
@@ -3129,6 +3733,41 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     el.overlay.dataset.slideNumber = s.kind === 'player' ? sanitizeNum(s.photo.num) : '';
     el.overlay.dataset.slideName = s.kind === 'player' ? sanitizeName(s.photo.name) : '';
     el.counter.textContent = (i + 1) + ' / ' + show.slides.length;
+    stopActiveVideo();
+    if (s.kind === 'video' && s.clip && show.slideEls[i]) {
+      var vEl = show.slideEls[i].querySelector('video');
+      if (vEl) {
+        activeVideoEl = vEl;
+        try { vEl.currentTime = 0; } catch (e) {}
+        if (s.clip.sound === 'bgm') {
+          vEl.muted = true;
+          if (videoPausedBgm && show.playing && getSelectedMusic()) {
+            videoPausedBgm = false;
+            startMusic(false);
+          }
+        } else {
+          vEl.muted = false;
+          try { vEl.volume = Math.max(0, Math.min(1, state.volume)); } catch (e) {}
+          if (show.playing && getSelectedMusic()) {
+            videoPausedBgm = true;
+            pauseMusic();
+          }
+        }
+        vEl.onended = function () {
+          if (activeVideoEl === vEl && show.open && show.playing && show.index === i) {
+            clearTimeout(show.timer);
+            onAdvance();
+          }
+        };
+        if (show.playing) {
+          var pp = vEl.play();
+          if (pp && pp.catch) pp.catch(function () {});
+        }
+      }
+    } else if (videoPausedBgm && show.playing && getSelectedMusic()) {
+      videoPausedBgm = false;
+      startMusic(false);
+    }
   }
 
 
@@ -3262,7 +3901,8 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     var last = show.index >= show.slides.length - 1;
     if (!last) {
       goToSlide(show.index + 1);
-      scheduleAdvance(state.duration * 1000);
+      var ns = show.slides[show.index];
+      scheduleAdvance(ns && ns.kind === 'video' ? (slideDurationMs(ns) + 1500) : state.duration * 1000);
       return;
     }
     if (state.loop) {
@@ -3285,14 +3925,35 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     el.ended.hidden = true;
     el.overlay.dataset.state = 'playing';
     setPlayPauseIcon();
-    startMusic(true);
-    scheduleAdvance(state.duration * 1000);
+    videoPausedBgm = false;
+    var firstS = show.slides[show.index];
+    if (firstS && firstS.kind === 'video' && firstS.clip && firstS.clip.sound !== 'bgm') {
+      videoPausedBgm = true;
+      if (activeVideoEl) {
+        activeVideoEl.muted = false;
+        try { activeVideoEl.volume = Math.max(0, Math.min(1, state.volume)); } catch (e) {}
+        var fpp = activeVideoEl.play();
+        if (fpp && fpp.catch) fpp.catch(function () {});
+      }
+      scheduleAdvance(slideDurationMs(firstS) + 1500);
+    } else {
+      startMusic(true);
+      if (firstS && firstS.kind === 'video' && activeVideoEl) {
+        activeVideoEl.muted = true;
+        var fpp2 = activeVideoEl.play();
+        if (fpp2 && fpp2.catch) fpp2.catch(function () {});
+        scheduleAdvance(slideDurationMs(firstS) + 1500);
+      } else {
+        scheduleAdvance(state.duration * 1000);
+      }
+    }
   }
   function pauseShow() {
     if (!show.open || !show.playing) return;
     show.playing = false;
     clearTimeout(show.timer);
     show.remaining = Math.max(50, show.deadline - Date.now());
+    if (activeVideoEl) { try { activeVideoEl.pause(); } catch (e) {} }
     pauseMusic();
     el.overlay.dataset.state = 'paused';
     setPlayPauseIcon();
@@ -3303,8 +3964,22 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     show.playing = true;
     el.overlay.dataset.state = 'playing';
     setPlayPauseIcon();
-    if (getSelectedMusic()) { startMusic(false); }
-    scheduleAdvance(Math.max(100, show.remaining || state.duration * 1000));
+    var curS = show.slides[show.index];
+    if (curS && curS.kind === 'video' && activeVideoEl) {
+      if (curS.clip && curS.clip.sound === 'bgm') {
+        if (getSelectedMusic()) startMusic(false);
+        activeVideoEl.muted = true;
+      } else {
+        activeVideoEl.muted = false;
+        try { activeVideoEl.volume = Math.max(0, Math.min(1, state.volume)); } catch (e) {}
+      }
+      var rpp = activeVideoEl.play();
+      if (rpp && rpp.catch) rpp.catch(function () {});
+      scheduleAdvance(Math.max(300, show.remaining || (slideDurationMs(curS) + 1500)));
+    } else {
+      if (getSelectedMusic()) { startMusic(false); }
+      scheduleAdvance(Math.max(100, show.remaining || state.duration * 1000));
+    }
   }
   function togglePlayPause() {
     if (!show.open) return;
@@ -3314,6 +3989,8 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     show.playing = false;
     show.ended = true;
     clearTimeout(show.timer);
+    stopActiveVideo();
+    videoPausedBgm = false;
     pauseMusic();
     el.overlay.dataset.state = 'ended';
     el.ended.hidden = false;
@@ -3334,7 +4011,10 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     } else {
       goToSlide(show.index + 1);
     }
-    if (show.playing) scheduleAdvance(state.duration * 1000);
+    if (show.playing) {
+      var curNs = show.slides[show.index];
+      scheduleAdvance(curNs && curNs.kind === 'video' ? (slideDurationMs(curNs) + 1500) : state.duration * 1000);
+    }
   }
   // ⏮ 이전: 이전 슬라이드로 돌아간다 (인트로 포함, 0번에서 누르면 마지막 슬라이드로 순환)
   function prevSlide() {
@@ -3348,7 +4028,10 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     }
     if (show.index <= 0) goToSlide(show.slides.length - 1);
     else goToSlide(show.index - 1);
-    if (show.playing) scheduleAdvance(state.duration * 1000);
+    if (show.playing) {
+      var curNs = show.slides[show.index];
+      scheduleAdvance(curNs && curNs.kind === 'video' ? (slideDurationMs(curNs) + 1500) : state.duration * 1000);
+    }
   }
 
   function setControlsVisible(v) {
@@ -3449,6 +4132,8 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     clearTimeout(show.timer);
     clearTimeout(show.controlsTimer);
     clearTimeout(show.hintTimer);
+    stopActiveVideo();
+    videoPausedBgm = false;
     pauseMusic();
     try { el.audio.currentTime = 0; } catch (e) {}
     show.open = false;
@@ -5195,7 +5880,8 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     for (var r = 0; r < rounds; r++) for (var b = 0; b < baseSlides.length; b++) slides.push(baseSlides[b]);
     var slideMs = state.duration * 1000;
     var fadeMs = Math.min(500, Math.max(150, slideMs * 0.22));
-    var totalMs = slides.length * slideMs;
+    var slideDurs = slides.map(function (s) { return slideDurationMs(s); });
+    var totalMs = slideDurs.reduce(function (a, b) { return a + b; }, 0);
 
     exp.running = true;
     exp.cancelled = false;
@@ -5242,6 +5928,9 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
           return Promise.all(tasks);
         })
         .then(function () {
+          if (slides.some(function (s) { return s.kind === 'video'; })) {
+            return tryExportWebCodecsWithClips(canvas, ctx, slides, slideDurs, fadeMs, totalMs, images, exportMusic);
+          }
           return tryExportWebCodecs(canvas, ctx, slides, slideMs, fadeMs, totalMs, images, exportMusic);
         })
         .then(function (wcResult) {
