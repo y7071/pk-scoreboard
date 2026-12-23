@@ -1288,6 +1288,21 @@ body.mode-remote .ev-v2-cancel{background:rgba(51,65,85,.9)!important;border-col
 body.mode-remote .ev-v2-apply{background:linear-gradient(180deg,rgba(30,41,59,.95),rgba(15,23,42,.95))!important;border-color:rgba(148,163,184,.35)!important;color:#94a3b8!important}
 body.mode-remote .ev-v2-apply.ready{background:linear-gradient(180deg,#16a34a,#15803d)!important;border-color:#86efac!important;color:#fff!important;box-shadow:0 0 10px rgba(34,197,94,.45)!important}
 body.mode-remote .ev-v2-hidden{display:none!important}
+
+/* === 27. 골·경고·퇴장·OUT→IN 평소 색 + 양쪽 팀 박스 테두리(검정 팀색 은회색 보정) === */
+body.mode-remote .ev-v2-box.goal{background:rgba(22,163,74,.20)!important;border-color:rgba(74,222,128,.62)!important}
+body.mode-remote .ev-v2-box.yellow{background:rgba(202,138,4,.22)!important;border-color:rgba(250,204,21,.64)!important}
+body.mode-remote .ev-v2-box.red{background:rgba(220,38,38,.22)!important;border-color:rgba(248,113,113,.64)!important}
+body.mode-remote .ev-v2-subwrap{background:rgba(37,99,235,.20)!important;border-color:rgba(96,165,250,.60)!important}
+body.mode-remote .ev-v2-subwrap .ev-subnum{background:rgba(15,23,42,.58)!important;border:1px solid rgba(147,197,253,.35)!important;color:#f8fafc!important}
+body.mode-remote .ev-v2-box.goal.is-on{background:linear-gradient(180deg,rgba(22,163,74,.96),rgba(21,128,61,.96))!important;border-color:#bbf7d0!important;box-shadow:0 0 0 2px rgba(134,239,172,.75),0 0 14px rgba(34,197,94,.72)!important}
+body.mode-remote .ev-v2-box.yellow.is-on{background:linear-gradient(180deg,rgba(202,138,4,.96),rgba(161,98,7,.96))!important;border-color:#fef08a!important;box-shadow:0 0 0 2px rgba(253,224,71,.78),0 0 14px rgba(250,204,21,.70)!important}
+body.mode-remote .ev-v2-box.red.is-on{background:linear-gradient(180deg,rgba(220,38,38,.96),rgba(185,28,28,.96))!important;border-color:#fecaca!important;box-shadow:0 0 0 2px rgba(252,165,165,.78),0 0 14px rgba(239,68,68,.70)!important}
+body.mode-remote .ev-v2-subwrap.is-on{background:linear-gradient(180deg,rgba(37,99,235,.94),rgba(29,78,216,.96))!important;border-color:#bfdbfe!important;box-shadow:0 0 0 2px rgba(147,197,253,.75),0 0 14px rgba(59,130,246,.70)!important}
+body.mode-remote .ev-col.home{border:1.5px solid var(--hc, rgba(249,115,22,.85))!important;border-radius:10px!important}
+body.mode-remote .ev-col.away{border:1.5px solid var(--ac, rgba(148,163,184,.58))!important;border-radius:10px!important}
+body.mode-remote[data-hc-dark="1"] .ev-col.home{border-color:rgba(226,232,240,.58)!important;box-shadow:inset 0 0 0 1px rgba(226,232,240,.18)!important}
+body.mode-remote[data-ac-dark="1"] .ev-col.away{border-color:rgba(226,232,240,.58)!important;box-shadow:inset 0 0 0 1px rgba(226,232,240,.18)!important}
 </style>
 <link rel="manifest" href="./manifest-display.json">
 <meta name="theme-color" content="#000000">
