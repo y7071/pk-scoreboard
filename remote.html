@@ -1380,6 +1380,14 @@ body.mode-remote .timer-col .timer-row-input{display:grid!important;grid-templat
 body.mode-remote .timer-col .timer-row-input > input,
 body.mode-remote .timer-col .timer-row-input > button{width:100%!important;min-width:0!important;height:35px!important;min-height:35px!important;max-height:35px!important;margin:0!important;padding:0 2px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;box-sizing:border-box!important}
 body.mode-remote .timer-col .timer-row-input > .unit{width:auto!important;font-size:11px!important;font-weight:800!important;color:#cbd5e1!important;padding:0 1px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+
+/* === 33. 최종 대칭 마감 — 경기종료 = 추가시간 = 해제 (34% × 26px) & 우측 세로선 1px 일치 === */
+body.mode-remote .stop-full-bar{display:grid!important;grid-template-columns:34% minmax(0,1fr)!important;gap:4px!important;margin-top:4px!important;width:100%!important;box-sizing:border-box!important}
+body.mode-remote .stop-col-left > .stophead,
+body.mode-remote .stop-col-left > #matchStoppageClear{width:100%!important;height:26px!important;min-height:26px!important;max-height:26px!important;box-sizing:border-box!important}
+body.mode-remote .stop-col-right > #matchStoppageCtl{width:100%!important;height:26px!important;min-height:26px!important;max-height:26px!important;box-sizing:border-box!important}
+body.mode-remote .stop-pm-row > #matchStoppageMinus,
+body.mode-remote .stop-pm-row > #matchStoppagePlus{height:26px!important;min-height:26px!important;max-height:26px!important;box-sizing:border-box!important}
 </style>
 <link rel="manifest" href="./manifest-remote.json">
 <meta name="theme-color" content="#18202a">
