@@ -3566,6 +3566,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     var prevTeam = sanitizeShort(p.prevTeam, 24).trim();
     var heightTxt = sanitizeShort(p.height, 12).trim();
     var motto = sanitizeShort(p.motto, 36).trim();
+    if (!motto) motto = '원팀 원드림';
     var isCaptain = !!p.isCaptain;
     var pyVal = (typeof p.photoY === 'number' && isFinite(p.photoY)) ? p.photoY : 18;
     var cs = Math.max(0.7, Math.min(1.15, (Number(state.cardScale) || 100) / 100));
@@ -3817,7 +3818,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 
     // 4) 배지 줄: 학년 · 포지션 · 키 · 주발 (가운데 정렬!)
     var badges = [];
-    if (grade) badges.push({ text: grade, bg: 'rgba(56,189,248,0.18)', fg: '#bae6fd', bd: 'rgba(56,189,248,0.5)' });
+    if (grade) badges.push({ text: grade, bg: '#2dd4bf', fg: '#042f2e', bd: 'rgba(94,234,212,0.8)' });
     if (pos) badges.push({ text: pos, bg: '#f97316', fg: '#ffffff', bd: '' });
     if (heightTxt) badges.push({ text: heightTxt, bg: 'rgba(250,204,21,0.16)', fg: '#fde047', bd: 'rgba(250,204,21,0.45)' });
     if (foot) badges.push({ text: foot, bg: 'rgba(148,163,184,0.18)', fg: '#e2e8f0', bd: 'rgba(148,163,184,0.45)' });
@@ -4135,7 +4136,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         ctx.beginPath();
         ctx.arc(px + ps / 2, py + ps / 2, ps / 2, 0, Math.PI * 2);
         ctx.stroke();
-        tx += ps + 10;
+        tx += ps + 20;
       }
 
       // 왼쪽: 직책 배지
