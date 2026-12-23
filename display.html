@@ -1521,6 +1521,22 @@ body .celebrate-panel[data-custom-fg="1"] .cel-text,.celebrate-panel[data-theme]
       <button type="button" class="ev-btn hide" id="scHideBtn" aria-label="스코어카드 닫기">닫기</button>
      </div>
     </div>
+    <div class="ev-color-drawer-wrap" style="margin-top:4px">
+     <button type="button" id="evColorToggleBtn" style="width:100%;padding:5px 8px;border-radius:7px;background:#1c3144;border:1px solid #355068;color:#cbd5e1;font-size:11px;font-weight:700;cursor:pointer">자막 색 설정 ▼</button>
+     <div id="evColorDrawer" hidden style="margin-top:5px;padding:7px 8px;border-radius:8px;background:rgba(15,23,42,.88);border:1px solid rgba(75,158,144,.45);display:none;flex-direction:column;gap:6px;font-size:11px;color:#e2e8f0">
+      <div style="display:flex;align-items:center;gap:6px">
+       <span style="min-width:62px;font-weight:700">자막 바탕색</span>
+       <input type="color" id="evBgInput" value="#0f172a" style="width:36px;height:26px;border:0;border-radius:5px;background:transparent;padding:0">
+       <button type="button" id="evBgAuto" style="padding:4px 8px;border-radius:6px;background:#334155;color:#f1f5f9;border:0;font-size:11px;font-weight:700;cursor:pointer">자동</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+       <span style="min-width:62px;font-weight:700">팀 이름 색</span>
+       <input type="color" id="evFgInput" value="#9fd8ce" style="width:36px;height:26px;border:0;border-radius:5px;background:transparent;padding:0">
+       <button type="button" id="evFgAuto" style="padding:4px 8px;border-radius:6px;background:#334155;color:#f1f5f9;border:0;font-size:11px;font-weight:700;cursor:pointer">자동</button>
+      </div>
+      <div style="font-size:10px;color:#94a3b8">※ 다른 위젯엔 영향 없이 경고·퇴장·교체 자막에만 적용됩니다.</div>
+     </div>
+    </div>
     <div class="ev-status" id="evStatus" aria-live="polite"></div>
    </div>
   </div>
@@ -2154,7 +2170,7 @@ function buildInfoPayload(){
   cb: normalizeOptionalColor(celebrate.bg),
   cf: normalizeOptionalColor(celebrate.fg),
   cpos: normalizeCelebratePhotoPos(celebrate.photoPos),
-  ev: extra.ev ? { id: String(extra.ev.id || ""), kind: String(extra.ev.kind || ""), side: String(extra.ev.side || ""), num: String(extra.ev.num || ""), out: String(extra.ev.out || ""), inn: String(extra.ev.inn || ""), min: String(extra.ev.min || ""), team: String(extra.ev.team || ""), color: String(extra.ev.color || ""), dur: Math.min(30, Math.max(1, Number(extra.ev.dur) || 5)), ts: Number(extra.ev.ts) || 0 } : null,
+  ev: extra.ev ? { id: String(extra.ev.id || ""), kind: String(extra.ev.kind || ""), side: String(extra.ev.side || ""), num: String(extra.ev.num || ""), out: String(extra.ev.out || ""), inn: String(extra.ev.inn || ""), min: String(extra.ev.min || ""), team: String(extra.ev.team || ""), color: String(extra.ev.color || ""), evbg: String(extra.evbg || extra.ev.evbg || ""), evfg: String(extra.evfg || extra.ev.evfg || ""), dur: Math.min(30, Math.max(1, Number(extra.ev.dur) || 5)), ts: Number(extra.ev.ts) || 0 } : null,
   sc: (extra.sc === "half" || extra.sc === "end") ? extra.sc : "",
   hy: Math.max(0, Math.min(99, Math.floor(Number(extra.hy) || 0))),
   hr: Math.max(0, Math.min(99, Math.floor(Number(extra.hr) || 0))),
@@ -4842,7 +4858,13 @@ function maybeShowEventToast(ev){
  const isSub = (ev.kind === "sub");
  const isLogoRing = true;
  eventToastEl.classList.toggle("is-sub", isSub);
- const teamColor = ev.color || (ev.side === "away" ? match.awayColor : match.homeColor);
+ const rawTeamColor = ev.color || (ev.side === "away" ? match.awayColor : match.homeColor) || "#64748b";
+ const evColSaved = (typeof evLoadColors === "function") ? evLoadColors() : { bg: "", fg: "" };
+ const evBg = (ev.evbg || (typeof extra === "object" && extra && extra.evbg) || evColSaved.bg || "");
+ const effBgHex = evBg || "#0f172a";
+ const isDarkBg = (typeof evLum === "function" ? (evLum(effBgHex) ?? 0.02) : 0.02) < 0.42;
+ const teamColor = (typeof evContrast === "function" && evContrast(rawTeamColor, effBgHex) < 2.4) ? (isDarkBg ? "#e2e8f0" : "#0f172a") : rawTeamColor;
+ eventToastEl.style.background = evBg ? evBg : "";
  eventToastEl.style.borderColor = teamColor;
  if (evtBarEl) evtBarEl.style.background = teamColor;
  const evtLogoEl = document.getElementById("evtLogo");
@@ -4868,7 +4890,14 @@ function maybeShowEventToast(ev){
   evtMinEl.hidden = !ev.min;
   evtMinEl.style.color = ev.kind === "yellow" ? "#facc15" : (ev.kind === "red" ? "#f87171" : (ev.kind === "goal" ? "#4ade80" : "#ffd75e"));
  }
- if (evtTeamEl) evtTeamEl.textContent = ev.team || "";
+ if (evtTeamEl) {
+  evtTeamEl.textContent = ev.team || "";
+  const evFg = (ev.evfg || (typeof extra === "object" && extra && extra.evfg) || evColSaved.fg || "");
+  evtTeamEl.style.color = evFg ? evFg : (isDarkBg ? "#9fd8ce" : "#0f172a");
+  if (evFg && typeof evContrast === "function" && evContrast(evFg, effBgHex) < 2.2) {
+   evtTeamEl.style.color = isDarkBg ? "#f1f5f9" : "#0f172a";
+  }
+ }
  if (evtMainEl) {
   evtMainEl.textContent = "";
   if (ev.kind === "sub") {
@@ -5342,6 +5371,66 @@ renderScorecard();
  setTimeout(function(){ lastSnap = snapObj(); updateBtns(); }, 800);
 })();
 document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=29&t="+Date.now();}},true);
+
+/* === 21. 등번호 자막(.event-toast) 전용 자동 대비 + 바탕색/팀이름색 설정 === */
+function evHexToRgb(hex){
+ if (!hex || typeof hex !== "string") return null;
+ const s = hex.trim().replace(/^#/, "");
+ if (!/^[0-9a-fA-F]{6}$/.test(s)) return null;
+ return [parseInt(s.slice(0,2),16), parseInt(s.slice(2,4),16), parseInt(s.slice(4,6),16)];
+}
+function evLum(hex){
+ const rgb = evHexToRgb(hex);
+ if (!rgb) return null;
+ const c = rgb.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+ return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+function evContrast(c1, c2){
+ const l1 = evLum(c1), l2 = evLum(c2);
+ if (l1 === null || l2 === null) return 21;
+ return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+function evLoadColors(){
+ try {
+  const o = JSON.parse(localStorage.getItem("pk_ev_colors_v1") || "{}");
+  return { bg: (o && typeof o.bg === "string" ? o.bg : ""), fg: (o && typeof o.fg === "string" ? o.fg : "") };
+ } catch (e) { return { bg: "", fg: "" }; }
+}
+function evSaveColors(bg, fg){
+ try { localStorage.setItem("pk_ev_colors_v1", JSON.stringify({ bg: bg || "", fg: fg || "" })); } catch (e) {}
+}
+
+(function bindEvColorDrawer(){
+ const tg = document.getElementById("evColorToggleBtn");
+ const dr = document.getElementById("evColorDrawer");
+ const bgIn = document.getElementById("evBgInput");
+ const fgIn = document.getElementById("evFgInput");
+ const bgAu = document.getElementById("evBgAuto");
+ const fgAu = document.getElementById("evFgAuto");
+ if (!tg || !dr) return;
+ tg.addEventListener("click", () => {
+  const open = dr.hidden;
+  dr.hidden = !open;
+  dr.style.display = open ? "flex" : "none";
+  tg.textContent = open ? "자막 색 설정 ▲" : "자막 색 설정 ▼";
+ });
+ const cur = evLoadColors();
+ if (cur.bg && bgIn) bgIn.value = cur.bg;
+ if (cur.fg && fgIn) fgIn.value = cur.fg;
+ function pushEvCol(nbg, nfg){
+  evSaveColors(nbg, nfg);
+  if (typeof extra === "object" && extra) {
+   extra.evbg = nbg;
+   extra.evfg = nfg;
+   if (typeof commitLocalChange === "function") commitLocalChange();
+   else if (typeof persistView === "function") persistView();
+  }
+ }
+ if (bgIn) bgIn.addEventListener("input", () => { const c = evLoadColors(); pushEvCol(bgIn.value, c.fg); });
+ if (fgIn) fgIn.addEventListener("input", () => { const c = evLoadColors(); pushEvCol(c.bg, fgIn.value); });
+ if (bgAu) bgAu.addEventListener("click", () => { const c = evLoadColors(); pushEvCol("", c.fg); });
+ if (fgAu) fgAu.addEventListener("click", () => { const c = evLoadColors(); pushEvCol(c.bg, ""); });
+})();
 </script>
 </body>
 </html>
