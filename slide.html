@@ -1511,6 +1511,9 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
           roleCustom: st.roleCustom || '',
           name: st.name || '',
           dataUrl: st.dataUrl || '',
+          photoScale: (typeof st.photoScale === 'number' && isFinite(st.photoScale)) ? st.photoScale : 100,
+          photoY: (typeof st.photoY === 'number' && isFinite(st.photoY)) ? st.photoY : 18,
+          photoX: (typeof st.photoX === 'number' && isFinite(st.photoX)) ? st.photoX : 50,
           hidden: !!st.hidden
         };
       }) : [],
@@ -1642,6 +1645,9 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
             roleCustom: typeof st.roleCustom === 'string' ? st.roleCustom : '',
             name: typeof st.name === 'string' ? st.name : '',
             dataUrl: typeof st.dataUrl === 'string' ? st.dataUrl : '',
+            photoScale: (typeof st.photoScale === 'number' && isFinite(st.photoScale)) ? st.photoScale : 100,
+            photoY: (typeof st.photoY === 'number' && isFinite(st.photoY)) ? st.photoY : 18,
+            photoX: (typeof st.photoX === 'number' && isFinite(st.photoX)) ? st.photoX : 50,
             hidden: !!st.hidden
           };
         });
@@ -4222,7 +4228,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         ctx.arc(px + ps / 2, py + ps / 2, ps / 2, 0, Math.PI * 2);
         if (!pImg) { ctx.fillStyle = '#ffffff'; ctx.fill(); }
         ctx.clip();
-        if (pImg) drawPhotoImage(ctx, pImg, px, py, ps, ps, 'cover', 100, 18);
+        if (pImg) drawPhotoImage(ctx, pImg, px, py, ps, ps, 'cover', (typeof st.photoScale === 'number' && isFinite(st.photoScale) ? st.photoScale : 100), (typeof st.photoY === 'number' && isFinite(st.photoY) ? st.photoY : 18), (typeof st.photoX === 'number' && isFinite(st.photoX) ? st.photoX : 50));
         else drawContainOrBox(ctx, teamLogo, px + 3, py + 3, ps - 6, ps - 6);
         ctx.restore();
         ctx.lineWidth = 1.6;
@@ -4403,8 +4409,54 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       on(hBtn, 'click', function () { st.hidden = !st.hidden; scheduleSave(); renderStaffList(); });
       var dBtn = document.createElement('button'); dBtn.type = 'button'; dBtn.className = 's-mini-btn is-danger'; dBtn.textContent = '삭제';
       on(dBtn, 'click', function () { if (!confirm((st.name || '코칭스태프') + ' 항목을 정말 삭제할까요?')) return; state.staff.splice(idx, 1); if (activePreviewStaffId === st.id) activePreviewStaffId = null; scheduleSave(); renderStaffList(); schedulePlayerLivePreview(); });
-      r2.appendChild(hBtn); r2.appendChild(dBtn);
+      var adjBtn = document.createElement('button'); adjBtn.type = 'button'; adjBtn.className = 's-mini-btn'; adjBtn.textContent = '사진 조절 ▼';
+      var adjBox = document.createElement('div'); adjBox.style.cssText = 'display:none;flex-direction:column;gap:5px;margin-top:6px;padding:7px 8px;border-radius:8px;background:rgba(15,23,42,0.72);border:1px solid rgba(255,255,255,0.12);';
+      on(adjBtn, 'click', function (e) {
+        e.stopPropagation();
+        var open = adjBox.style.display !== 'flex';
+        adjBox.style.display = open ? 'flex' : 'none';
+        adjBtn.textContent = open ? '사진 조절 ▲' : '사진 조절 ▼';
+      });
+      function mkStaffSlider(lblTxt, minV, maxV, curV, onCh) {
+        var row = document.createElement('div'); row.className = 'photo-y-row';
+        var sp = document.createElement('span'); sp.textContent = lblTxt;
+        var rg = document.createElement('input'); rg.type = 'range'; rg.min = String(minV); rg.max = String(maxV); rg.step = '1'; rg.value = String(curV);
+        var vl = document.createElement('span'); vl.className = 'photo-y-val'; vl.textContent = curV + '%';
+        var bm = document.createElement('button'); bm.type = 'button'; bm.className = 'step-btn is-sm'; bm.textContent = '−';
+        var bp = document.createElement('button'); bp.type = 'button'; bp.className = 'step-btn is-sm'; bp.textContent = '+';
+        function setV(nv) {
+          nv = Math.max(minV, Math.min(maxV, Math.round(nv)));
+          rg.value = String(nv); vl.textContent = nv + '%';
+          onCh(nv);
+          scheduleSave();
+          if (typeof selectStaffPreview === 'function') selectStaffPreview(st.id);
+          else schedulePlayerLivePreview();
+        }
+        on(rg, 'input', function () { setV(Number(rg.value)); });
+        on(bm, 'click', function (e) { e.stopPropagation(); setV(Number(rg.value) - 2); });
+        on(bp, 'click', function (e) { e.stopPropagation(); setV(Number(rg.value) + 2); });
+        row.appendChild(sp); row.appendChild(bm); row.appendChild(rg); row.appendChild(bp); row.appendChild(vl);
+        return { row: row, rg: rg, vl: vl };
+      }
+      var sCurSc = (typeof st.photoScale === 'number' && isFinite(st.photoScale)) ? Math.round(st.photoScale) : 100;
+      var sCurY = (typeof st.photoY === 'number' && isFinite(st.photoY)) ? Math.round(st.photoY) : 18;
+      var sCurX = (typeof st.photoX === 'number' && isFinite(st.photoX)) ? Math.round(st.photoX) : 50;
+      var slSc = mkStaffSlider('사진 크기', 60, 160, sCurSc, function (v) { st.photoScale = v; });
+      var slY = mkStaffSlider('사진 위·아래', 0, 100, sCurY, function (v) { st.photoY = v; });
+      var slX = mkStaffSlider('사진 좌·우', 0, 100, sCurX, function (v) { st.photoX = v; });
+      var sReset = document.createElement('button'); sReset.type = 'button'; sReset.className = 's-mini-btn'; sReset.textContent = '기본값으로 복귀'; sReset.style.alignSelf = 'flex-end';
+      on(sReset, 'click', function (e) {
+        e.stopPropagation();
+        st.photoScale = 100; st.photoY = 18; st.photoX = 50;
+        slSc.rg.value = '100'; slSc.vl.textContent = '100%';
+        slY.rg.value = '18'; slY.vl.textContent = '18%';
+        slX.rg.value = '50'; slX.vl.textContent = '50%';
+        scheduleSave(); schedulePlayerLivePreview();
+      });
+      adjBox.appendChild(slSc.row); adjBox.appendChild(slY.row); adjBox.appendChild(slX.row); adjBox.appendChild(sReset);
+      r2.appendChild(adjBtn); r2.appendChild(hBtn); r2.appendChild(dBtn);
       fl.appendChild(r2);
+      fl.appendChild(adjBox);
 
       li.appendChild(thm); li.appendChild(fl);
       list.appendChild(li);
