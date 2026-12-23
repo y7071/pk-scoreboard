@@ -3468,7 +3468,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 
   function drawPlayerSlide(ctx, slide, th, img, emblemList, prevLogoImg) {
     // 2단 프로 중계 다크·골드형(A) · 77.8% 안전 영역 + 사용자 미세 조정 (cardScale, cardOffsetY)
-    var PX = 248, PY = 172, PW = 360, PH = 390, PR = 22;
+    var PX = 248, PY = 172, PW = 360, PH = 390, PR = 24;
     var IX = 628, IY = 172, IW = 404, IH = 390, IR = 22;
     var p = getEffectivePlayer(slide.photo || {});
     var num = sanitizeNum(p.num).trim();
@@ -3500,9 +3500,9 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     ctx.restore();
 
     ctx.save();
-    rrect(ctx, PX, PY, PW, PH, PR);
+    rrect(ctx, PX + 2, PY + 2, PW - 4, PH - 4, PR - 2);
     ctx.clip();
-    if (!img || !drawPhotoImage(ctx, img, PX, PY, PW, PH, state.photoFit, state.photoScale, pyVal)) drawPhotoPlaceholder(ctx, PX, PY, PW, PH, th);
+    if (!img || !drawPhotoImage(ctx, img, PX + 2, PY + 2, PW - 4, PH - 4, state.photoFit, state.photoScale, pyVal)) drawPhotoPlaceholder(ctx, PX + 2, PY + 2, PW - 4, PH - 4, th);
     ctx.restore();
 
     ctx.lineWidth = 2.5;
@@ -3653,10 +3653,19 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       return;
     }
 
-    // 1) 상단 앰블럼 + 팀명 (프로필이 있는 경우: 좌측 정렬 + 세로 중앙 밸런스)
+    // 1) 상단 앰블럼 + 팀명 (프로필 있는 경우에도 전체 가운데 정렬 + 세로 중앙 밸런스!)
     var estFullH = 60 + (num ? 26 : 0) + (name ? 52 : 0) + ((pos || grade || heightTxt || foot) ? 35 : 0) + ((prevTeam || (prevLogoImg && prevLogoImg.naturalWidth)) ? 34 : 0) + (motto ? 42 : 0);
     var cy = IY + Math.max(22, Math.min(72, Math.round((IH - 36 - estFullH) / 2)));
-    var tx = LX;
+
+    // 상단 앰블럼 + 팀명 묶음 중앙 폭 계산
+    ctx.font = '800 11.5px ' + FONT_STACK;
+    setLetterSpacing(ctx, '2px');
+    var teamLineW = Math.max(ctx.measureText('PAJU HK').width, ctx.measureText('FOOTBALL CENTER').width);
+    setLetterSpacing(ctx, '0px');
+    var embGroupW = activeEmblems.length > 0 ? (activeEmblems.length * 50 + 4) : 0;
+    var headerTotalW = embGroupW + teamLineW;
+    var tx0 = CX - headerTotalW / 2;
+    var tx = tx0;
     if (activeEmblems.length > 0) {
       for (var ek = 0; ek < activeEmblems.length; ek++) {
         var ex = tx + ek * 50;
@@ -3685,35 +3694,35 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 
     var y = cy + 60;
 
-    // 2) 등번호
+    // 2) 등번호 (가운데 정렬)
     if (num) {
       ctx.fillStyle = '#fb923c';
       ctx.font = '900 16px ' + FONT_STACK;
+      ctx.textAlign = 'center';
       setLetterSpacing(ctx, '1.2px');
-      ctx.fillText('NO. ' + num, LX, y + 10);
+      ctx.fillText('NO. ' + num, CX, y + 10);
       setLetterSpacing(ctx, '0px');
       y += 26;
     }
 
-    // 3) 이름 (미입력 시 숨김)
+    // 3) 이름 + 주장 배지 (가운데 정렬)
     if (name) {
       var nf = name.length > 12 ? 28 : (name.length > 8 ? 36 : 44);
       ctx.font = '900 ' + nf + 'px ' + FONT_STACK;
-      while (nf > 22 && ctx.measureText(name).width > maxW) {
-        nf -= 2;
-        ctx.font = '900 ' + nf + 'px ' + FONT_STACK;
-      }
       var capReserve = isCaptain ? 66 : 0;
       while (nf > 22 && ctx.measureText(name).width > maxW - capReserve) {
         nf -= 2;
         ctx.font = '900 ' + nf + 'px ' + FONT_STACK;
       }
+      var nw = ctx.measureText(name).width;
+      var totalNW = nw + (isCaptain ? 66 : 0);
+      var nxStart = CX - totalNW / 2;
       ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(name, LX, y);
+      ctx.fillText(name, nxStart, y);
       if (isCaptain) {
-        var nw = ctx.measureText(name).width;
-        var cxB = LX + nw + 10;
+        var cxB = nxStart + nw + 10;
         var cyB = y + Math.round(nf * 0.5) - 12;
         rrect(ctx, cxB, cyB, 56, 24, 12);
         ctx.fillStyle = '#facc15';
@@ -3723,24 +3732,30 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('C 주장', cxB + 28, cyB + 12.5);
-        ctx.textAlign = 'left';
       }
       y += Math.round(nf * 1.15) + 8;
     }
 
-    // 4) 배지 줄: 포지션 · 학년 · 키 · 주발 (각각 입력된 것만!)
+    // 4) 배지 줄: 학년 · 포지션 · 키 · 주발 (가운데 정렬!)
     var badges = [];
-    if (pos) badges.push({ text: pos, bg: '#f97316', fg: '#ffffff', bd: '' });
     if (grade) badges.push({ text: grade, bg: 'rgba(56,189,248,0.18)', fg: '#bae6fd', bd: 'rgba(56,189,248,0.5)' });
+    if (pos) badges.push({ text: pos, bg: '#f97316', fg: '#ffffff', bd: '' });
     if (heightTxt) badges.push({ text: heightTxt, bg: 'rgba(250,204,21,0.16)', fg: '#fde047', bd: 'rgba(250,204,21,0.45)' });
     if (foot) badges.push({ text: foot, bg: 'rgba(148,163,184,0.18)', fg: '#e2e8f0', bd: 'rgba(148,163,184,0.45)' });
     if (badges.length > 0) {
-      var bx = LX;
       ctx.textBaseline = 'middle';
       ctx.font = '800 13px ' + FONT_STACK;
+      var totalBW = 0;
+      var bWidths = [];
+      for (var bi0 = 0; bi0 < badges.length; bi0++) {
+        var bw0 = ctx.measureText(badges[bi0].text).width + 18;
+        bWidths.push(bw0);
+        totalBW += bw0 + (bi0 > 0 ? 6 : 0);
+      }
+      var bx = totalBW <= maxW ? (CX - totalBW / 2) : LX;
       for (var bi = 0; bi < badges.length; bi++) {
         var b = badges[bi];
-        var bw = ctx.measureText(b.text).width + 18;
+        var bw = bWidths[bi];
         if (bx > LX && bx + bw > LX + maxW) { bx = LX; y += 30; }
         rrect(ctx, bx, y, bw, 25, 6);
         ctx.fillStyle = b.bg;
@@ -3751,19 +3766,28 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         ctx.fillText(b.text, bx + bw / 2, y + 13);
         bx += bw + 6;
       }
-      ctx.textAlign = 'left';
       y += 35;
     }
 
-    // 5) 전소속팀 + 로고 배지 (입력된 경우에만!)
+    // 5) 전소속팀 + 로고 배지 (가운데 정렬!)
     var hasPrevLogo = prevLogoImg && prevLogoImg.naturalWidth;
     if (prevTeam || hasPrevLogo) {
       ctx.textBaseline = 'middle';
-      var pxCur = LX;
+      ctx.font = '800 13px ' + FONT_STACK;
+      var lblW = ctx.measureText('전 소속').width;
+      var pLogoW = hasPrevLogo ? 30 : 0;
+      ctx.font = '700 14.5px ' + FONT_STACK;
+      var pt = prevTeam || '';
+      var availPt = maxW - lblW - 8 - pLogoW;
+      while (pt.length > 1 && ctx.measureText(pt).width > availPt) pt = pt.slice(0, -1);
+      var ptW = pt ? ctx.measureText(pt).width : 0;
+      var rowPW = lblW + 8 + pLogoW + ptW;
+      var pxCur = CX - rowPW / 2;
+      ctx.textAlign = 'left';
       ctx.fillStyle = '#facc15';
       ctx.font = '800 13px ' + FONT_STACK;
       ctx.fillText('전 소속', pxCur, y + 12);
-      pxCur += ctx.measureText('전 소속').width + 8;
+      pxCur += lblW + 8;
       if (hasPrevLogo) {
         ctx.save();
         rrect(ctx, pxCur, y, 24, 24, 6);
@@ -3774,17 +3798,15 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         ctx.restore();
         pxCur += 30;
       }
-      if (prevTeam) {
+      if (pt) {
         ctx.fillStyle = '#cbd5e1';
         ctx.font = '700 14.5px ' + FONT_STACK;
-        var pt = prevTeam;
-        while (pt.length > 1 && ctx.measureText(pt).width > (LX + maxW - pxCur)) pt = pt.slice(0, -1);
         ctx.fillText(pt, pxCur, y + 12);
       }
       y += 32;
     }
 
-    // 6) 좌우명
+    // 6) 좌우명 (가운데 정렬!)
     if (motto) {
       var mText = '"' + motto + '"';
       ctx.font = '700 14px ' + FONT_STACK;
@@ -3807,12 +3829,16 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         rrect(ctx, LX, my, maxW, mh, 8);
         ctx.fillStyle = 'rgba(255,255,255,0.06)';
         ctx.fill();
-        ctx.fillStyle = '#facc15';
-        ctx.fillRect(LX, my + 2, 3.5, mh - 4);
+        ctx.fillStyle = 'rgba(250,204,21,0.5)';
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(250,204,21,0.28)';
+        rrect(ctx, LX, my, maxW, mh, 8);
+        ctx.stroke();
         ctx.fillStyle = '#e2e8f0';
+        ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         for (var li = 0; li < lines.length; li++) {
-          ctx.fillText(lines[li], LX + 12, my + 15 + li * 19);
+          ctx.fillText(lines[li], CX, my + 15 + li * 19);
         }
       }
     }
