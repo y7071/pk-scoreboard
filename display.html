@@ -1320,6 +1320,22 @@ body.mode-remote .stop-full-row.top > #matchStoppageClear{flex:1 1 0!important;h
 body.mode-remote .stop-full-row.bot > #matchStoppageMinus,
 body.mode-remote .stop-full-row.bot > #matchStoppageCtl,
 body.mode-remote .stop-full-row.bot > #matchStoppagePlus{flex:1 1 0!important;height:30px!important;font-size:13.5px!important;font-weight:900!important;border-radius:7px!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;margin:0!important}
+
+/* === 29. phase-col / timer-col 높이 딱 맞춤 + 추가시간 바짝 붙여 공간 확보 === */
+body.mode-remote .phase-timer-split{align-items:stretch!important}
+body.mode-remote .phase-col .phasebtn{min-height:26px!important}
+body.mode-remote .timer-col{display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:4px!important;height:auto!important;box-sizing:border-box!important}
+body.mode-remote .timer-col .timer-row-main,
+body.mode-remote .timer-col .timer-row-input{flex:1 1 0!important;display:flex!important;align-items:center!important;margin:0!important}
+body.mode-remote .timer-col .timer-row-main > *,
+body.mode-remote .timer-col .timer-row-input > *{height:100%!important;min-height:30px!important;box-sizing:border-box!important}
+body.mode-remote .stop-full-bar{margin-top:2px!important;gap:2px!important}
+body.mode-remote .stop-full-row{gap:3px!important}
+body.mode-remote .stop-full-row.top > .stophead,
+body.mode-remote .stop-full-row.top > #matchStoppageClear{height:24px!important}
+body.mode-remote .stop-full-row.bot > #matchStoppageMinus,
+body.mode-remote .stop-full-row.bot > #matchStoppageCtl,
+body.mode-remote .stop-full-row.bot > #matchStoppagePlus{height:26px!important}
 </style>
 <link rel="manifest" href="./manifest-display.json">
 <meta name="theme-color" content="#000000">
