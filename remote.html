@@ -4900,7 +4900,15 @@ function maybeShowEventToast(ev){
  const teamColor = (typeof evContrast === "function" && evContrast(rawTeamColor, effBgHex) < 2.4) ? (isDarkBg ? "#e2e8f0" : "#0f172a") : rawTeamColor;
  eventToastEl.style.background = evBg ? evBg : "";
  eventToastEl.style.borderColor = teamColor;
- if (evtBarEl) evtBarEl.style.background = teamColor;
+ if (evtBarEl) {
+  if (teamColor !== rawTeamColor && isDarkBg) {
+   evtBarEl.style.background = rawTeamColor;
+   evtBarEl.style.boxShadow = "0 0 0 1.2px rgba(255,255,255,0.88)";
+  } else {
+   evtBarEl.style.background = teamColor;
+   evtBarEl.style.boxShadow = "";
+  }
+ }
  const evtLogoEl = document.getElementById("evtLogo");
  const evtLogoImgEl = document.getElementById("evtLogoImg");
  const teamLogoUrl = ev.side === "away" ? (match.awayLogo || "") : (match.homeLogo || "");
