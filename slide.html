@@ -3905,13 +3905,16 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       var mh = lines.length * 19 + 12;
       var my = Math.min(y + 2, IY + IH - 42 - mh);
       if (my >= y - 4) {
-        rrect(ctx, LX, my, maxW, mh, 8);
+        var mMaxW = 0;
+        for (var mw = 0; mw < lines.length; mw++) mMaxW = Math.max(mMaxW, ctx.measureText(lines[mw]).width);
+        var mBoxW = Math.min(maxW, Math.max(108, Math.ceil(mMaxW) + 34));
+        var mBoxX = CX - mBoxW / 2;
+        rrect(ctx, mBoxX, my, mBoxW, mh, 10);
         ctx.fillStyle = 'rgba(255,255,255,0.06)';
         ctx.fill();
-        ctx.fillStyle = 'rgba(250,204,21,0.5)';
         ctx.lineWidth = 1;
-        ctx.strokeStyle = 'rgba(250,204,21,0.28)';
-        rrect(ctx, LX, my, maxW, mh, 8);
+        ctx.strokeStyle = 'rgba(250,204,21,0.34)';
+        rrect(ctx, mBoxX, my, mBoxW, mh, 10);
         ctx.stroke();
         ctx.fillStyle = '#e2e8f0';
         ctx.textAlign = 'center';
