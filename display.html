@@ -1242,6 +1242,15 @@ body[data-ac-dark="1"] .mpanel #matchAwayScore,
 body[data-ac-dark="1"] .panel .team.away-team .score{
  border-color:rgba(226,232,240,.58)!important;
 }
+
+/* === 24. 상단 바 4개 버튼 1줄 정밀 정렬 (겹침 방지) === */
+body.mode-remote .statusbar{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:4px!important;padding:3px 6px!important;min-height:30px!important}
+body.mode-remote .statusbar > *{flex-shrink:0!important}
+body.mode-remote .statusbar .conn-pill,
+body.mode-remote .statusbar #connPill,
+body.mode-remote .statusbar .sync-badge{min-width:0!important;flex:1 1 auto!important;padding:0 6px!important;height:24px!important;line-height:24px!important;font-size:11px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+body.mode-remote .statusbar .next-match-btn,
+body.mode-remote .statusbar #copyDisplayUrl{height:24px!important;min-height:24px!important;padding:0 7px!important;font-size:11px!important;line-height:1!important;white-space:nowrap!important;margin:0!important}
 </style>
 <link rel="manifest" href="./manifest-display.json">
 <meta name="theme-color" content="#000000">
@@ -1260,7 +1269,7 @@ body[data-ac-dark="1"] .panel .team.away-team .score{
    <div class="remotebar-actions">
     <button type="button" class="copy-url" id="copyDisplayUrl" title="CameraFi Live 웹 오버레이에 붙여넣을 전광판 주소를 복사합니다">주소 복사</button>
     <button type="button" class="next-match-btn" id="nextMatchResetBtn" aria-label="대회명·홈팀·위치·크기는 두고 다음 경기로 초기화">🔄 다음 경기</button>
-    <button type="button" class="next-match-btn" id="hardReloadBtn" aria-label="최신 버전으로 새로고침" style="background:#0f766e;color:#f0fdfa;border:1.5px solid #5eead4;font-weight:800;padding:6px 11px;min-height:32px;font-size:12.5px;white-space:nowrap">↻ 새로고침</button>
+    <button type="button" class="next-match-btn" id="hardReloadBtn" aria-label="최신 버전으로 새로고침" style="background:#0f766e;color:#f0fdfa;border:1px solid #5eead4;font-weight:800;padding:0 7px;min-height:24px;height:24px;font-size:11px;line-height:1;white-space:nowrap;flex:0 0 auto">↻ 새로고침</button>
    </div>
   </div>
   <div class="visbar" id="visBar" role="group" aria-label="방송 화면 위젯 보이기 숨기기">
