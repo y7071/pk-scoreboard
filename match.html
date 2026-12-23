@@ -1326,6 +1326,28 @@ body.mode-remote .stop-full-row.top > #matchStoppageClear{height:24px!important}
 body.mode-remote .stop-full-row.bot > #matchStoppageMinus,
 body.mode-remote .stop-full-row.bot > #matchStoppageCtl,
 body.mode-remote .stop-full-row.bot > #matchStoppagePlus{height:26px!important}
+
+/* === 30. phase-col / timer-col 컴팩트 동일 높이 + 추가시간 2칸×2줄 + 빨간 포인트 === */
+body.mode-remote .phase-timer-split{align-items:stretch!important;gap:4px!important}
+body.mode-remote .phase-col{display:grid!important;grid-template-columns:1fr 1fr!important;gap:3px!important;align-content:stretch!important;height:auto!important}
+body.mode-remote .phase-col .phasebtn{min-height:26px!important;height:26px!important;padding:0 2px!important;font-size:11.5px!important;font-weight:800!important}
+body.mode-remote .phase-col #matchPhaseEnd{grid-column:1 / -1!important}
+body.mode-remote .timer-col{display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:4px!important;padding:4px!important;height:auto!important;box-sizing:border-box!important}
+body.mode-remote .timer-col .timer-row-main,
+body.mode-remote .timer-col .timer-row-input{flex:0 0 auto!important;display:flex!important;align-items:center!important;margin:0!important;gap:4px!important}
+body.mode-remote .timer-col .timer-row-main > *,
+body.mode-remote .timer-col .timer-row-input > *{height:34px!important;min-height:34px!important;max-height:34px!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+body.mode-remote .timer-col .timer-row-input > .unit{height:auto!important;min-height:0!important;max-height:none!important}
+body.mode-remote .stop-full-bar{display:grid!important;grid-template-columns:38% 1fr!important;gap:4px!important;margin-top:4px!important;width:100%!important;box-sizing:border-box!important}
+body.mode-remote .stop-col-left,
+body.mode-remote .stop-col-right{display:flex!important;flex-direction:column!important;gap:3px!important;min-width:0!important}
+body.mode-remote .stop-col-left > .stophead{width:100%!important;height:26px!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:12px!important;font-weight:900!important;border-radius:7px!important;border:1.5px solid rgba(248,113,113,.88)!important;color:#fca5a5!important;background:rgba(127,29,29,.28)!important;padding:0!important;margin:0!important;box-sizing:border-box!important}
+body.mode-remote .stop-col-left > #matchStoppageClear{width:100%!important;height:26px!important;font-size:12px!important;font-weight:800!important;border-radius:7px!important;padding:0!important;margin:0!important;box-sizing:border-box!important}
+body.mode-remote .stop-col-right > #matchStoppageCtl{width:100%!important;height:26px!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:16px!important;font-weight:900!important;border-radius:7px!important;padding:0!important;margin:0!important;box-sizing:border-box!important}
+body.mode-remote .stop-pm-row{display:flex!important;gap:3px!important;width:100%!important}
+body.mode-remote .stop-pm-row > #matchStoppageMinus,
+body.mode-remote .stop-pm-row > #matchStoppagePlus{flex:1 1 0!important;height:26px!important;font-size:13px!important;font-weight:900!important;border-radius:7px!important;padding:0!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}
+body.mode-remote .stop-pm-row > #matchStoppagePlus{border:1.5px solid rgba(248,113,113,.88)!important;color:#fca5a5!important;background:rgba(127,29,29,.28)!important}
 </style>
 </head>
 <body class="mode-display">
@@ -5751,6 +5773,38 @@ function evSaveColors(bg, fg){
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", moveStoppageBar);
   else moveStoppageBar();
+})();
+
+/* === 30. 추가시간 2칸×2줄 재배치 (기존 ID·리스너 100% 유지) === */
+(function(){
+  function relayoutStoppage(){
+    const bar = document.querySelector(".stop-full-bar");
+    if (!bar || bar.dataset.v30Done) return;
+    const head = bar.querySelector(".stophead");
+    const clearBtn = document.getElementById("matchStoppageClear");
+    const minusBtn = document.getElementById("matchStoppageMinus");
+    const valEl = document.getElementById("matchStoppageCtl");
+    const plusBtn = document.getElementById("matchStoppagePlus");
+    if (!head || !clearBtn || !minusBtn || !valEl || !plusBtn) return;
+    bar.dataset.v30Done = "1";
+    bar.innerHTML = "";
+    const left = document.createElement("div");
+    left.className = "stop-col-left";
+    left.appendChild(head);
+    left.appendChild(clearBtn);
+    const right = document.createElement("div");
+    right.className = "stop-col-right";
+    right.appendChild(valEl);
+    const pm = document.createElement("div");
+    pm.className = "stop-pm-row";
+    pm.appendChild(minusBtn);
+    pm.appendChild(plusBtn);
+    right.appendChild(pm);
+    bar.appendChild(left);
+    bar.appendChild(right);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(relayoutStoppage, 0));
+  else setTimeout(relayoutStoppage, 0);
 })();
 </script>
 </body>
