@@ -3065,6 +3065,108 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
   var activeVideoEl = null;
   var videoUiBound = false;
 
+  /* === 155. 홍보 · 하이라이트 영상 클립 전용 IndexedDB 자동 저장·복원 (기존 DB 무영향) === */
+  var VDB_NAME = "pk_slide_videos_v1";
+  var VDB_STORE = "clips";
+  var vdbPromise = null;
+  function openVideoDb() {
+    if (vdbPromise) return vdbPromise;
+    vdbPromise = new Promise(function (resolve) {
+      if (typeof indexedDB === "undefined") { resolve(null); return; }
+      try {
+        var req = indexedDB.open(VDB_NAME, 1);
+        req.onupgradeneeded = function () {
+          var db = req.result;
+          if (!db.objectStoreNames.contains(VDB_STORE)) db.createObjectStore(VDB_STORE, { keyPath: "key" });
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { resolve(null); };
+      } catch (e) { resolve(null); }
+    });
+    return vdbPromise;
+  }
+  function saveVideoClipsDb() {
+    openVideoDb().then(function (db) {
+      if (!db) return;
+      try {
+        var items = [];
+        ["intro", "middle", "outro"].forEach(function (slot) {
+          var arr = videoClips[slot] || [];
+          for (var i = 0; i < arr.length; i++) {
+            var c = arr[i];
+            if (!c || !c.file) continue;
+            items.push({
+              id: c.id,
+              slot: slot,
+              order: i,
+              name: c.name,
+              type: c.file.type || "video/mp4",
+              blob: c.file,
+              duration: c.duration || 0,
+              width: c.width || 1280,
+              height: c.height || 720,
+              sound: c.sound || "video",
+              insertPos: c.insertPos || (slot === "intro" ? "after-intro" : "end")
+            });
+          }
+        });
+        var tx = db.transaction(VDB_STORE, "readwrite");
+        var st = tx.objectStore(VDB_STORE);
+        st.put({ key: "all", items: items });
+        tx.onerror = function () {
+          try { showNotice("영상이 커서 자동 저장하지 못했어요. 짧은 클립은 그대로 저장됩니다.", "warn"); } catch (e) {}
+        };
+      } catch (e) {
+        try { showNotice("영상이 커서 자동 저장하지 못했어요. 짧은 클립은 그대로 저장됩니다.", "warn"); } catch (e2) {}
+      }
+    });
+  }
+  function restoreVideoClipsDb() {
+    openVideoDb().then(function (db) {
+      if (!db) return;
+      try {
+        var tx = db.transaction(VDB_STORE, "readonly");
+        var req = tx.objectStore(VDB_STORE).get("all");
+        req.onsuccess = function () {
+          var rec = req.result;
+          if (!rec || !Array.isArray(rec.items) || !rec.items.length) return;
+          var next = { intro: [], middle: [], outro: [] };
+          var sorted = rec.items.slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+          for (var i = 0; i < sorted.length; i++) {
+            var it = sorted[i];
+            if (!it || !it.blob) continue;
+            var slot = (it.slot === "intro" || it.slot === "outro") ? it.slot : "middle";
+            var fileObj = it.blob;
+            try {
+              if (typeof File === "function" && !(it.blob instanceof File)) {
+                fileObj = new File([it.blob], it.name || "video.mp4", { type: it.type || "video/mp4" });
+              }
+            } catch (e) {}
+            var url = URL.createObjectURL(fileObj);
+            var nSeq = parseInt(String(it.id || "").replace(/\D+/g, ""), 10);
+            if (isFinite(nSeq) && nSeq >= videoUidSeq) videoUidSeq = nSeq + 1;
+            next[slot].push({
+              id: it.id || ("vc_" + (videoUidSeq++)),
+              slot: slot,
+              name: it.name || "영상.mp4",
+              file: fileObj,
+              url: url,
+              duration: Number(it.duration) || 0,
+              width: Number(it.width) || 1280,
+              height: Number(it.height) || 720,
+              sound: it.sound === "bgm" ? "bgm" : "video",
+              insertPos: it.insertPos || (slot === "intro" ? "after-intro" : "end")
+            });
+          }
+          if (next.intro.length || next.middle.length || next.outro.length) {
+            videoClips = next;
+            renderVideoClipsUi();
+          }
+        };
+      } catch (e) {}
+    });
+  }
+
   function hasAnyVideoClip() {
     return !!((videoClips.intro && videoClips.intro.length) || (videoClips.outro && videoClips.outro.length) || (videoClips.middle && videoClips.middle.length));
   }
@@ -3102,6 +3204,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       if (probe.videoWidth) clip.width = probe.videoWidth;
       if (probe.videoHeight) clip.height = probe.videoHeight;
       try { probe.src = ""; } catch (e) {}
+      saveVideoClipsDb();
       renderVideoClipsUi();
     };
     probe.onerror = function () {
@@ -3154,6 +3257,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       sndBtn.textContent = clip.sound === "bgm" ? "🎵 배경음악 유지" : "🔊 원래 소리";
       sndBtn.onclick = function () {
         clip.sound = (clip.sound === "bgm") ? "video" : "bgm";
+        saveVideoClipsDb();
         renderVideoClipsUi();
       };
       act.appendChild(sndBtn);
@@ -3171,7 +3275,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         optBeforeI.textContent = "위치: 맨 앞 (시작설명 전)";
         iPosSel.appendChild(optBeforeI);
         iPosSel.value = clip.insertPos === "before-intro" ? "before-intro" : "after-intro";
-        iPosSel.onchange = function () { clip.insertPos = iPosSel.value; };
+        iPosSel.onchange = function () { clip.insertPos = iPosSel.value; saveVideoClipsDb(); };
         act.appendChild(iPosSel);
       } else if (slot === "middle") {
         var posSel = document.createElement("select");
@@ -3199,7 +3303,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         posSel.appendChild(optEnd);
         posSel.value = clip.insertPos || "end";
         if (posSel.value !== (clip.insertPos || "end")) posSel.value = "end";
-        posSel.onchange = function () { clip.insertPos = posSel.value; };
+        posSel.onchange = function () { clip.insertPos = posSel.value; saveVideoClipsDb(); };
         act.appendChild(posSel);
       }
 
@@ -3213,6 +3317,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
           var arr = videoClips[slot];
           if (!arr || idx <= 0) return;
           var tmp = arr[idx - 1]; arr[idx - 1] = arr[idx]; arr[idx] = tmp;
+          saveVideoClipsDb();
           renderVideoClipsUi();
         };
         act.appendChild(upBtn);
@@ -3226,6 +3331,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
           var arr = videoClips[slot];
           if (!arr || idx >= listLen - 1) return;
           var tmp = arr[idx + 1]; arr[idx + 1] = arr[idx]; arr[idx] = tmp;
+          saveVideoClipsDb();
           renderVideoClipsUi();
         };
         act.appendChild(dnBtn);
@@ -3239,6 +3345,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         if (!confirm('이 영상 클립("' + clip.name + '")을 삭제할까요?')) return;
         try { URL.revokeObjectURL(clip.url); } catch (e) {}
         videoClips[slot].splice(idx, 1);
+        saveVideoClipsDb();
         renderVideoClipsUi();
       };
       act.appendChild(delBtn);
@@ -3290,6 +3397,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         videoClips.intro.push(makeVideoClipObj(fs[k], "intro"));
       }
       iIn.value = "";
+      saveVideoClipsDb();
       renderVideoClipsUi();
     });
     var mIn = document.getElementById("videoMiddleInput");
@@ -3300,6 +3408,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         videoClips.middle.push(makeVideoClipObj(fs[k], "middle"));
       }
       mIn.value = "";
+      saveVideoClipsDb();
       renderVideoClipsUi();
     });
     var oIn = document.getElementById("videoOutroInput");
@@ -3310,9 +3419,11 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         videoClips.outro.push(makeVideoClipObj(fs[k], "outro"));
       }
       oIn.value = "";
+      saveVideoClipsDb();
       renderVideoClipsUi();
     });
     renderVideoClipsUi();
+    restoreVideoClipsDb();
   }
 
   /* MP4 저장용: 영상 클립이 포함됐을 때만 사용하는 가변 길이 WebCodecs 내보내기 */
