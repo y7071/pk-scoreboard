@@ -3839,7 +3839,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     }
 
     // 1) 상단 앰블럼(중앙) + 팀명(바로 아래 중앙) — NO.·이름과 100% 일직선!
-    var estFullH = (activeEmblems.length > 0 ? 52 : 0) + 36 + (num ? 24 : 0) + (name ? 50 : 0) + ((pos || grade || heightTxt || foot) ? 33 : 0) + ((prevTeam || (prevLogoImg && prevLogoImg.naturalWidth)) ? 32 : 0) + (motto ? 38 : 0);
+    var estFullH = (activeEmblems.length > 0 ? 52 : 0) + 36 + (num ? 24 : 0) + (name ? 50 : 0) + ((pos || grade || heightTxt || foot) ? 33 : 0) + ((prevTeam || (prevLogoImg && prevLogoImg.naturalWidth)) ? 32 : 0) + (motto ? (motto.length > 20 ? 54 : 35) : 0);
     var cy = IY + Math.max(18, Math.round((IH - 46 - estFullH) / 2));
     if (activeEmblems.length > 0) {
       var hEmSz = 42, hEmGap = 10;
@@ -4003,6 +4003,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       var mh = lines.length * 19 + 12;
       var my = Math.min(y + 2, IY + IH - 52 - mh);
       if (my >= y - 4) {
+        setLetterSpacing(ctx, '0px');
         var mMaxW = 0;
         for (var mw = 0; mw < lines.length; mw++) mMaxW = Math.max(mMaxW, ctx.measureText(lines[mw]).width);
         var mBoxW = Math.min(maxW, Math.max(108, Math.ceil(mMaxW) + 34));
@@ -4017,8 +4018,10 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         ctx.fillStyle = '#fde68a';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
+        var mCenterX = mBoxX + mBoxW / 2;
+        var mFirstY = my + mh / 2 + 0.5 - ((lines.length - 1) * 19) / 2;
         for (var li = 0; li < lines.length; li++) {
-          ctx.fillText(lines[li], CX, my + 15 + li * 19);
+          ctx.fillText(lines[li], mCenterX, mFirstY + li * 19);
         }
       }
     }
