@@ -1931,7 +1931,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     var pct = Math.round(state.volume * 100);
     el.volumeRange.value = String(pct);
     el.volumeLabel.textContent = pct + '%';
-    try { el.audio.volume = Math.max(0, Math.min(1, state.volume)); } catch (e) {}
+    try { el.audio.volume = Math.max(0, Math.min(1, state.volume)); } catch (e) {} if (waState.gain) { try { waState.gain.gain.value = Math.max(0, Math.min(1, state.volume)); } catch (e) {} }
     try { el.audio.loop = !!state.loop; } catch (e) {}
     try { if (el.previewAudio) el.previewAudio.volume = Math.max(0, Math.min(1, state.volume)); } catch (e) {}
 
@@ -3037,12 +3037,101 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     el.counter.textContent = (i + 1) + ' / ' + show.slides.length;
   }
 
+
+  /* === 실시간 재생(▶ 재생)용 Web Audio 무공백(50ms RMS 앞뒤 무음 제거) 루프 엔진 === */
+  var waState = { ctx: null, src: null, gain: null, cache: {}, activeId: null, offset: 0, startTime: 0, playing: false };
+  function ensureWaCtx() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!waState.ctx) {
+      waState.ctx = new AC();
+      waState.gain = waState.ctx.createGain();
+      waState.gain.gain.value = Math.max(0, Math.min(1, state.volume));
+      waState.gain.connect(waState.ctx.destination);
+    }
+    if (waState.ctx.state === 'suspended') waState.ctx.resume().catch(function () {});
+    return waState.ctx;
+  }
+  function waStopSource() {
+    if (waState.src) {
+      try { waState.src.stop(0); } catch (e) {}
+      try { waState.src.disconnect(); } catch (e) {}
+      waState.src = null;
+    }
+    waState.playing = false;
+  }
+  function waFindTrimRange(buf) {
+    var sr = buf.sampleRate || 44100;
+    var rawLen = buf.length || 0;
+    var ch = Math.max(1, Math.min(2, buf.numberOfChannels || 1));
+    var win = Math.max(1, Math.round(sr * 0.05));
+    var numWin = Math.floor(rawLen / win);
+    if (numWin < 4) return { start: 0, end: rawLen / sr };
+    var chs = [];
+    for (var c = 0; c < ch; c++) chs.push(buf.getChannelData(c));
+    var rms = new Float32Array(numWin);
+    var sum = 0;
+    for (var w = 0; w < numWin; w++) {
+      var base = w * win, sq = 0, cnt = 0;
+      for (var k = 0; k < win; k += 8) {
+        for (var sc = 0; sc < ch; sc++) { var v = chs[sc][base + k]; sq += v * v; cnt++; }
+      }
+      var r = Math.sqrt(sq / Math.max(1, cnt));
+      rms[w] = r; sum += r;
+    }
+    var thresh = Math.max(0.025, (sum / numWin) * 0.28);
+    var sW = 0, eW = numWin;
+    for (var a = 0; a < numWin; a++) { if (rms[a] >= thresh) { sW = a; break; } }
+    for (var b = numWin - 1; b >= sW; b--) { if (rms[b] >= thresh) { eW = b + 1; break; } }
+    if (eW - sW < 2) { sW = 0; eW = numWin; }
+    return { start: (sW * win) / sr, end: Math.min(rawLen / sr, (eW * win) / sr) };
+  }
+  function waPlayMusic(m, srcUrl, reset) {
+    var ctx = ensureWaCtx();
+    if (!ctx || !m || !srcUrl) return false;
+    try { el.audio.pause(); } catch (e) {}
+    if (waState.gain) waState.gain.gain.value = Math.max(0, Math.min(1, state.volume));
+    function runBuf(entry) {
+      if (!show.playing) return;
+      waStopSource();
+      var src = ctx.createBufferSource();
+      src.buffer = entry.buf;
+      src.loop = !!state.loop;
+      src.loopStart = entry.trim.start;
+      src.loopEnd = entry.trim.end;
+      src.connect(waState.gain);
+      var dur = Math.max(0.1, entry.trim.end - entry.trim.start);
+      var pos = (reset !== false) ? entry.trim.start : (entry.trim.start + ((waState.offset || 0) % dur));
+      try {
+        src.start(0, pos);
+        waState.src = src;
+        waState.activeId = m.id;
+        waState.startTime = ctx.currentTime;
+        waState.offset = pos - entry.trim.start;
+        waState.playing = true;
+      } catch (e) {}
+    }
+    if (waState.cache[m.id]) { runBuf(waState.cache[m.id]); return true; }
+    var bufPromise = (m.blob && m.blob.arrayBuffer)
+      ? m.blob.arrayBuffer()
+      : fetch(srcUrl).then(function (r) { return r.arrayBuffer(); });
+    bufPromise.then(function (ab) {
+      return ctx.decodeAudioData(ab);
+    }).then(function (decoded) {
+      var entry = { buf: decoded, trim: waFindTrimRange(decoded) };
+      waState.cache[m.id] = entry;
+      runBuf(entry);
+    }).catch(function () {});
+    return true;
+  }
+
   function startMusic(reset) {
     if (preview.id) stopPreview();
     var m = getSelectedMusic();
     if (!m) { pauseMusic(); return; }
     var src = ensureMusicSrc(m);
     if (!src) return;
+    if (waPlayMusic(m, src, reset)) return;
     try {
       if (el.audio.getAttribute('src') !== src) el.audio.src = src;
       el.audio.loop = !!state.loop;
@@ -3058,9 +3147,12 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     }
   }
   function pauseMusic() {
+    if (waState.playing && waState.ctx) { waState.offset += (waState.ctx.currentTime - waState.startTime); }
+    waStopSource();
     try { el.audio.pause(); } catch (e) {}
   }
   function resetMusic() {
+    waState.offset = 0;
     pauseMusic();
     try { el.audio.currentTime = 0; } catch (e) {}
   }
@@ -3117,12 +3209,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     show.playing = true;
     el.overlay.dataset.state = 'playing';
     setPlayPauseIcon();
-    if (getSelectedMusic()) {
-      try { el.audio.loop = !!state.loop; } catch (e) {}
-      var pr;
-      try { pr = el.audio.play(); } catch (e) { pr = null; }
-      if (pr && typeof pr.catch === 'function') pr.catch(function () {});
-    }
+    if (getSelectedMusic()) { startMusic(false); }
     scheduleAdvance(Math.max(100, show.remaining || state.duration * 1000));
   }
   function togglePlayPause() {
