@@ -2468,7 +2468,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       delBtn.className = 'icon-btn del';
       delBtn.textContent = '✕ 삭제';
       delBtn.setAttribute('aria-label', (idx + 1) + '번 선수 삭제');
-      on(delBtn, 'click', function () { removePhoto(p.id); });
+      on(delBtn, 'click', function () { if (!confirm((p.num ? 'NO. ' + p.num + ' ' : '') + (p.name || '선수') + ' 사진을 정말 삭제할까요?')) return; removePhoto(p.id); });
 
       actions.appendChild(upBtn);
       actions.appendChild(downBtn);
@@ -2871,7 +2871,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       delBtn.className = 'btn btn-ghost btn-small music-delete';
       delBtn.textContent = '✕ 삭제';
       delBtn.setAttribute('aria-label', m.name + ' 삭제');
-      on(delBtn, 'click', function () { removeMusicItem(m.id); });
+      on(delBtn, 'click', function () { if (!confirm((m.name || '음악') + ' 곡을 정말 삭제할까요?')) return; removeMusicItem(m.id); });
       actions.appendChild(prevBtn);
       actions.appendChild(delBtn);
       li.appendChild(actions);
@@ -4402,7 +4402,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       hBtn.textContent = st.hidden ? '숨김중' : '보임';
       on(hBtn, 'click', function () { st.hidden = !st.hidden; scheduleSave(); renderStaffList(); });
       var dBtn = document.createElement('button'); dBtn.type = 'button'; dBtn.className = 's-mini-btn is-danger'; dBtn.textContent = '삭제';
-      on(dBtn, 'click', function () { state.staff.splice(idx, 1); if (activePreviewStaffId === st.id) activePreviewStaffId = null; scheduleSave(); renderStaffList(); schedulePlayerLivePreview(); });
+      on(dBtn, 'click', function () { if (!confirm((st.name || '코칭스태프') + ' 항목을 정말 삭제할까요?')) return; state.staff.splice(idx, 1); if (activePreviewStaffId === st.id) activePreviewStaffId = null; scheduleSave(); renderStaffList(); schedulePlayerLivePreview(); });
       r2.appendChild(hBtn); r2.appendChild(dBtn);
       fl.appendChild(r2);
 
