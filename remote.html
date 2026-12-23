@@ -1256,6 +1256,38 @@ body.mode-remote #hardReloadBtn{display:inline-flex!important;align-items:center
 body.mode-remote .phase-col{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px!important;align-content:stretch!important}
 body.mode-remote .phase-col .phasebtn{width:100%!important;min-height:30px!important;height:100%!important;padding:3px 2px!important;font-size:11.5px!important;font-weight:800!important;line-height:1.1!important;display:flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important}
 body.mode-remote .phase-col #matchPhaseEnd{grid-column:1 / -1!important}
+
+/* === 26. 등번호 자막 2안 — 번호 통합 입력칸 + 불 들어옴 + 취소/적용 (다른 영역 100% 무변경) === */
+body.mode-remote .ev-col-head{margin-bottom:3px!important}
+body.mode-remote .ev-v2-row{display:flex!important;gap:4px!important;align-items:center!important;width:100%!important;margin-top:3px!important}
+body.mode-remote .ev-v2-box{position:relative!important;flex:1 1 0!important;min-width:0!important;display:flex!important;align-items:center!important;justify-content:center!important;height:30px!important;border-radius:8px!important;border:1.5px solid rgba(148,163,184,.34)!important;background:rgba(15,23,42,.88)!important;padding:0 6px!important;gap:4px!important;transition:box-shadow .12s,border-color .12s,background .12s!important;cursor:pointer!important;box-sizing:border-box!important}
+body.mode-remote .ev-v2-box .ev-v2-lbl{font-size:11.5px!important;font-weight:900!important;letter-spacing:-0.01em!important;white-space:nowrap!important;pointer-events:none!important;flex:0 0 auto!important}
+body.mode-remote .ev-v2-box .ev-v2-inp{width:100%!important;min-width:0!important;height:100%!important;border:0!important;background:transparent!important;color:#f8fafc!important;font-size:14px!important;font-weight:900!important;text-align:center!important;padding:0!important;outline:none!important;-moz-appearance:textfield!important}
+body.mode-remote .ev-v2-box .ev-v2-inp::placeholder{color:rgba(203,213,225,.55)!important;font-size:11px!important;font-weight:700!important}
+body.mode-remote .ev-v2-box .ev-v2-inp::-webkit-outer-spin-button,
+body.mode-remote .ev-v2-box .ev-v2-inp::-webkit-inner-spin-button{-webkit-appearance:none!important;margin:0!important}
+body.mode-remote .ev-v2-box.goal{border-color:rgba(34,197,94,.48)!important}
+body.mode-remote .ev-v2-box.goal .ev-v2-lbl{color:#86efac!important}
+body.mode-remote .ev-v2-box.yellow{border-color:rgba(250,204,21,.48)!important}
+body.mode-remote .ev-v2-box.yellow .ev-v2-lbl{color:#fde047!important}
+body.mode-remote .ev-v2-box.red{border-color:rgba(248,113,113,.48)!important}
+body.mode-remote .ev-v2-box.red .ev-v2-lbl{color:#fca5a5!important}
+body.mode-remote .ev-v2-box.goal.is-on{background:linear-gradient(180deg,rgba(22,163,74,.92),rgba(21,128,61,.92))!important;border-color:#86efac!important;box-shadow:0 0 0 2px rgba(134,239,172,.55),0 0 12px rgba(34,197,94,.6)!important}
+body.mode-remote .ev-v2-box.goal.is-on .ev-v2-lbl{color:#fff!important}
+body.mode-remote .ev-v2-box.yellow.is-on{background:linear-gradient(180deg,rgba(202,138,4,.94),rgba(161,98,7,.94))!important;border-color:#fde047!important;box-shadow:0 0 0 2px rgba(253,224,71,.6),0 0 12px rgba(250,204,21,.58)!important}
+body.mode-remote .ev-v2-box.yellow.is-on .ev-v2-lbl{color:#fff!important}
+body.mode-remote .ev-v2-box.red.is-on{background:linear-gradient(180deg,rgba(220,38,38,.94),rgba(185,28,28,.94))!important;border-color:#fca5a5!important;box-shadow:0 0 0 2px rgba(252,165,165,.6),0 0 12px rgba(239,68,68,.58)!important}
+body.mode-remote .ev-v2-box.red.is-on .ev-v2-lbl{color:#fff!important}
+body.mode-remote .ev-v2-subwrap{display:flex!important;align-items:center!important;gap:3px!important;width:100%!important;margin-top:3px!important;padding:2px!important;border-radius:8px!important;border:1.5px solid rgba(59,130,246,.4)!important;background:rgba(15,23,42,.65)!important;transition:box-shadow .12s,border-color .12s,background .12s!important;box-sizing:border-box!important}
+body.mode-remote .ev-v2-subwrap.is-on{background:linear-gradient(180deg,rgba(37,99,235,.85),rgba(29,78,216,.88))!important;border-color:#93c5fd!important;box-shadow:0 0 0 2px rgba(147,197,253,.55),0 0 12px rgba(59,130,246,.55)!important}
+body.mode-remote .ev-v2-subwrap .ev-subnum{height:24px!important;font-size:12.5px!important;font-weight:800!important;flex:1 1 0!important;min-width:0!important;background:rgba(15,23,42,.72)!important;border-radius:6px!important}
+body.mode-remote .ev-v2-actions{display:flex!important;gap:4px!important;width:100%!important;margin-top:4px!important}
+body.mode-remote .ev-v2-cancel,
+body.mode-remote .ev-v2-apply{flex:1 1 0!important;height:30px!important;border-radius:8px!important;border:1.5px solid transparent!important;font-size:12.5px!important;font-weight:900!important;cursor:pointer!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important}
+body.mode-remote .ev-v2-cancel{background:rgba(51,65,85,.9)!important;border-color:rgba(148,163,184,.4)!important;color:#e2e8f0!important}
+body.mode-remote .ev-v2-apply{background:linear-gradient(180deg,rgba(30,41,59,.95),rgba(15,23,42,.95))!important;border-color:rgba(148,163,184,.35)!important;color:#94a3b8!important}
+body.mode-remote .ev-v2-apply.ready{background:linear-gradient(180deg,#16a34a,#15803d)!important;border-color:#86efac!important;color:#fff!important;box-shadow:0 0 10px rgba(34,197,94,.45)!important}
+body.mode-remote .ev-v2-hidden{display:none!important}
 </style>
 <link rel="manifest" href="./manifest-remote.json">
 <meta name="theme-color" content="#18202a">
@@ -5502,6 +5534,159 @@ function evSaveColors(bg, fg){
    location.reload();
   }
  });
+})();
+
+/* === 26. 등번호 자막 2안 — 번호 통합 입력칸 + 불 들어옴 + 취소/적용 === */
+(function(){
+  function setupTeamEvV2(side){
+    const isAway = side === "away";
+    const numId = isAway ? "evAwayNum" : "evHomeNum";
+    const outId = isAway ? "evAwayOut" : "evHomeOut";
+    const inId = isAway ? "evAwayIn" : "evHomeIn";
+    const col = document.querySelector(".ev-col." + side);
+    if (!col || col.dataset.v2Done) return;
+    col.dataset.v2Done = "1";
+
+    const hiddenNum = document.getElementById(numId);
+    const outEl = document.getElementById(outId);
+    const inEl = document.getElementById(inId);
+    if (!hiddenNum || !outEl || !inEl) return;
+
+    const head = col.querySelector(".ev-col-head");
+    Array.from(col.children).forEach(ch => {
+      if (ch !== head) ch.classList.add("ev-v2-hidden");
+    });
+
+    let activeKind = null;
+
+    function makeBox(kind, label){
+      const wrap = document.createElement("div");
+      wrap.className = "ev-v2-box " + kind;
+      wrap.setAttribute("data-v2-kind", kind);
+      const lbl = document.createElement("span");
+      lbl.className = "ev-v2-lbl";
+      lbl.textContent = label;
+      const inp = document.createElement("input");
+      inp.className = "ev-v2-inp";
+      inp.type = "number";
+      inp.inputMode = "numeric";
+      inp.min = "0";
+      inp.max = "99";
+      inp.placeholder = "번호";
+      inp.setAttribute("aria-label", (isAway ? "원정팀 " : "홈팀 ") + label + " 등번호");
+      wrap.appendChild(lbl);
+      wrap.appendChild(inp);
+      return { wrap, inp };
+    }
+
+    const row1 = document.createElement("div");
+    row1.className = "ev-v2-row";
+    const goalBox = makeBox("goal", "골");
+    row1.appendChild(goalBox.wrap);
+
+    const row2 = document.createElement("div");
+    row2.className = "ev-v2-row";
+    const yellowBox = makeBox("yellow", "경고");
+    const redBox = makeBox("red", "퇴장");
+    row2.appendChild(yellowBox.wrap);
+    row2.appendChild(redBox.wrap);
+
+    const subWrap = document.createElement("div");
+    subWrap.className = "ev-v2-subwrap";
+    subWrap.setAttribute("data-v2-kind", "sub");
+    const arrow = document.createElement("span");
+    arrow.className = "ev-arrow";
+    arrow.textContent = "→";
+    subWrap.appendChild(outEl);
+    subWrap.appendChild(arrow);
+    subWrap.appendChild(inEl);
+
+    const actions = document.createElement("div");
+    actions.className = "ev-v2-actions";
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "ev-v2-cancel";
+    cancelBtn.textContent = "취소";
+    const applyBtn = document.createElement("button");
+    applyBtn.type = "button";
+    applyBtn.className = "ev-v2-apply";
+    applyBtn.textContent = "적용";
+    actions.appendChild(cancelBtn);
+    actions.appendChild(applyBtn);
+
+    col.appendChild(row1);
+    col.appendChild(row2);
+    col.appendChild(subWrap);
+    col.appendChild(actions);
+
+    const boxes = { goal: goalBox, yellow: yellowBox, red: redBox };
+
+    function renderActive(){
+      Object.keys(boxes).forEach(k => boxes[k].wrap.classList.toggle("is-on", activeKind === k));
+      subWrap.classList.toggle("is-on", activeKind === "sub");
+      applyBtn.classList.toggle("ready", !!activeKind);
+    }
+
+    function clearAll(){
+      activeKind = null;
+      goalBox.inp.value = "";
+      yellowBox.inp.value = "";
+      redBox.inp.value = "";
+      hiddenNum.value = "";
+      outEl.value = "";
+      inEl.value = "";
+      renderActive();
+    }
+
+    Object.keys(boxes).forEach(k => {
+      const b = boxes[k];
+      b.wrap.addEventListener("click", () => {
+        activeKind = k;
+        renderActive();
+      });
+      b.inp.addEventListener("focus", () => {
+        activeKind = k;
+        renderActive();
+      });
+      b.inp.addEventListener("input", () => {
+        activeKind = k;
+        Object.keys(boxes).forEach(other => {
+          if (other !== k && b.inp.value !== "") boxes[other].inp.value = "";
+        });
+        renderActive();
+      });
+    });
+
+    subWrap.addEventListener("click", () => { activeKind = "sub"; renderActive(); });
+    [outEl, inEl].forEach(el => {
+      el.addEventListener("focus", () => { activeKind = "sub"; renderActive(); });
+      el.addEventListener("input", () => { activeKind = "sub"; renderActive(); });
+    });
+
+    cancelBtn.addEventListener("click", () => {
+      clearAll();
+      if (typeof evStatusEl !== "undefined" && evStatusEl) evStatusEl.textContent = "입력을 취소했습니다";
+    });
+
+    applyBtn.addEventListener("click", () => {
+      if (!activeKind) return;
+      if (activeKind === "sub") {
+        if (typeof sendMatchEvent === "function") sendMatchEvent("sub", side);
+      } else {
+        hiddenNum.value = boxes[activeKind].inp.value || "";
+        if (typeof sendMatchEvent === "function") sendMatchEvent(activeKind, side);
+      }
+      clearAll();
+    });
+
+    renderActive();
+  }
+  function init(){
+    setupTeamEvV2("home");
+    setupTeamEvV2("away");
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();
 </script>
 </body>
