@@ -846,6 +846,13 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 .slide.slide-video{background:#000!important}
 .slide.slide-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:block}
 
+/* === 슬라이더 실수 방지 고정 버튼 (글자 크기 · 음량) === */
+.pk-lock-btn{margin-left:8px;padding:3px 9px;border-radius:999px;border:1px solid rgba(148,163,184,.45);background:rgba(30,41,59,.88);color:#e2e8f0;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;vertical-align:middle}
+.pk-lock-btn.is-locked{border-color:#fb923c;background:rgba(249,115,22,.24);color:#fed7aa}
+input[type="range"].pk-is-locked,
+input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);pointer-events:none;touch-action:none}
+#introSizeChips.pk-is-locked{opacity:.45;pointer-events:none}
+
 </style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
@@ -7012,6 +7019,69 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
   }, { passive: true });
 })();
 
+})();
+
+/* === 글자 크기 · 음량 슬라이더 실수 방지 고정 버튼 (localStorage 유지) === */
+(function(){
+  var LOCK_KEY = "pk_slide_locks_v1";
+  function loadLocks(){
+    try { return JSON.parse(localStorage.getItem(LOCK_KEY) || "{}"); } catch(e){ return {}; }
+  }
+  function saveLocks(o){
+    try { localStorage.setItem(LOCK_KEY, JSON.stringify(o)); } catch(e){}
+  }
+  function attachLocks(){
+    var locks = loadLocks();
+
+    var introLbl = document.getElementById("introSizeLabel");
+    var introRange = document.getElementById("introSizeRange");
+    var introChips = document.getElementById("introSizeChips");
+    if (introLbl && introRange && !document.getElementById("introSizeLockBtn")) {
+      var b1 = document.createElement("button");
+      b1.type = "button";
+      b1.id = "introSizeLockBtn";
+      b1.className = "pk-lock-btn";
+      introLbl.parentNode.appendChild(b1);
+      function applyIntroLock(on){
+        locks.introSize = !!on;
+        introRange.disabled = !!on;
+        introRange.classList.toggle("pk-is-locked", !!on);
+        if (introChips) {
+          introChips.classList.toggle("pk-is-locked", !!on);
+          Array.prototype.forEach.call(introChips.querySelectorAll("button"), function(btn){ btn.disabled = !!on; });
+        }
+        b1.classList.toggle("is-locked", !!on);
+        b1.textContent = on ? "🔒 고정됨" : "🔓 고정하기";
+        b1.setAttribute("aria-pressed", on ? "true" : "false");
+        saveLocks(locks);
+      }
+      b1.addEventListener("click", function(){ applyIntroLock(!locks.introSize); });
+      applyIntroLock(!!locks.introSize);
+    }
+
+    var volLbl = document.getElementById("volumeLabel");
+    var volRange = document.getElementById("volumeRange");
+    if (volLbl && volRange && !document.getElementById("volumeLockBtn")) {
+      var b2 = document.createElement("button");
+      b2.type = "button";
+      b2.id = "volumeLockBtn";
+      b2.className = "pk-lock-btn";
+      volLbl.parentNode.appendChild(b2);
+      function applyVolLock(on){
+        locks.volume = !!on;
+        volRange.disabled = !!on;
+        volRange.classList.toggle("pk-is-locked", !!on);
+        b2.classList.toggle("is-locked", !!on);
+        b2.textContent = on ? "🔒 고정됨" : "🔓 고정하기";
+        b2.setAttribute("aria-pressed", on ? "true" : "false");
+        saveLocks(locks);
+      }
+      b2.addEventListener("click", function(){ applyVolLock(!locks.volume); });
+      applyVolLock(!!locks.volume);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", attachLocks);
+  else attachLocks();
 })();
 
 </script>
