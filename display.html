@@ -1303,6 +1303,23 @@ body.mode-remote .ev-col.home{border:1.5px solid var(--hc, rgba(249,115,22,.85))
 body.mode-remote .ev-col.away{border:1.5px solid var(--ac, rgba(148,163,184,.58))!important;border-radius:10px!important}
 body.mode-remote[data-hc-dark="1"] .ev-col.home{border-color:rgba(226,232,240,.58)!important;box-shadow:inset 0 0 0 1px rgba(226,232,240,.18)!important}
 body.mode-remote[data-ac-dark="1"] .ev-col.away{border-color:rgba(226,232,240,.58)!important;box-shadow:inset 0 0 0 1px rgba(226,232,240,.18)!important}
+
+/* === 28. OUT 빨강 / IN 초록 + 추가시간 전체 가로폭 2줄 배열 (다른 영역 100% 무변경) === */
+body.mode-remote #evHomeOut,
+body.mode-remote #evAwayOut{border:1.5px solid rgba(248,113,113,.88)!important;color:#fca5a5!important;background:rgba(127,29,29,.35)!important}
+body.mode-remote #evHomeOut::placeholder,
+body.mode-remote #evAwayOut::placeholder{color:#f87171!important;font-weight:900!important}
+body.mode-remote #evHomeIn,
+body.mode-remote #evAwayIn{border:1.5px solid rgba(74,222,128,.88)!important;color:#86efac!important;background:rgba(20,83,45,.35)!important}
+body.mode-remote #evHomeIn::placeholder,
+body.mode-remote #evAwayIn::placeholder{color:#4ade80!important;font-weight:900!important}
+body.mode-remote .stop-full-bar{width:100%!important;margin-top:4px!important;display:flex!important;flex-direction:column!important;gap:4px!important;box-sizing:border-box!important}
+body.mode-remote .stop-full-row{display:flex!important;gap:4px!important;width:100%!important;align-items:center!important}
+body.mode-remote .stop-full-row.top > .stophead{flex:1 1 0!important;height:28px!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:12px!important;font-weight:900!important;border-radius:7px!important;background:rgba(30,41,59,.88)!important;border:1px solid rgba(148,163,184,.38)!important;color:#e2e8f0!important;padding:0!important;margin:0!important}
+body.mode-remote .stop-full-row.top > #matchStoppageClear{flex:1 1 0!important;height:28px!important;font-size:12px!important;font-weight:800!important;border-radius:7px!important;padding:0!important;margin:0!important}
+body.mode-remote .stop-full-row.bot > #matchStoppageMinus,
+body.mode-remote .stop-full-row.bot > #matchStoppageCtl,
+body.mode-remote .stop-full-row.bot > #matchStoppagePlus{flex:1 1 0!important;height:30px!important;font-size:13.5px!important;font-weight:900!important;border-radius:7px!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;margin:0!important}
 </style>
 <link rel="manifest" href="./manifest-display.json">
 <meta name="theme-color" content="#000000">
@@ -5702,6 +5719,41 @@ function evSaveColors(bg, fg){
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
+})();
+
+/* === 28. 추가시간 전체 가로폭 2줄 이동 (기존 ID·리스너 100% 유지) === */
+(function(){
+  function moveStoppageBar(){
+    const split = document.querySelector(".phase-timer-split");
+    const stopRow = document.querySelector(".timer-row-stop");
+    if (!split || !stopRow || document.querySelector(".stop-full-bar")) return;
+    const head = stopRow.querySelector(".stophead");
+    const clearBtn = document.getElementById("matchStoppageClear");
+    const minusBtn = document.getElementById("matchStoppageMinus");
+    const valEl = document.getElementById("matchStoppageCtl");
+    const plusBtn = document.getElementById("matchStoppagePlus");
+    if (!head || !clearBtn || !minusBtn || !valEl || !plusBtn) return;
+
+    head.textContent = "추가시간";
+    const bar = document.createElement("div");
+    bar.className = "stop-full-bar";
+    const top = document.createElement("div");
+    top.className = "stop-full-row top";
+    top.appendChild(head);
+    top.appendChild(clearBtn);
+    const bot = document.createElement("div");
+    bot.className = "stop-full-row bot";
+    bot.appendChild(minusBtn);
+    bot.appendChild(valEl);
+    bot.appendChild(plusBtn);
+    bar.appendChild(top);
+    bar.appendChild(bot);
+
+    stopRow.style.display = "none";
+    split.parentNode.insertBefore(bar, split.nextSibling);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", moveStoppageBar);
+  else moveStoppageBar();
 })();
 </script>
 </body>
