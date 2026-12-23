@@ -1358,6 +1358,19 @@ body.mode-remote .stop-pm-row{display:flex!important;gap:3px!important;width:100
 body.mode-remote .stop-pm-row > #matchStoppageMinus,
 body.mode-remote .stop-pm-row > #matchStoppagePlus{flex:1 1 0!important;height:26px!important;font-size:13px!important;font-weight:900!important;border-radius:7px!important;padding:0!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}
 body.mode-remote .stop-pm-row > #matchStoppagePlus{border:1.5px solid rgba(248,113,113,.88)!important;color:#fca5a5!important;background:rgba(127,29,29,.28)!important}
+
+/* === 31. 숨은 5줄 grid-template-rows 제거 — 빈 60px 공간 완전 삭제 & 좌우 밑선 1px 일치 === */
+body.mode-remote .phase-timer-split{align-items:start!important;gap:4px!important}
+body.mode-remote .phase-col{display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-rows:repeat(3,26px)!important;gap:3px!important;height:84px!important;min-height:0!important;align-content:start!important}
+body.mode-remote .phase-col .phasebtn{height:26px!important;min-height:26px!important;max-height:26px!important;padding:0 2px!important}
+body.mode-remote .phase-col #matchPhaseEnd{grid-column:1 / -1!important}
+body.mode-remote .timer-col{display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px!important;height:84px!important;min-height:84px!important;max-height:84px!important;padding:4px!important;box-sizing:border-box!important}
+body.mode-remote .timer-col .timer-row-main,
+body.mode-remote .timer-col .timer-row-input{flex:0 0 35px!important;height:35px!important;margin:0!important;padding:0!important;gap:4px!important}
+body.mode-remote .timer-col .timer-row-main > *,
+body.mode-remote .timer-col .timer-row-input > *{height:35px!important;min-height:35px!important;max-height:35px!important}
+body.mode-remote .timer-col .timer-row-input > .unit{height:auto!important;min-height:0!important;max-height:none!important}
+body.mode-remote .stop-full-bar{margin-top:3px!important}
 </style>
 <link rel="manifest" href="./manifest-remote.json">
 <meta name="theme-color" content="#18202a">
