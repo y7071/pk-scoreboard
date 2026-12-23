@@ -1499,6 +1499,18 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       staffLeftMode: state.staffLeftMode || 'emblem1',
       staffTopLogosMode: state.staffTopLogosMode || 'both',
       staffLeftCustomDataUrl: state.staffLeftCustomDataUrl || '',
+      showStaff: state.showStaff !== false,
+      staff: Array.isArray(state.staff) ? state.staff.map(function (st) {
+        return {
+          id: st.id || uid(),
+          role: st.role || '',
+          roleMode: st.roleMode || '',
+          roleCustom: st.roleCustom || '',
+          name: st.name || '',
+          dataUrl: st.dataUrl || '',
+          hidden: !!st.hidden
+        };
+      }) : [],
       exportRepeats: state.exportRepeats,
       volume: state.volume,
       photos: state.photos.map(function (p) { return { id: p.id, num: p.num, name: p.name, pos: p.pos || '', posMode: p.posMode || '', posCustom: p.posCustom || '', grade: p.grade || '', gradeMode: p.gradeMode || '', gradeCustom: p.gradeCustom || '', foot: p.foot || '', footMode: p.footMode || '', footCustom: p.footCustom || '', prevTeam: p.prevTeam || '', prevLogo: p.prevLogo || '', height: p.height || '', hideHeight: !!p.hideHeight, isCaptain: !!p.isCaptain, motto: p.motto || '', photoY: (typeof p.photoY === 'number' ? p.photoY : 18), dataUrl: p.dataUrl }; }),
@@ -1617,6 +1629,20 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       if (typeof main.emblem2DataUrl === 'string' && (!main.emblem2DataUrl || main.emblem2DataUrl.indexOf('data:image') === 0)) state.emblem2DataUrl = main.emblem2DataUrl;
       if (['emblem1','emblem2','custom','none'].indexOf(main.staffLeftMode) >= 0) state.staffLeftMode = main.staffLeftMode;
       if (['both','emblem1','emblem2','none'].indexOf(main.staffTopLogosMode) >= 0) state.staffTopLogosMode = main.staffTopLogosMode;
+      if (typeof main.showStaff === 'boolean') state.showStaff = main.showStaff;
+      if (Array.isArray(main.staff)) {
+        state.staff = main.staff.filter(function (st) { return st && typeof st === 'object'; }).map(function (st) {
+          return {
+            id: typeof st.id === 'string' && st.id ? st.id : uid(),
+            role: typeof st.role === 'string' ? st.role : '',
+            roleMode: typeof st.roleMode === 'string' ? st.roleMode : '',
+            roleCustom: typeof st.roleCustom === 'string' ? st.roleCustom : '',
+            name: typeof st.name === 'string' ? st.name : '',
+            dataUrl: typeof st.dataUrl === 'string' ? st.dataUrl : '',
+            hidden: !!st.hidden
+          };
+        });
+      }
       if (typeof main.staffLeftCustomDataUrl === 'string' && (!main.staffLeftCustomDataUrl || main.staffLeftCustomDataUrl.indexOf('data:image') === 0)) state.staffLeftCustomDataUrl = main.staffLeftCustomDataUrl;
       if ([1, 2, 3, 5, 10].indexOf(Number(main.exportRepeats)) >= 0) state.exportRepeats = Number(main.exportRepeats);
       if (main.volume != null && isFinite(Number(main.volume))) state.volume = Math.min(1, Math.max(0, Number(main.volume)));
@@ -5657,6 +5683,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     loadP.then(function () {
       if (el.introText.value !== state.introText) el.introText.value = state.introText;
       syncSettings();
+      if (typeof renderStaffList === 'function') renderStaffList();
       renderPhotoList();
       renderMusicList();
       document.body.dataset.ready = '1';
