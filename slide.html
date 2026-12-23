@@ -1042,8 +1042,8 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         <div class="video-slot">
           <div class="video-slot-head">
             <span class="video-slot-title">앞 홍보영상 (인트로)</span>
-            <label class="btn-chip video-add-btn" for="videoIntroInput">➕ 영상 선택</label>
-            <input id="videoIntroInput" type="file" accept="video/*" hidden>
+            <label class="btn-chip video-add-btn" for="videoIntroInput">➕ 영상 추가</label>
+            <input id="videoIntroInput" type="file" accept="video/*" multiple hidden>
           </div>
           <div id="videoIntroList" class="video-clip-list"></div>
         </div>
@@ -1058,8 +1058,8 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         <div class="video-slot">
           <div class="video-slot-head">
             <span class="video-slot-title">뒤 홍보영상 (아웃트로)</span>
-            <label class="btn-chip video-add-btn" for="videoOutroInput">➕ 영상 선택</label>
-            <input id="videoOutroInput" type="file" accept="video/*" hidden>
+            <label class="btn-chip video-add-btn" for="videoOutroInput">➕ 영상 추가</label>
+            <input id="videoOutroInput" type="file" accept="video/*" multiple hidden>
           </div>
           <div id="videoOutroList" class="video-clip-list"></div>
         </div>
@@ -3059,17 +3059,17 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
      슬라이드 구성 & 플레이어
      ============================================================ */
   /* === 151. 홍보 · 하이라이트 영상 클립 상태 & 도우미 (in-memory, 기존 저장 무영향) === */
-  var videoClips = { intro: null, middle: [], outro: null };
+  var videoClips = { intro: [], middle: [], outro: [] };
   var videoUidSeq = 1;
   var videoPausedBgm = false;
   var activeVideoEl = null;
   var videoUiBound = false;
 
   function hasAnyVideoClip() {
-    return !!(videoClips.intro || videoClips.outro || (videoClips.middle && videoClips.middle.length > 0));
+    return !!((videoClips.intro && videoClips.intro.length) || (videoClips.outro && videoClips.outro.length) || (videoClips.middle && videoClips.middle.length));
   }
   function countVideoClips() {
-    return (videoClips.intro ? 1 : 0) + (videoClips.outro ? 1 : 0) + (videoClips.middle ? videoClips.middle.length : 0);
+    return (videoClips.intro ? videoClips.intro.length : 0) + (videoClips.outro ? videoClips.outro.length : 0) + (videoClips.middle ? videoClips.middle.length : 0);
   }
   function fmtClipDur(sec) {
     sec = Math.max(0, Number(sec) || 0);
@@ -3091,7 +3091,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       width: 1280,
       height: 720,
       sound: "video",      // "video" = 원래 소리(배경음악 자동 일시정지), "bgm" = 배경음악 유지(영상 음소거)
-      insertPos: "end"     // middle 전용: "after-staff" | "after-player:N" | "end"
+      insertPos: slot === "intro" ? "after-intro" : "end" // intro: "before-intro" | "after-intro", middle: "after-intro" | "after-staff" | "after-player:N" | "end"
     };
     var probe = document.createElement("video");
     probe.preload = "metadata";
@@ -3158,10 +3158,29 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       };
       act.appendChild(sndBtn);
 
-      if (slot === "middle") {
+      if (slot === "intro") {
+        var iPosSel = document.createElement("select");
+        iPosSel.className = "v-pos-sel";
+        iPosSel.title = "삽입 위치";
+        var optAfterI = document.createElement("option");
+        optAfterI.value = "after-intro";
+        optAfterI.textContent = "위치: 시작설명 뒤";
+        iPosSel.appendChild(optAfterI);
+        var optBeforeI = document.createElement("option");
+        optBeforeI.value = "before-intro";
+        optBeforeI.textContent = "위치: 맨 앞 (시작설명 전)";
+        iPosSel.appendChild(optBeforeI);
+        iPosSel.value = clip.insertPos === "before-intro" ? "before-intro" : "after-intro";
+        iPosSel.onchange = function () { clip.insertPos = iPosSel.value; };
+        act.appendChild(iPosSel);
+      } else if (slot === "middle") {
         var posSel = document.createElement("select");
         posSel.className = "v-pos-sel";
         posSel.title = "삽입 위치";
+        var optAfterIntroM = document.createElement("option");
+        optAfterIntroM.value = "after-intro";
+        optAfterIntroM.textContent = "위치: 시작설명 뒤";
+        posSel.appendChild(optAfterIntroM);
         var optStaff = document.createElement("option");
         optStaff.value = "after-staff";
         optStaff.textContent = "위치: 코칭스태프 뒤";
@@ -3182,17 +3201,18 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         if (posSel.value !== (clip.insertPos || "end")) posSel.value = "end";
         posSel.onchange = function () { clip.insertPos = posSel.value; };
         act.appendChild(posSel);
+      }
 
+      if (listLen > 1) {
         var upBtn = document.createElement("button");
         upBtn.type = "button";
         upBtn.className = "v-btn";
         upBtn.textContent = "▲";
         upBtn.disabled = idx <= 0;
         upBtn.onclick = function () {
-          if (idx <= 0) return;
-          var tmp = videoClips.middle[idx - 1];
-          videoClips.middle[idx - 1] = videoClips.middle[idx];
-          videoClips.middle[idx] = tmp;
+          var arr = videoClips[slot];
+          if (!arr || idx <= 0) return;
+          var tmp = arr[idx - 1]; arr[idx - 1] = arr[idx]; arr[idx] = tmp;
           renderVideoClipsUi();
         };
         act.appendChild(upBtn);
@@ -3203,10 +3223,9 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         dnBtn.textContent = "▼";
         dnBtn.disabled = idx >= listLen - 1;
         dnBtn.onclick = function () {
-          if (idx >= listLen - 1) return;
-          var tmp = videoClips.middle[idx + 1];
-          videoClips.middle[idx + 1] = videoClips.middle[idx];
-          videoClips.middle[idx] = tmp;
+          var arr = videoClips[slot];
+          if (!arr || idx >= listLen - 1) return;
+          var tmp = arr[idx + 1]; arr[idx + 1] = arr[idx]; arr[idx] = tmp;
           renderVideoClipsUi();
         };
         act.appendChild(dnBtn);
@@ -3219,9 +3238,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       delBtn.onclick = function () {
         if (!confirm('이 영상 클립("' + clip.name + '")을 삭제할까요?')) return;
         try { URL.revokeObjectURL(clip.url); } catch (e) {}
-        if (slot === "intro") videoClips.intro = null;
-        else if (slot === "outro") videoClips.outro = null;
-        else videoClips.middle.splice(idx, 1);
+        videoClips[slot].splice(idx, 1);
         renderVideoClipsUi();
       };
       act.appendChild(delBtn);
@@ -3232,7 +3249,9 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     var introEl = document.getElementById("videoIntroList");
     if (introEl) {
       introEl.innerHTML = "";
-      if (videoClips.intro) introEl.appendChild(buildRow(videoClips.intro, "intro", 0, 1));
+      for (var ii = 0; ii < videoClips.intro.length; ii++) {
+        introEl.appendChild(buildRow(videoClips.intro[ii], "intro", ii, videoClips.intro.length));
+      }
     }
     var midEl = document.getElementById("videoMiddleList");
     if (midEl) {
@@ -3244,7 +3263,9 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     var outEl = document.getElementById("videoOutroList");
     if (outEl) {
       outEl.innerHTML = "";
-      if (videoClips.outro) outEl.appendChild(buildRow(videoClips.outro, "outro", 0, 1));
+      for (var oi = 0; oi < videoClips.outro.length; oi++) {
+        outEl.appendChild(buildRow(videoClips.outro[oi], "outro", oi, videoClips.outro.length));
+      }
     }
   }
   function bindVideoClipsUi() {
@@ -3263,11 +3284,12 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     }
     var iIn = document.getElementById("videoIntroInput");
     if (iIn) iIn.addEventListener("change", function () {
-      var f = iIn.files && iIn.files[0];
+      var fs = iIn.files;
+      if (!fs || !fs.length) return;
+      for (var k = 0; k < fs.length; k++) {
+        videoClips.intro.push(makeVideoClipObj(fs[k], "intro"));
+      }
       iIn.value = "";
-      if (!f) return;
-      if (videoClips.intro) { try { URL.revokeObjectURL(videoClips.intro.url); } catch (e) {} }
-      videoClips.intro = makeVideoClipObj(f, "intro");
       renderVideoClipsUi();
     });
     var mIn = document.getElementById("videoMiddleInput");
@@ -3282,11 +3304,12 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     });
     var oIn = document.getElementById("videoOutroInput");
     if (oIn) oIn.addEventListener("change", function () {
-      var f = oIn.files && oIn.files[0];
+      var fs = oIn.files;
+      if (!fs || !fs.length) return;
+      for (var k = 0; k < fs.length; k++) {
+        videoClips.outro.push(makeVideoClipObj(fs[k], "outro"));
+      }
       oIn.value = "";
-      if (!f) return;
-      if (videoClips.outro) { try { URL.revokeObjectURL(videoClips.outro.url); } catch (e) {} }
-      videoClips.outro = makeVideoClipObj(f, "outro");
       renderVideoClipsUi();
     });
     renderVideoClipsUi();
@@ -3574,8 +3597,24 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 
   function buildSlidePlan() {
     var plan = [];
+    var intros = Array.isArray(videoClips.intro) ? videoClips.intro : [];
+    var mids = Array.isArray(videoClips.middle) ? videoClips.middle : [];
+    var outros = Array.isArray(videoClips.outro) ? videoClips.outro : [];
+    // 1) 맨 앞 (시작설명 전) 홍보영상
+    for (var ib = 0; ib < intros.length; ib++) {
+      if (intros[ib].insertPos === 'before-intro') plan.push({ kind: 'video', clip: intros[ib] });
+    }
+    // 2) 시작설명 텍스트 슬라이드
     var intro = String(state.introText == null ? '' : state.introText).replace(/\r\n?/g, '\n').replace(/^\s*\n+/, '').replace(/\s+$/, '');
     if (intro.trim()) plan.push({ kind: 'intro', text: intro.trim() });
+    // 3) 시작설명 뒤 홍보영상(기본값) + 중간 영상('after-intro')
+    for (var ia = 0; ia < intros.length; ia++) {
+      if (intros[ia].insertPos !== 'before-intro') plan.push({ kind: 'video', clip: intros[ia] });
+    }
+    for (var ma = 0; ma < mids.length; ma++) {
+      if (mids[ma].insertPos === 'after-intro') plan.push({ kind: 'video', clip: mids[ma] });
+    }
+    // 4) 코칭스태프 슬라이드 + 중간 영상('after-staff')
     if (state.showStaff && Array.isArray(state.staff)) {
       var visibleStaff = state.staff.filter(function (st) {
         if (!st || st.hidden) return false;
@@ -3585,11 +3624,10 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       });
       if (visibleStaff.length > 0) plan.push({ kind: 'staff', staffList: visibleStaff });
     }
-    if (videoClips.intro) plan.unshift({ kind: 'video', clip: videoClips.intro });
-    var mids = Array.isArray(videoClips.middle) ? videoClips.middle : [];
     for (var m0 = 0; m0 < mids.length; m0++) {
       if (mids[m0].insertPos === 'after-staff') plan.push({ kind: 'video', clip: mids[m0] });
     }
+    // 5) 선수 슬라이드 + 중간 영상('after-player:N')
     state.photos.forEach(function (p, pi) {
       plan.push({ kind: 'player', photo: p });
       var key = 'after-player:' + pi;
@@ -3597,12 +3635,16 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         if (mids[m1].insertPos === key) plan.push({ kind: 'video', clip: mids[m1] });
       }
     });
+    // 6) 선수 목록 뒤 중간 영상('end')
     for (var m2 = 0; m2 < mids.length; m2++) {
       var ip = mids[m2].insertPos || 'end';
       var isPlayerSlot = ip.indexOf('after-player:') === 0 && Number(ip.split(':')[1]) >= 0 && Number(ip.split(':')[1]) < state.photos.length;
-      if (ip !== 'after-staff' && !isPlayerSlot) plan.push({ kind: 'video', clip: mids[m2] });
+      if (ip !== 'after-intro' && ip !== 'after-staff' && !isPlayerSlot) plan.push({ kind: 'video', clip: mids[m2] });
     }
-    if (videoClips.outro) plan.push({ kind: 'video', clip: videoClips.outro });
+    // 7) 뒤 홍보영상 (아웃트로) 여러 개 순서대로
+    for (var oi = 0; oi < outros.length; oi++) {
+      plan.push({ kind: 'video', clip: outros[oi] });
+    }
     return plan;
   }
 
