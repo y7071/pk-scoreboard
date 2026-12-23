@@ -5608,9 +5608,10 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     drawSlideBg(ctx, th);
-    if (slide.kind === 'intro') drawIntroSlide(ctx, slide, th);
+    if (slide.kind === 'video') { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 1280, 720); }
+    else if (slide.kind === 'intro') drawIntroSlide(ctx, slide, th);
     else if (slide.kind === 'staff') drawStaffSlide(ctx, slide.staffList || [], th, images, [images.__emblem || null, images.__emblem2 || null], images.__staffLeft || null);
-    else drawPlayerSlide(ctx, slide, th, images[slide.photo.id] || null, [images.__emblem || null, images.__emblem2 || null]);
+    else if (slide.photo) drawPlayerSlide(ctx, slide, th, images[slide.photo.id] || null, [images.__emblem || null, images.__emblem2 || null]);
     ctx.restore();
   }
 
@@ -5618,7 +5619,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     var cur = slides[idx];
     var prev = idx > 0 ? slides[idx - 1] : null;
     var a = 1;
-    if (prev && within < fadeMs) a = Math.max(0, Math.min(1, within / fadeMs));
+    if (prev && prev.kind !== 'video' && within < fadeMs) a = Math.max(0, Math.min(1, within / fadeMs));
     if (prev && a < 1) {
       ctx.save();
       ctx.globalAlpha = 1;
