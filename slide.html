@@ -1273,6 +1273,9 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       prevTeam: p.prevTeam || '', prevLogo: p.prevLogo || '',
       motto: p.motto || '',
       photoY: (typeof p.photoY === 'number' && isFinite(p.photoY)) ? p.photoY : 18,
+      photoX: (typeof p.photoX === 'number' && isFinite(p.photoX)) ? p.photoX : null,
+      photoScale: (typeof p.photoScale === 'number' && isFinite(p.photoScale)) ? p.photoScale : null,
+      photoFit: (p.photoFit === 'cover' || p.photoFit === 'contain') ? p.photoFit : '',
       dataUrl: p.dataUrl || ''
     };
   }
@@ -1513,7 +1516,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       }) : [],
       exportRepeats: state.exportRepeats,
       volume: state.volume,
-      photos: state.photos.map(function (p) { return { id: p.id, num: p.num, name: p.name, pos: p.pos || '', posMode: p.posMode || '', posCustom: p.posCustom || '', grade: p.grade || '', gradeMode: p.gradeMode || '', gradeCustom: p.gradeCustom || '', foot: p.foot || '', footMode: p.footMode || '', footCustom: p.footCustom || '', prevTeam: p.prevTeam || '', prevLogo: p.prevLogo || '', height: p.height || '', hideHeight: !!p.hideHeight, isCaptain: !!p.isCaptain, motto: p.motto || '', photoY: (typeof p.photoY === 'number' ? p.photoY : 18), dataUrl: p.dataUrl }; }),
+      photos: state.photos.map(function (p) { return { id: p.id, num: p.num, name: p.name, pos: p.pos || '', posMode: p.posMode || '', posCustom: p.posCustom || '', grade: p.grade || '', gradeMode: p.gradeMode || '', gradeCustom: p.gradeCustom || '', foot: p.foot || '', footMode: p.footMode || '', footCustom: p.footCustom || '', prevTeam: p.prevTeam || '', prevLogo: p.prevLogo || '', height: p.height || '', hideHeight: !!p.hideHeight, isCaptain: !!p.isCaptain, motto: p.motto || '', photoY: (typeof p.photoY === 'number' ? p.photoY : 18), photoX: (typeof p.photoX === 'number' && isFinite(p.photoX) ? p.photoX : null), photoScale: (typeof p.photoScale === 'number' && isFinite(p.photoScale) ? p.photoScale : null), photoFit: (p.photoFit === 'cover' || p.photoFit === 'contain' ? p.photoFit : ''), dataUrl: p.dataUrl }; }),
       musicMeta: selected ? { id: selected.id, name: selected.name, type: selected.type, size: selected.size, duration: selected.duration || 0 } : null,
       selectedMusicId: state.selectedMusicId || null,
       savedAt: Date.now()
@@ -1650,7 +1653,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         state.photos = [];
         main.photos.slice(0, MAX_PHOTOS_SOFT).forEach(function (p) {
           if (!p || typeof p.dataUrl !== 'string' || p.dataUrl.indexOf('data:image') !== 0) return;
-          state.photos.push({ id: String(p.id || uid()), num: sanitizeNum(p.num), name: sanitizeName(p.name), pos: sanitizeShort(p.pos, 16), grade: sanitizeShort(p.grade, 12), foot: sanitizeShort(p.foot, 10), prevTeam: sanitizeShort(p.prevTeam, 24), prevLogo: (p.prevLogo || ''), height: sanitizeShort(p.height, 12), motto: sanitizeShort(p.motto, 36), photoY: (typeof p.photoY === 'number' ? p.photoY : 18), dataUrl: p.dataUrl });
+          state.photos.push({ id: String(p.id || uid()), num: sanitizeNum(p.num), name: sanitizeName(p.name), pos: sanitizeShort(p.pos, 16), grade: sanitizeShort(p.grade, 12), foot: sanitizeShort(p.foot, 10), prevTeam: sanitizeShort(p.prevTeam, 24), prevLogo: (p.prevLogo || ''), height: sanitizeShort(p.height, 12), motto: sanitizeShort(p.motto, 36), photoY: (typeof p.photoY === 'number' ? p.photoY : 18), photoX: (typeof p.photoX === 'number' && isFinite(p.photoX) ? p.photoX : null), photoScale: (typeof p.photoScale === 'number' && isFinite(p.photoScale) ? p.photoScale : null), photoFit: (p.photoFit === 'cover' || p.photoFit === 'contain' ? p.photoFit : ''), dataUrl: p.dataUrl });
         });
       }
     }
@@ -2340,6 +2343,91 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       pyRow.appendChild(pyPlus);
       pyRow.appendChild(pyVal);
       detailDrawer.appendChild(pyRow);
+
+      // 개별 사진 좌·우 조정
+      var pxRow = document.createElement('div');
+      pxRow.className = 'photo-y-row';
+      var pxLbl = document.createElement('span');
+      pxLbl.textContent = '사진 좌·우';
+      var pxRange = document.createElement('input');
+      pxRange.type = 'range'; pxRange.min = '0'; pxRange.max = '100'; pxRange.step = '1';
+      var curPx = (typeof p.photoX === 'number' && isFinite(p.photoX)) ? Math.round(p.photoX) : 50;
+      pxRange.value = String(curPx);
+      var pxValEl = document.createElement('span');
+      pxValEl.className = 'photo-y-val'; pxValEl.textContent = curPx + '%';
+      var pxMinus = document.createElement('button');
+      pxMinus.type = 'button'; pxMinus.className = 'step-btn is-sm'; pxMinus.textContent = '−';
+      var pxPlus = document.createElement('button');
+      pxPlus.type = 'button'; pxPlus.className = 'step-btn is-sm'; pxPlus.textContent = '+';
+      function applyPx(nv) {
+        nv = Math.max(0, Math.min(100, Math.round(nv)));
+        p.photoX = nv; pxRange.value = String(nv); pxValEl.textContent = nv + '%';
+        img.style.objectPosition = nv + '% ' + (typeof p.photoY === 'number' ? p.photoY : 18) + '%';
+        scheduleSave(); schedulePlayerLivePreview(p.id);
+      }
+      on(pxRange, 'input', function () { applyPx(Number(pxRange.value)); });
+      on(pxMinus, 'click', function () { applyPx(Number(pxRange.value) - 2); });
+      on(pxPlus, 'click', function () { applyPx(Number(pxRange.value) + 2); });
+      pxRow.appendChild(pxLbl); pxRow.appendChild(pxMinus); pxRow.appendChild(pxRange); pxRow.appendChild(pxPlus); pxRow.appendChild(pxValEl);
+      detailDrawer.appendChild(pxRow);
+
+      // 개별 사진 크기 조정
+      var psRow = document.createElement('div');
+      psRow.className = 'photo-y-row';
+      var psLbl = document.createElement('span');
+      psLbl.textContent = '사진 크기';
+      var psRange = document.createElement('input');
+      psRange.type = 'range'; psRange.min = '60'; psRange.max = '160'; psRange.step = '1';
+      var curPs = (typeof p.photoScale === 'number' && isFinite(p.photoScale)) ? Math.round(p.photoScale) : Math.round(Number(state.photoScale) || 100);
+      psRange.value = String(curPs);
+      var psValEl = document.createElement('span');
+      psValEl.className = 'photo-y-val'; psValEl.textContent = (typeof p.photoScale === 'number' ? curPs + '%' : '기본');
+      var psMinus = document.createElement('button');
+      psMinus.type = 'button'; psMinus.className = 'step-btn is-sm'; psMinus.textContent = '−';
+      var psPlus = document.createElement('button');
+      psPlus.type = 'button'; psPlus.className = 'step-btn is-sm'; psPlus.textContent = '+';
+      function applyPs(nv) {
+        nv = Math.max(60, Math.min(160, Math.round(nv)));
+        p.photoScale = nv; psRange.value = String(nv); psValEl.textContent = nv + '%';
+        scheduleSave(); schedulePlayerLivePreview(p.id);
+      }
+      on(psRange, 'input', function () { applyPs(Number(psRange.value)); });
+      on(psMinus, 'click', function () { applyPs(Number(psRange.value) - 2); });
+      on(psPlus, 'click', function () { applyPs(Number(psRange.value) + 2); });
+      psRow.appendChild(psLbl); psRow.appendChild(psMinus); psRow.appendChild(psRange); psRow.appendChild(psPlus); psRow.appendChild(psValEl);
+      detailDrawer.appendChild(psRow);
+
+      // 개별 맞춤 방식 + 초기화
+      var pfRow = document.createElement('div');
+      pfRow.className = 'photo-y-row';
+      var pfLbl = document.createElement('span');
+      pfLbl.textContent = '사진 맞춤';
+      var pfSel = document.createElement('select');
+      pfSel.style.cssText = 'flex:1;min-width:0;padding:5px 8px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid rgba(255,255,255,0.18);font-size:12px;font-weight:700;';
+      [['', '전체 기본'], ['cover', '꽉 채우기'], ['contain', '전체 보이기']].forEach(function (opt) {
+        var o = document.createElement('option'); o.value = opt[0]; o.textContent = opt[1];
+        if ((p.photoFit || '') === opt[0]) o.selected = true;
+        pfSel.appendChild(o);
+      });
+      on(pfSel, 'change', function () {
+        p.photoFit = pfSel.value || '';
+        scheduleSave(); schedulePlayerLivePreview(p.id);
+      });
+      var pfReset = document.createElement('button');
+      pfReset.type = 'button'; pfReset.className = 'hide-toggle-btn'; pfReset.textContent = '기본값';
+      pfReset.style.cssText = 'padding:5px 9px;font-size:11px;flex-shrink:0;';
+      on(pfReset, 'click', function () {
+        p.photoY = 18; p.photoX = null; p.photoScale = null; p.photoFit = '';
+        pyRange.value = '18'; pyVal.textContent = '18%';
+        pxRange.value = '50'; pxValEl.textContent = '50%';
+        var defSc = Math.round(Number(state.photoScale) || 100);
+        psRange.value = String(defSc); psValEl.textContent = '기본';
+        pfSel.value = '';
+        img.style.objectPosition = '50% 18%';
+        scheduleSave(); schedulePlayerLivePreview(p.id);
+      });
+      pfRow.appendChild(pfLbl); pfRow.appendChild(pfSel); pfRow.appendChild(pfReset);
+      detailDrawer.appendChild(pfRow);
 
       var actions = document.createElement('div');
       actions.className = 'card-actions';
@@ -3448,17 +3536,18 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
   //  · fit='contain' (안 잘리게 전체): 전체 사진이 사진 칸 안에 다 들어오게 맞추고 가운데 정렬 (기본)
   //  · fit='cover'   (칸에 꽉 채우기): 사진 칸을 가득 채우고 넘치는 부분은 잘라낸다 (세로 사진은 위쪽 28% 기준)
   //  · scalePct (70~130): CSS transform: scale(k) (transform-origin: 50% 50%) 와 동일하게 사진 칸 중심 기준으로 확대·축소
-  function drawPhotoImage(ctx, img, x, y, w, h, fit, scalePct, photoYPct) {
+  function drawPhotoImage(ctx, img, x, y, w, h, fit, scalePct, photoYPct, photoXPct) {
     var iw = img.naturalWidth || img.width || 0;
     var ih = img.naturalHeight || img.height || 0;
     if (!iw || !ih) return false;
-    var k = Math.max(0.7, Math.min(1.3, (Number(scalePct) || 100) / 100));
+    var k = Math.max(0.6, Math.min(1.6, (Number(scalePct) || 100) / 100));
+    var xp = (typeof photoXPct === 'number' && isFinite(photoXPct)) ? Math.max(0, Math.min(100, photoXPct)) / 100 : 0.5;
+    var yp = (typeof photoYPct === 'number' && isFinite(photoYPct)) ? Math.max(0, Math.min(100, photoYPct)) / 100 : 0.18;
     var dw, dh, dx, dy;
     if (fit === 'cover') {
       var coverScale = Math.max(w / iw, h / ih);
       dw = iw * coverScale; dh = ih * coverScale;
-      dx = x + (w - dw) * 0.5;
-      var yp = (typeof photoYPct === 'number' && isFinite(photoYPct)) ? Math.max(0, Math.min(100, photoYPct)) / 100 : 0.18;
+      dx = x + (w - dw) * xp;
       dy = y + (h - dh) * yp;
     } else {
       var fitScale = Math.min(w / iw, h / ih);
@@ -3466,11 +3555,16 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       dx = x + (w - dw) * 0.5;
       dy = y + (h - dh) * 0.5;
     }
-    // 사진 칸 중심 기준 scale(k)
+    // 사진 칸 중심 기준 scale(k) + 좌우/상하 개별 이동 (기본 50%일 때는 기존과 100% 동일)
     var cx = x + w / 2, cy = y + h / 2;
+    var sdw = dw * k, sdh = dh * k;
     var sdx = cx + k * (dx - cx);
     var sdy = cy + k * (dy - cy);
-    try { ctx.drawImage(img, sdx, sdy, dw * k, dh * k); return true; } catch (e) { return false; }
+    if (typeof photoXPct === 'number' && isFinite(photoXPct) && xp !== 0.5) {
+      if (sdw > w + 1) sdx = x + (w - sdw) * xp;
+      else sdx += (xp - 0.5) * w * 0.6;
+    }
+    try { ctx.drawImage(img, sdx, sdy, sdw, sdh); return true; } catch (e) { return false; }
   }
 
   function drawCoverImage(ctx, img, x, y, w, h) {
@@ -3590,7 +3684,10 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     ctx.save();
     rrect(ctx, PX + 2, PY + 2, PW - 4, PH - 4, PR - 2);
     ctx.clip();
-    if (!img || !drawPhotoImage(ctx, img, PX + 2, PY + 2, PW - 4, PH - 4, state.photoFit, state.photoScale, pyVal)) drawPhotoPlaceholder(ctx, PX + 2, PY + 2, PW - 4, PH - 4, th);
+    var effFit = (p.photoFit === 'cover' || p.photoFit === 'contain') ? p.photoFit : state.photoFit;
+    var effScale = (typeof p.photoScale === 'number' && isFinite(p.photoScale)) ? p.photoScale : state.photoScale;
+    var pxVal = (typeof p.photoX === 'number' && isFinite(p.photoX)) ? p.photoX : 50;
+    if (!img || !drawPhotoImage(ctx, img, PX + 2, PY + 2, PW - 4, PH - 4, effFit, effScale, pyVal, pxVal)) drawPhotoPlaceholder(ctx, PX + 2, PY + 2, PW - 4, PH - 4, th);
     ctx.restore();
 
     ctx.lineWidth = 2.5;
