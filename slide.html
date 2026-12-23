@@ -3927,13 +3927,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     }
 
     // 7) 하단 구분선 + 슬로건
-    var lineY = IY + IH - 46;
-    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(LX, lineY);
-    ctx.lineTo(IX + IW - 24, lineY);
-    ctx.stroke();
+
     ctx.fillStyle = 'rgba(250, 204, 21, 0.78)';
     ctx.font = '800 11px ' + FONT_STACK;
     setLetterSpacing(ctx, '2.2px');
