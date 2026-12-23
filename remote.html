@@ -2239,7 +2239,7 @@ function clearInputDirty(el){ if (el){ delete el.dataset.dirty; el.setAttribute(
 function isInputDirty(el){ return !!(el && el.dataset && el.dataset.dirty === "1"); }
 
 function teamName(team){
- return document.getElementById(team + "Label").textContent;
+ return getTeamLabelText(document.getElementById(team + "Label"));
 }
 function showNotice(msg){
  if (isDisplayMode) return;
@@ -4905,7 +4905,7 @@ function setEvSide(side){
 }
 function sendMatchEvent(kind, explicitSide){
  const side = (explicitSide === "away" || explicitSide === "home") ? explicitSide : evSide;
- const team = side === "away" ? String(document.getElementById("awayLabel")?.textContent || "원정팀").trim() : String(document.getElementById("homeLabel")?.textContent || "홈팀").trim();
+ const team = side === "away" ? String(getTeamLabelText(document.getElementById("awayLabel")) || "원정팀").trim() : String(getTeamLabelText(document.getElementById("homeLabel")) || "홈팀").trim();
  const color = side === "away" ? match.awayColor : match.homeColor;
  const min = getCurrentMatchMinLabel();
  const numEl = document.getElementById(side === "away" ? "evAwayNum" : "evHomeNum") || evNumInput;
@@ -4960,8 +4960,8 @@ function renderScorecard(){
  if (badge) badge.textContent = mode === "half" ? "HALF TIME · 하프타임" : "FULL TIME · 경기 종료";
  if (title) title.textContent = String(match.title || "").trim();
  if (stage) stage.textContent = String(match.stage || "").trim();
- if (hName) hName.textContent = String(document.getElementById("homeLabel")?.textContent || "홈팀").trim();
- if (aName) aName.textContent = String(document.getElementById("awayLabel")?.textContent || "원정팀").trim();
+ if (hName) hName.textContent = String(getTeamLabelText(document.getElementById("homeLabel")) || "홈팀").trim();
+ if (aName) aName.textContent = String(getTeamLabelText(document.getElementById("awayLabel")) || "원정팀").trim();
  if (hScore) hScore.textContent = String(match.homeScore ?? 0);
  if (aScore) aScore.textContent = String(match.awayScore ?? 0);
  if (hLogo && hLogoImg) { if (match.homeLogo) { hLogoImg.src = match.homeLogo; hLogo.classList.remove("is-empty"); } else { hLogoImg.removeAttribute("src"); hLogo.classList.add("is-empty"); } }
