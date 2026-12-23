@@ -2941,10 +2941,13 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       function paintStaffEl() {
         getPreviewImg(state.emblemDataUrl, function (e1) {
           getPreviewImg(state.emblem2DataUrl, function (e2) {
-            if (!sCtx) return;
-            sCtx.clearRect(0, 0, 1280, 720);
-            var thS = paletteForBg(state.theme);
-            drawStaffSlide(sCtx, sList, thS, iMap, [e1, e2].filter(Boolean));
+            getPreviewImg(state.staffLeftCustomDataUrl, function (clImg) {
+              if (!sCtx) return;
+              var thS = paletteForBg(state.theme);
+              sCtx.clearRect(0, 0, 1280, 720);
+              drawSlideBg(sCtx, thS);
+              drawStaffSlide(sCtx, sList, thS, iMap, [e1, e2], clImg || null);
+            });
           });
         });
       }
@@ -2971,82 +2974,27 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       else if (len > 26) tEl.classList.add('is-long');
       node.dataset.text = txt;
     } else {
-      var p = slide.photo;
-      var num = sanitizeNum(p.num);
-      var name = sanitizeName(p.name).trim();
-      var hasAnyEmb = !!(state.emblemDataUrl || state.emblem2DataUrl);
-      node.innerHTML = deco +
-        '<div class="s-photo-wrap"><img class="s-photo" alt="" draggable="false"></div>' +
-        '<div class="s-info is-design-a">' +
-          '<div class="s-wm-num"></div>' +
-          '<div class="s-a-top">' +
-            '<div class="s-emblem-row"' + ((state.emblemDataUrl || state.emblem2DataUrl) ? '' : ' hidden') + '>' +
-              '<div class="s-emblem-box e1"' + (state.emblemDataUrl ? '' : ' hidden') + '><img class="s-emblem e1" alt="팀 앰블럼" draggable="false"></div>' +
-              '<div class="s-emblem-box e2"' + (state.emblem2DataUrl ? '' : ' hidden') + '><img class="s-emblem e2" alt="학교 앰블럼" draggable="false"></div>' +
-            '</div>' +
-            '<div class="s-a-team">PAJU HK<br>FOOTBALL CENTER</div>' +
-          '</div>' +
-          '<div class="s-a-no" hidden></div>' +
-          '<div class="s-a-name" hidden></div>' +
-          '<div class="s-a-meta" hidden><span class="s-a-pos" hidden></span><span class="s-a-grade" hidden></span><span class="s-a-height" hidden></span><span class="s-a-foot" hidden></span></div>' +
-          '<div class="s-a-prev" hidden><b>전 소속</b><img class="s-a-prev-logo" alt="전소속팀 로고" hidden><span class="s-a-prev-txt"></span></div>' +
-          '<div class="s-a-motto" hidden></div>' +
-          '<div class="s-a-slogan">ONE TEAM ONE DREAM</div>' +
-        '</div>';
-      if (state.emblemDataUrl) {
-        var embImg1 = node.querySelector('.s-emblem.e1');
-        if (embImg1) embImg1.src = state.emblemDataUrl;
-      }
-      if (state.emblem2DataUrl) {
-        var embImg2 = node.querySelector('.s-emblem.e2');
-        if (embImg2) embImg2.src = state.emblem2DataUrl;
-      }
-      var img = node.querySelector('.s-photo');
-      img.src = p.dataUrl;
-      img.alt = (name || '선수') + ' 사진';
-      var py = (typeof p.photoY === 'number' && isFinite(p.photoY)) ? Math.max(0, Math.min(100, p.photoY)) : 18;
-      img.style.objectPosition = '50% ' + py + '%';
-      var wmEl = node.querySelector('.s-wm-num');
-      var noEl = node.querySelector('.s-a-no');
-      if (num) {
-        if (wmEl) wmEl.textContent = num;
-        if (noEl) { noEl.textContent = 'NO. ' + num; noEl.hidden = false; }
-      }
-      var nameEl = node.querySelector('.s-a-name');
-      if (name && nameEl) {
-        nameEl.textContent = name;
-        nameEl.hidden = false;
-        if (name.length > 12) nameEl.classList.add('is-xlong');
-        else if (name.length > 8) nameEl.classList.add('is-long');
-      }
-      var ep = getEffectivePlayer(p);
-      var posTxt = ep.pos;
-      var htTxt = ep.height;
-      var metaEl = node.querySelector('.s-a-meta');
-      var posEl = node.querySelector('.s-a-pos');
-      var htEl = node.querySelector('.s-a-height');
-      if (posTxt && posEl) { posEl.textContent = posTxt; posEl.hidden = false; }
-      if (htTxt && htEl) { htEl.textContent = htTxt; htEl.hidden = false; }
-      var gradeTxt = ep.grade;
-      var footTxt = ep.foot;
-      var gradeEl = node.querySelector('.s-a-grade');
-      var footEl = node.querySelector('.s-a-foot');
-      if (gradeTxt && gradeEl) { gradeEl.textContent = gradeTxt; gradeEl.hidden = false; }
-      if (footTxt && footEl) { footEl.textContent = footTxt; footEl.hidden = false; }
-      if ((posTxt || htTxt || gradeTxt || footTxt) && metaEl) metaEl.hidden = false;
-      var prevTxt = sanitizeShort(p.prevTeam, 24).trim();
-      var prevEl = node.querySelector('.s-a-prev');
-      var prevLogoImg = node.querySelector('.s-a-prev-logo');
-      if (p.prevLogo && prevLogoImg) { prevLogoImg.src = p.prevLogo; prevLogoImg.hidden = false; }
-      if ((prevTxt || p.prevLogo) && prevEl) {
-        if (prevTxt) prevEl.querySelector('.s-a-prev-txt').textContent = prevTxt;
-        prevEl.hidden = false;
-      }
-      var mottoTxt = sanitizeShort(p.motto, 36).trim();
-      var mottoEl = node.querySelector('.s-a-motto');
-      if (mottoTxt && mottoEl) { mottoEl.textContent = '"' + mottoTxt + '"'; mottoEl.hidden = false; }
-      node.dataset.number = num;
-      node.dataset.name = name;
+      var p = slide.photo || {};
+      var pcv = document.createElement('canvas');
+      pcv.width = 1280; pcv.height = 720;
+      pcv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
+      node.appendChild(pcv);
+      node.dataset.number = sanitizeNum(p.num);
+      node.dataset.name = sanitizeName(p.name).trim();
+      var pCtx = pcv.getContext('2d');
+      getPreviewImg(p.dataUrl, function (pImg) {
+        getPreviewImg(state.emblemDataUrl, function (e1) {
+          getPreviewImg(state.emblem2DataUrl, function (e2) {
+            getPreviewImg(p.prevLogo, function (plImg) {
+              if (!pCtx) return;
+              var thP = paletteForBg(state.theme);
+              pCtx.clearRect(0, 0, 1280, 720);
+              drawSlideBg(pCtx, thP);
+              drawPlayerSlide(pCtx, slide, thP, pImg || null, [e1, e2].filter(Boolean), plImg || null);
+            });
+          });
+        });
+      });
     }
     return node;
   }
@@ -3980,17 +3928,18 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     // 우측 상단 로고 + COACHING STAFF + 명단 전체를 한 묶음으로 세로 정중앙 밸런스 배치
     var cols = list.length <= 4 ? 1 : 2;
     var rows = Math.ceil(list.length / cols);
-    var gapX = 12, gapY = 10;
+    var gapX = 12, gapY = rows >= 4 ? 8 : 10;
     var innerW = IW - 52;
     var cellW = cols === 1 ? Math.min(310, innerW) : (innerW - gapX) / 2;
-    var tlSz = 50, tlGap = 12;
-    var logoBlockH = topLogos.length > 0 ? (tlSz + 18) : 0;
-    var titleBlockH = 38; // COACHING STAFF + divider + bottom gap
-    var safeTop = IY + 18;
-    var safeBot = IY + IH - 34;
+    var tlSz = 40, tlGap = 10;
+    var logoBlockH = topLogos.length > 0 ? (tlSz + 14) : 0;
+    var titleBlockH = 36; // COACHING STAFF + divider + bottom gap
+    var safeTop = IY + 26;
+    var safeBot = IY + IH - 36;
     var safeH = Math.max(120, safeBot - safeTop);
     var maxListH = Math.max(58, safeH - logoBlockH - titleBlockH);
-    var cellH = Math.min(64, Math.max(38, (maxListH - gapY * (rows - 1)) / rows));
+    var cellMaxH = rows >= 4 ? 52 : 64;
+    var cellH = Math.min(cellMaxH, Math.max(36, (maxListH - gapY * (rows - 1)) / rows));
     var gridH = rows * cellH + (rows - 1) * gapY;
     var totalH = logoBlockH + titleBlockH + gridH;
     var groupTop = safeTop + Math.max(0, (safeH - totalH) / 2);
@@ -4009,7 +3958,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(250, 204, 21, 0.58)';
         rrect(ctx, tkX, headY, tlSz, tlSz, 10); ctx.stroke();
       }
-      headY += tlSz + 18;
+      headY += tlSz + 14;
     }
 
     ctx.textAlign = 'center';
@@ -4027,7 +3976,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     ctx.lineTo(IX + IW - 30, headY + 16);
     ctx.stroke();
 
-    var startY = headY + 38;
+    var startY = headY + 34;
     var startX = cols === 1 ? (CX - cellW / 2) : (IX + 26);
 
     for (var i = 0; i < list.length; i++) {
