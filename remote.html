@@ -1251,6 +1251,11 @@ body.mode-remote #syncBadgeLabel{overflow:hidden!important;text-overflow:ellipsi
 body.mode-remote #copyDisplayUrl,
 body.mode-remote #nextMatchResetBtn,
 body.mode-remote #hardReloadBtn{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:28px!important;min-height:28px!important;padding:0 7px!important;font-size:11px!important;line-height:1!important;white-space:nowrap!important;flex:0 0 auto!important;box-sizing:border-box!important;margin:0!important}
+
+/* === 25. 경기 상태(.phase-col) 5개 버튼 → 2칸 × 3줄 큼직 배치 (다른 요소 100% 무변경) === */
+body.mode-remote .phase-col{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px!important;align-content:stretch!important}
+body.mode-remote .phase-col .phasebtn{width:100%!important;min-height:30px!important;height:100%!important;padding:3px 2px!important;font-size:11.5px!important;font-weight:800!important;line-height:1.1!important;display:flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important}
+body.mode-remote .phase-col #matchPhaseEnd{grid-column:1 / -1!important}
 </style>
 <link rel="manifest" href="./manifest-remote.json">
 <meta name="theme-color" content="#18202a">
