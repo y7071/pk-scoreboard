@@ -3540,9 +3540,9 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       ctx.textAlign = 'right';
       ctx.textBaseline = 'top';
       ctx.fillStyle = 'rgba(250, 204, 21, 0.11)';
-      ctx.font = '900 112px ' + FONT_STACK;
-      setLetterSpacing(ctx, '-4px');
-      ctx.fillText(num, IX + IW - 16, IY + 6);
+      ctx.font = '900 92px ' + FONT_STACK;
+      setLetterSpacing(ctx, '-3px');
+      ctx.fillText(num, IX + IW - 24, IY + 22);
       setLetterSpacing(ctx, '0px');
       ctx.restore();
     }
@@ -3653,46 +3653,38 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
       return;
     }
 
-    // 1) 상단 앰블럼 + 팀명 (프로필 있는 경우에도 전체 가운데 정렬 + 세로 중앙 밸런스!)
-    var estFullH = 60 + (num ? 26 : 0) + (name ? 52 : 0) + ((pos || grade || heightTxt || foot) ? 35 : 0) + ((prevTeam || (prevLogoImg && prevLogoImg.naturalWidth)) ? 34 : 0) + (motto ? 42 : 0);
-    var cy = IY + Math.max(22, Math.min(72, Math.round((IH - 36 - estFullH) / 2)));
-
-    // 상단 앰블럼 + 팀명 묶음 중앙 폭 계산
-    ctx.font = '800 11.5px ' + FONT_STACK;
-    setLetterSpacing(ctx, '2px');
-    var teamLineW = Math.max(ctx.measureText('PAJU HK').width, ctx.measureText('FOOTBALL CENTER').width);
-    setLetterSpacing(ctx, '0px');
-    var embGroupW = activeEmblems.length > 0 ? (activeEmblems.length * 50 + 4) : 0;
-    var headerTotalW = embGroupW + teamLineW;
-    var tx0 = CX - headerTotalW / 2;
-    var tx = tx0;
+    // 1) 상단 앰블럼(중앙) + 팀명(바로 아래 중앙) — NO.·이름과 100% 일직선!
+    var estFullH = (activeEmblems.length > 0 ? 52 : 0) + 36 + (num ? 24 : 0) + (name ? 50 : 0) + ((pos || grade || heightTxt || foot) ? 33 : 0) + ((prevTeam || (prevLogoImg && prevLogoImg.naturalWidth)) ? 32 : 0) + (motto ? 40 : 0);
+    var cy = IY + Math.max(20, Math.min(58, Math.round((IH - 38 - estFullH) / 2)));
     if (activeEmblems.length > 0) {
+      var hEmSz = 42, hEmGap = 10;
+      var hEmTotalW = activeEmblems.length * hEmSz + (activeEmblems.length - 1) * hEmGap;
+      var hEmX0 = CX - hEmTotalW / 2;
       for (var ek = 0; ek < activeEmblems.length; ek++) {
-        var ex = tx + ek * 50;
+        var ex = hEmX0 + ek * (hEmSz + hEmGap);
         ctx.save();
-        rrect(ctx, ex, cy, 42, 42, 9);
+        rrect(ctx, ex, cy, hEmSz, hEmSz, 9);
         ctx.fillStyle = '#ffffff';
         ctx.fill();
         ctx.clip();
-        drawContainOrBox(ctx, activeEmblems[ek], ex + 2, cy + 2, 38, 38);
+        drawContainOrBox(ctx, activeEmblems[ek], ex + 2, cy + 2, hEmSz - 4, hEmSz - 4);
         ctx.restore();
         ctx.lineWidth = 1.5;
         ctx.strokeStyle = 'rgba(250,204,21,0.45)';
-        rrect(ctx, ex, cy, 42, 42, 9);
+        rrect(ctx, ex, cy, hEmSz, hEmSz, 9);
         ctx.stroke();
       }
-      tx += activeEmblems.length * 50 + 4;
+      cy += hEmSz + 10;
     }
-    ctx.textAlign = 'left';
+    ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#facc15';
     ctx.font = '800 11.5px ' + FONT_STACK;
     setLetterSpacing(ctx, '2px');
-    ctx.fillText('PAJU HK', tx, cy + 14);
-    ctx.fillText('FOOTBALL CENTER', tx, cy + 29);
+    ctx.fillText('PAJU HK FOOTBALL CENTER', CX, cy + 12);
     setLetterSpacing(ctx, '0px');
 
-    var y = cy + 60;
+    var y = cy + 32;
 
     // 2) 등번호 (가운데 정렬)
     if (num) {
@@ -3854,8 +3846,9 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     ctx.fillStyle = 'rgba(250, 204, 21, 0.78)';
     ctx.font = '800 11px ' + FONT_STACK;
     setLetterSpacing(ctx, '2.2px');
+    ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('ONE TEAM ONE DREAM', LX, IY + IH - 18);
+    ctx.fillText('ONE TEAM ONE DREAM', CX, IY + IH - 18);
     setLetterSpacing(ctx, '0px');
 
     ctx.restore();
