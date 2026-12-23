@@ -3956,7 +3956,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
     var rows = Math.ceil(list.length / cols);
     var gapX = 12, gapY = 10;
     var innerW = IW - 52;
-    var cellW = cols === 1 ? Math.min(400, innerW) : (innerW - gapX) / 2;
+    var cellW = cols === 1 ? Math.min(310, innerW) : (innerW - gapX) / 2;
     var tlSz = 50, tlGap = 12;
     var logoBlockH = topLogos.length > 0 ? (tlSz + 18) : 0;
     var titleBlockH = 38; // COACHING STAFF + divider + bottom gap
@@ -4077,6 +4077,20 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
         while (nf > 13 && ctx.measureText(name).width > maxNameW) {
           nf -= 1;
           ctx.font = '900 ' + nf + 'px ' + FONT_STACK;
+        }
+        var nameW = ctx.measureText(name).width;
+        var nameLeft = (x + cellW - 18) - nameW;
+        if (nameLeft - tx > 18) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+          ctx.lineWidth = 1.6;
+          ctx.lineCap = 'round';
+          ctx.setLineDash([1, 6]);
+          ctx.beginPath();
+          ctx.moveTo(tx + 4, midY + 1);
+          ctx.lineTo(nameLeft - 10, midY + 1);
+          ctx.stroke();
+          ctx.restore();
         }
         ctx.fillStyle = '#f8fafc';
         ctx.textAlign = 'right';
