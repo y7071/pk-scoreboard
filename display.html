@@ -1838,6 +1838,28 @@ body.mode-remote.simple-mode details.fold-linked,
 body.mode-remote.simple-mode .quickbar{
   display:none!important;
 }
+
+/* === 41. 카드숨김 버튼 좌우상하 밸런스 확대(50x40px, 취소|적용 정중앙) === */
+body.mode-remote .ev-split.v36-has-hide > #evHideBtn{
+  width:50px!important;
+  min-width:50px!important;
+  max-width:50px!important;
+  height:40px!important;
+  min-height:40px!important;
+  max-height:40px!important;
+  padding:2px 3px!important;
+  font-size:11px!important;
+  font-weight:900!important;
+  line-height:1.08!important;
+  border-radius:10px!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.45)!important;
+}
+body.mode-remote .ev-split.v36-has-hide .ev-col.home .ev-v2-actions{
+  padding-right:29px!important;
+}
+body.mode-remote .ev-split.v36-has-hide .ev-col.away .ev-v2-actions{
+  padding-left:29px!important;
+}
 </style>
 <link rel="manifest" href="./manifest-display.json">
 <meta name="theme-color" content="#000000">
@@ -1863,7 +1885,7 @@ body.mode-remote.simple-mode .quickbar{
    <button type="button" class="vis-toggle" id="visMatchBtn" data-target="match" aria-pressed="true" aria-label="경기 점수판 숨기기 (현재 방송에 보임)"><span class="vis-dot" aria-hidden="true"></span><span class="vis-name">경기 점수판</span><span class="vis-state" id="visMatchState">보임</span></button>
    <button type="button" class="vis-toggle" id="visPkBtn" data-target="pk" aria-pressed="false" aria-label="승부차기 전광판 보이기 (현재 숨김)"><span class="vis-dot" aria-hidden="true"></span><span class="vis-name">승부차기</span><span class="vis-state" id="visPkState">숨김</span></button>
    <button type="button" class="vis-toggle" id="clockVisBtn" aria-pressed="true" aria-label="시계 숨기기 (현재 방송에 보임)"><span class="vis-dot" aria-hidden="true"></span><span class="vis-name">시계</span><span class="vis-state" id="clockVisState">보임</span></button>
-   <button type="button" class="vis-toggle" id="venueVisBtn" aria-pressed="true" aria-label="경기장 배지 숨기기 (현재 방송에 보임)"><span class="vis-dot" aria-hidden="true"></span><span class="vis-name">경기장</span><span class="vis-state" id="venueVisState">보임</span></button>
+   <button type="button" class="vis-toggle" id="venueVisBtn" aria-pressed="true" aria-label="경기장 이름 배지 숨기기 (현재 방송에 보임)"><span class="vis-dot" aria-hidden="true"></span><span class="vis-name">경기장 이름</span><span class="vis-state" id="venueVisState">보임</span></button>
    <button type="button" class="vis-toggle" id="sloganVisBtn" aria-pressed="true" aria-label="슬로건 숨기기 (현재 방송에 보임)"><span class="vis-dot" aria-hidden="true"></span><span class="vis-name">슬로건</span><span class="vis-state" id="sloganVisState">보임</span></button>
    <button type="button" class="vis-toggle" id="celebrateVisBtn" aria-pressed="false" aria-label="축하 배너 보이기 (현재 숨김)"><span class="vis-dot" aria-hidden="true"></span><span class="vis-name">축하 배너</span><span class="vis-state" id="celebrateVisState">숨김</span></button>
   </div>
@@ -6591,6 +6613,38 @@ function evSaveColors(bg, fg){
   } else {
     setTimeout(setupSimpleMode, 60);
   }
+})();
+
+/* === 41. 카드숨김(40px)을 취소|적용 정중앙에 수직 배치 === */
+(function(){
+  function centerHideBtnV41(){
+    var split = document.querySelector(".ev-split.v36-has-hide");
+    var hideBtn = document.getElementById("evHideBtn");
+    var refBtn = document.querySelector(".ev-col.home .ev-v2-cancel");
+    if (!split || !hideBtn || !refBtn) return;
+    var sr = split.getBoundingClientRect();
+    var rr = refBtn.getBoundingClientRect();
+    if (sr.height > 0 && rr.height > 0) {
+      var h = 40;
+      var topPx = (rr.top - sr.top) + (rr.height - h) / 2;
+      hideBtn.style.setProperty("top", Math.round(topPx) + "px", "important");
+      hideBtn.style.setProperty("height", h + "px", "important");
+      hideBtn.style.setProperty("min-height", h + "px", "important");
+      hideBtn.style.setProperty("max-height", h + "px", "important");
+      hideBtn.style.setProperty("transform", "translateX(-50%)", "important");
+    }
+  }
+  function run(){
+    centerHideBtnV41();
+    setTimeout(centerHideBtnV41, 250);
+    setTimeout(centerHideBtnV41, 700);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function(){ setTimeout(run, 140); });
+  } else {
+    setTimeout(run, 140);
+  }
+  window.addEventListener("resize", function(){ setTimeout(centerHideBtnV41, 80); });
 })();
 </script>
 </body>
