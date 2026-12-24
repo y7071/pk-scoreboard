@@ -2073,6 +2073,64 @@ body.mode-remote #timerTitleChip{
   border-radius:8px!important;
   box-sizing:border-box!important;
 }
+
+/* === 48. 친선경기 숨김 서랍 열었을 때만 내부 항목 큼직하게 확대 (닫힌 28px 무변경) === */
+body.mode-remote #matchRoundFold[open] .roundbox{
+  padding:10px!important;
+  gap:8px!important;
+}
+body.mode-remote #matchRoundFold[open] .roundrow{
+  gap:6px!important;
+  align-items:center!important;
+}
+body.mode-remote #matchRoundFold[open] .roundhead{
+  font-size:13.5px!important;
+  font-weight:800!important;
+  line-height:1!important;
+}
+body.mode-remote #matchRoundFold[open] #matchRoundInput{
+  height:38px!important;
+  min-height:38px!important;
+  padding:0 10px!important;
+  font-size:14px!important;
+  font-weight:700!important;
+  border-radius:8px!important;
+  box-sizing:border-box!important;
+}
+body.mode-remote #matchRoundFold[open] #matchRoundApply{
+  height:38px!important;
+  min-height:38px!important;
+  padding:0 16px!important;
+  font-size:14px!important;
+  font-weight:900!important;
+  line-height:1!important;
+  border-radius:8px!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+}
+body.mode-remote #matchRoundFold[open] .roundchips{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:7px!important;
+  width:100%!important;
+}
+body.mode-remote #matchRoundFold[open] .roundchip{
+  width:100%!important;
+  height:40px!important;
+  min-height:40px!important;
+  padding:0 8px!important;
+  font-size:14.5px!important;
+  font-weight:900!important;
+  line-height:1!important;
+  border-radius:9px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  box-sizing:border-box!important;
+}
 </style>
 <link rel="manifest" href="./manifest-display.json">
 <meta name="theme-color" content="#000000">
