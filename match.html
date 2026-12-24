@@ -1459,6 +1459,124 @@ body.mode-remote .ev-drawer-bar.v34-five-col > #evColorToggleBtn{
 body.mode-remote .ev-color-drawer-wrap.v34-empty{
   margin-top:0!important;
 }
+
+/* === 35. 4개 숨김 서랍 열었을 때만 큼직하게 + 카드 수 사각틀 2칸(홈/원정) === */
+body.mode-remote #evDurPanel .ev-durrow{
+  display:grid!important;
+  grid-template-columns:auto repeat(4, minmax(0, 1fr)) 54px auto!important;
+  gap:5px!important;
+  align-items:center!important;
+  padding:4px 0!important;
+}
+body.mode-remote #evDurPanel .ev-lbl,
+body.mode-remote #evDurPanel .unit{
+  font-size:13px!important;
+  font-weight:800!important;
+}
+body.mode-remote #evDurPanel .ev-dur,
+body.mode-remote #evDurPanel .ev-durinput{
+  height:38px!important;
+  min-height:38px!important;
+  font-size:13.5px!important;
+  font-weight:800!important;
+  border-radius:8px!important;
+  padding:0 4px!important;
+}
+
+body.mode-remote #evCardsPanel .ev-cards-v35{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:6px!important;
+  padding:4px 0!important;
+}
+body.mode-remote #evCardsPanel .cards-box-grid{
+  display:grid!important;
+  grid-template-columns:1fr 1fr!important;
+  gap:6px!important;
+}
+body.mode-remote #evCardsPanel .cards-team-box{
+  border:1.5px solid rgba(251,146,60,.62)!important;
+  border-radius:10px!important;
+  padding:7px!important;
+  background:rgba(15,23,42,.72)!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:5px!important;
+}
+body.mode-remote #evCardsPanel .cards-team-box.is-away{
+  border-color:rgba(148,163,184,.58)!important;
+}
+body.mode-remote #evCardsPanel .cards-team-title{
+  font-size:12.5px!important;
+  font-weight:900!important;
+  text-align:center!important;
+  color:#f8fafc!important;
+  letter-spacing:0.02em!important;
+  padding-bottom:2px!important;
+  border-bottom:1px solid rgba(148,163,184,.25)!important;
+}
+body.mode-remote #evCardsPanel .ev-cchip{
+  width:100%!important;
+  height:38px!important;
+  min-height:38px!important;
+  font-size:13.5px!important;
+  font-weight:800!important;
+  border-radius:8px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  padding:0 6px!important;
+}
+body.mode-remote #evCardsPanel .ev-cchip b{
+  font-size:15px!important;
+  font-weight:900!important;
+}
+body.mode-remote #evCardsPanel #cardsResetBtn{
+  width:100%!important;
+  height:36px!important;
+  min-height:36px!important;
+  font-size:13px!important;
+  font-weight:800!important;
+  border-radius:8px!important;
+  padding:0 10px!important;
+}
+
+body.mode-remote #evScPanel .sc-row{
+  display:grid!important;
+  grid-template-columns:1.2fr 1.2fr 0.8fr!important;
+  gap:6px!important;
+  padding:4px 0!important;
+}
+body.mode-remote #evScPanel .ev-btn{
+  height:40px!important;
+  min-height:40px!important;
+  font-size:13.5px!important;
+  font-weight:800!important;
+  border-radius:8px!important;
+  padding:0 6px!important;
+}
+
+body.mode-remote #evColorDrawer{
+  padding:10px!important;
+  gap:8px!important;
+  font-size:13px!important;
+}
+body.mode-remote #evColorDrawer span{
+  min-width:74px!important;
+  font-size:13px!important;
+}
+body.mode-remote #evColorDrawer input[type="color"]{
+  width:48px!important;
+  height:36px!important;
+}
+body.mode-remote #evColorDrawer button{
+  height:36px!important;
+  min-height:36px!important;
+  padding:0 14px!important;
+  font-size:13px!important;
+  border-radius:8px!important;
+}
 </style>
 </head>
 <body class="mode-display">
@@ -5993,6 +6111,76 @@ function evSaveColors(bg, fg){
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scheduleV34);
   else scheduleV34();
+})();
+
+/* === 35. 카드 수 서랍 좌우 사각틀 2칸(홈/원정) 정리 === */
+(function(){
+  function relayoutCardsV35(){
+    var panel = document.getElementById("evCardsPanel");
+    if (!panel || panel.dataset.v35Done) return;
+    var row = panel.querySelector(".ev-cardsrow");
+    var hy = document.getElementById("hyMinus");
+    var hr = document.getElementById("hrMinus");
+    var ay = document.getElementById("ayMinus");
+    var ar = document.getElementById("arMinus");
+    var rst = document.getElementById("cardsResetBtn");
+    if (!row || !hy || !hr || !ay || !ar || !rst) return;
+
+    function setCardLabel(btn, icon, label, valId){
+      var v = document.getElementById(valId);
+      if (!v) return;
+      btn.textContent = "";
+      var s1 = document.createElement("span");
+      s1.textContent = icon + " " + label;
+      var s2 = document.createElement("span");
+      s2.textContent = "−";
+      btn.appendChild(s1);
+      btn.appendChild(v);
+      btn.appendChild(s2);
+    }
+    setCardLabel(hy, "🟨", "경고", "hyVal");
+    setCardLabel(hr, "🟥", "퇴장", "hrVal");
+    setCardLabel(ay, "🟨", "경고", "ayVal");
+    setCardLabel(ar, "🟥", "퇴장", "arVal");
+
+    var wrap = document.createElement("div");
+    wrap.className = "ev-cards-v35";
+    var grid = document.createElement("div");
+    grid.className = "cards-box-grid";
+
+    var homeBox = document.createElement("div");
+    homeBox.className = "cards-team-box is-home";
+    var ht = document.createElement("div");
+    ht.className = "cards-team-title";
+    ht.textContent = "홈";
+    homeBox.appendChild(ht);
+    homeBox.appendChild(hy);
+    homeBox.appendChild(hr);
+
+    var awayBox = document.createElement("div");
+    awayBox.className = "cards-team-box is-away";
+    var at = document.createElement("div");
+    at.className = "cards-team-title";
+    at.textContent = "원정";
+    awayBox.appendChild(at);
+    awayBox.appendChild(ay);
+    awayBox.appendChild(ar);
+
+    grid.appendChild(homeBox);
+    grid.appendChild(awayBox);
+    wrap.appendChild(grid);
+    wrap.appendChild(rst);
+
+    row.parentNode.replaceChild(wrap, row);
+    panel.dataset.v35Done = "1";
+  }
+  function goV35(){
+    relayoutCardsV35();
+    setTimeout(relayoutCardsV35, 100);
+    setTimeout(relayoutCardsV35, 320);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", goV35);
+  else goV35();
 })();
 </script>
 </body>
