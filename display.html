@@ -1909,6 +1909,98 @@ body.mode-remote #disconnectAlertOverlay.show{
   line-height:1.4;
   margin:0;
 }
+
+/* === 44. 상단 2줄 높이 맞교환: 화면보임숨김/간단모드 34px 확대(+6px), 아래 탭 줄 28px 슬림(-6px) === */
+body.mode-remote .vis-top-row #visBarToggleBtn,
+body.mode-remote #simpleModeBtn{
+  height:34px!important;
+  min-height:34px!important;
+  font-size:12.5px!important;
+  font-weight:900!important;
+}
+body.mode-remote .tabs{
+  margin-top:2px!important;
+  padding:1.5px!important;
+  gap:3px!important;
+}
+body.mode-remote .tabs .tab-btn{
+  min-height:28px!important;
+  height:28px!important;
+  padding:0 4px!important;
+  gap:0!important;
+  border-radius:7px!important;
+}
+body.mode-remote .tabs .tab-btn .tab-main{
+  font-size:12.5px!important;
+  font-weight:900!important;
+  line-height:1!important;
+}
+body.mode-remote .tabs .tab-btn .tab-sub{
+  display:none!important;
+}
+
+/* === 45. 경기 구분(34% 좌측) | 경기현황판 타이머 조작(66% 우측) 1줄 정렬 === */
+body.mode-remote .round-timer-head-row{
+  display:grid!important;
+  grid-template-columns:34% minmax(0, 1fr)!important;
+  gap:4px!important;
+  align-items:stretch!important;
+  margin:3px 0 3px!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+}
+body.mode-remote .round-timer-head-row > #matchRoundFold{
+  margin:0!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+body.mode-remote .round-timer-head-row > #matchRoundFold[open]{
+  grid-column:1 / -1!important;
+}
+body.mode-remote .round-timer-head-row > #matchRoundFold[open] ~ #timerTitleChip{
+  display:none!important;
+}
+body.mode-remote .round-timer-head-row > #matchRoundFold > summary.round-fold-sum{
+  height:26px!important;
+  min-height:26px!important;
+  padding:0 6px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:3px!important;
+  font-size:11px!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+body.mode-remote .round-timer-head-row .round-fold-lbl{
+  font-size:11px!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+body.mode-remote .round-timer-head-row .round-fold-act{
+  font-size:10px!important;
+  flex:0 0 auto!important;
+  white-space:nowrap!important;
+}
+body.mode-remote #timerTitleChip{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  height:26px!important;
+  min-height:26px!important;
+  padding:0 8px!important;
+  border-radius:8px!important;
+  border:1px solid rgba(75,158,144,.38)!important;
+  background:rgba(15,23,42,.82)!important;
+  color:#cbd5e1!important;
+  font-size:11.5px!important;
+  font-weight:800!important;
+  letter-spacing:-0.01em!important;
+  white-space:nowrap!important;
+  box-sizing:border-box!important;
+}
 </style>
 <link rel="manifest" href="./manifest-display.json">
 <meta name="theme-color" content="#000000">
@@ -6735,6 +6827,41 @@ function evSaveColors(bg, fg){
     document.addEventListener("DOMContentLoaded", function(){ setTimeout(setupDisconnectOverlay, 80); });
   } else {
     setTimeout(setupDisconnectOverlay, 80);
+  }
+})();
+
+/* === 45. 경기 구분(좌 34%) | 경기현황판 타이머 조작(우 66%) 배치 === */
+(function(){
+  function setupRoundTimerRow(){
+    if (!document.body.classList.contains("mode-remote")) return;
+    var fold = document.getElementById("matchRoundFold");
+    if (!fold || document.getElementById("timerTitleChip")) return;
+    var row = document.createElement("div");
+    row.className = "round-timer-head-row";
+    fold.parentNode.insertBefore(row, fold);
+    row.appendChild(fold);
+
+    var chip = document.createElement("div");
+    chip.id = "timerTitleChip";
+    chip.textContent = "경기현황판 타이머 조작";
+    row.appendChild(chip);
+
+    // 라벨을 34% 폭에 맞게 짧고 또렷하게 (경기 구분: 친선경기 → 친선경기)
+    var lbl = fold.querySelector(".round-fold-lbl");
+    var sum = document.getElementById("matchRoundSummary");
+    if (lbl && sum) {
+      lbl.innerHTML = "";
+      lbl.appendChild(sum);
+    }
+    var wc = fold.querySelector(".round-fold-act .when-closed");
+    var wo = fold.querySelector(".round-fold-act .when-open");
+    if (wc) wc.textContent = "▼";
+    if (wo) wo.textContent = "▲";
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function(){ setTimeout(setupRoundTimerRow, 90); });
+  } else {
+    setTimeout(setupRoundTimerRow, 90);
   }
 })();
 </script>
