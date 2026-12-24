@@ -1626,6 +1626,122 @@ body.mode-remote .ev-drawer-bar.v36-four-col > button{
   font-size:11px!important;
   padding:5px 3px!important;
 }
+
+/* === 37. 추가시간 1줄 5칸 강제 고정(CSS_33 겹침 제거) + 카드숨김 취소|적용 수평 0px 일치 === */
+body.mode-remote div.stop-full-bar,
+body.mode-remote .stop-full-bar.v34-one-row,
+body.mode-remote .stop-full-bar.v37-one-row{
+  display:grid!important;
+  grid-template-columns:1.5fr 0.85fr 1fr 0.85fr 1fr!important;
+  grid-template-rows:26px!important;
+  gap:4px!important;
+  margin-top:4px!important;
+  margin-bottom:4px!important;
+  width:100%!important;
+  height:26px!important;
+  min-height:26px!important;
+  max-height:26px!important;
+  align-items:stretch!important;
+  box-sizing:border-box!important;
+  clear:both!important;
+}
+body.mode-remote .stop-full-bar.v37-one-row > *{
+  width:100%!important;
+  min-width:0!important;
+  height:26px!important;
+  min-height:26px!important;
+  max-height:26px!important;
+  margin:0!important;
+  padding:0 2px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  white-space:nowrap!important;
+  font-size:11.5px!important;
+  line-height:1!important;
+  grid-column:auto!important;
+  grid-row:1!important;
+}
+body.mode-remote .stop-full-bar.v37-one-row > #matchStoppageCtl{
+  font-size:13px!important;
+  font-weight:900!important;
+}
+body.mode-remote .ev-split.v36-has-hide > #evHideBtn{
+  height:30px!important;
+  min-height:30px!important;
+  max-height:30px!important;
+  font-size:9.5px!important;
+  line-height:1.04!important;
+  padding:1px 2px!important;
+  border-radius:8px!important;
+}
+
+/* === 38. 상단 6개 보임/숨김(#visBar) 기본 숨김 서랍 (열면 크게 2x3) === */
+body.mode-remote #visBarToggleBtn{
+  width:100%!important;
+  height:26px!important;
+  min-height:26px!important;
+  margin:3px 0 2px!important;
+  padding:0 10px!important;
+  border-radius:8px!important;
+  border:1px solid rgba(75,158,144,.55)!important;
+  background:rgba(15,23,42,.88)!important;
+  color:#99f6e4!important;
+  font-size:11.5px!important;
+  font-weight:800!important;
+  cursor:pointer!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  box-sizing:border-box!important;
+}
+body.mode-remote #visBar.v38-collapsed{
+  display:none!important;
+}
+body.mode-remote #visBar.v38-open{
+  display:grid!important;
+  grid-template-columns:repeat(3, minmax(0, 1fr))!important;
+  gap:5px!important;
+  padding:6px!important;
+  margin:2px 0 4px!important;
+  border-radius:10px!important;
+  border:1px solid rgba(75,158,144,.42)!important;
+  background:rgba(15,23,42,.92)!important;
+}
+body.mode-remote #visBar.v38-open > .vis-toggle{
+  height:40px!important;
+  min-height:40px!important;
+  padding:4px 4px!important;
+  font-size:12.5px!important;
+  font-weight:800!important;
+  border-radius:8px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:2px!important;
+}
+body.mode-remote #visBar.v38-open > .vis-toggle .vis-name{
+  font-size:12px!important;
+  font-weight:900!important;
+}
+body.mode-remote #visBar.v38-open > .vis-toggle .vis-state{
+  font-size:10.5px!important;
+  font-weight:800!important;
+}
+
+/* === 39. 점수판 경고·퇴장 배지(.m-card) 1자리/2자리 동일 가로 폭(홈·원정 대칭 확대) === */
+.m-card{
+  min-width:22px!important;
+  height:17px!important;
+  padding:0 4px!important;
+  border-radius:3.5px!important;
+  font-size:11px!important;
+  font-weight:900!important;
+  line-height:1!important;
+}
 </style>
 </head>
 <body class="mode-display">
@@ -6256,6 +6372,82 @@ function evSaveColors(bg, fg){
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", goV36);
   else goV36();
+})();
+
+/* === 37. 추가시간 1줄 강제 보장 + 카드숨김 0px 수평 정렬 === */
+(function(){
+  function fixV37(){
+    // 1) 추가시간 1줄 5칸 보장
+    var bar = document.querySelector(".stop-full-bar");
+    if (bar) {
+      var head = bar.querySelector(".stophead");
+      var minusBtn = document.getElementById("matchStoppageMinus");
+      var valEl = document.getElementById("matchStoppageCtl");
+      var plusBtn = document.getElementById("matchStoppagePlus");
+      var clearBtn = document.getElementById("matchStoppageClear");
+      if (head && minusBtn && valEl && plusBtn && clearBtn) {
+        var order = [head, minusBtn, valEl, plusBtn, clearBtn];
+        var need = bar.children.length !== 5 || order.some(function(el, i){ return bar.children[i] !== el; });
+        if (need) {
+          bar.innerHTML = "";
+          order.forEach(function(el){ bar.appendChild(el); });
+        }
+        bar.classList.add("v37-one-row");
+      }
+    }
+
+    // 2) 카드숨김 버튼을 취소|적용 버튼과 정확히 0px 수평 일치
+    var split = document.querySelector(".ev-split.v36-has-hide");
+    var hideBtn = document.getElementById("evHideBtn");
+    var refBtn = document.querySelector(".ev-col.home .ev-v2-cancel");
+    if (split && hideBtn && refBtn) {
+      var sr = split.getBoundingClientRect();
+      var rr = refBtn.getBoundingClientRect();
+      if (sr.height > 0 && rr.height > 0) {
+        var topPx = rr.top - sr.top;
+        hideBtn.style.setProperty("top", topPx + "px", "important");
+        hideBtn.style.setProperty("bottom", "auto", "important");
+        hideBtn.style.setProperty("height", rr.height + "px", "important");
+        hideBtn.style.setProperty("min-height", rr.height + "px", "important");
+        hideBtn.style.setProperty("max-height", rr.height + "px", "important");
+      }
+    }
+  }
+  function scheduleV37(){
+    fixV37();
+    setTimeout(fixV37, 150);
+    setTimeout(fixV37, 450);
+    setTimeout(fixV37, 900);
+    window.addEventListener("resize", fixV37);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scheduleV37);
+  else scheduleV37();
+})();
+
+/* === 38. 상단 6개 보임/숨김(#visBar) 기본 숨김 서랍 === */
+(function(){
+  function setupVisDrawer(){
+    var bar = document.getElementById("visBar");
+    if (!bar || document.getElementById("visBarToggleBtn")) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "visBarToggleBtn";
+    var isOpen = false;
+    function sync(){
+      bar.classList.toggle("v38-collapsed", !isOpen);
+      bar.classList.toggle("v38-open", isOpen);
+      btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      btn.textContent = isOpen ? "📺 화면 보임/숨김 접기 ▲" : "📺 화면 보임/숨김 (6개) ▼";
+    }
+    btn.addEventListener("click", function(){
+      isOpen = !isOpen;
+      sync();
+    });
+    bar.parentNode.insertBefore(btn, bar);
+    sync();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setupVisDrawer);
+  else setupVisDrawer();
 })();
 </script>
 </body>
