@@ -6572,22 +6572,7 @@ function evSaveColors(bg, fg){
       }
     }
 
-    // 2) 카드숨김 버튼을 취소|적용 버튼과 정확히 0px 수평 일치
-    var split = document.querySelector(".ev-split.v36-has-hide");
-    var hideBtn = document.getElementById("evHideBtn");
-    var refBtn = document.querySelector(".ev-col.home .ev-v2-cancel");
-    if (split && hideBtn && refBtn) {
-      var sr = split.getBoundingClientRect();
-      var rr = refBtn.getBoundingClientRect();
-      if (sr.height > 0 && rr.height > 0) {
-        var topPx = rr.top - sr.top;
-        hideBtn.style.setProperty("top", topPx + "px", "important");
-        hideBtn.style.setProperty("bottom", "auto", "important");
-        hideBtn.style.setProperty("height", rr.height + "px", "important");
-        hideBtn.style.setProperty("min-height", rr.height + "px", "important");
-        hideBtn.style.setProperty("max-height", rr.height + "px", "important");
-      }
-    }
+    // 2) 카드숨김 위치·크기(50x40px 정중앙)는 v41(centerHideBtnV41)이 전담 — v37 덮어쓰기 제거
   }
   function scheduleV37(){
     fixV37();
