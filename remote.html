@@ -2269,6 +2269,46 @@ body.mode-match #broadcastRemindOverlay{
   font-weight:800;
   cursor:pointer;
 }
+
+/* === 53. 골 자막 알림판 번호 입력칸 === */
+#broadcastRemindNum {
+  display: none;
+  width: 68px;
+  min-width: 62px;
+  flex: 0 0 68px;
+  height: 48px;
+  border-radius: 11px;
+  border: 2px solid #93c5fd;
+  background: rgba(15, 23, 42, 0.92);
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 900;
+  text-align: center;
+  outline: none;
+  padding: 0 4px;
+  box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
+}
+#broadcastRemindNum.show {
+  display: inline-block;
+}
+#broadcastRemindNum::placeholder {
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 700;
+}
+#broadcastRemindNum:focus {
+  border-color: #34d399;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.35);
+}
+#broadcastRemindBtns {
+  align-items: center !important;
+}
+#broadcastRemindDismiss {
+  flex: 0 0 auto !important;
+  min-width: 68px !important;
+  padding: 0 12px !important;
+}
 </style>
 <link rel="manifest" href="./manifest-remote.json">
 <meta name="theme-color" content="#18202a">
@@ -7133,9 +7173,9 @@ function evSaveColors(bg, fg){
   }
 })();
 
-/* === 52. 타이머 작동 초록불 + 양방향(타이머/골자막↔점수+1) 중앙 알림판 === */
+/* === 53. 타이머 작동 초록불 + 양방향 중앙 알림판(골자막 번호칸·15초 / 점수 +1 끝까지 유지) === */
 (function(){
-  function setupV52(){
+  function setupV53(){
     if (!document.body.classList.contains("mode-remote")) return;
     if (document.getElementById("broadcastRemindOverlay")) return;
 
@@ -7148,6 +7188,7 @@ function evSaveColors(bg, fg){
       '  <div id="broadcastRemindSub"></div>' +
       '  <div id="broadcastRemindClock">00:00</div>' +
       '  <div id="broadcastRemindBtns">' +
+      '    <input type="text" id="broadcastRemindNum" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="번호" aria-label="등번호">' +
       '    <button type="button" id="broadcastRemindAction"></button>' +
       '    <button type="button" id="broadcastRemindDismiss">숨김</button>' +
       '  </div>' +
@@ -7158,6 +7199,7 @@ function evSaveColors(bg, fg){
     var titleEl = document.getElementById("broadcastRemindTitle");
     var subEl = document.getElementById("broadcastRemindSub");
     var clockEl = document.getElementById("broadcastRemindClock");
+    var numInput = document.getElementById("broadcastRemindNum");
     var actionBtn = document.getElementById("broadcastRemindAction");
     var dismissBtn = document.getElementById("broadcastRemindDismiss");
 
@@ -7196,6 +7238,10 @@ function evSaveColors(bg, fg){
       }, 150);
     }
 
+    function clearAutoHide(){
+      if (autoHideId) { clearTimeout(autoHideId); autoHideId = null; }
+    }
+
     function hideAlert(onlyType){
       if (onlyType && activeType !== onlyType) return;
       activeType = null;
@@ -7204,8 +7250,10 @@ function evSaveColors(bg, fg){
       overlay.classList.remove("show");
       cardEl.classList.remove("is-ok");
       clockEl.classList.remove("show");
+      numInput.classList.remove("show");
+      numInput.value = "";
       stopClockTick();
-      if (autoHideId) { clearTimeout(autoHideId); autoHideId = null; }
+      clearAutoHide();
     }
 
     function showTimerAlert(){
@@ -7214,11 +7262,14 @@ function evSaveColors(bg, fg){
       activeType = "timer";
       activeGoalSide = null;
       cardEl.classList.remove("is-ok");
+      numInput.classList.remove("show");
+      numInput.value = "";
       titleEl.textContent = "⏱️ 타이머가 꺼져 있어요!";
       subEl.textContent = "경기가 시작됐다면 바로 눌러 주세요";
       clockEl.classList.add("show");
       startClockTick();
       actionBtn.textContent = "▶ 타이머 시작";
+      clearAutoHide();
       overlay.classList.add("show");
     }
 
@@ -7226,13 +7277,14 @@ function evSaveColors(bg, fg){
       isConfirming = true;
       activeType = "timer";
       cardEl.classList.add("is-ok");
+      numInput.classList.remove("show");
       titleEl.textContent = "✅ 타이머 작동 중!";
       subEl.textContent = "시계가 올라가는지 확인 후 자동으로 닫혀요";
       clockEl.classList.add("show");
       startClockTick();
       actionBtn.textContent = "작동 확인됨 ✓";
       overlay.classList.add("show");
-      if (autoHideId) clearTimeout(autoHideId);
+      clearAutoHide();
       autoHideId = setTimeout(function(){ hideAlert("timer"); }, 5000);
     }
 
@@ -7242,14 +7294,15 @@ function evSaveColors(bg, fg){
       activeGoalSide = side;
       cardEl.classList.remove("is-ok");
       clockEl.classList.remove("show");
+      numInput.classList.remove("show");
+      numInput.value = "";
       stopClockTick();
+      clearAutoHide(); // 점수는 수정하거나 숨김 누를 때까지 절대 자동 닫힘 안 함!
       var teamLabel = side === "away" ? "원정팀" : "홈팀";
       titleEl.textContent = "⚽ " + teamLabel + " 점수(+1) 올릴까요?";
       subEl.textContent = "골 자막은 나갔는데 점수가 아직 안 바뀌었어요";
       actionBtn.textContent = "+1 올리기";
       overlay.classList.add("show");
-      if (autoHideId) clearTimeout(autoHideId);
-      autoHideId = setTimeout(function(){ hideAlert("goal"); }, 12000);
     }
 
     function showGoalConfirmed(){
@@ -7257,12 +7310,13 @@ function evSaveColors(bg, fg){
       activeType = "goal";
       cardEl.classList.add("is-ok");
       clockEl.classList.remove("show");
+      numInput.classList.remove("show");
       stopClockTick();
       titleEl.textContent = "✅ 점수 반영 완료!";
       subEl.textContent = "잠시 뒤 자동으로 닫혀요";
       actionBtn.textContent = "반영됨 ✓";
       overlay.classList.add("show");
-      if (autoHideId) clearTimeout(autoHideId);
+      clearAutoHide();
       autoHideId = setTimeout(function(){ hideAlert("goal"); }, 1500);
     }
 
@@ -7272,29 +7326,52 @@ function evSaveColors(bg, fg){
       activeGoalSide = side;
       cardEl.classList.remove("is-ok");
       clockEl.classList.remove("show");
+      numInput.value = "";
+      numInput.classList.add("show");
       stopClockTick();
       var teamLabel = side === "away" ? "원정팀" : "홈팀";
       titleEl.textContent = "📣 " + teamLabel + " 골 자막 띄울까요?";
-      subEl.textContent = "점수는 올랐는데 골 자막이 아직 안 나갔어요";
+      subEl.textContent = "번호를 넣거나 비운 채로 눌러 주세요";
       actionBtn.textContent = "⚽ 골 자막";
       overlay.classList.add("show");
-      if (autoHideId) clearTimeout(autoHideId);
-      autoHideId = setTimeout(function(){ hideAlert("goalSub"); }, 12000);
+      clearAutoHide();
+      autoHideId = setTimeout(function(){ hideAlert("goalSub"); }, 15000);
     }
 
-    function showGoalSubConfirmed(){
+    function showGoalSubConfirmed(sentNum){
       isConfirming = true;
       activeType = "goalSub";
       cardEl.classList.add("is-ok");
       clockEl.classList.remove("show");
+      numInput.classList.remove("show");
       stopClockTick();
-      titleEl.textContent = "✅ 골 자막 송출 완료!";
+      titleEl.textContent = sentNum ? ("✅ #" + sentNum + " 골 자막 송출 완료!") : "✅ 골 자막 송출 완료!";
       subEl.textContent = "잠시 뒤 자동으로 닫혀요";
       actionBtn.textContent = "송출됨 ✓";
       overlay.classList.add("show");
-      if (autoHideId) clearTimeout(autoHideId);
+      clearAutoHide();
       autoHideId = setTimeout(function(){ hideAlert("goalSub"); }, 1500);
     }
+
+    // 번호 칸 터치·입력 시 자동 닫힘(15초) 즉시 멈춤 → 끝날 때까지 유지!
+    function pauseGoalSubAutoHide(){
+      if (activeType === "goalSub" && !isConfirming) {
+        clearAutoHide();
+      }
+    }
+    numInput.addEventListener("focus", pauseGoalSubAutoHide);
+    numInput.addEventListener("click", pauseGoalSubAutoHide);
+    numInput.addEventListener("input", function(){
+      pauseGoalSubAutoHide();
+      var cleaned = String(numInput.value || "").replace(/\D+/g, "").slice(0, 3);
+      if (numInput.value !== cleaned) numInput.value = cleaned;
+    });
+    numInput.addEventListener("keydown", function(ev){
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        actionBtn.click();
+      }
+    });
 
     dismissBtn.addEventListener("click", function(){
       hideAlert();
@@ -7314,10 +7391,13 @@ function evSaveColors(bg, fg){
       } else if (activeType === "goalSub") {
         var side = activeGoalSide || "home";
         lastGoalSentAt[side] = Date.now();
+        var sentNum = String(numInput.value || "").replace(/\D+/g, "").slice(0, 3);
         var numEl = document.getElementById(side === "away" ? "evAwayNum" : "evHomeNum");
-        if (numEl) numEl.value = "";
+        if (numEl) numEl.value = sentNum;
         if (typeof sendMatchEvent === "function") sendMatchEvent("goal", side);
-        showGoalSubConfirmed();
+        if (numEl) numEl.value = "";
+        try { numInput.blur(); } catch(_){}
+        showGoalSubConfirmed(sentNum);
       }
     });
 
@@ -7362,7 +7442,7 @@ function evSaveColors(bg, fg){
       });
     }
 
-    // 3A) 골 자막 '적용' → 5초 내 그 팀 +1 안 누르면 점수(+1) 알림 (중복 방지)
+    // 3A) 골 자막 '적용' → 5초 내 그 팀 +1 안 누르면 점수(+1) 알림 (끝까지 유지, 중복 방지)
     document.addEventListener("click", function(ev){
       var btn = ev.target && ev.target.closest ? ev.target.closest(".ev-v2-apply") : null;
       if (!btn) return;
@@ -7384,7 +7464,7 @@ function evSaveColors(bg, fg){
       }, 5000);
     }, true);
 
-    // 3B) 점수 +1 → 5초 내 그 팀 골 자막 안 나가면 골 자막 알림 (중복 방지)
+    // 3B) 점수 +1 → 5초 내 그 팀 골 자막 안 나가면 골 자막 알림 (15초·번호 입력 시 유지, 중복 방지)
     ["matchHomePlus", "matchAwayPlus"].forEach(function(id){
       var el = document.getElementById(id);
       if (!el) return;
@@ -7406,9 +7486,9 @@ function evSaveColors(bg, fg){
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function(){ setTimeout(setupV52, 180); });
+    document.addEventListener("DOMContentLoaded", function(){ setTimeout(setupV53, 180); });
   } else {
-    setTimeout(setupV52, 180);
+    setTimeout(setupV53, 180);
   }
 })();
 </script>
