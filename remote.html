@@ -2309,6 +2309,23 @@ body.mode-match #broadcastRemindOverlay{
   min-width: 68px !important;
   padding: 0 12px !important;
 }
+
+/* === 55. 승부차기 팀이름 칸 눌러서 선축 선택 (리모컨 전용 · 기존 선축 라디오 100% 유지) === */
+body.mode-remote #homeQuickWrap,
+body.mode-remote #awayQuickWrap,
+body.mode-remote #pkPanel .team .teaminfo {
+  cursor: pointer;
+}
+body.mode-remote #homeQuickWrap:active,
+body.mode-remote #awayQuickWrap:active,
+body.mode-remote #pkPanel .team .teaminfo:active {
+  filter: brightness(1.16);
+  transform: scale(0.985);
+}
+body.mode-remote #homeQuickWrap.is-pk-first,
+body.mode-remote #awayQuickWrap.is-pk-first {
+  box-shadow: 0 0 0 2px #facc15, 0 0 8px rgba(250, 204, 21, 0.38);
+}
 </style>
 <link rel="manifest" href="./manifest-remote.json">
 <meta name="theme-color" content="#18202a">
@@ -7501,6 +7518,67 @@ function evSaveColors(bg, fg){
     document.addEventListener("DOMContentLoaded", function(){ setTimeout(setupV53, 180); });
   } else {
     setTimeout(setupV53, 180);
+  }
+})();
+</script>
+<script>
+/* === 55. 승부차기 팀이름 칸(미리보기 + O/X/취소 줄) 눌러서 선축 선택 === */
+(function(){
+  function setupPkFirstTap(){
+    if (!document.body.classList.contains("mode-remote")) return;
+    if (window.__pkFirstTapReady) return;
+    window.__pkFirstTapReady = true;
+
+    function getCurrentFirst(){
+      var checked = document.querySelector('input[name="first"]:checked');
+      return (checked && checked.value === "away") ? "away" : "home";
+    }
+
+    function syncQuickFirstRing(){
+      var first = getCurrentFirst();
+      var h = document.getElementById("homeQuickWrap");
+      var a = document.getElementById("awayQuickWrap");
+      if (h) h.classList.toggle("is-pk-first", first === "home");
+      if (a) a.classList.toggle("is-pk-first", first === "away");
+    }
+
+    function chooseFirst(side){
+      var radio = document.querySelector('input[name="first"][value="' + side + '"]');
+      if (!radio) return;
+      if (!radio.checked) {
+        radio.checked = true;
+        radio.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      syncQuickFirstRing();
+    }
+
+    function bindTap(el, side){
+      if (!el) return;
+      el.setAttribute("title", "눌러서 선축 팀 선택");
+      el.addEventListener("click", function(ev){
+        if (ev && ev.target && ev.target.closest && ev.target.closest(".first")) {
+          // 노란 선축 배지 눌러도 같은 팀 선택으로 안전 처리
+        }
+        chooseFirst(side);
+      });
+    }
+
+    bindTap(document.getElementById("homeQuickWrap"), "home");
+    bindTap(document.getElementById("awayQuickWrap"), "away");
+    bindTap(document.querySelector("#pkPanel .team:not(.away-team) .teaminfo"), "home");
+    bindTap(document.querySelector("#pkPanel .team.away-team .teaminfo"), "away");
+
+    document.querySelectorAll('input[name="first"]').forEach(function(r){
+      r.addEventListener("change", syncQuickFirstRing);
+    });
+    syncQuickFirstRing();
+    setInterval(syncQuickFirstRing, 600);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function(){ setTimeout(setupPkFirstTap, 200); });
+  } else {
+    setTimeout(setupPkFirstTap, 200);
   }
 })();
 </script>
