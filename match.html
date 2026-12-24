@@ -7194,6 +7194,8 @@ function evSaveColors(bg, fg){
     var clockTickId = null;
     var lastGoalSentAt = { home: 0, away: 0 };
     var lastScorePlusAt = { home: 0, away: 0 };
+    var suppressNextGoalSub = { home: false, away: false };
+    var goalPendingScore = { home: false, away: false };
     var DUP_WINDOW_MS = 12000;
 
     function isTimerRunning(){
@@ -7365,8 +7367,11 @@ function evSaveColors(bg, fg){
         if (tBtn && !isTimerRunning()) tBtn.click();
         showTimerConfirmed();
       } else if (activeType === "goal") {
-        lastScorePlusAt[activeGoalSide || "home"] = Date.now();
-        var pBtn = document.getElementById(activeGoalSide === "away" ? "matchAwayPlus" : "matchHomePlus");
+        var gSide = activeGoalSide || "home";
+        lastScorePlusAt[gSide] = Date.now();
+        suppressNextGoalSub[gSide] = true;
+        goalPendingScore[gSide] = false;
+        var pBtn = document.getElementById(gSide === "away" ? "matchAwayPlus" : "matchHomePlus");
         if (pBtn) pBtn.click();
         showGoalConfirmed();
       } else if (activeType === "goalSub") {
@@ -7436,10 +7441,11 @@ function evSaveColors(bg, fg){
       lastGoalSentAt[side] = now;
       if (goalSubWaitId) { clearTimeout(goalSubWaitId); goalSubWaitId = null; }
       if (activeType === "goalSub" && !isConfirming) hideAlert("goalSub");
-      if (now - lastScorePlusAt[side] < DUP_WINDOW_MS) return;
+      if (now - lastScorePlusAt[side] < DUP_WINDOW_MS) { goalPendingScore[side] = false; return; }
+      goalPendingScore[side] = true;
       if (goalWaitId) clearTimeout(goalWaitId);
       goalWaitId = setTimeout(function(){
-        if (Date.now() - lastScorePlusAt[side] >= DUP_WINDOW_MS) {
+        if (goalPendingScore[side] && Date.now() - lastScorePlusAt[side] >= DUP_WINDOW_MS) {
           showGoalAlert(side);
         }
       }, 5000);
@@ -7455,6 +7461,8 @@ function evSaveColors(bg, fg){
         lastScorePlusAt[side] = now;
         if (goalWaitId) { clearTimeout(goalWaitId); goalWaitId = null; }
         if (activeType === "goal" && !isConfirming) showGoalConfirmed();
+        if (suppressNextGoalSub[side]) { suppressNextGoalSub[side] = false; goalPendingScore[side] = false; return; }
+        if (goalPendingScore[side]) { goalPendingScore[side] = false; return; }
         if (now - lastGoalSentAt[side] < DUP_WINDOW_MS) return;
         if (goalSubWaitId) clearTimeout(goalSubWaitId);
         goalSubWaitId = setTimeout(function(){
