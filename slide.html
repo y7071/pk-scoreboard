@@ -3618,9 +3618,11 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
               var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
               var frameDurUs = Math.round(1000000 / fps);
               var cancelledNow = false;
+              var encTag = "v51 · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
+              exp.lastEncTag = encTag;
               exp.cancelRequest = function () { cancelledNow = true; };
               el.exportWebmNote.hidden = true;
-              updateExportProgress(0, "영상 클립 포함 MP4 인코딩 중…", "MP4 · " + Math.round(totalMs / 1000) + "초 · 1280×720");
+              updateExportProgress(0, "영상 클립 포함 MP4 인코딩 중…", "MP4 · " + Math.round(totalMs / 1000) + "초 · 1280×720 · " + encTag);
 
               function nextTick(ms) { return new Promise(function (r) { setTimeout(r, ms || 0); }); }
               function waitDrain(enc, maxQ) {
@@ -3653,7 +3655,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
                     globalFrame++;
                     if (globalFrame % 12 === 0 || globalFrame >= totalFrames) {
                       var pct = Math.min(90, Math.floor((globalFrame / totalFrames) * 90));
-                      updateExportProgress(pct, "MP4 고속 인코딩 중…", "MP4 · " + Math.round(totalMs / 1000) + "초 · 장면 " + (idx + 1) + "/" + slides.length);
+                      updateExportProgress(pct, "MP4 고속 인코딩 중…", "MP4 · " + Math.round(totalMs / 1000) + "초 · 장면 " + (idx + 1) + "/" + slides.length + " · " + encTag);
                     }
                     return (localF % 4 === 0 ? nextTick(0) : Promise.resolve()).then(function () { return step(localF + 1); });
                   });
@@ -3724,7 +3726,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
                     }
                     if (lastEncoded % 10 === 0 || lastEncoded >= nFrames - 1) {
                       var pct = Math.min(90, Math.floor(((startFrame + lastEncoded + 1) / totalFrames) * 90));
-                      updateExportProgress(pct, "영상 클립 1배속 캡처 중…", "MP4 · " + Math.round(totalMs / 1000) + "초 · 장면 " + (idx + 1) + "/" + slides.length);
+                      updateExportProgress(pct, "영상 클립 1배속 캡처 중…", "MP4 · " + Math.round(totalMs / 1000) + "초 · 장면 " + (idx + 1) + "/" + slides.length + " · " + encTag);
                     }
                     if (lastEncoded >= nFrames - 1 || vEl.ended || (durMs > 500 && elapsedSec * 1000 >= durMs + 250)) {
                       finishOk();
@@ -3818,7 +3820,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
                   if (ac) { try { ac.close(); } catch (e) {} }
                   muxer.finalize();
                   var blob = new Blob([target.buffer], { type: "video/mp4" });
-                  updateExportProgress(100, "완료!", "MP4 생성 완료");
+                  updateExportProgress(100, "완료!", "MP4 생성 완료 · " + encTag);
                   return { blob: blob, ext: "mp4", mime: "video/mp4", requested: "video/mp4" };
                 }).catch(function (err) {
                   try { videoEncoder.close(); } catch (e) {}
@@ -5836,7 +5838,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
     el.exportDone.hidden = false;
     el.exportBox.dataset.state = 'saved';
     el.exportCancel.hidden = true;
-    updateExportProgress(100, '✅ 영상 저장 완료!', (lr.ext === 'mp4' ? 'MP4' : 'WebM') + ' · ' + Math.round(lr.durationMs / 1000) + '초 · 1280×720 · ' + formatBytes(lr.size));
+    updateExportProgress(100, '✅ 영상 저장 완료!', (lr.ext === 'mp4' ? 'MP4' : 'WebM') + ' · ' + Math.round(lr.durationMs / 1000) + '초 · 1280×720 · ' + formatBytes(lr.size) + (exp.lastEncTag ? ' · ' + exp.lastEncTag : ''));
     el.exportPreviewSavedNote.textContent = doneMsg;
     el.exportPreviewSavedNote.hidden = false;
     el.exportPreviewBox.dataset.saved = 'true';
@@ -5978,8 +5980,10 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 
         var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
         var frameDurUs = Math.round(1000000 / fps);
+        var encTag = 'v51 · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
+        exp.lastEncTag = encTag;
         el.exportWebmNote.hidden = true;
-        updateExportProgress(0, '표준 H.264 MP4 인코딩 중…', 'MP4 · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 1/' + slides.length);
+        updateExportProgress(0, '표준 H.264 MP4 인코딩 중…', 'MP4 · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 1/' + slides.length + ' · ' + encTag);
 
         var cancelledNow = false;
         exp.cancelRequest = function () { cancelledNow = true; };
@@ -6017,7 +6021,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
             }
             var lastIdx = Math.min(slides.length - 1, Math.floor(Math.min(((batchEnd - 1) / fps) * 1000, totalMs - 1) / slideMs));
             var pct = Math.min(92, Math.floor((batchEnd / totalFrames) * 92));
-            updateExportProgress(pct, '표준 H.264 MP4 인코딩 중…', 'MP4 · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 ' + (lastIdx + 1) + '/' + slides.length);
+            updateExportProgress(pct, '표준 H.264 MP4 인코딩 중…', 'MP4 · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 ' + (lastIdx + 1) + '/' + slides.length + ' · ' + encTag);
             return nextTick(0).then(function () { return encodeFrames(batchEnd); });
           });
         }
@@ -6314,7 +6318,8 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
             // 첫 프레임 먼저 그리기
             drawExportFrame(ctx, slides, 0, 0, fadeMs, images, state.theme);
             el.exportWebmNote.hidden = ext !== 'webm';
-            updateExportProgress(0, '영상 인코딩 중…', chosenLabel + ' · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 1/' + slides.length);
+            exp.lastEncTag = 'v51 · MR · ' + recMime;
+            updateExportProgress(0, '영상 인코딩 중…', chosenLabel + ' · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 1/' + slides.length + ' · ' + exp.lastEncTag);
 
             var t0 = performance.now();
             try { rec.start(200); } catch (eStart) { throw eStart; }
@@ -6393,7 +6398,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 
           el.exportBox.dataset.state = 'ready';
           el.exportCancel.hidden = true;
-          updateExportProgress(100, '✅ 영상 완성 — 미리보기에서 확인 후 저장하세요', chosenLabel + ' · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · ' + formatBytes(blob.size));
+          updateExportProgress(100, '✅ 영상 완성 — 미리보기에서 확인 후 저장하세요', chosenLabel + ' · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · ' + formatBytes(blob.size) + (exp.lastEncTag ? ' · ' + exp.lastEncTag : ''));
           el.exportDone.hidden = true;
           el.exportDoneMsg.textContent = '';
 
