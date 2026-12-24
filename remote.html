@@ -2326,6 +2326,26 @@ body.mode-remote #homeQuickWrap.is-pk-first,
 body.mode-remote #awayQuickWrap.is-pk-first {
   box-shadow: 0 0 0 2px #facc15, 0 0 8px rgba(250, 204, 21, 0.38);
 }
+body.mode-remote .qteam-first-badge {
+  display: none;
+  flex: 0 0 auto;
+  margin-left: 4px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #facc15;
+  color: #111827;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+body.mode-remote #homeQuickWrap.is-pk-first .qteam-first-badge,
+body.mode-remote #awayQuickWrap.is-pk-first .qteam-first-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 </style>
 <link rel="manifest" href="./manifest-remote.json">
 <meta name="theme-color" content="#18202a">
@@ -7534,10 +7554,20 @@ function evSaveColors(bg, fg){
       return (checked && checked.value === "away") ? "away" : "home";
     }
 
+    function ensureQuickBadge(el){
+      if (!el || el.querySelector(".qteam-first-badge")) return;
+      var b = document.createElement("span");
+      b.className = "qteam-first-badge";
+      b.textContent = "선축";
+      el.appendChild(b);
+    }
+
     function syncQuickFirstRing(){
       var first = getCurrentFirst();
       var h = document.getElementById("homeQuickWrap");
       var a = document.getElementById("awayQuickWrap");
+      ensureQuickBadge(h);
+      ensureQuickBadge(a);
       if (h) h.classList.toggle("is-pk-first", first === "home");
       if (a) a.classList.toggle("is-pk-first", first === "away");
     }
