@@ -2001,6 +2001,26 @@ body.mode-remote #timerTitleChip{
   white-space:nowrap!important;
   box-sizing:border-box!important;
 }
+
+/* === 46. 상단 화면보임숨김/간단모드 50:50 동일 폭 + 친선경기/타이머라벨 26px 0px 수평 일치 === */
+body.mode-remote .vis-top-row{
+  grid-template-columns:1fr 1fr!important;
+}
+body.mode-remote .round-timer-head-row{
+  align-items:center!important;
+}
+body.mode-remote .round-timer-head-row > #matchRoundFold > summary.round-fold-sum,
+body.mode-remote #timerTitleChip{
+  height:26px!important;
+  min-height:26px!important;
+  max-height:26px!important;
+  margin:0!important;
+  padding-top:0!important;
+  padding-bottom:0!important;
+  line-height:1!important;
+  border-radius:8px!important;
+  box-sizing:border-box!important;
+}
 </style>
 <link rel="manifest" href="./manifest-display.json">
 <meta name="theme-color" content="#000000">
