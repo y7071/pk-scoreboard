@@ -5936,7 +5936,7 @@ function maybeShowEventToast(ev){
  if (ev.kind === "goal") { icon = "⚽"; main = (ev.num ? "NO." + ev.num + " " : "") + "득점!"; }
  else if (ev.kind === "yellow") { icon = "🟨"; main = (ev.num ? "NO." + ev.num + " " : "") + "경고"; }
  else if (ev.kind === "red") { icon = "🟥"; main = (ev.num ? "NO." + ev.num + " " : "") + "퇴장"; }
- else if (ev.kind === "sub") { icon = "🔄"; main = "OUT " + (ev.out || "?") + " → IN " + (ev.inn || "?"); }
+ else if (ev.kind === "sub") { icon = "🔄"; main = (!ev.out && !ev.inn) ? "선수 교체" : ("OUT" + (ev.out ? " " + ev.out : "") + " → IN" + (ev.inn ? " " + ev.inn : "")); }
  else return;
  const isSub = (ev.kind === "sub");
  const isLogoRing = true;
@@ -5992,18 +5992,22 @@ function maybeShowEventToast(ev){
  if (evtMainEl) {
   evtMainEl.textContent = "";
   if (ev.kind === "sub") {
-   const outSp = document.createElement("span");
-   outSp.className = "evt-out";
-   outSp.textContent = "▼ OUT " + (ev.out || "?");
-   const sepSp = document.createElement("span");
-   sepSp.className = "evt-sub-sep";
-   sepSp.textContent = "  ";
-   const inSp = document.createElement("span");
-   inSp.className = "evt-in";
-   inSp.textContent = "▲ IN " + (ev.inn || "?");
-   evtMainEl.appendChild(outSp);
-   evtMainEl.appendChild(sepSp);
-   evtMainEl.appendChild(inSp);
+   if (!ev.out && !ev.inn) {
+    evtMainEl.textContent = "선수 교체";
+   } else {
+    const outSp = document.createElement("span");
+    outSp.className = "evt-out";
+    outSp.textContent = ev.out ? ("▼ OUT " + ev.out) : "▼ OUT";
+    const sepSp = document.createElement("span");
+    sepSp.className = "evt-sub-sep";
+    sepSp.textContent = "  ";
+    const inSp = document.createElement("span");
+    inSp.className = "evt-in";
+    inSp.textContent = ev.inn ? ("▲ IN " + ev.inn) : "▲ IN";
+    evtMainEl.appendChild(outSp);
+    evtMainEl.appendChild(sepSp);
+    evtMainEl.appendChild(inSp);
+   }
   } else {
    if (ev.num) {
     const numSp = document.createElement("span");
@@ -6059,7 +6063,7 @@ function sendMatchEvent(kind, explicitSide){
  commitLocalChange();
  if (evStatusEl) {
   if (kind === "hide") evStatusEl.textContent = "자막을 숨겼습니다.";
-  else if (kind === "sub") evStatusEl.textContent = "전송됨(" + dur + "초): 🔄 " + (min ? min + " " : "") + team + " OUT " + (out || "?") + " → IN " + (inn || "?");
+  else if (kind === "sub") evStatusEl.textContent = "전송됨(" + dur + "초): 🔄 " + (min ? min + " " : "") + team + ((!out && !inn) ? " 선수 교체" : (" OUT" + (out ? " " + out : "") + " → IN" + (inn ? " " + inn : "")));
   else {
    const label = kind === "goal" ? "⚽ 득점" : (kind === "yellow" ? "🟨 경고" : "🟥 퇴장");
    evStatusEl.textContent = "전송됨(" + dur + "초): " + label + " " + (min ? min + " " : "") + team + (num ? " NO." + num : "");
