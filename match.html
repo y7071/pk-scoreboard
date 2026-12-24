@@ -7114,9 +7114,9 @@ function evSaveColors(bg, fg){
   }
 })();
 
-/* === 51. 타이머 작동 초록불 + 타이머/골 중앙 알림판(실시간 시계 + 2.5초 작동 확인 후 자동 숨김) === */
+/* === 52. 타이머 작동 초록불 + 양방향(타이머/골자막↔점수+1) 중앙 알림판 === */
 (function(){
-  function setupV51(){
+  function setupV52(){
     if (!document.body.classList.contains("mode-remote")) return;
     if (document.getElementById("broadcastRemindOverlay")) return;
 
@@ -7142,13 +7142,17 @@ function evSaveColors(bg, fg){
     var actionBtn = document.getElementById("broadcastRemindAction");
     var dismissBtn = document.getElementById("broadcastRemindDismiss");
 
-    var activeType = null; // "timer" | "goal"
+    var activeType = null; // "timer" | "goal" | "goalSub"
     var activeGoalSide = null; // "home" | "away"
     var isConfirming = false;
     var timerWaitId = null;
     var goalWaitId = null;
+    var goalSubWaitId = null;
     var autoHideId = null;
     var clockTickId = null;
+    var lastGoalSentAt = { home: 0, away: 0 };
+    var lastScorePlusAt = { home: 0, away: 0 };
+    var DUP_WINDOW_MS = 12000;
 
     function isTimerRunning(){
       var btn = document.getElementById("matchTimerToggle");
@@ -7243,6 +7247,36 @@ function evSaveColors(bg, fg){
       autoHideId = setTimeout(function(){ hideAlert("goal"); }, 1500);
     }
 
+    function showGoalSubAlert(side){
+      isConfirming = false;
+      activeType = "goalSub";
+      activeGoalSide = side;
+      cardEl.classList.remove("is-ok");
+      clockEl.classList.remove("show");
+      stopClockTick();
+      var teamLabel = side === "away" ? "원정팀" : "홈팀";
+      titleEl.textContent = "📣 " + teamLabel + " 골 자막 띄울까요?";
+      subEl.textContent = "점수는 올랐는데 골 자막이 아직 안 나갔어요";
+      actionBtn.textContent = "⚽ 골 자막";
+      overlay.classList.add("show");
+      if (autoHideId) clearTimeout(autoHideId);
+      autoHideId = setTimeout(function(){ hideAlert("goalSub"); }, 12000);
+    }
+
+    function showGoalSubConfirmed(){
+      isConfirming = true;
+      activeType = "goalSub";
+      cardEl.classList.add("is-ok");
+      clockEl.classList.remove("show");
+      stopClockTick();
+      titleEl.textContent = "✅ 골 자막 송출 완료!";
+      subEl.textContent = "잠시 뒤 자동으로 닫혀요";
+      actionBtn.textContent = "송출됨 ✓";
+      overlay.classList.add("show");
+      if (autoHideId) clearTimeout(autoHideId);
+      autoHideId = setTimeout(function(){ hideAlert("goalSub"); }, 1500);
+    }
+
     dismissBtn.addEventListener("click", function(){
       hideAlert();
     });
@@ -7254,9 +7288,17 @@ function evSaveColors(bg, fg){
         if (tBtn && !isTimerRunning()) tBtn.click();
         showTimerConfirmed();
       } else if (activeType === "goal") {
+        lastScorePlusAt[activeGoalSide || "home"] = Date.now();
         var pBtn = document.getElementById(activeGoalSide === "away" ? "matchAwayPlus" : "matchHomePlus");
         if (pBtn) pBtn.click();
         showGoalConfirmed();
+      } else if (activeType === "goalSub") {
+        var side = activeGoalSide || "home";
+        lastGoalSentAt[side] = Date.now();
+        var numEl = document.getElementById(side === "away" ? "evAwayNum" : "evHomeNum");
+        if (numEl) numEl.value = "";
+        if (typeof sendMatchEvent === "function") sendMatchEvent("goal", side);
+        showGoalSubConfirmed();
       }
     });
 
@@ -7270,7 +7312,6 @@ function evSaveColors(bg, fg){
       }
       if (running) {
         if (timerWaitId) { clearTimeout(timerWaitId); timerWaitId = null; }
-        // 확인창(2.5초) 중에는 닫지 않고 그대로 초가 올라가는 걸 보여 줌
         if (activeType === "timer" && !isConfirming) {
           showTimerConfirmed();
         }
@@ -7302,7 +7343,7 @@ function evSaveColors(bg, fg){
       });
     }
 
-    // 3) 골 자막 '적용' 눌렀는데 5초 동안 그 팀 +1 안 누르면 중앙 큰 빨간 알림 (capture phase로 clearAll 전 감지)
+    // 3A) 골 자막 '적용' → 5초 내 그 팀 +1 안 누르면 점수(+1) 알림 (중복 방지)
     document.addEventListener("click", function(ev){
       var btn = ev.target && ev.target.closest ? ev.target.closest(".ev-v2-apply") : null;
       if (!btn) return;
@@ -7311,26 +7352,44 @@ function evSaveColors(bg, fg){
       var goalOn = col.querySelector(".ev-v2-box.goal.is-on");
       if (!goalOn) return;
       var side = col.classList.contains("away") ? "away" : "home";
+      var now = Date.now();
+      lastGoalSentAt[side] = now;
+      if (goalSubWaitId) { clearTimeout(goalSubWaitId); goalSubWaitId = null; }
+      if (activeType === "goalSub" && !isConfirming) hideAlert("goalSub");
+      if (now - lastScorePlusAt[side] < DUP_WINDOW_MS) return;
       if (goalWaitId) clearTimeout(goalWaitId);
       goalWaitId = setTimeout(function(){
-        showGoalAlert(side);
+        if (Date.now() - lastScorePlusAt[side] >= DUP_WINDOW_MS) {
+          showGoalAlert(side);
+        }
       }, 5000);
     }, true);
 
+    // 3B) 점수 +1 → 5초 내 그 팀 골 자막 안 나가면 골 자막 알림 (중복 방지)
     ["matchHomePlus", "matchAwayPlus"].forEach(function(id){
       var el = document.getElementById(id);
       if (!el) return;
       el.addEventListener("click", function(){
+        var side = id === "matchAwayPlus" ? "away" : "home";
+        var now = Date.now();
+        lastScorePlusAt[side] = now;
         if (goalWaitId) { clearTimeout(goalWaitId); goalWaitId = null; }
         if (activeType === "goal" && !isConfirming) showGoalConfirmed();
+        if (now - lastGoalSentAt[side] < DUP_WINDOW_MS) return;
+        if (goalSubWaitId) clearTimeout(goalSubWaitId);
+        goalSubWaitId = setTimeout(function(){
+          if (Date.now() - lastGoalSentAt[side] >= DUP_WINDOW_MS) {
+            showGoalSubAlert(side);
+          }
+        }, 5000);
       });
     });
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function(){ setTimeout(setupV51, 180); });
+    document.addEventListener("DOMContentLoaded", function(){ setTimeout(setupV52, 180); });
   } else {
-    setTimeout(setupV51, 180);
+    setTimeout(setupV52, 180);
   }
 })();
 </script>
