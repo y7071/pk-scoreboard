@@ -4696,7 +4696,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
       var estH = 0;
       if (activeEmblems.length > 0) estH += 68;
       estH += 42; // PAJU HK FOOTBALL CENTER
-      if (num) estH += 30;
+      if (num) estH += 40;
       if (name) {
         var sNf = name.length > 10 ? 34 : (name.length > 6 ? 42 : 48);
         estH += Math.round(sNf * 1.15) + 8;
@@ -4733,11 +4733,11 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
       sy += 48;
       if (num) {
         ctx.fillStyle = '#fb923c';
-        ctx.font = '900 19px ' + FONT_STACK;
+        ctx.font = '900 28px ' + FONT_STACK;
         setLetterSpacing(ctx, '1.5px');
-        ctx.fillText('NO. ' + num, CX, sy + 10);
+        ctx.fillText('NO. ' + num, CX, sy + 14);
         setLetterSpacing(ctx, '0px');
-        sy += 30;
+        sy += 40;
       }
       if (name) {
         var cNf = name.length > 10 ? 34 : (name.length > 6 ? 42 : 48);
@@ -4786,7 +4786,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
     }
 
     // 1) 상단 앰블럼(중앙) + 팀명(바로 아래 중앙) — NO.·이름과 100% 일직선!
-    var estFullH = (activeEmblems.length > 0 ? 52 : 0) + 36 + (num ? 24 : 0) + (name ? 50 : 0) + ((pos || grade || heightTxt || foot) ? 33 : 0) + ((prevTeam || (prevLogoImg && prevLogoImg.naturalWidth)) ? 32 : 0) + (motto ? (motto.length > 20 ? 54 : 35) : 0);
+    var estFullH = (activeEmblems.length > 0 ? 52 : 0) + 36 + (num ? 35 : 0) + (name ? 50 : 0) + ((pos || grade || heightTxt || foot) ? 33 : 0) + ((prevTeam || (prevLogoImg && prevLogoImg.naturalWidth)) ? 32 : 0) + (motto ? (motto.length > 20 ? 54 : 35) : 0);
     var cy = IY + Math.max(18, Math.round((IH - 46 - estFullH) / 2));
     if (activeEmblems.length > 0) {
       var hEmSz = 42, hEmGap = 10;
@@ -4821,12 +4821,12 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
     // 2) 등번호 (가운데 정렬)
     if (num) {
       ctx.fillStyle = '#fb923c';
-      ctx.font = '900 16px ' + FONT_STACK;
+      ctx.font = '900 24px ' + FONT_STACK;
       ctx.textAlign = 'center';
       setLetterSpacing(ctx, '1.2px');
-      ctx.fillText('NO. ' + num, CX, y + 10);
+      ctx.fillText('NO. ' + num, CX, y + 13);
       setLetterSpacing(ctx, '0px');
-      y += 26;
+      y += 35;
     }
 
     // 3) 이름 + 주장 배지 (가운데 정렬)
