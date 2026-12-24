@@ -2137,6 +2137,86 @@ body.mode-remote #visBar.v38-open{
   margin-top:4px!important;
   box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 0 0 1px rgba(94,234,212,.12)!important;
 }
+
+/* === 50. 타이머 작동 초록불 + 화면 정중앙 큰 빨간 실수 방지 알림판(바로 시작/+1/숨김) === */
+body.mode-remote #timerTitleChip.is-running{
+  background:linear-gradient(180deg,rgba(22,128,74,.95),rgba(16,96,56,.95))!important;
+  border:1.5px solid #4ade80!important;
+  color:#ecfdf5!important;
+  box-shadow:0 0 12px rgba(34,197,94,.42)!important;
+}
+#broadcastRemindOverlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:99998;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+  padding:16px;
+}
+#broadcastRemindOverlay.show{
+  display:flex!important;
+}
+body.mode-display #broadcastRemindOverlay,
+body.mode-match #broadcastRemindOverlay{
+  display:none!important;
+}
+#broadcastRemindCard{
+  pointer-events:auto!important;
+  width:min(92vw,360px);
+  background:linear-gradient(180deg,rgba(153,27,27,.97),rgba(99,16,16,.97));
+  border:2.5px solid #fca5a5;
+  border-radius:16px;
+  padding:18px 18px 16px;
+  text-align:center;
+  box-shadow:0 12px 36px rgba(0,0,0,.62),0 0 28px rgba(239,68,68,.55);
+  animation:v50Pulse 1.15s ease-in-out infinite;
+}
+@keyframes v50Pulse{
+  0%,100%{transform:scale(1);box-shadow:0 12px 36px rgba(0,0,0,.62),0 0 22px rgba(239,68,68,.48)}
+  50%{transform:scale(1.025);box-shadow:0 14px 40px rgba(0,0,0,.68),0 0 34px rgba(252,165,165,.78)}
+}
+#broadcastRemindTitle{
+  font-size:21px;
+  font-weight:900;
+  color:#ffffff;
+  line-height:1.25;
+  letter-spacing:-0.01em;
+  margin:0 0 6px;
+}
+#broadcastRemindSub{
+  font-size:13.5px;
+  font-weight:700;
+  color:#fee2e2;
+  line-height:1.35;
+  margin:0 0 14px;
+}
+#broadcastRemindBtns{
+  display:grid;
+  grid-template-columns:1.35fr 0.85fr;
+  gap:8px;
+}
+#broadcastRemindAction{
+  height:44px;
+  border:1.5px solid #86efac;
+  border-radius:11px;
+  background:linear-gradient(180deg,#16a34a,#15803d);
+  color:#ffffff;
+  font-size:16px;
+  font-weight:900;
+  cursor:pointer;
+}
+#broadcastRemindDismiss{
+  height:44px;
+  border:1.5px solid rgba(255,255,255,.45);
+  border-radius:11px;
+  background:rgba(15,23,42,.55);
+  color:#f8fafc;
+  font-size:15px;
+  font-weight:800;
+  cursor:pointer;
+}
 </style>
 </head>
 <body class="mode-display">
@@ -6989,6 +7069,159 @@ function evSaveColors(bg, fg){
     document.addEventListener("DOMContentLoaded", function(){ setTimeout(setupRoundTimerRow, 90); });
   } else {
     setTimeout(setupRoundTimerRow, 90);
+  }
+})();
+
+/* === 50. 타이머 작동 초록불 + 타이머/골 중앙 큰 빨간 알림판 === */
+(function(){
+  function setupV50(){
+    if (!document.body.classList.contains("mode-remote")) return;
+    if (document.getElementById("broadcastRemindOverlay")) return;
+
+    var overlay = document.createElement("div");
+    overlay.id = "broadcastRemindOverlay";
+    overlay.setAttribute("role", "alert");
+    overlay.innerHTML =
+      '<div id="broadcastRemindCard">' +
+      '  <div id="broadcastRemindTitle"></div>' +
+      '  <div id="broadcastRemindSub"></div>' +
+      '  <div id="broadcastRemindBtns">' +
+      '    <button type="button" id="broadcastRemindAction"></button>' +
+      '    <button type="button" id="broadcastRemindDismiss">숨김</button>' +
+      '  </div>' +
+      '</div>';
+    document.body.appendChild(overlay);
+
+    var titleEl = document.getElementById("broadcastRemindTitle");
+    var subEl = document.getElementById("broadcastRemindSub");
+    var actionBtn = document.getElementById("broadcastRemindAction");
+    var dismissBtn = document.getElementById("broadcastRemindDismiss");
+
+    var activeType = null; // "timer" | "goal"
+    var activeGoalSide = null; // "home" | "away"
+    var timerWaitId = null;
+    var goalWaitId = null;
+    var goalAutoHideId = null;
+
+    function isTimerRunning(){
+      var btn = document.getElementById("matchTimerToggle");
+      return !!(btn && btn.getAttribute("aria-pressed") === "true");
+    }
+
+    function hideAlert(onlyType){
+      if (onlyType && activeType !== onlyType) return;
+      activeType = null;
+      activeGoalSide = null;
+      overlay.classList.remove("show");
+      if (goalAutoHideId) { clearTimeout(goalAutoHideId); goalAutoHideId = null; }
+    }
+
+    function showTimerAlert(){
+      if (isTimerRunning()) return;
+      activeType = "timer";
+      activeGoalSide = null;
+      titleEl.textContent = "⏱️ 타이머가 꺼져 있어요!";
+      subEl.textContent = "경기가 시작됐다면 바로 눌러 주세요";
+      actionBtn.textContent = "▶ 시작";
+      overlay.classList.add("show");
+    }
+
+    function showGoalAlert(side){
+      activeType = "goal";
+      activeGoalSide = side;
+      var teamLabel = side === "away" ? "원정팀" : "홈팀";
+      titleEl.textContent = "⚽ " + teamLabel + " 점수(+1) 올릴까요?";
+      subEl.textContent = "골 자막은 나갔는데 점수가 아직 안 바뀌었어요";
+      actionBtn.textContent = "+1 올리기";
+      overlay.classList.add("show");
+      if (goalAutoHideId) clearTimeout(goalAutoHideId);
+      goalAutoHideId = setTimeout(function(){ hideAlert("goal"); }, 12000);
+    }
+
+    dismissBtn.addEventListener("click", function(){
+      hideAlert();
+    });
+
+    actionBtn.addEventListener("click", function(){
+      if (activeType === "timer") {
+        var tBtn = document.getElementById("matchTimerToggle");
+        if (tBtn && !isTimerRunning()) tBtn.click();
+        hideAlert("timer");
+      } else if (activeType === "goal") {
+        var pBtn = document.getElementById(activeGoalSide === "away" ? "matchAwayPlus" : "matchHomePlus");
+        if (pBtn) pBtn.click();
+        hideAlert("goal");
+      }
+    });
+
+    // 1) 타이머 상태 감시 → 상단 #timerTitleChip 초록불 / 멈춤 기본색 + 알림 자동 해제
+    function syncTimerChip(){
+      var chip = document.getElementById("timerTitleChip");
+      var running = isTimerRunning();
+      if (chip) {
+        chip.classList.toggle("is-running", running);
+        chip.textContent = running ? "● 경기현황판 타이머 작동 중" : "경기현황판 타이머 조작";
+      }
+      if (running) {
+        if (timerWaitId) { clearTimeout(timerWaitId); timerWaitId = null; }
+        hideAlert("timer");
+      }
+    }
+    var toggleBtn = document.getElementById("matchTimerToggle");
+    if (toggleBtn && window.MutationObserver) {
+      new MutationObserver(syncTimerChip).observe(toggleBtn, { attributes: true, attributeFilter: ["aria-pressed"] });
+    }
+    setInterval(syncTimerChip, 450);
+    syncTimerChip();
+
+    // 2) 전반·후반·연장전반·연장후반 눌렀는데 3초 뒤에도 타이머 꺼져 있으면 중앙 큰 빨간 알림
+    ["matchPhaseFirst", "matchPhaseSecond", "matchPhaseExtra1", "matchPhaseExtra2"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("click", function(){
+        if (timerWaitId) clearTimeout(timerWaitId);
+        timerWaitId = setTimeout(function(){
+          if (!isTimerRunning()) showTimerAlert();
+        }, 3000);
+      });
+    });
+    var endBtn = document.getElementById("matchPhaseEnd");
+    if (endBtn) {
+      endBtn.addEventListener("click", function(){
+        if (timerWaitId) { clearTimeout(timerWaitId); timerWaitId = null; }
+        hideAlert("timer");
+      });
+    }
+
+    // 3) 골 자막 '적용' 눌렀는데 5초 동안 그 팀 +1 안 누르면 중앙 큰 빨간 알림 (capture phase로 clearAll 전 감지)
+    document.addEventListener("click", function(ev){
+      var btn = ev.target && ev.target.closest ? ev.target.closest(".ev-v2-apply") : null;
+      if (!btn) return;
+      var col = btn.closest(".ev-col");
+      if (!col) return;
+      var goalOn = col.querySelector(".ev-v2-box.goal.is-on");
+      if (!goalOn) return;
+      var side = col.classList.contains("away") ? "away" : "home";
+      if (goalWaitId) clearTimeout(goalWaitId);
+      goalWaitId = setTimeout(function(){
+        showGoalAlert(side);
+      }, 5000);
+    }, true);
+
+    ["matchHomePlus", "matchAwayPlus"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("click", function(){
+        if (goalWaitId) { clearTimeout(goalWaitId); goalWaitId = null; }
+        hideAlert("goal");
+      });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function(){ setTimeout(setupV50, 180); });
+  } else {
+    setTimeout(setupV50, 180);
   }
 })();
 </script>
