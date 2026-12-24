@@ -3461,7 +3461,14 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
       return Promise.resolve(null);
     }
     var fps = 30;
-    var candidates = ["avc1.42001f", "avc1.42E01F", "avc1.4D401F"];
+    var candidates = [
+      { codec: "avc1.42E01F", hw: "prefer-software" },
+      { codec: "avc1.42001f", hw: "prefer-software" },
+      { codec: "avc1.4D401F", hw: "prefer-software" },
+      { codec: "avc1.42E01F", hw: "no-preference" },
+      { codec: "avc1.42001f", hw: "no-preference" },
+      { codec: "avc1.4D401F", hw: "no-preference" }
+    ];
     var vConfig = null;
     var clipMap = {};
     var slideStarts = [];
@@ -3472,7 +3479,17 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
     }
     function pickVideo(idx) {
       if (idx >= candidates.length) return Promise.resolve(null);
-      var cfg = { codec: candidates[idx], width: 1280, height: 720, bitrate: 3200000, framerate: fps };
+      var c = candidates[idx];
+      var cfg = {
+        codec: c.codec,
+        width: 1280,
+        height: 720,
+        bitrate: 3200000,
+        framerate: fps,
+        hardwareAcceleration: c.hw,
+        latencyMode: "quality",
+        avc: { format: "avc" }
+      };
       return VideoEncoder.isConfigSupported(cfg).then(function (res) {
         return (res && res.supported) ? cfg : pickVideo(idx + 1);
       }).catch(function () { return pickVideo(idx + 1); });
@@ -5853,17 +5870,28 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
       return Promise.resolve(null);
     }
     var fps = 30;
-    var candidates = ['avc1.42001f', 'avc1.42E01F', 'avc1.4D401F'];
+    var candidates = [
+      { codec: 'avc1.42E01F', hw: 'prefer-software' },
+      { codec: 'avc1.42001f', hw: 'prefer-software' },
+      { codec: 'avc1.4D401F', hw: 'prefer-software' },
+      { codec: 'avc1.42E01F', hw: 'no-preference' },
+      { codec: 'avc1.42001f', hw: 'no-preference' },
+      { codec: 'avc1.4D401F', hw: 'no-preference' }
+    ];
     var vConfig = null;
 
     function pickVideo(idx) {
       if (idx >= candidates.length) return Promise.resolve(null);
+      var c = candidates[idx];
       var cfg = {
-        codec: candidates[idx],
+        codec: c.codec,
         width: 1280,
         height: 720,
         bitrate: 3200000,
-        framerate: fps
+        framerate: fps,
+        hardwareAcceleration: c.hw,
+        latencyMode: 'quality',
+        avc: { format: 'avc' }
       };
       return VideoEncoder.isConfigSupported(cfg).then(function (res) {
         if (res && res.supported) return cfg;
