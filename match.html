@@ -1742,6 +1742,92 @@ body.mode-remote #visBar.v38-open > .vis-toggle .vis-state{
   font-weight:900!important;
   line-height:1!important;
 }
+
+/* === 40. 6칸 보임/숨김 58px 확대(글자 잘림 해결) + 추가시간/+1 빨간색 복구 + 간단 모드(전체 숨기기) === */
+body.mode-remote #visBar.v38-open > .vis-toggle{
+  height:auto!important;
+  min-height:58px!important;
+  padding:7px 4px!important;
+  gap:3px!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+}
+body.mode-remote #visBar.v38-open > .vis-toggle .vis-name{
+  font-size:12.5px!important;
+  font-weight:900!important;
+  line-height:1.2!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  display:block!important;
+}
+body.mode-remote #visBar.v38-open > .vis-toggle .vis-state{
+  font-size:10.5px!important;
+  font-weight:800!important;
+  line-height:1.1!important;
+  display:block!important;
+}
+body.mode-remote .stop-full-bar > .stophead,
+body.mode-remote .stop-full-bar.v37-one-row > .stophead{
+  border:1.5px solid rgba(248,113,113,.82)!important;
+  color:#fca5a5!important;
+  background:rgba(127,29,29,.22)!important;
+  border-radius:7px!important;
+  font-weight:900!important;
+}
+body.mode-remote .stop-full-bar > #matchStoppagePlus,
+body.mode-remote .stop-full-bar.v37-one-row > #matchStoppagePlus{
+  border:1.5px solid rgba(248,113,113,.88)!important;
+  color:#fca5a5!important;
+  background:rgba(127,29,29,.28)!important;
+  font-weight:900!important;
+}
+body.mode-remote .vis-top-row{
+  display:grid!important;
+  grid-template-columns:1.35fr 0.95fr!important;
+  gap:5px!important;
+  margin:3px 0 2px!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+}
+body.mode-remote .vis-top-row #visBarToggleBtn{
+  margin:0!important;
+  height:28px!important;
+  min-height:28px!important;
+}
+body.mode-remote #simpleModeBtn{
+  width:100%!important;
+  height:28px!important;
+  min-height:28px!important;
+  margin:0!important;
+  padding:0 8px!important;
+  border-radius:8px!important;
+  border:1.5px solid rgba(251,191,36,.55)!important;
+  background:rgba(30,41,59,.9)!important;
+  color:#fde68a!important;
+  font-size:11.5px!important;
+  font-weight:900!important;
+  cursor:pointer!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  white-space:nowrap!important;
+  box-sizing:border-box!important;
+}
+body.mode-remote.simple-mode #simpleModeBtn{
+  border:1.5px solid rgba(251,146,60,.95)!important;
+  background:rgba(154,52,18,.55)!important;
+  color:#ffedd5!important;
+  box-shadow:0 0 0 1px rgba(251,146,60,.35)!important;
+}
+body.mode-remote.simple-mode .tabs,
+body.mode-remote.simple-mode #evBox,
+body.mode-remote.simple-mode .ev-drawer-bar,
+body.mode-remote.simple-mode .bottom-action-row,
+body.mode-remote.simple-mode details.fold,
+body.mode-remote.simple-mode details.fold-linked,
+body.mode-remote.simple-mode .quickbar{
+  display:none!important;
+}
 </style>
 </head>
 <body class="mode-display">
@@ -6448,6 +6534,44 @@ function evSaveColors(bg, fg){
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setupVisDrawer);
   else setupVisDrawer();
+})();
+
+/* === 40. 간단 모드(전체 숨기기) 버튼 추가 + 상태 유지 === */
+(function(){
+  var KEY = "pk_simple_mode_v1";
+  function setupSimpleMode(){
+    if (!document.body.classList.contains("mode-remote")) return;
+    var visBtn = document.getElementById("visBarToggleBtn");
+    if (!visBtn || document.getElementById("simpleModeBtn")) return;
+    var row = document.createElement("div");
+    row.className = "vis-top-row";
+    visBtn.parentNode.insertBefore(row, visBtn);
+    row.appendChild(visBtn);
+
+    var sBtn = document.createElement("button");
+    sBtn.type = "button";
+    sBtn.id = "simpleModeBtn";
+    row.appendChild(sBtn);
+
+    var on = false;
+    try { on = localStorage.getItem(KEY) === "1"; } catch(e){}
+    function sync(){
+      document.body.classList.toggle("simple-mode", on);
+      sBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      sBtn.textContent = on ? "전체 보기" : "간단 모드";
+    }
+    sync();
+    sBtn.addEventListener("click", function(){
+      on = !on;
+      try { localStorage.setItem(KEY, on ? "1" : "0"); } catch(e){}
+      sync();
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function(){ setTimeout(setupSimpleMode, 60); });
+  } else {
+    setTimeout(setupSimpleMode, 60);
+  }
 })();
 </script>
 </body>
