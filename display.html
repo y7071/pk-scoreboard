@@ -1860,6 +1860,55 @@ body.mode-remote .ev-split.v36-has-hide .ev-col.home .ev-v2-actions{
 body.mode-remote .ev-split.v36-has-hide .ev-col.away .ev-v2-actions{
   padding-left:29px!important;
 }
+
+/* === 42. 실시간 연결 끊김 시 화면 정중앙 빨간 경고 배너 (리모컨 전용, 자동 해제) === */
+#disconnectAlertOverlay{
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:rgba(15,23,42,.55);
+  backdrop-filter:blur(2px);
+  padding:20px;
+  box-sizing:border-box;
+  pointer-events:auto;
+}
+body.mode-remote #disconnectAlertOverlay.show{
+  display:flex!important;
+}
+.disconnect-alert-box{
+  width:min(92vw, 360px);
+  background:linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%);
+  border:3px solid #fecaca;
+  border-radius:18px;
+  padding:22px 18px;
+  text-align:center;
+  color:#fff;
+  box-shadow:0 18px 50px rgba(0,0,0,.65), 0 0 0 6px rgba(239,68,68,.35);
+  animation:pkDiscPulse 1.35s ease-in-out infinite;
+  cursor:pointer;
+}
+@keyframes pkDiscPulse{
+  0%, 100%{transform:scale(1);box-shadow:0 18px 50px rgba(0,0,0,.65), 0 0 0 4px rgba(239,68,68,.35);}
+  50%{transform:scale(1.025);box-shadow:0 22px 58px rgba(0,0,0,.72), 0 0 0 12px rgba(239,68,68,.2);}
+}
+.disconnect-alert-title{
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:-0.02em;
+  line-height:1.25;
+  margin:0 0 8px;
+  text-shadow:0 2px 6px rgba(0,0,0,.35);
+}
+.disconnect-alert-sub{
+  font-size:13.5px;
+  font-weight:700;
+  color:#fee2e2;
+  line-height:1.4;
+  margin:0;
+}
 </style>
 <link rel="manifest" href="./manifest-display.json">
 <meta name="theme-color" content="#000000">
@@ -6645,6 +6694,63 @@ function evSaveColors(bg, fg){
     setTimeout(run, 140);
   }
   window.addEventListener("resize", function(){ setTimeout(centerHideBtnV41, 80); });
+})();
+
+/* === 42. 실시간 연결 끊김 중앙 빨간 경고 배너 감시 (3초 유예 후 표시, 복구 시 자동 숨김) === */
+(function(){
+  function setupDisconnectOverlay(){
+    if (!document.body.classList.contains("mode-remote")) return;
+    if (document.getElementById("disconnectAlertOverlay")) return;
+    var badge = document.getElementById("syncBadge");
+    if (!badge) return;
+
+    var ov = document.createElement("div");
+    ov.id = "disconnectAlertOverlay";
+    ov.setAttribute("role", "alertdialog");
+    ov.setAttribute("aria-live", "assertive");
+    ov.innerHTML = "<div class=\"disconnect-alert-box\"><div class=\"disconnect-alert-title\">⚠️ 실시간 연결 끊김</div><p class=\"disconnect-alert-sub\">연결되면 자동으로 사라집니다<br>여기를 눌러 바로 재연결</p></div>";
+    document.body.appendChild(ov);
+
+    ov.addEventListener("click", function(){
+      try { badge.click(); } catch(e){}
+      try { if (typeof syncBadgeLabel !== "undefined" && syncBadgeLabel) syncBadgeLabel.textContent = "재연결 시도 중…"; } catch(e){}
+    });
+
+    var armed = false;
+    var showTimer = null;
+
+    function update(){
+      var ok = badge.classList.contains("connected") && (navigator.onLine !== false);
+      if (ok) {
+        if (showTimer) { clearTimeout(showTimer); showTimer = null; }
+        ov.classList.remove("show");
+        return;
+      }
+      if (!armed) return;
+      if (!showTimer && !ov.classList.contains("show")) {
+        showTimer = setTimeout(function(){
+          showTimer = null;
+          var stillBad = !(badge.classList.contains("connected") && (navigator.onLine !== false));
+          if (stillBad) ov.classList.add("show");
+        }, 900);
+      }
+    }
+
+    var mo = new MutationObserver(update);
+    mo.observe(badge, { attributes: true, attributeFilter: ["class", "data-status"] });
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+
+    setTimeout(function(){
+      armed = true;
+      update();
+    }, 3000);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function(){ setTimeout(setupDisconnectOverlay, 80); });
+  } else {
+    setTimeout(setupDisconnectOverlay, 80);
+  }
 })();
 </script>
 </body>
