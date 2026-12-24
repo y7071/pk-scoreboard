@@ -1587,6 +1587,55 @@ body.mode-remote #evColorDrawer button{
   font-size:13px!important;
   border-radius:8px!important;
 }
+
+/* === 36. 카드숨김 양쪽 취소|적용 정가운데 걸치기 + 하단 바 4칸 복귀 === */
+body.mode-remote .ev-split.v36-has-hide{
+  position:relative!important;
+}
+body.mode-remote .ev-split.v36-has-hide .ev-col.home .ev-v2-actions{
+  padding-right:24px!important;
+  box-sizing:border-box!important;
+}
+body.mode-remote .ev-split.v36-has-hide .ev-col.away .ev-v2-actions{
+  padding-left:24px!important;
+  box-sizing:border-box!important;
+}
+body.mode-remote .ev-split.v36-has-hide > #evHideBtn{
+  position:absolute!important;
+  left:50%!important;
+  bottom:6px!important;
+  transform:translateX(-50%)!important;
+  width:44px!important;
+  height:34px!important;
+  min-height:34px!important;
+  padding:2px 2px!important;
+  margin:0!important;
+  z-index:6!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  line-height:1.08!important;
+  font-size:10.5px!important;
+  font-weight:900!important;
+  border-radius:8px!important;
+  background:#450a0a!important;
+  border:1.5px solid #f87171!important;
+  color:#fecaca!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.55)!important;
+  white-space:pre-line!important;
+  text-align:center!important;
+  box-sizing:border-box!important;
+}
+body.mode-remote .ev-drawer-bar.v36-four-col{
+  display:grid!important;
+  grid-template-columns:repeat(4, minmax(0, 1fr))!important;
+  gap:4px!important;
+}
+body.mode-remote .ev-drawer-bar.v36-four-col > button{
+  font-size:11px!important;
+  padding:5px 3px!important;
+}
 </style>
 <link rel="manifest" href="./manifest-remote.json">
 <meta name="theme-color" content="#18202a">
@@ -6200,6 +6249,32 @@ function evSaveColors(bg, fg){
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", goV35);
   else goV35();
+})();
+
+/* === 36. 카드숨김 양쪽 취소|적용 정가운데 걸치기 + 하단 바 4칸 === */
+(function(){
+  function runV36(){
+    var split = document.querySelector(".ev-split");
+    var hideBtn = document.getElementById("evHideBtn");
+    var dbar = document.querySelector(".ev-drawer-bar");
+    if (split && hideBtn && !split.dataset.v36Done) {
+      hideBtn.textContent = "카드\n숨김";
+      split.appendChild(hideBtn);
+      split.classList.add("v36-has-hide");
+      split.dataset.v36Done = "1";
+    }
+    if (dbar) {
+      dbar.classList.remove("v34-five-col");
+      dbar.classList.add("v36-four-col");
+    }
+  }
+  function goV36(){
+    runV36();
+    setTimeout(runV36, 120);
+    setTimeout(runV36, 360);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", goV36);
+  else goV36();
 })();
 </script>
 </body>
