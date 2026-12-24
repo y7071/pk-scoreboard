@@ -2131,6 +2131,22 @@ body.mode-remote #matchRoundFold[open] .roundchip{
   text-align:center!important;
   box-sizing:border-box!important;
 }
+
+/* === 49. 화면 보임/숨김(#visBar) 열림 상태 배경색·테두리 뚜렷하게 구분 === */
+body.mode-remote #visBarToggleBtn[aria-expanded="true"]{
+  background:linear-gradient(180deg,rgba(20,94,90,.95),rgba(15,69,68,.95))!important;
+  border:1.5px solid #5eead4!important;
+  color:#ecfeff!important;
+  box-shadow:0 0 10px rgba(45,212,191,.32)!important;
+}
+body.mode-remote #visBar.v38-open{
+  background:linear-gradient(180deg,rgba(19,49,62,.96),rgba(14,35,48,.96))!important;
+  border:1.5px solid rgba(94,234,212,.58)!important;
+  border-radius:10px!important;
+  padding:8px!important;
+  margin-top:4px!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 0 0 1px rgba(94,234,212,.12)!important;
+}
 </style>
 <link rel="manifest" href="./manifest-remote.json">
 <meta name="theme-color" content="#18202a">
