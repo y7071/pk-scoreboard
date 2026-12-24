@@ -7214,7 +7214,7 @@ function evSaveColors(bg, fg){
       actionBtn.textContent = "작동 확인됨 ✓";
       overlay.classList.add("show");
       if (autoHideId) clearTimeout(autoHideId);
-      autoHideId = setTimeout(function(){ hideAlert("timer"); }, 2500);
+      autoHideId = setTimeout(function(){ hideAlert("timer"); }, 5000);
     }
 
     function showGoalAlert(side){
