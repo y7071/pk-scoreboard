@@ -2021,6 +2021,58 @@ body.mode-remote #timerTitleChip{
   border-radius:8px!important;
   box-sizing:border-box!important;
 }
+
+/* === 47. 친선경기 / 경기현황판 타이머 조작 외곽 28px 0px 일치 + 글자 상하 정중앙 === */
+body.mode-remote .round-timer-head-row > #matchRoundFold{
+  box-sizing:border-box!important;
+  margin:0!important;
+  padding:0!important;
+  border:1px solid #3c5167!important;
+  border-radius:8px!important;
+}
+body.mode-remote .round-timer-head-row > #matchRoundFold:not([open]){
+  height:28px!important;
+  min-height:28px!important;
+  max-height:28px!important;
+}
+body.mode-remote .round-timer-head-row > #matchRoundFold > summary.round-fold-sum{
+  height:26px!important;
+  min-height:26px!important;
+  max-height:26px!important;
+  margin:0!important;
+  padding:0 8px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:4px!important;
+  line-height:1!important;
+  box-sizing:border-box!important;
+}
+body.mode-remote .round-timer-head-row .round-fold-lbl,
+body.mode-remote .round-timer-head-row #matchRoundSummary,
+body.mode-remote .round-timer-head-row .round-fold-act,
+body.mode-remote .round-timer-head-row .round-fold-act span{
+  display:inline-flex!important;
+  align-items:center!important;
+  height:100%!important;
+  line-height:1!important;
+  margin:0!important;
+  padding:0!important;
+}
+body.mode-remote #timerTitleChip{
+  height:28px!important;
+  min-height:28px!important;
+  max-height:28px!important;
+  margin:0!important;
+  padding:0 8px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  line-height:1!important;
+  border:1px solid rgba(75,158,144,.42)!important;
+  border-radius:8px!important;
+  box-sizing:border-box!important;
+}
 </style>
 <link rel="manifest" href="./manifest-display.json">
 <meta name="theme-color" content="#000000">
