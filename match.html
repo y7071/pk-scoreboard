@@ -2138,7 +2138,7 @@ body.mode-remote #visBar.v38-open{
   box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 0 0 1px rgba(94,234,212,.12)!important;
 }
 
-/* === 50. 타이머 작동 초록불 + 화면 정중앙 큰 빨간 실수 방지 알림판(바로 시작/+1/숨김) === */
+/* === 51. 타이머 작동 초록불 + 중앙 경고판(타이머 시작/실시간 시계/2.5초 작동 확인 후 자동 숨김) === */
 body.mode-remote #timerTitleChip.is-running{
   background:linear-gradient(180deg,rgba(22,128,74,.95),rgba(16,96,56,.95))!important;
   border:1.5px solid #4ade80!important;
@@ -2172,6 +2172,13 @@ body.mode-match #broadcastRemindOverlay{
   text-align:center;
   box-shadow:0 12px 36px rgba(0,0,0,.62),0 0 28px rgba(239,68,68,.55);
   animation:v50Pulse 1.15s ease-in-out infinite;
+  transition:background .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+#broadcastRemindCard.is-ok{
+  background:linear-gradient(180deg,rgba(21,128,61,.97),rgba(14,84,42,.97))!important;
+  border-color:#86efac!important;
+  box-shadow:0 12px 36px rgba(0,0,0,.58),0 0 28px rgba(34,197,94,.62)!important;
+  animation:none!important;
 }
 @keyframes v50Pulse{
   0%,100%{transform:scale(1);box-shadow:0 12px 36px rgba(0,0,0,.62),0 0 22px rgba(239,68,68,.48)}
@@ -2183,18 +2190,47 @@ body.mode-match #broadcastRemindOverlay{
   color:#ffffff;
   line-height:1.25;
   letter-spacing:-0.01em;
-  margin:0 0 6px;
+  margin:0 0 5px;
 }
 #broadcastRemindSub{
   font-size:13.5px;
   font-weight:700;
   color:#fee2e2;
   line-height:1.35;
-  margin:0 0 14px;
+  margin:0 0 10px;
+}
+#broadcastRemindCard.is-ok #broadcastRemindSub{
+  color:#dcfce7;
+}
+#broadcastRemindClock{
+  display:none;
+  align-items:center;
+  justify-content:center;
+  margin:0 auto 13px;
+  padding:8px 18px;
+  min-width:136px;
+  width:fit-content;
+  border-radius:12px;
+  background:rgba(15,23,42,.68);
+  border:1.5px solid rgba(255,255,255,.32);
+  color:#ffffff;
+  font-size:32px;
+  font-weight:900;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:0.04em;
+  line-height:1;
+}
+#broadcastRemindClock.show{
+  display:inline-flex!important;
+}
+#broadcastRemindCard.is-ok #broadcastRemindClock{
+  background:rgba(5,46,22,.72);
+  border-color:#86efac;
+  color:#bbf7d0;
 }
 #broadcastRemindBtns{
   display:grid;
-  grid-template-columns:1.35fr 0.85fr;
+  grid-template-columns:1.45fr 0.8fr;
   gap:8px;
 }
 #broadcastRemindAction{
@@ -2203,9 +2239,15 @@ body.mode-match #broadcastRemindOverlay{
   border-radius:11px;
   background:linear-gradient(180deg,#16a34a,#15803d);
   color:#ffffff;
-  font-size:16px;
+  font-size:15.5px;
   font-weight:900;
   cursor:pointer;
+  white-space:nowrap;
+}
+#broadcastRemindCard.is-ok #broadcastRemindAction{
+  background:rgba(255,255,255,.16);
+  border-color:#bbf7d0;
+  color:#ecfdf5;
 }
 #broadcastRemindDismiss{
   height:44px;
@@ -7072,9 +7114,9 @@ function evSaveColors(bg, fg){
   }
 })();
 
-/* === 50. 타이머 작동 초록불 + 타이머/골 중앙 큰 빨간 알림판 === */
+/* === 51. 타이머 작동 초록불 + 타이머/골 중앙 알림판(실시간 시계 + 2.5초 작동 확인 후 자동 숨김) === */
 (function(){
-  function setupV50(){
+  function setupV51(){
     if (!document.body.classList.contains("mode-remote")) return;
     if (document.getElementById("broadcastRemindOverlay")) return;
 
@@ -7085,6 +7127,7 @@ function evSaveColors(bg, fg){
       '<div id="broadcastRemindCard">' +
       '  <div id="broadcastRemindTitle"></div>' +
       '  <div id="broadcastRemindSub"></div>' +
+      '  <div id="broadcastRemindClock">00:00</div>' +
       '  <div id="broadcastRemindBtns">' +
       '    <button type="button" id="broadcastRemindAction"></button>' +
       '    <button type="button" id="broadcastRemindDismiss">숨김</button>' +
@@ -7092,50 +7135,112 @@ function evSaveColors(bg, fg){
       '</div>';
     document.body.appendChild(overlay);
 
+    var cardEl = document.getElementById("broadcastRemindCard");
     var titleEl = document.getElementById("broadcastRemindTitle");
     var subEl = document.getElementById("broadcastRemindSub");
+    var clockEl = document.getElementById("broadcastRemindClock");
     var actionBtn = document.getElementById("broadcastRemindAction");
     var dismissBtn = document.getElementById("broadcastRemindDismiss");
 
     var activeType = null; // "timer" | "goal"
     var activeGoalSide = null; // "home" | "away"
+    var isConfirming = false;
     var timerWaitId = null;
     var goalWaitId = null;
-    var goalAutoHideId = null;
+    var autoHideId = null;
+    var clockTickId = null;
 
     function isTimerRunning(){
       var btn = document.getElementById("matchTimerToggle");
       return !!(btn && btn.getAttribute("aria-pressed") === "true");
     }
 
+    function readLiveClock(){
+      var el = document.getElementById("matchClockCtl") || document.getElementById("matchTimer");
+      var txt = el ? String(el.textContent || "").trim() : "";
+      return txt || "00:00";
+    }
+
+    function stopClockTick(){
+      if (clockTickId) { clearInterval(clockTickId); clockTickId = null; }
+    }
+
+    function startClockTick(){
+      stopClockTick();
+      clockEl.textContent = readLiveClock();
+      clockTickId = setInterval(function(){
+        clockEl.textContent = readLiveClock();
+      }, 150);
+    }
+
     function hideAlert(onlyType){
       if (onlyType && activeType !== onlyType) return;
       activeType = null;
       activeGoalSide = null;
+      isConfirming = false;
       overlay.classList.remove("show");
-      if (goalAutoHideId) { clearTimeout(goalAutoHideId); goalAutoHideId = null; }
+      cardEl.classList.remove("is-ok");
+      clockEl.classList.remove("show");
+      stopClockTick();
+      if (autoHideId) { clearTimeout(autoHideId); autoHideId = null; }
     }
 
     function showTimerAlert(){
       if (isTimerRunning()) return;
+      isConfirming = false;
       activeType = "timer";
       activeGoalSide = null;
+      cardEl.classList.remove("is-ok");
       titleEl.textContent = "⏱️ 타이머가 꺼져 있어요!";
       subEl.textContent = "경기가 시작됐다면 바로 눌러 주세요";
-      actionBtn.textContent = "▶ 시작";
+      clockEl.classList.add("show");
+      startClockTick();
+      actionBtn.textContent = "▶ 타이머 시작";
       overlay.classList.add("show");
     }
 
+    function showTimerConfirmed(){
+      isConfirming = true;
+      activeType = "timer";
+      cardEl.classList.add("is-ok");
+      titleEl.textContent = "✅ 타이머 작동 중!";
+      subEl.textContent = "시계가 올라가는지 확인 후 자동으로 닫혀요";
+      clockEl.classList.add("show");
+      startClockTick();
+      actionBtn.textContent = "작동 확인됨 ✓";
+      overlay.classList.add("show");
+      if (autoHideId) clearTimeout(autoHideId);
+      autoHideId = setTimeout(function(){ hideAlert("timer"); }, 2500);
+    }
+
     function showGoalAlert(side){
+      isConfirming = false;
       activeType = "goal";
       activeGoalSide = side;
+      cardEl.classList.remove("is-ok");
+      clockEl.classList.remove("show");
+      stopClockTick();
       var teamLabel = side === "away" ? "원정팀" : "홈팀";
       titleEl.textContent = "⚽ " + teamLabel + " 점수(+1) 올릴까요?";
       subEl.textContent = "골 자막은 나갔는데 점수가 아직 안 바뀌었어요";
       actionBtn.textContent = "+1 올리기";
       overlay.classList.add("show");
-      if (goalAutoHideId) clearTimeout(goalAutoHideId);
-      goalAutoHideId = setTimeout(function(){ hideAlert("goal"); }, 12000);
+      if (autoHideId) clearTimeout(autoHideId);
+      autoHideId = setTimeout(function(){ hideAlert("goal"); }, 12000);
+    }
+
+    function showGoalConfirmed(){
+      isConfirming = true;
+      activeType = "goal";
+      cardEl.classList.add("is-ok");
+      clockEl.classList.remove("show");
+      stopClockTick();
+      titleEl.textContent = "✅ 점수 반영 완료!";
+      subEl.textContent = "잠시 뒤 자동으로 닫혀요";
+      actionBtn.textContent = "반영됨 ✓";
+      overlay.classList.add("show");
+      if (autoHideId) clearTimeout(autoHideId);
+      autoHideId = setTimeout(function(){ hideAlert("goal"); }, 1500);
     }
 
     dismissBtn.addEventListener("click", function(){
@@ -7143,18 +7248,19 @@ function evSaveColors(bg, fg){
     });
 
     actionBtn.addEventListener("click", function(){
+      if (isConfirming) { hideAlert(); return; }
       if (activeType === "timer") {
         var tBtn = document.getElementById("matchTimerToggle");
         if (tBtn && !isTimerRunning()) tBtn.click();
-        hideAlert("timer");
+        showTimerConfirmed();
       } else if (activeType === "goal") {
         var pBtn = document.getElementById(activeGoalSide === "away" ? "matchAwayPlus" : "matchHomePlus");
         if (pBtn) pBtn.click();
-        hideAlert("goal");
+        showGoalConfirmed();
       }
     });
 
-    // 1) 타이머 상태 감시 → 상단 #timerTitleChip 초록불 / 멈춤 기본색 + 알림 자동 해제
+    // 1) 타이머 상태 감시 → 상단 #timerTitleChip 초록불 / 멈춤 기본색
     function syncTimerChip(){
       var chip = document.getElementById("timerTitleChip");
       var running = isTimerRunning();
@@ -7164,7 +7270,10 @@ function evSaveColors(bg, fg){
       }
       if (running) {
         if (timerWaitId) { clearTimeout(timerWaitId); timerWaitId = null; }
-        hideAlert("timer");
+        // 확인창(2.5초) 중에는 닫지 않고 그대로 초가 올라가는 걸 보여 줌
+        if (activeType === "timer" && !isConfirming) {
+          showTimerConfirmed();
+        }
       }
     }
     var toggleBtn = document.getElementById("matchTimerToggle");
@@ -7213,15 +7322,15 @@ function evSaveColors(bg, fg){
       if (!el) return;
       el.addEventListener("click", function(){
         if (goalWaitId) { clearTimeout(goalWaitId); goalWaitId = null; }
-        hideAlert("goal");
+        if (activeType === "goal" && !isConfirming) showGoalConfirmed();
       });
     });
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function(){ setTimeout(setupV50, 180); });
+    document.addEventListener("DOMContentLoaded", function(){ setTimeout(setupV51, 180); });
   } else {
-    setTimeout(setupV50, 180);
+    setTimeout(setupV51, 180);
   }
 })();
 </script>
