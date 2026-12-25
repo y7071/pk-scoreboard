@@ -2796,6 +2796,140 @@ body.mode-remote .qm-score-split.v58-big-open .qm-side-ctl .stepbtn.plus {
   letter-spacing: 0.5px !important;
 }
 
+
+/* === v60 (216차): 교체 자막 좌·우 사진 + 중앙 알림창 실시간 미리보기 & 균형 정렬 === */
+.evt-sub-photo {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: middle;
+  flex: 0 0 30px;
+  background: #0f172a;
+}
+.evt-sub-photo.is-out {
+  border: 2px solid #f87171;
+  margin-right: 6px;
+}
+.evt-sub-photo.is-in {
+  border: 2px solid #4ade80;
+  margin-left: 6px;
+}
+#broadcastRemindCard {
+  width: min(94vw, 390px) !important;
+}
+#broadcastRemindPreview {
+  display: none;
+  margin: 0 auto 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(11, 18, 30, 0.96);
+  border: 2px solid #f07f2a;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+}
+#broadcastRemindPreview.show {
+  display: flex !important;
+}
+#broadcastRemindPreview .pv-photo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ffffff;
+  flex: 0 0 40px;
+  background: #1e293b;
+}
+#broadcastRemindPreview .pv-photo.is-out {
+  border-color: #f87171;
+}
+#broadcastRemindPreview .pv-photo.is-in {
+  border-color: #4ade80;
+}
+#broadcastRemindPreview .pv-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  line-height: 1.25;
+}
+#broadcastRemindPreview .pv-team {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-bottom: 2px;
+}
+#broadcastRemindPreview .pv-main {
+  font-size: 16px;
+  font-weight: 900;
+  color: #ffffff;
+  white-space: nowrap;
+}
+#broadcastRemindPreview .pv-word-goal { color: #4ade80; }
+#broadcastRemindPreview .pv-word-yellow { color: #facc15; }
+#broadcastRemindPreview .pv-word-red { color: #f87171; }
+#broadcastRemindPreview .pv-out { color: #fca5a5; }
+#broadcastRemindPreview .pv-in { color: #86efac; }
+#broadcastRemindSubInputs {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+#broadcastRemindSubInputs.show {
+  display: flex !important;
+}
+#broadcastRemindSubInputs input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 42px;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(15, 23, 42, 0.92);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 900;
+  text-align: center;
+  padding: 0 6px;
+}
+#broadcastRemindSubInputs .pv-arrow {
+  color: #fde68a;
+  font-size: 18px;
+  font-weight: 900;
+}
+#broadcastRemindCard.mode-event #broadcastRemindBtns {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+  align-items: center !important;
+}
+#broadcastRemindCard.mode-event #broadcastRemindNum {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  width: 100% !important;
+  flex: none !important;
+  height: 44px !important;
+}
+#broadcastRemindCard.mode-event #broadcastRemindDismiss {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  width: 100% !important;
+  height: 44px !important;
+}
+#broadcastRemindCard.mode-event.is-sub #broadcastRemindDismiss {
+  grid-column: 1 / -1 !important;
+}
+#broadcastRemindCard.mode-event #broadcastRemindAction {
+  grid-column: 1 / -1 !important;
+  grid-row: 2 !important;
+  height: 48px !important;
+  width: 100% !important;
+}
+
 </style>
 <link rel="manifest" href="./manifest-display.json">
 <meta name="theme-color" content="#000000">
@@ -3122,7 +3256,7 @@ body.mode-remote .qm-score-split.v58-big-open .qm-side-ctl .stepbtn.plus {
 
   <div class="bottom-action-row">
    <button type="button" class="big-action-btn settings" id="matchDetailsToggle" aria-expanded="false" aria-controls="matchDetails">⚙ 팀·대회·경기장 설정</button>
-   <a class="big-action-btn video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=64" target="_blank" rel="noopener">🎬 영상편집 만들기</a>
+   <a class="big-action-btn video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=65" target="_blank" rel="noopener">🎬 영상편집 만들기</a>
   </div>
   <details class="fold fold-linked" id="matchDetails">
    <summary class="sr-only-sum">팀·대회·경기장 설정</summary>
@@ -4465,6 +4599,7 @@ function toggleMatchTimer(){
 }
 function resetMatchTimer(){
  if (isDisplayMode) return;
+ if (!window.confirm("경기 시계를 00:00으로 초기화할까요?")) return;
  match.clock.running = false;
  match.clock.startedAt = 0;
  match.clock.elapsedSec = 0;
@@ -6506,6 +6641,13 @@ function maybeShowEventToast(ev){
    } else {
     const pkOutP = (ev.side !== "away" && ev.out && window.__pkLookupRoster) ? window.__pkLookupRoster(ev.out) : null;
     const pkInP = (ev.side !== "away" && ev.inn && window.__pkLookupRoster) ? window.__pkLookupRoster(ev.inn) : null;
+    if (pkOutP && pkOutP.photo) {
+     const oImg = document.createElement("img");
+     oImg.src = pkOutP.photo;
+     oImg.alt = "";
+     oImg.className = "evt-sub-photo is-out";
+     evtMainEl.appendChild(oImg);
+    }
     const outSp = document.createElement("span");
     outSp.className = "evt-out";
     outSp.textContent = ev.out ? ("▼ OUT " + ev.out + (pkOutP && pkOutP.name ? " " + pkOutP.name : "")) : "▼ OUT";
@@ -6518,6 +6660,13 @@ function maybeShowEventToast(ev){
     evtMainEl.appendChild(outSp);
     evtMainEl.appendChild(sepSp);
     evtMainEl.appendChild(inSp);
+    if (pkInP && pkInP.photo) {
+     const iImg = document.createElement("img");
+     iImg.src = pkInP.photo;
+     iImg.alt = "";
+     iImg.className = "evt-sub-photo is-in";
+     evtMainEl.appendChild(iImg);
+    }
    }
   } else {
    if (ev.num) {
@@ -6976,7 +7125,7 @@ renderScorecard();
 
  setTimeout(function(){ lastSnap = snapObj(); updateBtns(); }, 800);
 })();
-document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=64&t="+Date.now();}},true);
+document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=65&t="+Date.now();}},true);
 
 /* === 21. 등번호 자막(.event-toast) 전용 자동 대비 + 바탕색/팀이름색 설정 === */
 function evHexToRgb(hex){
@@ -7830,7 +7979,7 @@ function evSaveColors(bg, fg){
       var teamLabel = side === "away" ? "원정팀" : "홈팀";
       titleEl.textContent = "📣 " + teamLabel + " 골 자막 띄울까요?";
       subEl.textContent = "번호를 넣거나 비운 채로 눌러 주세요";
-      actionBtn.textContent = "⚽ 골 자막";
+      actionBtn.textContent = "⚽ 골 자막 송출";
       overlay.classList.add("show");
       clearAutoHide();
       autoHideId = setTimeout(function(){ hideAlert("goalSub"); }, 15000);
@@ -8371,6 +8520,255 @@ function evSaveColors(bg, fg){
   }
   setTimeout(poll, 1200);
   setInterval(poll, 120000);
+})();
+</script>
+
+
+<script>
+/* === v60 (216차): 골·경고·퇴장·교체 중앙 알림창 + 실시간 자막 미리보기 === */
+(function(){
+  function setupEventModalV60(){
+    if (!document.body.classList.contains("mode-remote")) return;
+    var overlay = document.getElementById("broadcastRemindOverlay");
+    var card = document.getElementById("broadcastRemindCard");
+    var titleEl = document.getElementById("broadcastRemindTitle");
+    var subEl = document.getElementById("broadcastRemindSub");
+    var clockEl = document.getElementById("broadcastRemindClock");
+    var numInput = document.getElementById("broadcastRemindNum");
+    var actionBtn = document.getElementById("broadcastRemindAction");
+    var dismissBtn = document.getElementById("broadcastRemindDismiss");
+    if (!overlay || !card || !titleEl || !actionBtn || !dismissBtn) return;
+    if (document.getElementById("broadcastRemindPreview")) return;
+
+    var pvBox = document.createElement("div");
+    pvBox.id = "broadcastRemindPreview";
+    card.insertBefore(pvBox, document.getElementById("broadcastRemindBtns"));
+
+    var subWrap = document.createElement("div");
+    subWrap.id = "broadcastRemindSubInputs";
+    subWrap.innerHTML =
+      '<input type="text" id="brOutInput" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="OUT 번호" aria-label="나가는 선수 등번호">' +
+      '<span class="pv-arrow">→</span>' +
+      '<input type="text" id="brInInput" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="IN 번호" aria-label="들어가는 선수 등번호">';
+    card.insertBefore(subWrap, document.getElementById("broadcastRemindBtns"));
+    var brOut = document.getElementById("brOutInput");
+    var brIn = document.getElementById("brInInput");
+
+    var modalActive = null; // { kind: 'goal'|'yellow'|'red'|'sub', side: 'home'|'away' }
+
+    var META = {
+      goal:   { icon: "⚽", label: "골",   btn: "⚽ 골 자막 송출",   word: "득점! ⚽", cls: "pv-word-goal" },
+      yellow: { icon: "🟨", label: "경고", btn: "🟨 경고 자막 송출", word: "경고 🟨",  cls: "pv-word-yellow" },
+      red:    { icon: "🟥", label: "퇴장", btn: "🟥 퇴장 자막 송출", word: "퇴장 🟥",  cls: "pv-word-red" },
+      sub:    { icon: "🔄", label: "교체", btn: "🔄 교체 자막 송출", word: "선수 교체", cls: "" }
+    };
+
+    function getTeamName(side){
+      var el = document.getElementById(side === "away" ? "awayLabel" : "homeLabel");
+      try {
+        if (typeof getTeamLabelText === "function" && el) return String(getTeamLabelText(el) || "").trim() || (side === "away" ? "원정팀" : "홈팀");
+      } catch(e){}
+      return (el && el.textContent ? el.textContent.trim() : "") || (side === "away" ? "원정팀" : "홈팀");
+    }
+    function getTeamColor(side){
+      try {
+        var v = getComputedStyle(document.documentElement).getPropertyValue(side === "away" ? "--ac" : "--hc").trim();
+        if (v) return v;
+      } catch(e){}
+      return side === "away" ? "#60a5fa" : "#f07f2a";
+    }
+    function lookup(side, num){
+      if (side === "away" || !num || !window.__pkLookupRoster) return null;
+      return window.__pkLookupRoster(num) || null;
+    }
+
+    function renderPreview(){
+      if (!modalActive) return;
+      var k = modalActive.kind;
+      var side = modalActive.side;
+      var teamName = getTeamName(side);
+      var tc = getTeamColor(side);
+      pvBox.style.borderColor = tc;
+      pvBox.innerHTML = "";
+      pvBox.classList.add("show");
+
+      if (k === "sub") {
+        var oNum = String(brOut.value || "").replace(/\D+/g, "").slice(0, 3);
+        var iNum = String(brIn.value || "").replace(/\D+/g, "").slice(0, 3);
+        var op = lookup(side, oNum);
+        var ip = lookup(side, iNum);
+        if (op && op.photo) {
+          var oi = document.createElement("img");
+          oi.src = op.photo; oi.className = "pv-photo is-out"; oi.alt = "";
+          pvBox.appendChild(oi);
+        }
+        var tw = document.createElement("div");
+        tw.className = "pv-text";
+        var tt = document.createElement("div");
+        tt.className = "pv-team"; tt.textContent = teamName;
+        var tm = document.createElement("div");
+        tm.className = "pv-main";
+        if (!oNum && !iNum) {
+          tm.textContent = "선수 교체";
+        } else {
+          var os = document.createElement("span"); os.className = "pv-out";
+          os.textContent = oNum ? ("▼ OUT " + oNum + (op && op.name ? " " + op.name : "")) : "▼ OUT";
+          var sp = document.createTextNode("  ");
+          var is = document.createElement("span"); is.className = "pv-in";
+          is.textContent = iNum ? ("▲ IN " + iNum + (ip && ip.name ? " " + ip.name : "")) : "▲ IN";
+          tm.appendChild(os); tm.appendChild(sp); tm.appendChild(is);
+        }
+        tw.appendChild(tt); tw.appendChild(tm);
+        pvBox.appendChild(tw);
+        if (ip && ip.photo) {
+          var ii = document.createElement("img");
+          ii.src = ip.photo; ii.className = "pv-photo is-in"; ii.alt = "";
+          pvBox.appendChild(ii);
+        }
+      } else {
+        var n = String(numInput.value || "").replace(/\D+/g, "").slice(0, 3);
+        var p = lookup(side, n);
+        if (p && p.photo) {
+          var img = document.createElement("img");
+          img.src = p.photo; img.className = "pv-photo"; img.alt = "";
+          pvBox.appendChild(img);
+        }
+        var tw2 = document.createElement("div");
+        tw2.className = "pv-text";
+        var tt2 = document.createElement("div");
+        tt2.className = "pv-team"; tt2.textContent = teamName;
+        var tm2 = document.createElement("div");
+        tm2.className = "pv-main";
+        if (n) {
+          var ns = document.createElement("span");
+          ns.textContent = "NO." + n + (p && p.name ? " " + p.name + " " : " ");
+          tm2.appendChild(ns);
+        }
+        var ws = document.createElement("span");
+        ws.className = META[k].cls;
+        ws.textContent = META[k].word;
+        tm2.appendChild(ws);
+        tw2.appendChild(tt2); tw2.appendChild(tm2);
+        pvBox.appendChild(tw2);
+      }
+    }
+
+    function closeEventModal(){
+      modalActive = null;
+      card.classList.remove("mode-event", "is-sub", "is-ok");
+      pvBox.classList.remove("show");
+      subWrap.classList.remove("show");
+      if (numInput) numInput.classList.remove("show");
+      overlay.classList.remove("show");
+    }
+
+    function openEventModal(kind, side){
+      modalActive = { kind: kind, side: side };
+      var m = META[kind];
+      card.classList.remove("is-ok");
+      card.classList.add("mode-event");
+      card.classList.toggle("is-sub", kind === "sub");
+      if (clockEl) clockEl.classList.remove("show");
+      var teamLabel = side === "away" ? "원정팀" : "홈팀";
+      titleEl.textContent = m.icon + " " + teamLabel + " " + m.label + " 자막 송출";
+      subEl.textContent = "아래 미리보기를 확인한 뒤 송출을 눌러 주세요";
+      actionBtn.textContent = m.btn;
+      if (kind === "sub") {
+        if (numInput) numInput.classList.remove("show");
+        brOut.value = "";
+        brIn.value = "";
+        subWrap.classList.add("show");
+      } else {
+        subWrap.classList.remove("show");
+        if (numInput) {
+          numInput.value = "";
+          numInput.classList.add("show");
+        }
+      }
+      renderPreview();
+      overlay.classList.add("show");
+    }
+
+    numInput.addEventListener("input", function(){ if (modalActive && modalActive.kind !== "sub") renderPreview(); });
+    [brOut, brIn].forEach(function(inp){
+      inp.addEventListener("input", function(){
+        var cleaned = String(inp.value || "").replace(/\D+/g, "").slice(0, 3);
+        if (inp.value !== cleaned) inp.value = cleaned;
+        renderPreview();
+      });
+    });
+
+    // Intercept actionBtn when modalActive is set (capture phase!)
+    actionBtn.addEventListener("click", function(ev){
+      if (!modalActive) return;
+      ev.stopImmediatePropagation();
+      ev.preventDefault();
+      var k = modalActive.kind;
+      var side = modalActive.side;
+      var prefix = side === "away" ? "evAway" : "evHome";
+      var labelDone = "";
+      if (k === "sub") {
+        var outEl = document.getElementById(prefix + "Out");
+        var inEl = document.getElementById(prefix + "In");
+        var oV = String(brOut.value || "").replace(/\D+/g, "").slice(0, 3);
+        var iV = String(brIn.value || "").replace(/\D+/g, "").slice(0, 3);
+        if (outEl) outEl.value = oV;
+        if (inEl) inEl.value = iV;
+        if (typeof sendMatchEvent === "function") sendMatchEvent("sub", side);
+        if (outEl) outEl.value = "";
+        if (inEl) inEl.value = "";
+        labelDone = "✅ 교체 자막 송출 완료!";
+      } else {
+        var nEl = document.getElementById(prefix + "Num");
+        var nV = String(numInput.value || "").replace(/\D+/g, "").slice(0, 3);
+        if (nEl) nEl.value = nV;
+        if (typeof sendMatchEvent === "function") sendMatchEvent(k, side);
+        if (nEl) nEl.value = "";
+        labelDone = (nV ? ("✅ #" + nV + " ") : "✅ ") + META[k].label + " 자막 송출 완료!";
+      }
+      try { if (document.activeElement) document.activeElement.blur(); } catch(_){}
+      modalActive = null;
+      card.classList.remove("mode-event", "is-sub");
+      card.classList.add("is-ok");
+      pvBox.classList.remove("show");
+      subWrap.classList.remove("show");
+      numInput.classList.remove("show");
+      titleEl.textContent = labelDone;
+      subEl.textContent = "잠시 뒤 자동으로 닫혀요";
+      actionBtn.textContent = "송출됨 ✓";
+      setTimeout(closeEventModal, 1400);
+    }, true);
+
+    dismissBtn.addEventListener("click", function(){
+      if (modalActive) {
+        modalActive = null;
+        card.classList.remove("mode-event", "is-sub");
+        pvBox.classList.remove("show");
+        subWrap.classList.remove("show");
+      }
+    }, true);
+
+    // Open centered modal when tapping goal/yellow/red/sub box in either team column
+    document.addEventListener("click", function(ev){
+      if (!document.body.classList.contains("mode-remote")) return;
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      if (t.closest("#broadcastRemindOverlay")) return;
+      var box = t.closest(".ev-v2-box");
+      var sub = t.closest(".ev-v2-subwrap");
+      if (!box && !sub) return;
+      var col = (box || sub).closest(".ev-col");
+      if (!col) return;
+      var side = col.classList.contains("away") ? "away" : "home";
+      var kind = sub ? "sub" : (box.classList.contains("yellow") ? "yellow" : (box.classList.contains("red") ? "red" : "goal"));
+      ev.preventDefault();
+      ev.stopPropagation();
+      try { if (t.blur) t.blur(); } catch(_){}
+      openEventModal(kind, side);
+    }, true);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setupEventModalV60);
+  else setTimeout(setupEventModalV60, 200);
 })();
 </script>
 
