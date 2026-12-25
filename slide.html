@@ -3540,13 +3540,15 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
         var r = Math.sqrt(sq / Math.max(1, cnt));
         winRms[w] = r; sumRms += r;
       }
-      var thresh = Math.max(0.025, (numWin > 0 ? sumRms / numWin : 0) * 0.28);
+      var avgRms = numWin > 0 ? sumRms / numWin : 0;
+      // 202: 앞뒤 무음·페이드아웃 과감하게 제거 (윤도현 아리랑 등 공백 구간 방지)
+      var thresh = Math.max(0.045, avgRms * 0.38);
       var sW = 0, eW = numWin;
       for (var a = 0; a < numWin; a++) { if (winRms[a] >= thresh) { sW = a; break; } }
       for (var b = numWin - 1; b > sW; b--) { if (winRms[b] >= thresh) { eW = b + 1; break; } }
       var startIdx = sW * win, endIdx = Math.min(rawLen, eW * win);
       if (endIdx - startIdx < sr * 2) { startIdx = 0; endIdx = rawLen; }
-      return { startIdx: startIdx, endIdx: endIdx, chs: chs };
+      return { startIdx: startIdx, endIdx: endIdx, chs: chs, win: win, winRms: winRms, sW: sW, eW: eW, sr: sr };
     }
 
     return pickVideo(0).then(function (cfg) {
@@ -3628,7 +3630,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
               var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
               var frameDurUs = Math.round(1000000 / fps);
               var cancelledNow = false;
-              var encTag = "v56 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
+              var encTag = "v57 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
               exp.lastEncTag = encTag;
               exp.cancelRequest = function () { cancelledNow = true; };
               el.exportWebmNote.hidden = true;
@@ -3776,8 +3778,23 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
                 var totalSamples = Math.round((totalMs / 1000) * sr);
                 var chunkSize = 1024;
                 var bgmTrim = bgmBuf ? findTrimRange(bgmBuf, sr, ch) : null;
-                var bgmLen = bgmTrim ? Math.max(1, bgmTrim.endIdx - bgmTrim.startIdx) : 0;
+                var bgmRawLen = bgmTrim ? Math.max(1, bgmTrim.endIdx - bgmTrim.startIdx) : 0;
+                // 202: 영상 클립 포함 저장 시에도 1.5초 크로스페이드(xfade) + 중간 0.5초 이상 완전 무음 건너뛰기
+                var bgmXfade = (bgmRawLen > sr * 3) ? Math.min(Math.round(sr * 1.5), Math.floor(bgmRawLen / 4)) : 0;
+                var bgmLoopLen = Math.max(1, bgmRawLen - bgmXfade);
                 var bgmCursor = 0;
+                function isDeadSilence(absIdx) {
+                  if (!bgmTrim || !bgmTrim.winRms) return false;
+                  var wi = Math.floor(absIdx / bgmTrim.win);
+                  var deadCount = 0;
+                  for (var dk = 0; dk < 10; dk++) {
+                    var idxW = wi + dk;
+                    if (idxW >= bgmTrim.eW) break;
+                    if (bgmTrim.winRms[idxW] < 0.012) deadCount++;
+                    else break;
+                  }
+                  return deadCount >= 10;
+                }
                 function sampleAt(globalSample, c) {
                   var ms = (globalSample / sr) * 1000;
                   var idx = slideIdxAt(Math.min(ms, totalMs - 1));
@@ -3791,9 +3808,15 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
                     var chData = ab.getChannelData(Math.min(c, ab.numberOfChannels - 1));
                     return (chData[aIdx] || 0) * vol;
                   }
-                  if (!bgmTrim || !bgmLen) return 0;
-                  var pos = bgmTrim.startIdx + (bgmCursor % bgmLen);
-                  return (bgmTrim.chs[c][pos] || 0) * vol;
+                  if (!bgmTrim || !bgmRawLen) return 0;
+                  var pos = bgmCursor % bgmLoopLen;
+                  var sampleVal = bgmTrim.chs[c][bgmTrim.startIdx + pos] || 0;
+                  if (bgmXfade > 0 && bgmCursor >= bgmLoopLen && pos < bgmXfade) {
+                    var t = pos / bgmXfade;
+                    var tailVal = bgmTrim.chs[c][bgmTrim.startIdx + bgmLoopLen + pos] || 0;
+                    sampleVal = sampleVal * t + tailVal * (1 - t);
+                  }
+                  return sampleVal * vol;
                 }
                 function stepAudio(offset) {
                   if (cancelledNow || exp.cancelled) return Promise.reject(new Error("cancelled"));
@@ -3806,8 +3829,15 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
                       var ms = (g / sr) * 1000;
                       var s = slides[slideIdxAt(Math.min(ms, totalMs - 1))];
                       var isVidSnd = (s.kind === "video" && s.clip && s.clip.sound !== "bgm");
+                      if (!isVidSnd && bgmRawLen) {
+                        var safety = 0;
+                        while (safety < 200 && isDeadSilence(bgmTrim.startIdx + (bgmCursor % bgmLoopLen))) {
+                          bgmCursor += bgmTrim.win;
+                          safety++;
+                        }
+                      }
                       for (var c = 0; c < ch; c++) { planar[c * n + i] = Math.max(-1, Math.min(1, sampleAt(g, c))); }
-                      if (!isVidSnd && bgmLen) bgmCursor++;
+                      if (!isVidSnd && bgmRawLen) bgmCursor++;
                     }
                     var ad = new AudioData({ format: "f32-planar", sampleRate: sr, numberOfFrames: n, numberOfChannels: ch, timestamp: Math.round((offset / sr) * 1000000), data: planar });
                     audioEncoder.encode(ad);
@@ -6128,7 +6158,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 
         var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
         var frameDurUs = Math.round(1000000 / fps);
-        var encTag = 'v56 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
+        var encTag = 'v57 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
         exp.lastEncTag = encTag;
         el.exportWebmNote.hidden = true;
         updateExportProgress(0, '표준 H.264 MP4 인코딩 중…', 'MP4 · ' + Math.round(totalMs / 1000) + '초 · ' + outW + '×' + outH + ' · 장면 1/' + slides.length + ' · ' + encTag);
@@ -6207,7 +6237,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
             sumRms += r;
           }
           var avgRms = numWin > 0 ? sumRms / numWin : 0;
-          var rmsThresh = Math.max(0.025, avgRms * 0.28);
+          var rmsThresh = Math.max(0.045, avgRms * 0.38);
           var startW = 0, endW = numWin;
           for (var w1 = 0; w1 < numWin; w1++) {
             if (winRms[w1] >= rmsThresh) { startW = w1; break; }
@@ -6466,7 +6496,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
             // 첫 프레임 먼저 그리기
             drawExportFrame(ctx, slides, 0, 0, fadeMs, images, state.theme);
             el.exportWebmNote.hidden = ext !== 'webm';
-            exp.lastEncTag = 'v56 · MR · ' + recMime;
+            exp.lastEncTag = 'v57 · MR · ' + recMime;
             updateExportProgress(0, '영상 인코딩 중…', chosenLabel + ' · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 1/' + slides.length + ' · ' + exp.lastEncTag);
 
             var t0 = performance.now();
