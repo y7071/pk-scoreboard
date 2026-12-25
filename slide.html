@@ -3630,7 +3630,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
               var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
               var frameDurUs = Math.round(1000000 / fps);
               var cancelledNow = false;
-              var encTag = "v57 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
+              var encTag = "v58 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
               exp.lastEncTag = encTag;
               exp.cancelRequest = function () { cancelledNow = true; };
               el.exportWebmNote.hidden = true;
@@ -4096,7 +4096,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 
 
   /* === 실시간 재생(▶ 재생)용 Web Audio 무공백(50ms RMS 앞뒤 무음 제거) 루프 엔진 === */
-  var waState = { ctx: null, src: null, gain: null, cache: {}, activeId: null, offset: 0, startTime: 0, playing: false };
+  var waState = { ctx: null, src: null, gain: null, cache: {}, activeId: null, offset: 0, startTime: 0, playing: false, playGen: 0 };
   function ensureWaCtx() {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
@@ -4146,10 +4146,12 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
   function waPlayMusic(m, srcUrl, reset) {
     var ctx = ensureWaCtx();
     if (!ctx || !m || !srcUrl) return false;
+    var myGen = ++waState.playGen;
+    try { if (ctx.state === 'suspended') ctx.resume().catch(function () {}); } catch (e) {}
     try { el.audio.pause(); } catch (e) {}
     if (waState.gain) waState.gain.gain.value = Math.max(0, Math.min(1, state.volume));
     function runBuf(entry) {
-      if (!show.playing) return;
+      if (!show.open || !show.playing || videoPausedBgm || myGen !== waState.playGen) return;
       waStopSource();
       var src = ctx.createBufferSource();
       src.buffer = entry.buf;
@@ -4204,9 +4206,12 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
     }
   }
   function pauseMusic() {
+    waState.playGen++;
     if (waState.playing && waState.ctx) { waState.offset += (waState.ctx.currentTime - waState.startTime); }
     waStopSource();
+    try { if (waState.ctx && waState.ctx.state === 'running') waState.ctx.suspend().catch(function () {}); } catch (e) {}
     try { el.audio.pause(); } catch (e) {}
+    try { if (el.previewAudio) el.previewAudio.pause(); } catch (e) {}
   }
   function resetMusic() {
     waState.offset = 0;
@@ -4705,9 +4710,9 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
     if (!img || !drawPhotoImage(ctx, img, PX + 2, PY + 2, PW - 4, PH - 4, effFit, effScale, pyVal, pxVal)) drawPhotoPlaceholder(ctx, PX + 2, PY + 2, PW - 4, PH - 4, th);
     ctx.restore();
 
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = 'rgba(250, 204, 21, 0.52)';
-    rrect(ctx, PX + 1.25, PY + 1.25, PW - 2.5, PH - 2.5, PR);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#2563eb';
+    rrect(ctx, PX + 1.5, PY + 1.5, PW - 3, PH - 3, PR);
     ctx.stroke();
 
     // 오른쪽 정보 카드 (A. 프로 중계 다크·골드형)
@@ -4727,12 +4732,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
     rrect(ctx, IX, IY, IW, IH, IR);
     ctx.clip();
 
-    // 좌측 세로 주황→골드 포인트 바
-    var barGrad = ctx.createLinearGradient(IX, IY, IX, IY + IH);
-    barGrad.addColorStop(0, '#f97316');
-    barGrad.addColorStop(1, '#facc15');
-    ctx.fillStyle = barGrad;
-    ctx.fillRect(IX, IY, 6, IH);
+    // v58: 좌측 세로 막대 제거 (네 면 전체 K 오렌지 테두리로 통일)
 
     // 우상단 반투명 대형 등번호 워터마크 (입력된 경우에만)
     if (num) {
@@ -4865,9 +4865,9 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
       setLetterSpacing(ctx, '0px');
 
       ctx.restore();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
-      rrect(ctx, IX + 1, IY + 1, IW - 2, IH - 2, IR);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#e7612b';
+      rrect(ctx, IX + 1.5, IY + 1.5, IW - 3, IH - 3, IR);
       ctx.stroke();
       ctx.restore();
       return;
@@ -4959,9 +4959,9 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
       ctx.fillText('ONE TEAM ONE DREAM', CX, IY + IH - 24);
       setLetterSpacing(ctx, '0px');
       ctx.restore();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = 'rgba(250, 204, 21, 0.42)';
-      rrect(ctx, IX + 1, IY + 1, IW - 2, IH - 2, IR);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#e7612b';
+      rrect(ctx, IX + 1.5, IY + 1.5, IW - 3, IH - 3, IR);
       ctx.stroke();
       ctx.restore();
       return;
@@ -5181,9 +5181,9 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 
     ctx.restore();
 
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
-    rrect(ctx, IX + 0.75, IY + 0.75, IW - 1.5, IH - 1.5, IR);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#e7612b';
+    rrect(ctx, IX + 1.5, IY + 1.5, IW - 3, IH - 3, IR);
     ctx.stroke();
 
     ctx.restore();
@@ -5247,9 +5247,9 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
       }
       ctx.restore();
 
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = 'rgba(250, 204, 21, 0.58)';
-      rrect(ctx, PX + 1.25, PY + 1.25, PW - 2.5, PH - 2.5, PR);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#2563eb';
+      rrect(ctx, PX + 1.5, PY + 1.5, PW - 3, PH - 3, PR);
       ctx.stroke();
     }
 
@@ -5266,10 +5266,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
     ctx.save();
     rrect(ctx, IX, IY, IW, IH, IR); ctx.clip();
 
-    // 좌측 세로 주황→골드 포인트 바
-    var bg = ctx.createLinearGradient(IX, IY, IX, IY + IH);
-    bg.addColorStop(0, '#f97316'); bg.addColorStop(1, '#facc15');
-    ctx.fillStyle = bg; ctx.fillRect(IX, IY, 6, IH);
+    // v58: 좌측 세로 막대 제거 (네 면 전체 K 오렌지 테두리로 통일)
 
     var CX = IX + IW / 2;
     // 우측 상단 로고 + COACHING STAFF + 명단 전체를 한 묶음으로 세로 정중앙 밸런스 배치
@@ -5431,8 +5428,8 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
     setLetterSpacing(ctx, '0px');
 
     ctx.restore();
-    ctx.lineWidth = 1.8; ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
-    rrect(ctx, IX + 0.9, IY + 0.9, IW - 1.8, IH - 1.8, IR); ctx.stroke();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#e7612b';
+    rrect(ctx, IX + 1.5, IY + 1.5, IW - 3, IH - 3, IR); ctx.stroke();
     ctx.restore();
   }
 
@@ -6158,7 +6155,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 
         var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
         var frameDurUs = Math.round(1000000 / fps);
-        var encTag = 'v57 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
+        var encTag = 'v58 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
         exp.lastEncTag = encTag;
         el.exportWebmNote.hidden = true;
         updateExportProgress(0, '표준 H.264 MP4 인코딩 중…', 'MP4 · ' + Math.round(totalMs / 1000) + '초 · ' + outW + '×' + outH + ' · 장면 1/' + slides.length + ' · ' + encTag);
@@ -6496,7 +6493,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
             // 첫 프레임 먼저 그리기
             drawExportFrame(ctx, slides, 0, 0, fadeMs, images, state.theme);
             el.exportWebmNote.hidden = ext !== 'webm';
-            exp.lastEncTag = 'v57 · MR · ' + recMime;
+            exp.lastEncTag = 'v58 · MR · ' + recMime;
             updateExportProgress(0, '영상 인코딩 중…', chosenLabel + ' · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 1/' + slides.length + ' · ' + exp.lastEncTag);
 
             var t0 = performance.now();
