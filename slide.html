@@ -3669,7 +3669,7 @@ body.mode-overlay .btn-back-remote {
               var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
               var frameDurUs = Math.round(1000000 / fps);
               var cancelledNow = false;
-              var encTag = "v67 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
+              var encTag = "v68 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
               exp.lastEncTag = encTag;
               exp.cancelRequest = function () { cancelledNow = true; };
               el.exportWebmNote.hidden = true;
@@ -6213,7 +6213,7 @@ body.mode-overlay .btn-back-remote {
 
         var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
         var frameDurUs = Math.round(1000000 / fps);
-        var encTag = 'v67 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
+        var encTag = 'v68 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
         exp.lastEncTag = encTag;
         el.exportWebmNote.hidden = true;
         updateExportProgress(0, '표준 H.264 MP4 인코딩 중…', 'MP4 · ' + Math.round(totalMs / 1000) + '초 · ' + outW + '×' + outH + ' · 장면 1/' + slides.length + ' · ' + encTag);
@@ -6551,7 +6551,7 @@ body.mode-overlay .btn-back-remote {
             // 첫 프레임 먼저 그리기
             drawExportFrame(ctx, slides, 0, 0, fadeMs, images, state.theme);
             el.exportWebmNote.hidden = ext !== 'webm';
-            exp.lastEncTag = 'v67 · MR · ' + recMime;
+            exp.lastEncTag = 'v68 · MR · ' + recMime;
             updateExportProgress(0, '영상 인코딩 중…', chosenLabel + ' · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 1/' + slides.length + ' · ' + exp.lastEncTag);
 
             var t0 = performance.now();
@@ -7305,7 +7305,7 @@ body.mode-overlay .btn-back-remote {
           pos: x.pos || '', posMode: '', posCustom: '',
           grade: x.grade || '', gradeMode: '', gradeCustom: '',
           foot: x.foot || '', footMode: '', footCustom: '',
-          prevTeam: '', prevLogo: '',
+          prevTeam: x.prevTeam || '', prevLogo: '',
           height: x.height || '', hideHeight: false,
           isCaptain: !!x.cap,
           motto: x.motto || '',
@@ -7623,6 +7623,7 @@ body.mode-overlay .btn-back-remote {
               grade: String(p.grade || '').trim().slice(0, 10),
               height: String(p.height || '').trim().slice(0, 8),
               foot: String(p.foot || '').trim().slice(0, 10),
+              prevTeam: String(p.prevTeam || '').trim().slice(0, 24),
               motto: String(p.motto || '').trim().slice(0, 28),
               cap: p.isCaptain ? 1 : 0,
               photo: ''
