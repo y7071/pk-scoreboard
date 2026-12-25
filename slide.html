@@ -1022,6 +1022,11 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
     <!-- 2. 선수 사진 -->
     <section class="panel" id="secPhotos">
       <div class="panel-head"><span class="step">2</span><h2>선수 사진 · 등번호 · 이름</h2><span class="count-badge" id="photoCount">0명</span></div>
+      <div class="roster-sync-bar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 10px;">
+        <button type="button" id="btnRosterPush" class="btn secondary" style="flex:1;min-width:130px;padding:9px 10px;font-size:12.5px;font-weight:800;">📡 리모컨에 선수단 올리기</button>
+        <button type="button" id="btnRosterPull" class="btn secondary" style="flex:1;min-width:130px;padding:9px 10px;font-size:12.5px;font-weight:800;">📥 선수단 받아오기</button>
+        <span id="rosterSyncStatus" style="width:100%;font-size:12px;color:#94a3b8;font-weight:700;min-height:16px;"></span>
+      </div>
       <div class="add-row">
         <label class="btn btn-primary" for="photoInputMulti">📷 사진 여러 장 추가</label>
         <input id="photoInputMulti" type="file" accept="image/*" multiple hidden>
@@ -3630,7 +3635,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
               var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
               var frameDurUs = Math.round(1000000 / fps);
               var cancelledNow = false;
-              var encTag = "v63 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
+              var encTag = "v64 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
               exp.lastEncTag = encTag;
               exp.cancelRequest = function () { cancelledNow = true; };
               el.exportWebmNote.hidden = true;
@@ -6174,7 +6179,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 
         var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
         var frameDurUs = Math.round(1000000 / fps);
-        var encTag = 'v63 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
+        var encTag = 'v64 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
         exp.lastEncTag = encTag;
         el.exportWebmNote.hidden = true;
         updateExportProgress(0, '표준 H.264 MP4 인코딩 중…', 'MP4 · ' + Math.round(totalMs / 1000) + '초 · ' + outW + '×' + outH + ' · 장면 1/' + slides.length + ' · ' + encTag);
@@ -6512,7 +6517,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
             // 첫 프레임 먼저 그리기
             drawExportFrame(ctx, slides, 0, 0, fadeMs, images, state.theme);
             el.exportWebmNote.hidden = ext !== 'webm';
-            exp.lastEncTag = 'v63 · MR · ' + recMime;
+            exp.lastEncTag = 'v64 · MR · ' + recMime;
             updateExportProgress(0, '영상 인코딩 중…', chosenLabel + ' · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 1/' + slides.length + ' · ' + exp.lastEncTag);
 
             var t0 = performance.now();
@@ -7255,6 +7260,29 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
   }, { passive: true });
 })();
 
+  window.__pkGetSlideState = function () { return state; };
+  window.__pkApplyPulledRoster = function (items) {
+    if (!Array.isArray(items) || !items.length) return;
+    state.photos = items.map(function (x) {
+      return {
+        id: uid(),
+        num: x.num || '',
+        name: x.name || '',
+        pos: x.pos || '', posMode: '', posCustom: '',
+        grade: x.grade || '', gradeMode: '', gradeCustom: '',
+        foot: x.foot || '', footMode: '', footCustom: '',
+        prevTeam: '', prevLogo: '',
+        height: x.height || '', hideHeight: false,
+        isCaptain: !!x.cap,
+        motto: x.motto || '',
+        photoY: 18, photoX: null, photoScale: null, photoFit: '',
+        dataUrl: x.photo || ''
+      };
+    });
+    if (typeof renderList === 'function') renderList();
+    else if (typeof render === 'function') render();
+    scheduleSave();
+  };
 })();
 
 /* === 글자 크기 · 음량 슬라이더 실수 방지 고정 버튼 (localStorage 유지) === */
@@ -7318,6 +7346,220 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", attachLocks);
   else attachLocks();
+})();
+
+
+/* === 215차: 갤럭시 ↔ 아이폰 선수단 서버 연동 (ntfy 3중 페일오버 + 104px 경량 사진) === */
+(function () {
+  var ROSTER_TOPIC = 'pk-sb-20261220-42c042-roster';
+  var ROSTER_BASES = [
+    'https://ntfy.hostux.net',
+    'https://ntfy.adminforge.de',
+    'https://ntfy.envs.net'
+  ];
+  var ROSTER_LS_KEY = 'pk_synced_roster_v1';
+  var MAX_BYTES = 3850;
+
+  function utf8Len(s) {
+    try { return new TextEncoder().encode(s).length; } catch (e) { return s.length * 3; }
+  }
+  function setStatus(msg, color) {
+    var el = document.getElementById('rosterSyncStatus');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.style.color = color || '#94a3b8';
+  }
+  function compressAvatar(dataUrl, maxBytesForPhoto) {
+    return new Promise(function (resolve) {
+      if (!dataUrl) { resolve(''); return; }
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var sizes = [112, 96, 80, 64];
+          var mimes = ['image/webp', 'image/jpeg'];
+          var quals = [0.62, 0.50, 0.38];
+          var c = document.createElement('canvas');
+          var ctx = c.getContext('2d');
+          for (var si = 0; si < sizes.length; si++) {
+            var sz = sizes[si];
+            c.width = sz; c.height = sz;
+            var sw = img.naturalWidth || sz, sh = img.naturalHeight || sz;
+            var side = Math.min(sw, sh);
+            var sx = (sw - side) / 2;
+            var sy = Math.max(0, (sh - side) * 0.18);
+            ctx.clearRect(0, 0, sz, sz);
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, sz, sz);
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, sz, sz);
+            for (var mi = 0; mi < mimes.length; mi++) {
+              for (var qi = 0; qi < quals.length; qi++) {
+                var out = c.toDataURL(mimes[mi], quals[qi]);
+                if (out && out.indexOf('data:') === 0 && utf8Len(out) <= maxBytesForPhoto) {
+                  resolve(out);
+                  return;
+                }
+              }
+            }
+          }
+          resolve('');
+        } catch (e) { resolve(''); }
+      };
+      img.onerror = function () { resolve(''); };
+      img.src = dataUrl;
+    });
+  }
+  function postToNtfy(payloadObj) {
+    var body = JSON.stringify(payloadObj);
+    var i = 0;
+    function tryNext() {
+      if (i >= ROSTER_BASES.length) return Promise.reject(new Error('all-servers-failed'));
+      var url = ROSTER_BASES[i++] + '/' + ROSTER_TOPIC;
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: body
+      }).then(function (r) {
+        if (!r.ok) throw new Error('http-' + r.status);
+        return true;
+      }).catch(tryNext);
+    }
+    return tryNext();
+  }
+  function pollRosterFromNtfy() {
+    var i = 0;
+    function tryNext() {
+      if (i >= ROSTER_BASES.length) return Promise.reject(new Error('all-servers-failed'));
+      var url = ROSTER_BASES[i++] + '/' + ROSTER_TOPIC + '/json?poll=1&since=all';
+      return fetch(url, { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('http-' + r.status);
+        return r.text();
+      }).then(function (txt) {
+        var lines = txt.split(/\r?\n/).filter(Boolean);
+        var byVer = {};
+        var latestVer = 0;
+        for (var k = 0; k < lines.length; k++) {
+          try {
+            var ev = JSON.parse(lines[k]);
+            if (!ev || ev.event !== 'message' || !ev.message) continue;
+            var obj = JSON.parse(ev.message);
+            if (!obj || obj.app !== 'pk-roster' || !obj.ver) continue;
+            var v = Number(obj.ver) || 0;
+            if (!byVer[v]) byVer[v] = { players: [], meta: null };
+            if (obj.t === 'meta') {
+              byVer[v].meta = obj;
+              if (v > latestVer) latestVer = v;
+            } else if (obj.t === 'p') {
+              byVer[v].players.push(obj);
+              if (!latestVer || v > latestVer) latestVer = v;
+            }
+          } catch (e) {}
+        }
+        if (!latestVer || !byVer[latestVer] || !byVer[latestVer].players.length) {
+          return { ver: 0, players: [] };
+        }
+        var picked = byVer[latestVer].players;
+        picked.sort(function (a, b) { return (Number(a.ord) || 0) - (Number(b.ord) || 0); });
+        return { ver: latestVer, players: picked };
+      }).catch(tryNext);
+    }
+    return tryNext();
+  }
+
+  function bindRosterButtons() {
+    var pushBtn = document.getElementById('btnRosterPush');
+    var pullBtn = document.getElementById('btnRosterPull');
+    if (pushBtn && !pushBtn.__rBound) {
+      pushBtn.__rBound = true;
+      pushBtn.addEventListener('click', function () {
+        var list = (window.__pkGetSlideState ? window.__pkGetSlideState().photos : null) || [];
+        var valid = list.filter(function (p) { return (String(p.num || '').trim() || String(p.name || '').trim()); });
+        if (!valid.length) {
+          setStatus('먼저 등번호·이름이 있는 선수를 1명 이상 등록해 주세요.', '#fbbf24');
+          return;
+        }
+        pushBtn.disabled = true;
+        var ver = Date.now();
+        var done = 0;
+        var localCache = { ver: ver, map: {}, list: [] };
+        setStatus('⏳ 선수단 올리는 중… (0/' + valid.length + ')', '#93c5fd');
+
+        var chain = Promise.resolve();
+        valid.forEach(function (p, idx) {
+          chain = chain.then(function () {
+            var base = {
+              app: 'pk-roster', t: 'p', ver: ver, ord: idx,
+              num: String(p.num || '').trim().slice(0, 6),
+              name: String(p.name || '').trim().slice(0, 20),
+              pos: String(p.pos || '').trim().slice(0, 14),
+              grade: String(p.grade || '').trim().slice(0, 10),
+              height: String(p.height || '').trim().slice(0, 8),
+              foot: String(p.foot || '').trim().slice(0, 10),
+              motto: String(p.motto || '').trim().slice(0, 28),
+              cap: p.isCaptain ? 1 : 0,
+              photo: ''
+            };
+            var avail = Math.max(0, MAX_BYTES - utf8Len(JSON.stringify(base)) - 12);
+            return compressAvatar(p.dataUrl || '', avail).then(function (thumb) {
+              base.photo = thumb;
+              if (utf8Len(JSON.stringify(base)) > 4000) base.photo = '';
+              if (base.num) localCache.map[base.num] = { name: base.name, photo: base.photo, pos: base.pos };
+              localCache.list.push(base);
+              return postToNtfy(base);
+            }).then(function () {
+              done++;
+              setStatus('⏳ 선수단 올리는 중… (' + done + '/' + valid.length + ')', '#93c5fd');
+            });
+          });
+        });
+
+        chain.then(function () {
+          return postToNtfy({ app: 'pk-roster', t: 'meta', ver: ver, count: done });
+        }).then(function () {
+          try { localStorage.setItem(ROSTER_LS_KEY, JSON.stringify(localCache)); } catch (e) {}
+          setStatus('✅ 올리기 완료! ' + done + '명 (아이폰 리모컨·영상편집에서 바로 받아올 수 있어요)', '#4ade80');
+        }).catch(function () {
+          setStatus('⚠️ 올리기 실패 — 잠시 후 다시 눌러 주세요.', '#f87171');
+        }).finally(function () {
+          pushBtn.disabled = false;
+        });
+      });
+    }
+
+    if (pullBtn && !pullBtn.__rBound) {
+      pullBtn.__rBound = true;
+      pullBtn.addEventListener('click', function () {
+        pullBtn.disabled = true;
+        setStatus('⏳ 서버에서 선수단 불러오는 중…', '#93c5fd');
+        pollRosterFromNtfy().then(function (res) {
+          var items = res.players || [];
+          if (!items.length) {
+            try {
+              var cached = JSON.parse(localStorage.getItem(ROSTER_LS_KEY) || '{}');
+              if (cached && Array.isArray(cached.list) && cached.list.length) items = cached.list;
+            } catch (e) {}
+          }
+          if (!items.length) {
+            setStatus('아직 올라온 선수단이 없어요. 갤럭시에서 먼저 [올리기]를 눌러 주세요.', '#fbbf24');
+            return;
+          }
+          if (window.__pkApplyPulledRoster) {
+            window.__pkApplyPulledRoster(items);
+          }
+          var map = {};
+          items.forEach(function (x) { if (x.num) map[x.num] = { name: x.name, photo: x.photo, pos: x.pos }; });
+          try { localStorage.setItem(ROSTER_LS_KEY, JSON.stringify({ ver: res.ver || Date.now(), map: map, list: items })); } catch (e) {}
+          setStatus('✅ 받아오기 완료! ' + items.length + '명 반영됐어요.', '#4ade80');
+        }).catch(function () {
+          setStatus('⚠️ 불러오기 실패 — 잠시 후 다시 눌러 주세요.', '#f87171');
+        }).finally(function () {
+          pullBtn.disabled = false;
+        });
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindRosterButtons);
+  else setTimeout(bindRosterButtons, 80);
 })();
 
 </script>

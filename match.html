@@ -3104,7 +3104,7 @@ body.mode-remote .qm-score-split.v58-big-open .qm-side-ctl .stepbtn.plus {
 
   <div class="bottom-action-row">
    <button type="button" class="big-action-btn settings" id="matchDetailsToggle" aria-expanded="false" aria-controls="matchDetails">⚙ 팀·대회·경기장 설정</button>
-   <a class="big-action-btn video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=29" target="_blank" rel="noopener">🎬 영상편집 만들기</a>
+   <a class="big-action-btn video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=64" target="_blank" rel="noopener">🎬 영상편집 만들기</a>
   </div>
   <details class="fold fold-linked" id="matchDetails">
    <summary class="sr-only-sum">팀·대회·경기장 설정</summary>
@@ -6447,7 +6447,10 @@ function maybeShowEventToast(ev){
  }
  const evtLogoEl = document.getElementById("evtLogo");
  const evtLogoImgEl = document.getElementById("evtLogoImg");
- const teamLogoUrl = ev.side === "away" ? (match.awayLogo || "") : (match.homeLogo || "");
+ const pkEvPlayer = (ev.side !== "away" && window.__pkLookupRoster)
+  ? window.__pkLookupRoster(ev.kind === "sub" ? (ev.inn || ev.out) : ev.num)
+  : null;
+ const teamLogoUrl = (pkEvPlayer && pkEvPlayer.photo) ? pkEvPlayer.photo : (ev.side === "away" ? (match.awayLogo || "") : (match.homeLogo || ""));
  const teamFallbackChar = String(ev.team || (ev.side === "away" ? teamName("away") : teamName("home")) || "").trim().slice(0, 1).toUpperCase() || "?";
  if (isLogoRing && teamLogoUrl && evtLogoEl && evtLogoImgEl) {
   evtLogoImgEl.src = teamLogoUrl;
@@ -6482,15 +6485,17 @@ function maybeShowEventToast(ev){
    if (!ev.out && !ev.inn) {
     evtMainEl.textContent = "선수 교체";
    } else {
+    const pkOutP = (ev.side !== "away" && ev.out && window.__pkLookupRoster) ? window.__pkLookupRoster(ev.out) : null;
+    const pkInP = (ev.side !== "away" && ev.inn && window.__pkLookupRoster) ? window.__pkLookupRoster(ev.inn) : null;
     const outSp = document.createElement("span");
     outSp.className = "evt-out";
-    outSp.textContent = ev.out ? ("▼ OUT " + ev.out) : "▼ OUT";
+    outSp.textContent = ev.out ? ("▼ OUT " + ev.out + (pkOutP && pkOutP.name ? " " + pkOutP.name : "")) : "▼ OUT";
     const sepSp = document.createElement("span");
     sepSp.className = "evt-sub-sep";
     sepSp.textContent = "  ";
     const inSp = document.createElement("span");
     inSp.className = "evt-in";
-    inSp.textContent = ev.inn ? ("▲ IN " + ev.inn) : "▲ IN";
+    inSp.textContent = ev.inn ? ("▲ IN " + ev.inn + (pkInP && pkInP.name ? " " + pkInP.name : "")) : "▲ IN";
     evtMainEl.appendChild(outSp);
     evtMainEl.appendChild(sepSp);
     evtMainEl.appendChild(inSp);
@@ -6499,7 +6504,7 @@ function maybeShowEventToast(ev){
    if (ev.num) {
     const numSp = document.createElement("span");
     numSp.className = "evt-num";
-    numSp.textContent = "NO." + ev.num + " ";
+    numSp.textContent = "NO." + ev.num + ((pkEvPlayer && pkEvPlayer.name) ? (" " + pkEvPlayer.name + " ") : " ");
     evtMainEl.appendChild(numSp);
    }
    const wSp = document.createElement("span");
@@ -6952,7 +6957,7 @@ renderScorecard();
 
  setTimeout(function(){ lastSnap = snapObj(); updateBtns(); }, 800);
 })();
-document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=29&t="+Date.now();}},true);
+document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=64&t="+Date.now();}},true);
 
 /* === 21. 등번호 자막(.event-toast) 전용 자동 대비 + 바탕색/팀이름색 설정 === */
 function evHexToRgb(hex){
@@ -8277,5 +8282,78 @@ function evSaveColors(bg, fg){
 })();
 
 </script>
+
+<script>
+/* === 215차: 선수단(번호·이름·104px 사진) 자동 수신 + localStorage 영구 보관 === */
+(function(){
+  var ROSTER_TOPIC = "pk-sb-20261220-42c042-roster";
+  var ROSTER_BASES = ["https://ntfy.hostux.net", "https://ntfy.adminforge.de", "https://ntfy.envs.net"];
+  var ROSTER_LS_KEY = "pk_synced_roster_v1";
+  var rosterMap = {};
+  var rosterVer = 0;
+
+  function loadLocal() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(ROSTER_LS_KEY) || "{}");
+      if (raw && raw.map && typeof raw.map === "object") {
+        rosterMap = raw.map;
+        rosterVer = Number(raw.ver) || 0;
+      }
+    } catch (e) {}
+  }
+  loadLocal();
+
+  window.__pkLookupRoster = function(num) {
+    var k = String(num || "").trim();
+    if (!k) return null;
+    if (rosterMap[k]) return rosterMap[k];
+    var stripped = String(parseInt(k, 10));
+    if (stripped && stripped !== "NaN" && rosterMap[stripped]) return rosterMap[stripped];
+    return null;
+  };
+
+  function poll() {
+    var i = 0;
+    function tryNext() {
+      if (i >= ROSTER_BASES.length) return;
+      var url = ROSTER_BASES[i++] + "/" + ROSTER_TOPIC + "/json?poll=1&since=all";
+      fetch(url, { cache: "no-store" }).then(function(r){
+        if (!r.ok) throw new Error("http-" + r.status);
+        return r.text();
+      }).then(function(txt){
+        var lines = txt.split(/\r?\n/).filter(Boolean);
+        var byVer = {}, latestVer = 0;
+        for (var j = 0; j < lines.length; j++) {
+          try {
+            var ev = JSON.parse(lines[j]);
+            if (!ev || ev.event !== "message" || !ev.message) continue;
+            var obj = JSON.parse(ev.message);
+            if (!obj || obj.app !== "pk-roster" || !obj.ver) continue;
+            var v = Number(obj.ver) || 0;
+            if (!byVer[v]) byVer[v] = [];
+            if (obj.t === "p") {
+              byVer[v].push(obj);
+              if (v > latestVer) latestVer = v;
+            }
+          } catch (e) {}
+        }
+        if (latestVer && byVer[latestVer] && byVer[latestVer].length && latestVer >= rosterVer) {
+          var newMap = {};
+          byVer[latestVer].forEach(function(p){
+            if (p.num) newMap[String(p.num).trim()] = { name: p.name || "", photo: p.photo || "", pos: p.pos || "" };
+          });
+          rosterMap = newMap;
+          rosterVer = latestVer;
+          try { localStorage.setItem(ROSTER_LS_KEY, JSON.stringify({ ver: latestVer, map: newMap, list: byVer[latestVer] })); } catch (e) {}
+        }
+      }).catch(tryNext);
+    }
+    tryNext();
+  }
+  setTimeout(poll, 1200);
+  setInterval(poll, 120000);
+})();
+</script>
+
 </body>
 </html>
