@@ -8894,6 +8894,7 @@ function evSaveColors(bg, fg){
       sInp.value = String(curSec);
       updatePv();
       ov.classList.add("show");
+      try { mInp.focus({ preventScroll: true }); } catch(_) { try { mInp.focus(); } catch(__){} }
     }
     function closeTimeModal(){
       try { if (document.activeElement) document.activeElement.blur(); } catch(_){}
@@ -9111,6 +9112,10 @@ function evSaveColors(bg, fg){
       }
       renderPv();
       ov.classList.add("show");
+      var firstInp = (kind === "sub") ? outEl : numEl;
+      if (firstInp) {
+        try { firstInp.focus({ preventScroll: true }); } catch(_) { try { firstInp.focus(); } catch(__){} }
+      }
     }
 
     cancelBtn.addEventListener("click", closeM);
