@@ -8867,6 +8867,20 @@ function evSaveColors(bg, fg){
     var pv = document.getElementById("pkTimeModalPreview");
     var mInp = document.getElementById("pkTimeMinInp");
     var sInp = document.getElementById("pkTimeSecInp");
+    [mInp, sInp].forEach(function(inp){
+      if (!inp) return;
+      inp.addEventListener("focus", function(){
+        var v = String(inp.value || "").trim();
+        if (v === "0" || v === "00") {
+          inp.value = "";
+        }
+      });
+      inp.addEventListener("blur", function(){
+        if (String(inp.value || "").trim() === "") {
+          inp.value = "0";
+        }
+      });
+    });
     var cBtn = document.getElementById("pkTimeModalCancel");
     var aBtn = document.getElementById("pkTimeModalApply");
 
@@ -9088,11 +9102,19 @@ function evSaveColors(bg, fg){
         var arr = document.createElement("span"); arr.className = "pv-arrow"; arr.textContent = "→";
         inEl = document.createElement("input");
         inEl.type = "text"; inEl.inputMode = "numeric"; inEl.maxLength = 3; inEl.placeholder = "IN 번호";
+        var outPrevLen = 0;
         [outEl, inEl].forEach(function(inp){
           inp.addEventListener("input", function(){
             var c = String(inp.value || "").replace(/\D+/g, "").slice(0, 3);
             if (inp.value !== c) inp.value = c;
             renderPv();
+            if (inp === outEl) {
+              var newLen = c.length;
+              if (outPrevLen < 2 && newLen >= 2 && inEl) {
+                try { inEl.focus(); } catch(_){}
+              }
+              outPrevLen = newLen;
+            }
           });
         });
         inpWrap.appendChild(outEl); inpWrap.appendChild(arr); inpWrap.appendChild(inEl);
