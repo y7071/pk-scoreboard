@@ -2603,17 +2603,17 @@ body.mode-remote .qm-score-split.v58-big-open .qm-side {
   padding: 6px !important;
 }
 body.mode-remote .qm-score-split.v58-big-open .qm-side-head {
-  width: 40px !important;
-  min-width: 40px !important;
-  max-width: 40px !important;
-  flex: 0 0 40px !important;
+  width: 56px !important;
+  min-width: 56px !important;
+  max-width: 56px !important;
+  flex: 0 0 56px !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  border: 1px solid rgba(255, 255, 255, 0.28) !important;
-  border-radius: 7px !important;
-  padding: 3px 2px !important;
+  border: 1px solid rgba(255, 255, 255, 0.32) !important;
+  border-radius: 8px !important;
+  padding: 4px !important;
   box-sizing: border-box !important;
   overflow: hidden !important;
 }
@@ -2626,20 +2626,29 @@ body.mode-remote .qm-score-split.v58-big-open .qm-side-head.away {
   color: var(--act, #fff) !important;
 }
 body.mode-remote .qm-score-split.v58-big-open .qm-side-head .mini-team-logo {
-  display: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50% !important;
+  font-size: 20px !important;
+  border: 2px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25) !important;
+  flex: none !important;
+}
+body.mode-remote .qm-score-split.v58-big-open .qm-side-head .mini-team-logo.has-img {
+  background: #fff !important;
+  padding: 2px !important;
+}
+body.mode-remote .qm-score-split.v58-big-open .qm-side-head .mini-team-logo img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  border-radius: 50% !important;
 }
 body.mode-remote .qm-score-split.v58-big-open .qm-side-name {
-  writing-mode: vertical-rl !important;
-  text-orientation: upright !important;
-  font-size: 9.5px !important;
-  font-weight: 900 !important;
-  line-height: 1.05 !important;
-  letter-spacing: -0.6px !important;
-  max-height: 66px !important;
-  overflow: hidden !important;
-  white-space: normal !important;
-  text-align: center !important;
-  color: inherit !important;
+  display: none !important;
 }
 body.mode-remote .qm-score-split.v58-big-open .qm-side-ctl {
   flex: 1 1 auto !important;
