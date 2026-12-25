@@ -2436,9 +2436,15 @@ body.mode-remote .timer-col.v57-grid #matchTimeReset {
 body.mode-remote #simpleModeBtn { display: none !important; }
 body.mode-remote .vis-top-row {
   display: grid !important;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.38fr) !important;
-  gap: 5px !important;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.22fr) !important;
+  gap: 4px !important;
   align-items: stretch !important;
+}
+body.mode-remote .vis-top-row #visBarToggleBtn {
+  white-space: nowrap !important;
+  font-size: 11px !important;
+  padding: 0 5px !important;
+  letter-spacing: -0.3px !important;
 }
 body.mode-remote .vm-bar {
   display: grid !important;
@@ -2517,7 +2523,6 @@ body.mode-remote.vm-half .quickbar {
 }
 body.mode-remote.vm-simple #matchRoundFold,
 body.mode-remote.vm-simple .phase-timer-split,
-body.mode-remote.vm-simple .tabs,
 body.mode-remote.vm-simple #evBox,
 body.mode-remote.vm-simple .ev-drawer-bar,
 body.mode-remote.vm-simple .bottom-action-row,
