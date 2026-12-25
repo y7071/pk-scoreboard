@@ -3015,6 +3015,180 @@ body.mode-match #pkTimeModalOverlay {
   color: #ffffff;
 }
 
+
+/* === v62 (219차): 교체 자막 중복 제거·잘림 방지 + 독립형 이벤트 중앙 알림창 === */
+.event-toast.kind-sub {
+  max-width: calc(100vw - 12px) !important;
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+}
+.event-toast.kind-sub .evt-main {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  white-space: nowrap !important;
+  font-size: 13px !important;
+  max-width: 100% !important;
+}
+.evt-sub-photo {
+  width: 32px !important;
+  height: 32px !important;
+  flex: 0 0 32px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  background: #0f172a !important;
+}
+.evt-sub-photo.is-out {
+  border: 2px solid #f87171 !important;
+  margin: 0 2px 0 0 !important;
+}
+.evt-sub-photo.is-in {
+  border: 2px solid #4ade80 !important;
+  margin: 0 0 0 2px !important;
+}
+#pkEventModalOverlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 6, 23, 0.72);
+  padding: 14px;
+}
+#pkEventModalOverlay.show {
+  display: flex !important;
+}
+body.mode-display #pkEventModalOverlay,
+body.mode-match #pkEventModalOverlay {
+  display: none !important;
+}
+#pkEventModalCard {
+  width: min(94vw, 390px);
+  background: linear-gradient(180deg, #16243a, #0b1424);
+  border: 2.5px solid #4ade80;
+  border-radius: 16px;
+  padding: 16px 16px 15px;
+  text-align: center;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7), 0 0 24px rgba(74, 222, 128, 0.25);
+}
+#pkEventModalCard.k-yellow { border-color: #facc15; box-shadow: 0 14px 40px rgba(0,0,0,.7), 0 0 24px rgba(250,204,21,.25); }
+#pkEventModalCard.k-red    { border-color: #f87171; box-shadow: 0 14px 40px rgba(0,0,0,.7), 0 0 24px rgba(248,113,113,.25); }
+#pkEventModalCard.k-sub    { border-color: #60a5fa; box-shadow: 0 14px 40px rgba(0,0,0,.7), 0 0 24px rgba(96,165,250,.25); }
+#pkEventModalCard.is-ok    { border-color: #86efac; background: linear-gradient(180deg, #14532d, #0d3a20); }
+#pkEvTitle {
+  font-size: 17px;
+  font-weight: 900;
+  color: #f8fafc;
+  margin: 0 0 4px;
+}
+#pkEvSub {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin: 0 0 10px;
+}
+#pkEvPreview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(11, 18, 30, 0.96);
+  border: 2px solid #f07f2a;
+  min-height: 54px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.48);
+  overflow: hidden;
+}
+#pkEvPreview .pv-img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ffffff;
+  flex: 0 0 36px;
+  background: #1e293b;
+}
+#pkEvPreview .pv-img.is-out { border-color: #f87171; }
+#pkEvPreview .pv-img.is-in  { border-color: #4ade80; }
+#pkEvPreview .pv-txt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+}
+#pkEvPreview .pv-team {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-bottom: 2px;
+}
+#pkEvPreview .pv-main {
+  font-size: 14px;
+  font-weight: 900;
+  color: #ffffff;
+  white-space: nowrap;
+}
+#pkEvPreview .pv-goal   { color: #4ade80; }
+#pkEvPreview .pv-yellow { color: #facc15; }
+#pkEvPreview .pv-red    { color: #f87171; }
+#pkEvPreview .pv-out    { color: #fca5a5; }
+#pkEvPreview .pv-in     { color: #86efac; }
+#pkEvInputs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+#pkEvInputs input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 44px;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 900;
+  text-align: center;
+}
+#pkEvInputs .pv-arrow {
+  color: #fde68a;
+  font-size: 18px;
+  font-weight: 900;
+}
+#pkEvBtns {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 8px;
+}
+#pkEvCancel, #pkEvSend {
+  height: 46px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#pkEvCancel {
+  background: #1e293b;
+  border: 1.5px solid #475569;
+  color: #e2e8f0;
+}
+#pkEvSend {
+  background: linear-gradient(180deg, #16a34a, #15803d);
+  border: 1.5px solid #86efac;
+  color: #ffffff;
+}
+#pkEventModalCard.k-yellow #pkEvSend { background: linear-gradient(180deg, #ca8a04, #a16207); border-color: #fde047; }
+#pkEventModalCard.k-red    #pkEvSend { background: linear-gradient(180deg, #dc2626, #b91c1c); border-color: #fca5a5; }
+#pkEventModalCard.k-sub    #pkEvSend { background: linear-gradient(180deg, #2563eb, #1d4ed8); border-color: #93c5fd; }
+
 </style>
 </head>
 <body class="mode-display">
@@ -6682,7 +6856,10 @@ function maybeShowEventToast(ev){
   : null;
  const teamLogoUrl = (pkEvPlayer && pkEvPlayer.photo) ? pkEvPlayer.photo : (ev.side === "away" ? (match.awayLogo || "") : (match.homeLogo || ""));
  const teamFallbackChar = String(ev.team || (ev.side === "away" ? teamName("away") : teamName("home")) || "").trim().slice(0, 1).toUpperCase() || "?";
- if (isLogoRing && teamLogoUrl && evtLogoEl && evtLogoImgEl) {
+ if (ev.kind === "sub") {
+  if (evtLogoEl) evtLogoEl.hidden = true;
+  if (evtIconEl) { evtIconEl.classList.remove("is-ring"); evtIconEl.hidden = true; }
+ } else if (isLogoRing && teamLogoUrl && evtLogoEl && evtLogoImgEl) {
   evtLogoImgEl.src = teamLogoUrl;
   evtLogoEl.style.setProperty("--evt-logo-ring", teamColor);
   evtLogoEl.hidden = false;
@@ -8600,253 +8777,7 @@ function evSaveColors(bg, fg){
 </script>
 
 
-<script>
-/* === v60 (216차): 골·경고·퇴장·교체 중앙 알림창 + 실시간 자막 미리보기 === */
-(function(){
-  function setupEventModalV60(){
-    if (!document.body.classList.contains("mode-remote")) return;
-    var overlay = document.getElementById("broadcastRemindOverlay");
-    var card = document.getElementById("broadcastRemindCard");
-    var titleEl = document.getElementById("broadcastRemindTitle");
-    var subEl = document.getElementById("broadcastRemindSub");
-    var clockEl = document.getElementById("broadcastRemindClock");
-    var numInput = document.getElementById("broadcastRemindNum");
-    var actionBtn = document.getElementById("broadcastRemindAction");
-    var dismissBtn = document.getElementById("broadcastRemindDismiss");
-    if (!overlay || !card || !titleEl || !actionBtn || !dismissBtn) return;
-    if (document.getElementById("broadcastRemindPreview")) return;
 
-    var pvBox = document.createElement("div");
-    pvBox.id = "broadcastRemindPreview";
-    card.insertBefore(pvBox, document.getElementById("broadcastRemindBtns"));
-
-    var subWrap = document.createElement("div");
-    subWrap.id = "broadcastRemindSubInputs";
-    subWrap.innerHTML =
-      '<input type="text" id="brOutInput" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="OUT 번호" aria-label="나가는 선수 등번호">' +
-      '<span class="pv-arrow">→</span>' +
-      '<input type="text" id="brInInput" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="IN 번호" aria-label="들어가는 선수 등번호">';
-    card.insertBefore(subWrap, document.getElementById("broadcastRemindBtns"));
-    var brOut = document.getElementById("brOutInput");
-    var brIn = document.getElementById("brInInput");
-
-    var modalActive = null; // { kind: 'goal'|'yellow'|'red'|'sub', side: 'home'|'away' }
-
-    var META = {
-      goal:   { icon: "⚽", label: "골",   btn: "⚽ 골 자막 송출",   word: "득점! ⚽", cls: "pv-word-goal" },
-      yellow: { icon: "🟨", label: "경고", btn: "🟨 경고 자막 송출", word: "경고 🟨",  cls: "pv-word-yellow" },
-      red:    { icon: "🟥", label: "퇴장", btn: "🟥 퇴장 자막 송출", word: "퇴장 🟥",  cls: "pv-word-red" },
-      sub:    { icon: "🔄", label: "교체", btn: "🔄 교체 자막 송출", word: "선수 교체", cls: "" }
-    };
-
-    function getTeamName(side){
-      var el = document.getElementById(side === "away" ? "awayLabel" : "homeLabel");
-      try {
-        if (typeof getTeamLabelText === "function" && el) return String(getTeamLabelText(el) || "").trim() || (side === "away" ? "원정팀" : "홈팀");
-      } catch(e){}
-      return (el && el.textContent ? el.textContent.trim() : "") || (side === "away" ? "원정팀" : "홈팀");
-    }
-    function getTeamColor(side){
-      try {
-        var v = getComputedStyle(document.documentElement).getPropertyValue(side === "away" ? "--ac" : "--hc").trim();
-        if (v) return v;
-      } catch(e){}
-      return side === "away" ? "#60a5fa" : "#f07f2a";
-    }
-    function lookup(side, num){
-      if (side === "away" || !num || !window.__pkLookupRoster) return null;
-      return window.__pkLookupRoster(num) || null;
-    }
-
-    function renderPreview(){
-      if (!modalActive) return;
-      var k = modalActive.kind;
-      var side = modalActive.side;
-      var teamName = getTeamName(side);
-      var tc = getTeamColor(side);
-      pvBox.style.borderColor = tc;
-      pvBox.innerHTML = "";
-      pvBox.classList.add("show");
-
-      if (k === "sub") {
-        var oNum = String(brOut.value || "").replace(/\D+/g, "").slice(0, 3);
-        var iNum = String(brIn.value || "").replace(/\D+/g, "").slice(0, 3);
-        var op = lookup(side, oNum);
-        var ip = lookup(side, iNum);
-        if (op && op.photo) {
-          var oi = document.createElement("img");
-          oi.src = op.photo; oi.className = "pv-photo is-out"; oi.alt = "";
-          pvBox.appendChild(oi);
-        }
-        var tw = document.createElement("div");
-        tw.className = "pv-text";
-        var tt = document.createElement("div");
-        tt.className = "pv-team"; tt.textContent = teamName;
-        var tm = document.createElement("div");
-        tm.className = "pv-main";
-        if (!oNum && !iNum) {
-          tm.textContent = "선수 교체";
-        } else {
-          var os = document.createElement("span"); os.className = "pv-out";
-          os.textContent = oNum ? ("▼ OUT " + oNum + (op && op.name ? " " + op.name : "")) : "▼ OUT";
-          var sp = document.createTextNode("  ");
-          var is = document.createElement("span"); is.className = "pv-in";
-          is.textContent = iNum ? ("▲ IN " + iNum + (ip && ip.name ? " " + ip.name : "")) : "▲ IN";
-          tm.appendChild(os); tm.appendChild(sp); tm.appendChild(is);
-        }
-        tw.appendChild(tt); tw.appendChild(tm);
-        pvBox.appendChild(tw);
-        if (ip && ip.photo) {
-          var ii = document.createElement("img");
-          ii.src = ip.photo; ii.className = "pv-photo is-in"; ii.alt = "";
-          pvBox.appendChild(ii);
-        }
-      } else {
-        var n = String(numInput.value || "").replace(/\D+/g, "").slice(0, 3);
-        var p = lookup(side, n);
-        if (p && p.photo) {
-          var img = document.createElement("img");
-          img.src = p.photo; img.className = "pv-photo"; img.alt = "";
-          pvBox.appendChild(img);
-        }
-        var tw2 = document.createElement("div");
-        tw2.className = "pv-text";
-        var tt2 = document.createElement("div");
-        tt2.className = "pv-team"; tt2.textContent = teamName;
-        var tm2 = document.createElement("div");
-        tm2.className = "pv-main";
-        if (n) {
-          var ns = document.createElement("span");
-          ns.textContent = "NO." + n + (p && p.name ? " " + p.name + " " : " ");
-          tm2.appendChild(ns);
-        }
-        var ws = document.createElement("span");
-        ws.className = META[k].cls;
-        ws.textContent = META[k].word;
-        tm2.appendChild(ws);
-        tw2.appendChild(tt2); tw2.appendChild(tm2);
-        pvBox.appendChild(tw2);
-      }
-    }
-
-    function closeEventModal(){
-      modalActive = null;
-      card.classList.remove("mode-event", "is-sub", "is-ok");
-      pvBox.classList.remove("show");
-      subWrap.classList.remove("show");
-      if (numInput) numInput.classList.remove("show");
-      overlay.classList.remove("show");
-    }
-
-    function openEventModal(kind, side){
-      modalActive = { kind: kind, side: side };
-      var m = META[kind];
-      card.classList.remove("is-ok");
-      card.classList.add("mode-event");
-      card.classList.toggle("is-sub", kind === "sub");
-      if (clockEl) clockEl.classList.remove("show");
-      var teamLabel = side === "away" ? "원정팀" : "홈팀";
-      titleEl.textContent = m.icon + " " + teamLabel + " " + m.label + " 자막 송출";
-      subEl.textContent = "아래 미리보기를 확인한 뒤 송출을 눌러 주세요";
-      actionBtn.textContent = m.btn;
-      if (kind === "sub") {
-        if (numInput) numInput.classList.remove("show");
-        brOut.value = "";
-        brIn.value = "";
-        subWrap.classList.add("show");
-      } else {
-        subWrap.classList.remove("show");
-        if (numInput) {
-          numInput.value = "";
-          numInput.classList.add("show");
-        }
-      }
-      renderPreview();
-      overlay.classList.add("show");
-    }
-
-    numInput.addEventListener("input", function(){ if (modalActive && modalActive.kind !== "sub") renderPreview(); });
-    [brOut, brIn].forEach(function(inp){
-      inp.addEventListener("input", function(){
-        var cleaned = String(inp.value || "").replace(/\D+/g, "").slice(0, 3);
-        if (inp.value !== cleaned) inp.value = cleaned;
-        renderPreview();
-      });
-    });
-
-    // Intercept actionBtn when modalActive is set (capture phase!)
-    actionBtn.addEventListener("click", function(ev){
-      if (!modalActive) return;
-      ev.stopImmediatePropagation();
-      ev.preventDefault();
-      var k = modalActive.kind;
-      var side = modalActive.side;
-      var prefix = side === "away" ? "evAway" : "evHome";
-      var labelDone = "";
-      if (k === "sub") {
-        var outEl = document.getElementById(prefix + "Out");
-        var inEl = document.getElementById(prefix + "In");
-        var oV = String(brOut.value || "").replace(/\D+/g, "").slice(0, 3);
-        var iV = String(brIn.value || "").replace(/\D+/g, "").slice(0, 3);
-        if (outEl) outEl.value = oV;
-        if (inEl) inEl.value = iV;
-        if (typeof sendMatchEvent === "function") sendMatchEvent("sub", side);
-        if (outEl) outEl.value = "";
-        if (inEl) inEl.value = "";
-        labelDone = "✅ 교체 자막 송출 완료!";
-      } else {
-        var nEl = document.getElementById(prefix + "Num");
-        var nV = String(numInput.value || "").replace(/\D+/g, "").slice(0, 3);
-        if (nEl) nEl.value = nV;
-        if (typeof sendMatchEvent === "function") sendMatchEvent(k, side);
-        if (nEl) nEl.value = "";
-        labelDone = (nV ? ("✅ #" + nV + " ") : "✅ ") + META[k].label + " 자막 송출 완료!";
-      }
-      try { if (document.activeElement) document.activeElement.blur(); } catch(_){}
-      modalActive = null;
-      card.classList.remove("mode-event", "is-sub");
-      card.classList.add("is-ok");
-      pvBox.classList.remove("show");
-      subWrap.classList.remove("show");
-      numInput.classList.remove("show");
-      titleEl.textContent = labelDone;
-      subEl.textContent = "잠시 뒤 자동으로 닫혀요";
-      actionBtn.textContent = "송출됨 ✓";
-      setTimeout(closeEventModal, 1400);
-    }, true);
-
-    dismissBtn.addEventListener("click", function(){
-      if (modalActive) {
-        modalActive = null;
-        card.classList.remove("mode-event", "is-sub");
-        pvBox.classList.remove("show");
-        subWrap.classList.remove("show");
-      }
-    }, true);
-
-    // Open centered modal when tapping goal/yellow/red/sub box in either team column
-    document.addEventListener("click", function(ev){
-      if (!document.body.classList.contains("mode-remote")) return;
-      var t = ev.target;
-      if (!t || !t.closest) return;
-      if (t.closest("#broadcastRemindOverlay")) return;
-      var box = t.closest(".ev-v2-box");
-      var sub = t.closest(".ev-v2-subwrap");
-      if (!box && !sub) return;
-      var col = (box || sub).closest(".ev-col");
-      if (!col) return;
-      var side = col.classList.contains("away") ? "away" : "home";
-      var kind = sub ? "sub" : (box.classList.contains("yellow") ? "yellow" : (box.classList.contains("red") ? "red" : "goal"));
-      ev.preventDefault();
-      ev.stopPropagation();
-      try { if (t.blur) t.blur(); } catch(_){}
-      openEventModal(kind, side);
-    }, true);
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setupEventModalV60);
-  else setTimeout(setupEventModalV60, 200);
-})();
-</script>
 
 
 <script>
@@ -8991,6 +8922,229 @@ function evSaveColors(bg, fg){
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setupV61);
   else setTimeout(setupV61, 250);
+})();
+</script>
+
+
+<script>
+/* === v62 (219차): 독립형 골·경고·퇴장·교체 중앙 알림창 (타이밍 버그 완전 해결) === */
+(function(){
+  function setupEventModalV62(){
+    if (!document.body.classList.contains("mode-remote")) return;
+    if (document.getElementById("pkEventModalOverlay")) return;
+
+    var ov = document.createElement("div");
+    ov.id = "pkEventModalOverlay";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.innerHTML =
+      '<div id="pkEventModalCard">' +
+      '  <div id="pkEvTitle"></div>' +
+      '  <div id="pkEvSub">아래 미리보기를 확인한 뒤 송출을 눌러 주세요</div>' +
+      '  <div id="pkEvPreview"></div>' +
+      '  <div id="pkEvInputs"></div>' +
+      '  <div id="pkEvBtns">' +
+      '    <button type="button" id="pkEvCancel">숨김</button>' +
+      '    <button type="button" id="pkEvSend"></button>' +
+      '  </div>' +
+      '</div>';
+    document.body.appendChild(ov);
+
+    var card = document.getElementById("pkEventModalCard");
+    var titleEl = document.getElementById("pkEvTitle");
+    var subEl = document.getElementById("pkEvSub");
+    var pvEl = document.getElementById("pkEvPreview");
+    var inpWrap = document.getElementById("pkEvInputs");
+    var cancelBtn = document.getElementById("pkEvCancel");
+    var sendBtn = document.getElementById("pkEvSend");
+
+    var stateM = null; // { kind, side }
+    var numEl = null, outEl = null, inEl = null;
+    var okTimer = null;
+
+    var META = {
+      goal:   { icon: "⚽", label: "골",   btn: "⚽ 골 자막 송출",   word: "득점! ⚽", cls: "pv-goal" },
+      yellow: { icon: "🟨", label: "경고", btn: "🟨 경고 자막 송출", word: "경고 🟨",  cls: "pv-yellow" },
+      red:    { icon: "🟥", label: "퇴장", btn: "🟥 퇴장 자막 송출", word: "퇴장 🟥",  cls: "pv-red" },
+      sub:    { icon: "🔄", label: "교체", btn: "🔄 교체 자막 송출", word: "선수 교체", cls: "" }
+    };
+
+    function getTeamName(side){
+      var el = document.getElementById(side === "away" ? "awayLabel" : "homeLabel");
+      try {
+        if (typeof getTeamLabelText === "function" && el) return String(getTeamLabelText(el) || "").trim() || (side === "away" ? "원정팀" : "홈팀");
+      } catch(e){}
+      return (el && el.textContent ? el.textContent.trim() : "") || (side === "away" ? "원정팀" : "홈팀");
+    }
+    function getTeamColor(side){
+      try {
+        var v = getComputedStyle(document.documentElement).getPropertyValue(side === "away" ? "--ac" : "--hc").trim();
+        if (v) return v;
+      } catch(e){}
+      return side === "away" ? "#60a5fa" : "#f07f2a";
+    }
+    function lookup(side, num){
+      if (side === "away" || !num || !window.__pkLookupRoster) return null;
+      return window.__pkLookupRoster(num) || null;
+    }
+
+    function renderPv(){
+      if (!stateM) return;
+      var k = stateM.kind, side = stateM.side;
+      var tName = getTeamName(side);
+      pvEl.style.borderColor = getTeamColor(side);
+      pvEl.innerHTML = "";
+      if (k === "sub") {
+        var oV = outEl ? String(outEl.value || "").replace(/\D+/g, "").slice(0, 3) : "";
+        var iV = inEl ? String(inEl.value || "").replace(/\D+/g, "").slice(0, 3) : "";
+        var op = lookup(side, oV);
+        var ip = lookup(side, iV);
+        if (op && op.photo) {
+          var oi = document.createElement("img"); oi.src = op.photo; oi.className = "pv-img is-out"; oi.alt = "";
+          pvEl.appendChild(oi);
+        }
+        var tw = document.createElement("div"); tw.className = "pv-txt";
+        var tt = document.createElement("div"); tt.className = "pv-team"; tt.textContent = tName;
+        var tm = document.createElement("div"); tm.className = "pv-main";
+        if (!oV && !iV) {
+          tm.textContent = "선수 교체";
+        } else {
+          var os = document.createElement("span"); os.className = "pv-out";
+          os.textContent = oV ? ("▼ " + oV + (op && op.name ? " " + op.name : "")) : "▼ OUT";
+          var sp = document.createTextNode("  ");
+          var ins = document.createElement("span"); ins.className = "pv-in";
+          ins.textContent = iV ? ("▲ " + iV + (ip && ip.name ? " " + ip.name : "")) : "▲ IN";
+          tm.appendChild(os); tm.appendChild(sp); tm.appendChild(ins);
+        }
+        tw.appendChild(tt); tw.appendChild(tm);
+        pvEl.appendChild(tw);
+        if (ip && ip.photo) {
+          var ii = document.createElement("img"); ii.src = ip.photo; ii.className = "pv-img is-in"; ii.alt = "";
+          pvEl.appendChild(ii);
+        }
+      } else {
+        var nV = numEl ? String(numEl.value || "").replace(/\D+/g, "").slice(0, 3) : "";
+        var p = lookup(side, nV);
+        if (p && p.photo) {
+          var pi = document.createElement("img"); pi.src = p.photo; pi.className = "pv-img"; pi.alt = "";
+          pvEl.appendChild(pi);
+        }
+        var tw2 = document.createElement("div"); tw2.className = "pv-txt";
+        var tt2 = document.createElement("div"); tt2.className = "pv-team"; tt2.textContent = tName;
+        var tm2 = document.createElement("div"); tm2.className = "pv-main";
+        if (nV) {
+          var ns = document.createElement("span");
+          ns.textContent = "NO." + nV + (p && p.name ? " " + p.name + " " : " ");
+          tm2.appendChild(ns);
+        }
+        var ws = document.createElement("span"); ws.className = META[k].cls; ws.textContent = META[k].word;
+        tm2.appendChild(ws);
+        tw2.appendChild(tt2); tw2.appendChild(tm2);
+        pvEl.appendChild(tw2);
+      }
+    }
+
+    function closeM(){
+      if (okTimer) { clearTimeout(okTimer); okTimer = null; }
+      try { if (document.activeElement) document.activeElement.blur(); } catch(_){}
+      ov.classList.remove("show");
+      card.classList.remove("is-ok", "k-goal", "k-yellow", "k-red", "k-sub");
+      stateM = null;
+    }
+
+    function openM(kind, side){
+      if (okTimer) { clearTimeout(okTimer); okTimer = null; }
+      stateM = { kind: kind, side: side };
+      var m = META[kind];
+      card.className = "k-" + kind;
+      titleEl.textContent = m.icon + " " + (side === "away" ? "원정팀" : "홈팀") + " " + m.label + " 자막 송출";
+      subEl.textContent = "아래 미리보기를 확인한 뒤 송출을 눌러 주세요";
+      sendBtn.textContent = m.btn;
+      sendBtn.disabled = false;
+      inpWrap.innerHTML = "";
+      numEl = null; outEl = null; inEl = null;
+      if (kind === "sub") {
+        outEl = document.createElement("input");
+        outEl.type = "text"; outEl.inputMode = "numeric"; outEl.maxLength = 3; outEl.placeholder = "OUT 번호";
+        var arr = document.createElement("span"); arr.className = "pv-arrow"; arr.textContent = "→";
+        inEl = document.createElement("input");
+        inEl.type = "text"; inEl.inputMode = "numeric"; inEl.maxLength = 3; inEl.placeholder = "IN 번호";
+        [outEl, inEl].forEach(function(inp){
+          inp.addEventListener("input", function(){
+            var c = String(inp.value || "").replace(/\D+/g, "").slice(0, 3);
+            if (inp.value !== c) inp.value = c;
+            renderPv();
+          });
+        });
+        inpWrap.appendChild(outEl); inpWrap.appendChild(arr); inpWrap.appendChild(inEl);
+      } else {
+        numEl = document.createElement("input");
+        numEl.type = "text"; numEl.inputMode = "numeric"; numEl.maxLength = 3; numEl.placeholder = "등번호 입력 (비워도 됨)";
+        numEl.addEventListener("input", function(){
+          var c = String(numEl.value || "").replace(/\D+/g, "").slice(0, 3);
+          if (numEl.value !== c) numEl.value = c;
+          renderPv();
+        });
+        inpWrap.appendChild(numEl);
+      }
+      renderPv();
+      ov.classList.add("show");
+    }
+
+    cancelBtn.addEventListener("click", closeM);
+    sendBtn.addEventListener("click", function(){
+      if (!stateM) return;
+      var k = stateM.kind, side = stateM.side;
+      var prefix = side === "away" ? "evAway" : "evHome";
+      var doneTitle = "";
+      if (k === "sub") {
+        var oV = outEl ? String(outEl.value || "").replace(/\D+/g, "").slice(0, 3) : "";
+        var iV = inEl ? String(inEl.value || "").replace(/\D+/g, "").slice(0, 3) : "";
+        var oReal = document.getElementById(prefix + "Out");
+        var iReal = document.getElementById(prefix + "In");
+        if (oReal) oReal.value = oV;
+        if (iReal) iReal.value = iV;
+        if (typeof sendMatchEvent === "function") sendMatchEvent("sub", side);
+        if (oReal) oReal.value = "";
+        if (iReal) iReal.value = "";
+        doneTitle = "✅ 교체 자막 송출 완료!";
+      } else {
+        var nV = numEl ? String(numEl.value || "").replace(/\D+/g, "").slice(0, 3) : "";
+        var nReal = document.getElementById(prefix + "Num");
+        if (nReal) nReal.value = nV;
+        if (typeof sendMatchEvent === "function") sendMatchEvent(k, side);
+        if (nReal) nReal.value = "";
+        doneTitle = (nV ? ("✅ #" + nV + " ") : "✅ ") + META[k].label + " 자막 송출 완료!";
+      }
+      card.classList.add("is-ok");
+      titleEl.textContent = doneTitle;
+      subEl.textContent = "잠시 뒤 자동으로 닫혀요";
+      sendBtn.textContent = "송출됨 ✓";
+      sendBtn.disabled = true;
+      okTimer = setTimeout(closeM, 1300);
+    });
+
+    // Capture clicks on team event boxes cleanly
+    document.addEventListener("click", function(ev){
+      if (!document.body.classList.contains("mode-remote")) return;
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      if (t.closest("#pkEventModalOverlay") || t.closest("#pkTimeModalOverlay") || t.closest("#broadcastRemindOverlay")) return;
+      var box = t.closest(".ev-v2-box");
+      var sub = t.closest(".ev-v2-subwrap");
+      if (!box && !sub) return;
+      var col = (box || sub).closest(".ev-col");
+      if (!col) return;
+      var side = col.classList.contains("away") ? "away" : "home";
+      var kind = sub ? "sub" : (box.classList.contains("yellow") ? "yellow" : (box.classList.contains("red") ? "red" : "goal"));
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      try { if (t.blur) t.blur(); } catch(_){}
+      openM(kind, side);
+    }, true);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setupEventModalV62);
+  else setTimeout(setupEventModalV62, 50);
 })();
 </script>
 
