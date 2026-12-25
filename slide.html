@@ -3630,7 +3630,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
               var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
               var frameDurUs = Math.round(1000000 / fps);
               var cancelledNow = false;
-              var encTag = "v62 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
+              var encTag = "v63 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
               exp.lastEncTag = encTag;
               exp.cancelRequest = function () { cancelledNow = true; };
               el.exportWebmNote.hidden = true;
@@ -5331,6 +5331,14 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
     var startY = headY + 34;
     var startX = cols === 1 ? (CX - cellW / 2) : (IX + 26);
 
+    // 4명 직책 배지 너비 통일 (세로 줄 정렬)
+    ctx.font = '800 13px ' + FONT_STACK;
+    var uniformRW = 58;
+    for (var ri = 0; ri < list.length; ri++) {
+      var rTxt = resolveFieldVal(list[ri].roleMode, list[ri].roleCustom, list[ri].role) || '';
+      if (rTxt) uniformRW = Math.max(uniformRW, Math.ceil(ctx.measureText(rTxt).width) + 20);
+    }
+
     for (var i = 0; i < list.length; i++) {
       var st = list[i];
       var r = Math.floor(i / cols);
@@ -5378,21 +5386,25 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
         ctx.beginPath();
         ctx.arc(px + ps / 2, py + ps / 2, ps / 2, 0, Math.PI * 2);
         ctx.stroke();
-        tx += ps + 12;
+        tx += ps + 28;
       }
 
-      // 왼쪽: 직책 배지
+      // 왼쪽: 직책 배지 (통일 너비 + 광학 중앙)
       if (role) {
         ctx.font = '800 13px ' + FONT_STACK;
-        var rw = Math.max(52, ctx.measureText(role).width + 16);
+        var rw = uniformRW;
         var rh = 26;
         rrect(ctx, tx, midY - rh / 2, rw, rh, 7);
         ctx.fillStyle = '#f97316';
         ctx.fill();
         ctx.fillStyle = '#fff';
         ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(role, tx + rw / 2, midY + 0.5);
+        ctx.textBaseline = 'alphabetic';
+        var rM = ctx.measureText(role);
+        var rY = (rM.actualBoundingBoxAscent !== undefined && rM.actualBoundingBoxDescent !== undefined)
+          ? midY + (rM.actualBoundingBoxAscent - rM.actualBoundingBoxDescent) / 2
+          : midY + 4.5;
+        ctx.fillText(role, tx + rw / 2, rY);
         tx += rw + 10;
       }
 
@@ -6162,7 +6174,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 
         var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
         var frameDurUs = Math.round(1000000 / fps);
-        var encTag = 'v62 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
+        var encTag = 'v63 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
         exp.lastEncTag = encTag;
         el.exportWebmNote.hidden = true;
         updateExportProgress(0, '표준 H.264 MP4 인코딩 중…', 'MP4 · ' + Math.round(totalMs / 1000) + '초 · ' + outW + '×' + outH + ' · 장면 1/' + slides.length + ' · ' + encTag);
@@ -6500,7 +6512,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
             // 첫 프레임 먼저 그리기
             drawExportFrame(ctx, slides, 0, 0, fadeMs, images, state.theme);
             el.exportWebmNote.hidden = ext !== 'webm';
-            exp.lastEncTag = 'v62 · MR · ' + recMime;
+            exp.lastEncTag = 'v63 · MR · ' + recMime;
             updateExportProgress(0, '영상 인코딩 중…', chosenLabel + ' · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 1/' + slides.length + ' · ' + exp.lastEncTag);
 
             var t0 = performance.now();
