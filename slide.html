@@ -3630,7 +3630,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
               var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
               var frameDurUs = Math.round(1000000 / fps);
               var cancelledNow = false;
-              var encTag = "v61 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
+              var encTag = "v62 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
               exp.lastEncTag = encTag;
               exp.cancelRequest = function () { cancelledNow = true; };
               el.exportWebmNote.hidden = true;
@@ -4692,8 +4692,8 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
   }
   function drawPlayerSlide(ctx, slide, th, img, emblemList, prevLogoImg) {
     // 2단 프로 중계 다크·골드형(A) · 77.8% 안전 영역 + 사용자 미세 조정 (cardScale, cardOffsetY)
-    var PX = 248, PY = 172, PW = 360, PH = 390, PR = 24;
-    var IX = 628, IY = 172, IW = 404, IH = 390, IR = 22;
+    var PX = 226, PY = 172, PW = 404, PH = 390, PR = 22;
+    var IX = 650, IY = 172, IW = 404, IH = 390, IR = 22;
     var p = getEffectivePlayer(slide.photo || {});
     var num = sanitizeNum(p.num).trim();
     var name = sanitizeName(p.name).trim();
@@ -5233,8 +5233,8 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
     ctx.scale(cs, cs);
     ctx.translate(-640, -367);
 
-    var PX = 248, PY = 172, PW = 300, PH = 390, PR = 22;
-    var IX = 568, IY = 172, IW = 464, IH = 390, IR = 22;
+    var PX = 226, PY = 172, PW = 404, PH = 390, PR = 22;
+    var IX = 650, IY = 172, IW = 404, IH = 390, IR = 22;
     if (!leftImg) {
       IX = 290; IW = 700;
     }
@@ -5378,7 +5378,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
         ctx.beginPath();
         ctx.arc(px + ps / 2, py + ps / 2, ps / 2, 0, Math.PI * 2);
         ctx.stroke();
-        tx += ps + 20;
+        tx += ps + 12;
       }
 
       // 왼쪽: 직책 배지
@@ -6162,7 +6162,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 
         var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
         var frameDurUs = Math.round(1000000 / fps);
-        var encTag = 'v61 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
+        var encTag = 'v62 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
         exp.lastEncTag = encTag;
         el.exportWebmNote.hidden = true;
         updateExportProgress(0, '표준 H.264 MP4 인코딩 중…', 'MP4 · ' + Math.round(totalMs / 1000) + '초 · ' + outW + '×' + outH + ' · 장면 1/' + slides.length + ' · ' + encTag);
@@ -6500,7 +6500,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
             // 첫 프레임 먼저 그리기
             drawExportFrame(ctx, slides, 0, 0, fadeMs, images, state.theme);
             el.exportWebmNote.hidden = ext !== 'webm';
-            exp.lastEncTag = 'v61 · MR · ' + recMime;
+            exp.lastEncTag = 'v62 · MR · ' + recMime;
             updateExportProgress(0, '영상 인코딩 중…', chosenLabel + ' · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 1/' + slides.length + ' · ' + exp.lastEncTag);
 
             var t0 = performance.now();
