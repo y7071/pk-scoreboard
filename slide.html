@@ -27,7 +27,7 @@ button { touch-action: manipulation; }
 
 /* ---------- 레이아웃 ---------- */
 .app { min-height: 100vh; background: radial-gradient(1200px 500px at 50% -120px, rgba(249, 115, 22, .16), rgba(7, 12, 22, 0) 70%), #070c16; }
-.app-header { padding: 16px 16px 6px; }
+.app-header { padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px 6px; }
 .brand { max-width: 860px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
 .brand-ball { width: 46px; height: 46px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 24px; border-radius: 14px; background: linear-gradient(135deg, #f97316, #fb923c); box-shadow: 0 8px 22px rgba(249, 115, 22, .38); }
 .brand-text { min-width: 0; }
@@ -904,6 +904,18 @@ body.mode-overlay .btn-back-remote {
   color: #f0fdf4 !important;
   animation: none;
 }
+
+/* === v70 (229차): 아이폰 상단 시계·노치 영역 스크롤 가림 방지 보호막 === */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: env(safe-area-inset-top, 0px);
+  background: #070c16;
+  z-index: 940;
+  pointer-events: none;
+}
+body.mode-overlay::before { display: none; }
 
 </style>
 </head>
@@ -3688,7 +3700,7 @@ body.mode-overlay .btn-back-remote {
               var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
               var frameDurUs = Math.round(1000000 / fps);
               var cancelledNow = false;
-              var encTag = "v69 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
+              var encTag = "v70 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
               exp.lastEncTag = encTag;
               exp.cancelRequest = function () { cancelledNow = true; };
               el.exportWebmNote.hidden = true;
@@ -6232,7 +6244,7 @@ body.mode-overlay .btn-back-remote {
 
         var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
         var frameDurUs = Math.round(1000000 / fps);
-        var encTag = 'v69 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
+        var encTag = 'v70 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
         exp.lastEncTag = encTag;
         el.exportWebmNote.hidden = true;
         updateExportProgress(0, '표준 H.264 MP4 인코딩 중…', 'MP4 · ' + Math.round(totalMs / 1000) + '초 · ' + outW + '×' + outH + ' · 장면 1/' + slides.length + ' · ' + encTag);
@@ -6570,7 +6582,7 @@ body.mode-overlay .btn-back-remote {
             // 첫 프레임 먼저 그리기
             drawExportFrame(ctx, slides, 0, 0, fadeMs, images, state.theme);
             el.exportWebmNote.hidden = ext !== 'webm';
-            exp.lastEncTag = 'v69 · MR · ' + recMime;
+            exp.lastEncTag = 'v70 · MR · ' + recMime;
             updateExportProgress(0, '영상 인코딩 중…', chosenLabel + ' · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 1/' + slides.length + ' · ' + exp.lastEncTag);
 
             var t0 = performance.now();
