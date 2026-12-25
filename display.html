@@ -8242,6 +8242,10 @@ function evSaveColors(bg, fg){
     }
 
     function showGoalSubAlert(side){
+      if (window.__pkOpenEventModal) {
+        window.__pkOpenEventModal("goal", side, "점수를 올렸어요! 번호를 넣거나 비운 채로 눌러 주세요");
+        return;
+      }
       isConfirming = false;
       activeType = "goalSub";
       activeGoalSide = side;
@@ -8365,6 +8369,21 @@ function evSaveColors(bg, fg){
         hideAlert("timer");
       });
     }
+
+    window.__pkNotifyGoalSent = function(side){
+      var now = Date.now();
+      lastGoalSentAt[side] = now;
+      if (goalSubWaitId) { clearTimeout(goalSubWaitId); goalSubWaitId = null; }
+      if (activeType === "goalSub" && !isConfirming) hideAlert("goalSub");
+      if (now - lastScorePlusAt[side] < DUP_WINDOW_MS) { goalPendingScore[side] = false; return; }
+      goalPendingScore[side] = true;
+      if (goalWaitId) clearTimeout(goalWaitId);
+      goalWaitId = setTimeout(function(){
+        if (goalPendingScore[side] && Date.now() - lastScorePlusAt[side] >= DUP_WINDOW_MS) {
+          showGoalAlert(side);
+        }
+      }, 5000);
+    };
 
     // 3A) 골 자막 '적용' → 5초 내 그 팀 +1 안 누르면 점수(+1) 알림 (끝까지 유지, 중복 방지)
     document.addEventListener("click", function(ev){
@@ -9088,13 +9107,13 @@ function evSaveColors(bg, fg){
       stateM = null;
     }
 
-    function openM(kind, side){
+    function openM(kind, side, customSub){
       if (okTimer) { clearTimeout(okTimer); okTimer = null; }
       stateM = { kind: kind, side: side };
       var m = META[kind];
       card.className = "k-" + kind;
       titleEl.textContent = m.icon + " " + (side === "away" ? "원정팀" : "홈팀") + " " + m.label + " 자막 송출";
-      subEl.textContent = "아래 미리보기를 확인한 뒤 송출을 눌러 주세요";
+      subEl.textContent = customSub || "아래 미리보기를 확인한 뒤 송출을 눌러 주세요";
       sendBtn.textContent = m.btn;
       sendBtn.disabled = false;
       inpWrap.innerHTML = "";
@@ -9139,6 +9158,7 @@ function evSaveColors(bg, fg){
       }
     }
 
+    window.__pkOpenEventModal = openM;
     cancelBtn.addEventListener("click", closeM);
     sendBtn.addEventListener("click", function(){
       if (!stateM) return;
@@ -9162,6 +9182,7 @@ function evSaveColors(bg, fg){
         if (nReal) nReal.value = nV;
         if (typeof sendMatchEvent === "function") sendMatchEvent(k, side);
         if (nReal) nReal.value = "";
+        if (k === "goal" && window.__pkNotifyGoalSent) window.__pkNotifyGoalSent(side);
         doneTitle = (nV ? ("✅ #" + nV + " ") : "✅ ") + META[k].label + " 자막 송출 완료!";
       }
       card.classList.add("is-ok");
