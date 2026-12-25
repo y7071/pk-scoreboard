@@ -3630,7 +3630,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
               var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
               var frameDurUs = Math.round(1000000 / fps);
               var cancelledNow = false;
-              var encTag = "v60 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
+              var encTag = "v61 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
               exp.lastEncTag = encTag;
               exp.cancelRequest = function () { cancelledNow = true; };
               el.exportWebmNote.hidden = true;
@@ -4851,7 +4851,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
       ctx.fillRect(CX - 90, ey + 4, 180, 2);
       ey += 18;
 
-      var mTxt = '"' + motto + '"';
+      var mTxt = motto;
       var mf = 19;
       ctx.font = '800 ' + mf + 'px ' + FONT_STACK;
       while (mf > 13 && ctx.measureText(mTxt).width > IW - 76) {
@@ -4881,7 +4881,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
       ctx.fillStyle = 'rgba(250, 204, 21, 0.68)';
       ctx.font = '800 12px ' + FONT_STACK;
       setLetterSpacing(ctx, '2.6px');
-      ctx.fillText('ONE TEAM ONE DREAM', CX, IY + IH - 18);
+      ctx.fillText('ONE TEAM ONE DREAM', CX, IY + IH - 32);
       setLetterSpacing(ctx, '0px');
 
       ctx.restore();
@@ -4900,7 +4900,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
         var sNf = name.length > 10 ? 34 : (name.length > 6 ? 42 : 48);
         estH += Math.round(sNf * 1.15) + 8;
       }
-      var sy = IY + Math.round((IH - 34 - estH) / 2);
+      var sy = IY + 26 + Math.max(0, Math.round((IH - 74 - estH) / 2));
       if (activeEmblems.length > 0) {
         var emSz = 56, emGap = 12;
         var emTotalW = activeEmblems.length * emSz + (activeEmblems.length - 1) * emGap;
@@ -4973,7 +4973,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
       ctx.fillStyle = 'rgba(250, 204, 21, 0.55)';
       ctx.font = '800 10.5px ' + FONT_STACK;
       setLetterSpacing(ctx, '2px');
-      ctx.fillText('ONE TEAM ONE DREAM', CX, IY + IH - 24);
+      ctx.fillText('ONE TEAM ONE DREAM', CX, IY + IH - 32);
       setLetterSpacing(ctx, '0px');
       ctx.restore();
       drawHKDoubleBorder(ctx, IX, IY, IW, IH, IR);
@@ -4983,7 +4983,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 
     // 1) 상단 앰블럼(중앙) + 팀명(바로 아래 중앙) — NO.·이름과 100% 일직선!
     var estFullH = (activeEmblems.length > 0 ? 52 : 0) + 36 + (num ? 35 : 0) + (name ? 50 : 0) + ((pos || grade || heightTxt || foot) ? 33 : 0) + ((prevTeam || (prevLogoImg && prevLogoImg.naturalWidth)) ? 32 : 0) + (motto ? (motto.length > 20 ? 54 : 35) : 0);
-    var cy = IY + Math.max(18, Math.round((IH - 46 - estFullH) / 2));
+    var cy = IY + 26 + Math.max(0, Math.round((IH - 78 - estFullH) / 2));
     if (activeEmblems.length > 0) {
       var hEmSz = 42, hEmGap = 10;
       var hEmTotalW = activeEmblems.length * hEmSz + (activeEmblems.length - 1) * hEmGap;
@@ -5136,7 +5136,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 
     // 6) 좌우명 (가운데 정렬!)
     if (motto) {
-      var mText = '"' + motto + '"';
+      var mText = motto;
       ctx.font = '700 14px ' + FONT_STACK;
       var lines = [];
       var cur = '';
@@ -5190,7 +5190,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
     setLetterSpacing(ctx, '2.2px');
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('ONE TEAM ONE DREAM', CX, IY + IH - 26);
+    ctx.fillText('ONE TEAM ONE DREAM', CX, IY + IH - 34);
     setLetterSpacing(ctx, '0px');
 
     ctx.restore();
@@ -5286,8 +5286,8 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
     var tlSz = 40, tlGap = 10;
     var logoBlockH = topLogos.length > 0 ? (tlSz + 14) : 0;
     var titleBlockH = 36; // COACHING STAFF + divider + bottom gap
-    var safeTop = IY + 26;
-    var safeBot = IY + IH - 44;
+    var safeTop = IY + 28;
+    var safeBot = IY + IH - 52;
     var safeH = Math.max(120, safeBot - safeTop);
     var maxListH = Math.max(58, safeH - logoBlockH - titleBlockH);
     var cellMaxH = rows >= 4 ? 52 : 64;
@@ -5432,7 +5432,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
     ctx.fillStyle = 'rgba(250, 204, 21, 0.72)';
     ctx.font = '800 11px ' + FONT_STACK;
     setLetterSpacing(ctx, '2.4px');
-    ctx.fillText('ONE TEAM ONE DREAM', CX, IY + IH - 26);
+    ctx.fillText('ONE TEAM ONE DREAM', CX, IY + IH - 34);
     setLetterSpacing(ctx, '0px');
 
     ctx.restore();
@@ -6162,7 +6162,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 
         var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
         var frameDurUs = Math.round(1000000 / fps);
-        var encTag = 'v60 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
+        var encTag = 'v61 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
         exp.lastEncTag = encTag;
         el.exportWebmNote.hidden = true;
         updateExportProgress(0, '표준 H.264 MP4 인코딩 중…', 'MP4 · ' + Math.round(totalMs / 1000) + '초 · ' + outW + '×' + outH + ' · 장면 1/' + slides.length + ' · ' + encTag);
@@ -6500,7 +6500,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
             // 첫 프레임 먼저 그리기
             drawExportFrame(ctx, slides, 0, 0, fadeMs, images, state.theme);
             el.exportWebmNote.hidden = ext !== 'webm';
-            exp.lastEncTag = 'v60 · MR · ' + recMime;
+            exp.lastEncTag = 'v61 · MR · ' + recMime;
             updateExportProgress(0, '영상 인코딩 중…', chosenLabel + ' · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 1/' + slides.length + ' · ' + exp.lastEncTag);
 
             var t0 = performance.now();
