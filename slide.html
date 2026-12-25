@@ -3635,7 +3635,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
               var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
               var frameDurUs = Math.round(1000000 / fps);
               var cancelledNow = false;
-              var encTag = "v64 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
+              var encTag = "v65 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
               exp.lastEncTag = encTag;
               exp.cancelRequest = function () { cancelledNow = true; };
               el.exportWebmNote.hidden = true;
@@ -6179,7 +6179,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 
         var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
         var frameDurUs = Math.round(1000000 / fps);
-        var encTag = 'v64 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
+        var encTag = 'v65 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
         exp.lastEncTag = encTag;
         el.exportWebmNote.hidden = true;
         updateExportProgress(0, '표준 H.264 MP4 인코딩 중…', 'MP4 · ' + Math.round(totalMs / 1000) + '초 · ' + outW + '×' + outH + ' · 장면 1/' + slides.length + ' · ' + encTag);
@@ -6517,7 +6517,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
             // 첫 프레임 먼저 그리기
             drawExportFrame(ctx, slides, 0, 0, fadeMs, images, state.theme);
             el.exportWebmNote.hidden = ext !== 'webm';
-            exp.lastEncTag = 'v64 · MR · ' + recMime;
+            exp.lastEncTag = 'v65 · MR · ' + recMime;
             updateExportProgress(0, '영상 인코딩 중…', chosenLabel + ' · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 1/' + slides.length + ' · ' + exp.lastEncTag);
 
             var t0 = performance.now();
@@ -7261,26 +7261,50 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 })();
 
   window.__pkGetSlideState = function () { return state; };
-  window.__pkApplyPulledRoster = function (items) {
-    if (!Array.isArray(items) || !items.length) return;
-    state.photos = items.map(function (x) {
-      return {
-        id: uid(),
-        num: x.num || '',
-        name: x.name || '',
-        pos: x.pos || '', posMode: '', posCustom: '',
-        grade: x.grade || '', gradeMode: '', gradeCustom: '',
-        foot: x.foot || '', footMode: '', footCustom: '',
-        prevTeam: '', prevLogo: '',
-        height: x.height || '', hideHeight: false,
-        isCaptain: !!x.cap,
-        motto: x.motto || '',
-        photoY: 18, photoX: null, photoScale: null, photoFit: '',
-        dataUrl: x.photo || ''
-      };
-    });
-    if (typeof renderList === 'function') renderList();
-    else if (typeof render === 'function') render();
+  window.__pkApplyPulledRoster = function (items, emblems) {
+    if (Array.isArray(items) && items.length) {
+      state.photos = items.map(function (x) {
+        return {
+          id: uid(),
+          num: x.num || '',
+          name: x.name || '',
+          pos: x.pos || '', posMode: '', posCustom: '',
+          grade: x.grade || '', gradeMode: '', gradeCustom: '',
+          foot: x.foot || '', footMode: '', footCustom: '',
+          prevTeam: '', prevLogo: '',
+          height: x.height || '', hideHeight: false,
+          isCaptain: !!x.cap,
+          motto: x.motto || '',
+          photoY: 18, photoX: null, photoScale: null, photoFit: '',
+          dataUrl: x.photo || ''
+        };
+      });
+    }
+    if (emblems && typeof emblems === 'object') {
+      if (typeof emblems.emblem1 === 'string' && emblems.emblem1.indexOf('data:image') === 0) {
+        state.emblemDataUrl = emblems.emblem1;
+      }
+      if (typeof emblems.emblem2 === 'string' && emblems.emblem2.indexOf('data:image') === 0) {
+        state.emblem2DataUrl = emblems.emblem2;
+      }
+      try {
+        if (el.emblemPreview && el.emblemClearBtn && state.emblemDataUrl) {
+          el.emblemPreview.src = state.emblemDataUrl;
+          el.emblemPreview.hidden = false;
+          el.emblemClearBtn.hidden = false;
+        }
+        if (el.emblem2Preview && el.emblem2ClearBtn && state.emblem2DataUrl) {
+          el.emblem2Preview.src = state.emblem2DataUrl;
+          el.emblem2Preview.hidden = false;
+          el.emblem2ClearBtn.hidden = false;
+        }
+      } catch (e) {}
+    }
+    if (typeof renderPhotoList === 'function') renderPhotoList();
+    if (typeof syncPreview === 'function') { try { syncPreview(); } catch (e) {} }
+    if (typeof updatePreview === 'function') { try { updatePreview(); } catch (e) {} }
+    if (typeof schedulePreview === 'function') { try { schedulePreview(); } catch (e) {} }
+    if (typeof drawMainPreview === 'function') { try { drawMainPreview(); } catch (e) {} }
     scheduleSave();
   };
 })();
@@ -7349,7 +7373,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 })();
 
 
-/* === 215차: 갤럭시 ↔ 아이폰 선수단 서버 연동 (ntfy 3중 페일오버 + 104px 경량 사진) === */
+/* === 216차: 기기별 버튼 분리(갤럭시=올리기, 아이폰=받아오기) + 확인창 + 엠블럼 2개 연동 === */
 (function () {
   var ROSTER_TOPIC = 'pk-sb-20261220-42c042-roster';
   var ROSTER_BASES = [
@@ -7359,6 +7383,8 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
   ];
   var ROSTER_LS_KEY = 'pk_synced_roster_v1';
   var MAX_BYTES = 3850;
+  var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
+              (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
   function utf8Len(s) {
     try { return new TextEncoder().encode(s).length; } catch (e) { return s.length * 3; }
@@ -7392,6 +7418,49 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
             ctx.fillRect(0, 0, sz, sz);
             ctx.drawImage(img, sx, sy, side, side, 0, 0, sz, sz);
             for (var mi = 0; mi < mimes.length; mi++) {
+              for (var qi = 0; qi < quals.length; qi++) {
+                var out = c.toDataURL(mimes[mi], quals[qi]);
+                if (out && out.indexOf('data:') === 0 && utf8Len(out) <= maxBytesForPhoto) {
+                  resolve(out);
+                  return;
+                }
+              }
+            }
+          }
+          resolve('');
+        } catch (e) { resolve(''); }
+      };
+      img.onerror = function () { resolve(''); };
+      img.src = dataUrl;
+    });
+  }
+  function compressEmblem(dataUrl, maxBytesForPhoto) {
+    return new Promise(function (resolve) {
+      if (!dataUrl) { resolve(''); return; }
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var sizes = [120, 100, 84, 68, 56];
+          var mimes = ['image/webp', 'image/jpeg'];
+          var quals = [0.66, 0.50, 0.36];
+          var c = document.createElement('canvas');
+          var ctx = c.getContext('2d');
+          for (var si = 0; si < sizes.length; si++) {
+            var sz = sizes[si];
+            c.width = sz; c.height = sz;
+            var sw = img.naturalWidth || sz, sh = img.naturalHeight || sz;
+            var scale = Math.min(sz / sw, sz / sh);
+            var dw = sw * scale, dh = sh * scale;
+            var dx = (sz - dw) / 2, dy = (sz - dh) / 2;
+            ctx.clearRect(0, 0, sz, sz);
+            for (var mi = 0; mi < mimes.length; mi++) {
+              if (mimes[mi] === 'image/jpeg') {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, sz, sz);
+              } else {
+                ctx.clearRect(0, 0, sz, sz);
+              }
+              ctx.drawImage(img, dx, dy, dw, dh);
               for (var qi = 0; qi < quals.length; qi++) {
                 var out = c.toDataURL(mimes[mi], quals[qi]);
                 if (out && out.indexOf('data:') === 0 && utf8Len(out) <= maxBytesForPhoto) {
@@ -7444,22 +7513,31 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
             var obj = JSON.parse(ev.message);
             if (!obj || obj.app !== 'pk-roster' || !obj.ver) continue;
             var v = Number(obj.ver) || 0;
-            if (!byVer[v]) byVer[v] = { players: [], meta: null };
+            if (!byVer[v]) byVer[v] = { players: [], meta: null, emblem1: '', emblem2: '' };
             if (obj.t === 'meta') {
               byVer[v].meta = obj;
               if (v > latestVer) latestVer = v;
             } else if (obj.t === 'p') {
               byVer[v].players.push(obj);
               if (!latestVer || v > latestVer) latestVer = v;
+            } else if (obj.t === 'emblem1' && obj.data) {
+              byVer[v].emblem1 = obj.data;
+            } else if (obj.t === 'emblem2' && obj.data) {
+              byVer[v].emblem2 = obj.data;
             }
           } catch (e) {}
         }
         if (!latestVer || !byVer[latestVer] || !byVer[latestVer].players.length) {
-          return { ver: 0, players: [] };
+          return { ver: 0, players: [], emblem1: '', emblem2: '' };
         }
         var picked = byVer[latestVer].players;
         picked.sort(function (a, b) { return (Number(a.ord) || 0) - (Number(b.ord) || 0); });
-        return { ver: latestVer, players: picked };
+        return {
+          ver: latestVer,
+          players: picked,
+          emblem1: byVer[latestVer].emblem1 || '',
+          emblem2: byVer[latestVer].emblem2 || ''
+        };
       }).catch(tryNext);
     }
     return tryNext();
@@ -7468,19 +7546,36 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
   function bindRosterButtons() {
     var pushBtn = document.getElementById('btnRosterPush');
     var pullBtn = document.getElementById('btnRosterPull');
+
+    // 기기별 버튼 분리: 갤럭시(메인)=올리기만, 아이폰(서브)=받아오기만
+    if (isIOS) {
+      if (pushBtn) pushBtn.style.display = 'none';
+      if (pullBtn) { pullBtn.style.display = ''; pullBtn.style.flex = '1 1 100%'; }
+      setStatus('아이폰 전용: [받아오기]로 갤럭시 선수단·엠블럼을 바로 불러올 수 있어요.', '#94a3b8');
+    } else {
+      if (pullBtn) pullBtn.style.display = 'none';
+      if (pushBtn) { pushBtn.style.display = ''; pushBtn.style.flex = '1 1 100%'; }
+      setStatus('갤럭시(메인) 전용: [올리기]로 아이폰 리모컨·영상편집에 반영해요.', '#94a3b8');
+    }
+
     if (pushBtn && !pushBtn.__rBound) {
       pushBtn.__rBound = true;
       pushBtn.addEventListener('click', function () {
-        var list = (window.__pkGetSlideState ? window.__pkGetSlideState().photos : null) || [];
+        var st = window.__pkGetSlideState ? window.__pkGetSlideState() : null;
+        var list = (st && st.photos) || [];
         var valid = list.filter(function (p) { return (String(p.num || '').trim() || String(p.name || '').trim()); });
         if (!valid.length) {
           setStatus('먼저 등번호·이름이 있는 선수를 1명 이상 등록해 주세요.', '#fbbf24');
           return;
         }
+        var emCount = (st && st.emblemDataUrl ? 1 : 0) + (st && st.emblem2DataUrl ? 1 : 0);
+        if (!window.confirm('현재 선수단 ' + valid.length + '명' + (emCount ? '과 엠블럼 ' + emCount + '개' : '') + '를 서버에 올릴까요?\n아이폰 리모컨·영상편집에 반영됩니다.')) {
+          return;
+        }
         pushBtn.disabled = true;
         var ver = Date.now();
         var done = 0;
-        var localCache = { ver: ver, map: {}, list: [] };
+        var localCache = { ver: ver, map: {}, list: [], emblem1: '', emblem2: '' };
         setStatus('⏳ 선수단 올리는 중… (0/' + valid.length + ')', '#93c5fd');
 
         var chain = Promise.resolve();
@@ -7512,11 +7607,33 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
           });
         });
 
+        // 엠블럼 1·2 전송
+        if (st && st.emblemDataUrl) {
+          chain = chain.then(function () {
+            setStatus('⏳ 상단 엠블럼 1 올리는 중…', '#93c5fd');
+            return compressEmblem(st.emblemDataUrl, MAX_BYTES - 90).then(function (d) {
+              if (!d) return;
+              localCache.emblem1 = d;
+              return postToNtfy({ app: 'pk-roster', t: 'emblem1', ver: ver, data: d });
+            });
+          });
+        }
+        if (st && st.emblem2DataUrl) {
+          chain = chain.then(function () {
+            setStatus('⏳ 상단 엠블럼 2 올리는 중…', '#93c5fd');
+            return compressEmblem(st.emblem2DataUrl, MAX_BYTES - 90).then(function (d) {
+              if (!d) return;
+              localCache.emblem2 = d;
+              return postToNtfy({ app: 'pk-roster', t: 'emblem2', ver: ver, data: d });
+            });
+          });
+        }
+
         chain.then(function () {
           return postToNtfy({ app: 'pk-roster', t: 'meta', ver: ver, count: done });
         }).then(function () {
           try { localStorage.setItem(ROSTER_LS_KEY, JSON.stringify(localCache)); } catch (e) {}
-          setStatus('✅ 올리기 완료! ' + done + '명 (아이폰 리모컨·영상편집에서 바로 받아올 수 있어요)', '#4ade80');
+          setStatus('✅ 올리기 완료! ' + done + '명' + (emCount ? ' + 엠블럼 ' + emCount + '개' : '') + ' 반영 준비됐어요.', '#4ade80');
         }).catch(function () {
           setStatus('⚠️ 올리기 실패 — 잠시 후 다시 눌러 주세요.', '#f87171');
         }).finally(function () {
@@ -7528,14 +7645,23 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
     if (pullBtn && !pullBtn.__rBound) {
       pullBtn.__rBound = true;
       pullBtn.addEventListener('click', function () {
+        if (!window.confirm('갤럭시에서 올린 최신 선수단과 엠블럼을 받아올까요?\n현재 이 기기의 선수 목록이 새 내용으로 바뀝니다.')) {
+          return;
+        }
         pullBtn.disabled = true;
-        setStatus('⏳ 서버에서 선수단 불러오는 중…', '#93c5fd');
+        setStatus('⏳ 서버에서 선수단·엠블럼 불러오는 중…', '#93c5fd');
         pollRosterFromNtfy().then(function (res) {
           var items = res.players || [];
+          var emblem1 = res.emblem1 || '';
+          var emblem2 = res.emblem2 || '';
           if (!items.length) {
             try {
               var cached = JSON.parse(localStorage.getItem(ROSTER_LS_KEY) || '{}');
-              if (cached && Array.isArray(cached.list) && cached.list.length) items = cached.list;
+              if (cached && Array.isArray(cached.list) && cached.list.length) {
+                items = cached.list;
+                if (!emblem1) emblem1 = cached.emblem1 || '';
+                if (!emblem2) emblem2 = cached.emblem2 || '';
+              }
             } catch (e) {}
           }
           if (!items.length) {
@@ -7543,12 +7669,17 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
             return;
           }
           if (window.__pkApplyPulledRoster) {
-            window.__pkApplyPulledRoster(items);
+            window.__pkApplyPulledRoster(items, { emblem1: emblem1, emblem2: emblem2 });
           }
           var map = {};
           items.forEach(function (x) { if (x.num) map[x.num] = { name: x.name, photo: x.photo, pos: x.pos }; });
-          try { localStorage.setItem(ROSTER_LS_KEY, JSON.stringify({ ver: res.ver || Date.now(), map: map, list: items })); } catch (e) {}
-          setStatus('✅ 받아오기 완료! ' + items.length + '명 반영됐어요.', '#4ade80');
+          try {
+            localStorage.setItem(ROSTER_LS_KEY, JSON.stringify({
+              ver: res.ver || Date.now(), map: map, list: items, emblem1: emblem1, emblem2: emblem2
+            }));
+          } catch (e) {}
+          var eCnt = (emblem1 ? 1 : 0) + (emblem2 ? 1 : 0);
+          setStatus('✅ 받아오기 완료! ' + items.length + '명' + (eCnt ? ' + 엠블럼 ' + eCnt + '개' : '') + ' 바로 적용됐어요.', '#4ade80');
         }).catch(function () {
           setStatus('⚠️ 불러오기 실패 — 잠시 후 다시 눌러 주세요.', '#f87171');
         }).finally(function () {
