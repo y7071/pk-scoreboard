@@ -3628,7 +3628,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
               var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
               var frameDurUs = Math.round(1000000 / fps);
               var cancelledNow = false;
-              var encTag = "v55 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
+              var encTag = "v56 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
               exp.lastEncTag = encTag;
               exp.cancelRequest = function () { cancelledNow = true; };
               el.exportWebmNote.hidden = true;
@@ -4818,8 +4818,13 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
       ctx.stroke();
       ctx.fillStyle = '#f8fafc';
       ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      var amM = ctx.measureText(mTxt);
+      var amY = (typeof amM.actualBoundingBoxAscent === 'number' && typeof amM.actualBoundingBoxDescent === 'number')
+        ? (ey + mh / 2 + (amM.actualBoundingBoxAscent - amM.actualBoundingBoxDescent) / 2)
+        : (ey + mh / 2 + 6);
+      ctx.fillText(mTxt, CX, amY);
       ctx.textBaseline = 'middle';
-      ctx.fillText(mTxt, CX, ey + mh / 2 + 1);
 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
@@ -5014,19 +5019,21 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
     if (heightTxt) badges.push({ text: heightTxt, bg: 'rgba(250,204,21,0.16)', fg: '#fde047', bd: 'rgba(250,204,21,0.45)' });
     if (foot) badges.push({ text: foot, bg: 'rgba(148,163,184,0.18)', fg: '#e2e8f0', bd: 'rgba(148,163,184,0.45)' });
     if (badges.length > 0) {
-      ctx.textBaseline = 'middle';
       ctx.font = '800 13px ' + FONT_STACK;
-      var totalBW = 0;
-      var bWidths = [];
+      var maxBW = 0;
       for (var bi0 = 0; bi0 < badges.length; bi0++) {
-        var bw0 = ctx.measureText(badges[bi0].text).width + 18;
-        bWidths.push(bw0);
-        totalBW += bw0 + (bi0 > 0 ? 6 : 0);
+        maxBW = Math.max(maxBW, ctx.measureText(badges[bi0].text).width + 18);
       }
+      var bGap = 6;
+      var uniformBW = Math.ceil(Math.max(58, maxBW));
+      if (badges.length * uniformBW + (badges.length - 1) * bGap > maxW) {
+        uniformBW = Math.floor((maxW - (badges.length - 1) * bGap) / badges.length);
+      }
+      var totalBW = badges.length * uniformBW + (badges.length - 1) * bGap;
       var bx = totalBW <= maxW ? (CX - totalBW / 2) : LX;
       for (var bi = 0; bi < badges.length; bi++) {
         var b = badges[bi];
-        var bw = bWidths[bi];
+        var bw = uniformBW;
         if (bx > LX && bx + bw > LX + maxW) { bx = LX; y += 30; }
         rrect(ctx, bx, y, bw, 25, 6);
         ctx.fillStyle = b.bg;
@@ -5034,8 +5041,14 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
         if (b.bd) { ctx.lineWidth = 1; ctx.strokeStyle = b.bd; ctx.stroke(); }
         ctx.fillStyle = b.fg;
         ctx.textAlign = 'center';
-        ctx.fillText(b.text, bx + bw / 2, y + 13);
-        bx += bw + 6;
+        ctx.textBaseline = 'alphabetic';
+        var bm = ctx.measureText(b.text);
+        var bTextY = (typeof bm.actualBoundingBoxAscent === 'number' && typeof bm.actualBoundingBoxDescent === 'number')
+          ? (y + 12.5 + (bm.actualBoundingBoxAscent - bm.actualBoundingBoxDescent) / 2)
+          : (y + 17);
+        ctx.fillText(b.text, bx + bw / 2, bTextY);
+        ctx.textBaseline = 'middle';
+        bx += bw + bGap;
       }
       y += 35;
     }
@@ -5111,12 +5124,18 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
         ctx.stroke();
         ctx.fillStyle = '#fde68a';
         ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+        ctx.textBaseline = 'alphabetic';
         var mCenterX = mBoxX + mBoxW / 2;
-        var mFirstY = my + mh / 2 + 0.5 - ((lines.length - 1) * 19) / 2;
+        var mBlockMid = my + mh / 2;
         for (var li = 0; li < lines.length; li++) {
-          ctx.fillText(lines[li], mCenterX, mFirstY + li * 19);
+          var lineMidY = mBlockMid + (li - (lines.length - 1) / 2) * 19;
+          var mm = ctx.measureText(lines[li]);
+          var mDrawY = (typeof mm.actualBoundingBoxAscent === 'number' && typeof mm.actualBoundingBoxDescent === 'number')
+            ? (lineMidY + (mm.actualBoundingBoxAscent - mm.actualBoundingBoxDescent) / 2)
+            : (lineMidY + 5);
+          ctx.fillText(lines[li], mCenterX, mDrawY);
         }
+        ctx.textBaseline = 'middle';
       }
     }
 
@@ -6109,7 +6128,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 
         var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
         var frameDurUs = Math.round(1000000 / fps);
-        var encTag = 'v55 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
+        var encTag = 'v56 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
         exp.lastEncTag = encTag;
         el.exportWebmNote.hidden = true;
         updateExportProgress(0, '표준 H.264 MP4 인코딩 중…', 'MP4 · ' + Math.round(totalMs / 1000) + '초 · ' + outW + '×' + outH + ' · 장면 1/' + slides.length + ' · ' + encTag);
@@ -6447,7 +6466,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
             // 첫 프레임 먼저 그리기
             drawExportFrame(ctx, slides, 0, 0, fadeMs, images, state.theme);
             el.exportWebmNote.hidden = ext !== 'webm';
-            exp.lastEncTag = 'v55 · MR · ' + recMime;
+            exp.lastEncTag = 'v56 · MR · ' + recMime;
             updateExportProgress(0, '영상 인코딩 중…', chosenLabel + ' · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 1/' + slides.length + ' · ' + exp.lastEncTag);
 
             var t0 = performance.now();
