@@ -3630,7 +3630,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
               var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
               var frameDurUs = Math.round(1000000 / fps);
               var cancelledNow = false;
-              var encTag = "v58 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
+              var encTag = "v59 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
               exp.lastEncTag = encTag;
               exp.cancelRequest = function () { cancelledNow = true; };
               el.exportWebmNote.hidden = true;
@@ -4667,6 +4667,18 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
     ctx.restore();
   }
 
+  function drawHKDoubleBorder(ctx, x, y, w, h, r) {
+    ctx.save();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#3b82f6';
+    rrect(ctx, x + 1.5, y + 1.5, w - 3, h - 3, r);
+    ctx.stroke();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#e7612b';
+    rrect(ctx, x + 4.75, y + 4.75, w - 9.5, h - 9.5, Math.max(2, r - 3));
+    ctx.stroke();
+    ctx.restore();
+  }
   function drawPlayerSlide(ctx, slide, th, img, emblemList, prevLogoImg) {
     // 2단 프로 중계 다크·골드형(A) · 77.8% 안전 영역 + 사용자 미세 조정 (cardScale, cardOffsetY)
     var PX = 248, PY = 172, PW = 360, PH = 390, PR = 24;
@@ -4710,10 +4722,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
     if (!img || !drawPhotoImage(ctx, img, PX + 2, PY + 2, PW - 4, PH - 4, effFit, effScale, pyVal, pxVal)) drawPhotoPlaceholder(ctx, PX + 2, PY + 2, PW - 4, PH - 4, th);
     ctx.restore();
 
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#2563eb';
-    rrect(ctx, PX + 1.5, PY + 1.5, PW - 3, PH - 3, PR);
-    ctx.stroke();
+    drawHKDoubleBorder(ctx, PX, PY, PW, PH, PR);
 
     // 오른쪽 정보 카드 (A. 프로 중계 다크·골드형)
     ctx.save();
@@ -4865,10 +4874,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
       setLetterSpacing(ctx, '0px');
 
       ctx.restore();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#e7612b';
-      rrect(ctx, IX + 1.5, IY + 1.5, IW - 3, IH - 3, IR);
-      ctx.stroke();
+      drawHKDoubleBorder(ctx, IX, IY, IW, IH, IR);
       ctx.restore();
       return;
     }
@@ -4959,10 +4965,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
       ctx.fillText('ONE TEAM ONE DREAM', CX, IY + IH - 24);
       setLetterSpacing(ctx, '0px');
       ctx.restore();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#e7612b';
-      rrect(ctx, IX + 1.5, IY + 1.5, IW - 3, IH - 3, IR);
-      ctx.stroke();
+      drawHKDoubleBorder(ctx, IX, IY, IW, IH, IR);
       ctx.restore();
       return;
     }
@@ -5181,10 +5184,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 
     ctx.restore();
 
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#e7612b';
-    rrect(ctx, IX + 1.5, IY + 1.5, IW - 3, IH - 3, IR);
-    ctx.stroke();
+    drawHKDoubleBorder(ctx, IX, IY, IW, IH, IR);
 
     ctx.restore();
   }
@@ -5247,10 +5247,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
       }
       ctx.restore();
 
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#2563eb';
-      rrect(ctx, PX + 1.5, PY + 1.5, PW - 3, PH - 3, PR);
-      ctx.stroke();
+      drawHKDoubleBorder(ctx, PX, PY, PW, PH, PR);
     }
 
     // 2) 우측 코칭스태프 카드 (A 디자인 다크·골드)
@@ -5428,8 +5425,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
     setLetterSpacing(ctx, '0px');
 
     ctx.restore();
-    ctx.lineWidth = 3; ctx.strokeStyle = '#e7612b';
-    rrect(ctx, IX + 1.5, IY + 1.5, IW - 3, IH - 3, IR); ctx.stroke();
+    drawHKDoubleBorder(ctx, IX, IY, IW, IH, IR);
     ctx.restore();
   }
 
@@ -6155,7 +6151,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 
         var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
         var frameDurUs = Math.round(1000000 / fps);
-        var encTag = 'v58 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
+        var encTag = 'v59 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
         exp.lastEncTag = encTag;
         el.exportWebmNote.hidden = true;
         updateExportProgress(0, '표준 H.264 MP4 인코딩 중…', 'MP4 · ' + Math.round(totalMs / 1000) + '초 · ' + outW + '×' + outH + ' · 장면 1/' + slides.length + ' · ' + encTag);
@@ -6493,7 +6489,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
             // 첫 프레임 먼저 그리기
             drawExportFrame(ctx, slides, 0, 0, fadeMs, images, state.theme);
             el.exportWebmNote.hidden = ext !== 'webm';
-            exp.lastEncTag = 'v58 · MR · ' + recMime;
+            exp.lastEncTag = 'v59 · MR · ' + recMime;
             updateExportProgress(0, '영상 인코딩 중…', chosenLabel + ' · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 1/' + slides.length + ' · ' + exp.lastEncTag);
 
             var t0 = performance.now();
