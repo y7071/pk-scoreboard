@@ -853,6 +853,33 @@ input[type="range"].pk-is-locked,
 input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);pointer-events:none;touch-action:none}
 #introSizeChips.pk-is-locked{opacity:.45;pointer-events:none}
 
+/* === v66 (222차): 아이폰 홈 화면 앱용 상단 뒤로가기 버튼 === */
+.btn-back-remote {
+  margin-left: auto;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(96, 165, 250, 0.72);
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.35), rgba(29, 78, 216, 0.28));
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-back-remote:active {
+  transform: scale(0.97);
+  background: rgba(37, 99, 235, 0.6);
+}
+@media (max-width: 480px) {
+  .btn-back-remote { height: 34px; padding: 0 10px; font-size: 12px; }
+}
+
 </style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
@@ -872,6 +899,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
         <h1>선수단 슬라이드</h1>
         <p>경기 전·후 선수 사진 · 등번호 · 이름 · 음악을 16:9 방송 화면으로</p>
       </div>
+      <button type="button" id="btnBackRemote" class="btn-back-remote" aria-label="리모컨으로 돌아가기">← 리모컨으로</button>
     </div>
   </header>
 
@@ -3635,7 +3663,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
               var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
               var frameDurUs = Math.round(1000000 / fps);
               var cancelledNow = false;
-              var encTag = "v65 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
+              var encTag = "v66 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
               exp.lastEncTag = encTag;
               exp.cancelRequest = function () { cancelledNow = true; };
               el.exportWebmNote.hidden = true;
@@ -6179,7 +6207,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 
         var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
         var frameDurUs = Math.round(1000000 / fps);
-        var encTag = 'v65 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
+        var encTag = 'v66 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
         exp.lastEncTag = encTag;
         el.exportWebmNote.hidden = true;
         updateExportProgress(0, '표준 H.264 MP4 인코딩 중…', 'MP4 · ' + Math.round(totalMs / 1000) + '초 · ' + outW + '×' + outH + ' · 장면 1/' + slides.length + ' · ' + encTag);
@@ -6517,7 +6545,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
             // 첫 프레임 먼저 그리기
             drawExportFrame(ctx, slides, 0, 0, fadeMs, images, state.theme);
             el.exportWebmNote.hidden = ext !== 'webm';
-            exp.lastEncTag = 'v65 · MR · ' + recMime;
+            exp.lastEncTag = 'v66 · MR · ' + recMime;
             updateExportProgress(0, '영상 인코딩 중…', chosenLabel + ' · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 1/' + slides.length + ' · ' + exp.lastEncTag);
 
             var t0 = performance.now();
@@ -7691,6 +7719,21 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindRosterButtons);
   else setTimeout(bindRosterButtons, 80);
+})();
+
+/* === v66 (222차): ← 리모컨으로 버튼 동작 === */
+(function(){
+  var btn = document.getElementById("btnBackRemote");
+  if (!btn) return;
+  btn.addEventListener("click", function(){
+    if (document.referrer && document.referrer.indexOf("remote.html") !== -1 && history.length > 1) {
+      history.back();
+    } else if (history.length > 1) {
+      history.back();
+    } else {
+      location.href = "https://y7071.github.io/pk-scoreboard/remote.html";
+    }
+  });
 })();
 
 </script>
