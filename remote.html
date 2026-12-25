@@ -2561,11 +2561,16 @@ body.mode-remote .qm-score-split:not(.v58-big-open) .qm-side-ctl .stepbtn:not(.p
 }
 body.mode-remote .qm-score-split:not(.v58-big-open) .qm-side-ctl .scval {
   min-width: 0 !important;
+  height: 44px !important;
+  min-height: 44px !important;
   padding: 0 !important;
-  font-size: 19px !important;
+  margin: 0 !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
+  align-self: stretch !important;
 }
 body.mode-remote .qm-score-split:not(.v58-big-open) .qm-side-ctl .stepbtn.plus {
   min-width: 0 !important;
@@ -2603,20 +2608,27 @@ body.mode-remote .qm-score-split.v58-big-open .qm-side {
   padding: 6px !important;
 }
 body.mode-remote .qm-score-split.v58-big-open .qm-side-head {
-  width: 34px !important;
-  min-width: 34px !important;
-  max-width: 34px !important;
-  flex: 0 0 34px !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  flex: 0 0 40px !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  background: rgba(15, 23, 34, 0.72) !important;
-  border: 1px solid #3c5167 !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
   border-radius: 7px !important;
-  padding: 4px 2px !important;
+  padding: 3px 2px !important;
   box-sizing: border-box !important;
   overflow: hidden !important;
+}
+body.mode-remote .qm-score-split.v58-big-open .qm-side-head.home {
+  background: var(--hc, #f07f2a) !important;
+  color: var(--hct, #fff) !important;
+}
+body.mode-remote .qm-score-split.v58-big-open .qm-side-head.away {
+  background: var(--ac, #1c7ed6) !important;
+  color: var(--act, #fff) !important;
 }
 body.mode-remote .qm-score-split.v58-big-open .qm-side-head .mini-team-logo {
   display: none !important;
@@ -2624,15 +2636,15 @@ body.mode-remote .qm-score-split.v58-big-open .qm-side-head .mini-team-logo {
 body.mode-remote .qm-score-split.v58-big-open .qm-side-name {
   writing-mode: vertical-rl !important;
   text-orientation: upright !important;
-  font-size: 10.5px !important;
+  font-size: 9.5px !important;
   font-weight: 900 !important;
   line-height: 1.05 !important;
-  letter-spacing: -0.5px !important;
-  max-height: 70px !important;
+  letter-spacing: -0.6px !important;
+  max-height: 66px !important;
   overflow: hidden !important;
-  white-space: nowrap !important;
+  white-space: normal !important;
   text-align: center !important;
-  color: #f8fafc !important;
+  color: inherit !important;
 }
 body.mode-remote .qm-score-split.v58-big-open .qm-side-ctl {
   flex: 1 1 auto !important;
