@@ -2432,6 +2432,95 @@ body.mode-remote .timer-col.v57-grid #matchTimeReset {
   display: none !important;
 }
 
+/* === 58g. 큰 점수판 아래(열림) + 타이머 조작 오른쪽(닫힘+간편모드) 4버튼 연동 === */
+#v58gBigQuickRow,
+#v58gChipQuick {
+  display: none !important;
+}
+body.mode-remote .qm-score-split.v58-big-open #v58gBigQuickRow {
+  order: 3 !important;
+  display: grid !important;
+  grid-template-columns: 1.25fr 0.85fr 0.85fr 1.15fr 0.85fr !important;
+  gap: 5px !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+body.mode-remote .qm-score-split.v58-big-open #v58gBigQuickRow .qm-both-clear {
+  order: 0 !important;
+  width: 100% !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  margin: 0 !important;
+  padding: 0 4px !important;
+  font-size: 11px !important;
+  white-space: nowrap !important;
+}
+body.mode-remote.vm-simple:not(.v58-big-open-body) .round-timer-head-row {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) !important;
+  gap: 5px !important;
+  align-items: center !important;
+}
+body.mode-remote.vm-simple:not(.v58-big-open-body) .round-timer-head-row > #timerTitleChip {
+  width: auto !important;
+  padding: 0 7px !important;
+  white-space: nowrap !important;
+  font-size: 10.5px !important;
+  height: 30px !important;
+}
+body.mode-remote.vm-simple:not(.v58-big-open-body) .round-timer-head-row > #v58gChipQuick {
+  display: grid !important;
+  grid-template-columns: 0.9fr 0.9fr 1.2fr 0.9fr !important;
+  gap: 4px !important;
+  align-items: stretch !important;
+  min-width: 0 !important;
+}
+body.mode-remote .v58g-qbtn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  min-width: 0 !important;
+  padding: 0 3px !important;
+  margin: 0 !important;
+  border-radius: 7px !important;
+  border: 1px solid #3c5068 !important;
+  background: #1b2838 !important;
+  color: #dbe6f2 !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+}
+body.mode-remote.vm-simple:not(.v58-big-open-body) .round-timer-head-row > #v58gChipQuick .v58g-qbtn {
+  height: 30px !important;
+  min-height: 30px !important;
+  font-size: 10.5px !important;
+}
+body.mode-remote .v58g-qbtn:active {
+  transform: scale(0.97);
+}
+body.mode-remote .v58g-qbtn.is-phase-on {
+  background: #1e6c69 !important;
+  border-color: #7ee3d2 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 8px rgba(126, 227, 210, 0.35) !important;
+}
+body.mode-remote .v58g-qbtn.is-timer-on {
+  background: linear-gradient(180deg, #16804a, #106038) !important;
+  border-color: #7ef2ad !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 8px rgba(126, 242, 173, 0.4) !important;
+}
+body.mode-remote .v58g-qbtn[data-proxy="matchTimerReset"] {
+  background: #2f1a1f !important;
+  border-color: #8a3540 !important;
+  color: #fecdd3 !important;
+}
 /* === 58. 3단 보기(전체/절반/간편) 2곳 동기화 + 좌측 홈 위 큰 점수판(상·하 세로 팀명) === */
 body.mode-remote #simpleModeBtn { display: none !important; }
 body.mode-remote .vis-top-row {
@@ -8067,12 +8156,99 @@ function evSaveColors(bg, fg){
       });
     }
 
+    /* v58g: 큰 점수판 아래 + 타이머칩 우측(간편모드 닫힘) 4버튼 연동 */
+    function makeV58gBtn(proxyId, label){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "v58g-qbtn";
+      b.setAttribute("data-proxy", proxyId);
+      b.textContent = label;
+      b.addEventListener("click", function(ev){
+        ev.preventDefault();
+        var orig = document.getElementById(proxyId);
+        if (orig) orig.click();
+        setTimeout(syncV58gQuick, 35);
+      });
+      return b;
+    }
+
+    var bothClearBtn = document.getElementById("matchBothScoreClear");
+    var awayBox = scoreSplit.querySelector(".qm-side.away");
+    var v58gBigRow = document.getElementById("v58gBigQuickRow");
+    if (!v58gBigRow) {
+      v58gBigRow = document.createElement("div");
+      v58gBigRow.id = "v58gBigQuickRow";
+      v58gBigRow.appendChild(makeV58gBtn("matchPhaseFirst", "전반"));
+      v58gBigRow.appendChild(makeV58gBtn("matchPhaseSecond", "후반"));
+      v58gBigRow.appendChild(makeV58gBtn("matchTimerToggle", "▶ 시작"));
+      v58gBigRow.appendChild(makeV58gBtn("matchTimerReset", "초기화"));
+      scoreSplit.appendChild(v58gBigRow);
+    }
+
+    var v58gChipQuick = document.getElementById("v58gChipQuick");
+    function ensureChipQuick(){
+      if (document.getElementById("v58gChipQuick")) {
+        v58gChipQuick = document.getElementById("v58gChipQuick");
+        return;
+      }
+      var rtRow = document.querySelector(".round-timer-head-row");
+      if (!rtRow) return;
+      v58gChipQuick = document.createElement("div");
+      v58gChipQuick.id = "v58gChipQuick";
+      v58gChipQuick.appendChild(makeV58gBtn("matchPhaseFirst", "전반"));
+      v58gChipQuick.appendChild(makeV58gBtn("matchPhaseSecond", "후반"));
+      v58gChipQuick.appendChild(makeV58gBtn("matchTimerToggle", "▶ 시작"));
+      v58gChipQuick.appendChild(makeV58gBtn("matchTimerReset", "초기화"));
+      rtRow.appendChild(v58gChipQuick);
+    }
+    ensureChipQuick();
+
+    function syncV58gQuick(){
+      ensureChipQuick();
+      var p1 = document.getElementById("matchPhaseFirst");
+      var p2 = document.getElementById("matchPhaseSecond");
+      var tt = document.getElementById("matchTimerToggle");
+      var p1On = !!(p1 && p1.getAttribute("aria-pressed") === "true");
+      var p2On = !!(p2 && p2.getAttribute("aria-pressed") === "true");
+      var tOn = !!(tt && (tt.getAttribute("aria-pressed") === "true" || /일시정지|중지|정지/.test(tt.textContent || "")));
+      var allBtns = document.querySelectorAll(".v58g-qbtn");
+      for (var i = 0; i < allBtns.length; i++) {
+        var el = allBtns[i];
+        var id = el.getAttribute("data-proxy");
+        if (id === "matchPhaseFirst") {
+          el.classList.toggle("is-phase-on", p1On);
+          el.setAttribute("aria-pressed", p1On ? "true" : "false");
+        } else if (id === "matchPhaseSecond") {
+          el.classList.toggle("is-phase-on", p2On);
+          el.setAttribute("aria-pressed", p2On ? "true" : "false");
+        } else if (id === "matchTimerToggle") {
+          el.classList.toggle("is-timer-on", tOn);
+          el.setAttribute("aria-pressed", tOn ? "true" : "false");
+          el.textContent = tOn ? "⏸ 중지" : "▶ 시작";
+        }
+      }
+    }
+
+    if (!window.__v58gSyncTimer) {
+      window.__v58gSyncTimer = setInterval(syncV58gQuick, 300);
+      document.addEventListener("click", function(){ setTimeout(syncV58gQuick, 40); }, true);
+    }
+
     function applyBig(open){
       bigOpen = !!open;
       scoreSplit.classList.toggle("v58-big-open", bigOpen);
+      document.body.classList.toggle("v58-big-open-body", bigOpen);
       bigBtn.classList.toggle("is-open", bigOpen);
       bigBtn.setAttribute("aria-pressed", bigOpen ? "true" : "false");
       bigBtn.textContent = bigOpen ? "큰 점수판 닫기 ▲" : "큰 점수판 열기 ▼";
+      if (bothClearBtn) {
+        if (bigOpen) {
+          v58gBigRow.insertBefore(bothClearBtn, v58gBigRow.firstChild);
+        } else if (awayBox) {
+          scoreSplit.insertBefore(bothClearBtn, awayBox);
+        }
+      }
+      syncV58gQuick();
       try { localStorage.setItem(BIG_KEY, bigOpen ? "1" : "0"); } catch(e){}
     }
 
