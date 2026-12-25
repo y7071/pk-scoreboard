@@ -2930,6 +2930,101 @@ body.mode-remote .qm-score-split.v58-big-open .qm-side-ctl .stepbtn.plus {
   width: 100% !important;
 }
 
+
+/* === v61 (218차): 분·초 시간 설정 중앙 알림창 === */
+#pkTimeModalOverlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 6, 23, 0.72);
+  padding: 16px;
+}
+#pkTimeModalOverlay.show {
+  display: flex !important;
+}
+body.mode-display #pkTimeModalOverlay,
+body.mode-match #pkTimeModalOverlay {
+  display: none !important;
+}
+#pkTimeModalCard {
+  width: min(92vw, 340px);
+  background: linear-gradient(180deg, #132238, #0b1424);
+  border: 2.5px solid #38bdf8;
+  border-radius: 16px;
+  padding: 18px 18px 16px;
+  text-align: center;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65), 0 0 24px rgba(56, 189, 248, 0.35);
+}
+#pkTimeModalTitle {
+  font-size: 17px;
+  font-weight: 900;
+  color: #f0f9ff;
+  margin: 0 0 6px;
+}
+#pkTimeModalPreview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 16px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1.5px solid #38bdf8;
+  color: #7dd3fc;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  margin: 0 0 12px;
+}
+#pkTimeModalInputs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+#pkTimeModalInputs input {
+  width: 84px;
+  height: 46px;
+  border-radius: 10px;
+  border: 2px solid rgba(125, 211, 252, 0.6);
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 900;
+  text-align: center;
+}
+#pkTimeModalInputs span {
+  font-size: 15px;
+  font-weight: 800;
+  color: #e2e8f0;
+}
+#pkTimeModalBtns {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 8px;
+}
+#pkTimeModalCancel,
+#pkTimeModalApply {
+  height: 46px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+}
+#pkTimeModalCancel {
+  background: #1e293b;
+  border: 1.5px solid #475569;
+  color: #e2e8f0;
+}
+#pkTimeModalApply {
+  background: linear-gradient(180deg, #0284c7, #0369a1);
+  border: 1.5px solid #7dd3fc;
+  color: #ffffff;
+}
+
 </style>
 <link rel="manifest" href="./manifest-remote.json">
 <meta name="theme-color" content="#18202a">
@@ -8769,6 +8864,152 @@ function evSaveColors(bg, fg){
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setupEventModalV60);
   else setTimeout(setupEventModalV60, 200);
+})();
+</script>
+
+
+<script>
+/* === v61 (218차): 리모컨 복귀 자동 새로고침 + 분·초 알림창 + 보임/숨김 6개 확인창 === */
+(function(){
+  function setupV61(){
+    if (!document.body.classList.contains("mode-remote")) return;
+
+    // 1) 앱 나갔다 3초 이상 지나 돌아오면 자동 새로고침 (갤럭시·아이폰 모두, 리모컨 전용)
+    var hiddenAt = 0;
+    document.addEventListener("visibilitychange", function(){
+      if (document.hidden) {
+        hiddenAt = Date.now();
+      } else if (hiddenAt && (Date.now() - hiddenAt) >= 3000) {
+        hiddenAt = 0;
+        try { location.reload(); } catch (e) {}
+      } else {
+        hiddenAt = 0;
+      }
+    });
+    window.addEventListener("pageshow", function(ev){
+      if (ev && ev.persisted) {
+        try { location.reload(); } catch (e) {}
+      }
+    });
+
+    // 2) 화면 보임/숨김 6개 버튼 확인창 (캡처 단계에서 가로채 실수 방지)
+    var visBar = document.getElementById("visBar");
+    if (visBar && !visBar.__v61Bound) {
+      visBar.__v61Bound = true;
+      visBar.addEventListener("click", function(ev){
+        var btn = ev.target && ev.target.closest ? ev.target.closest(".vis-toggle") : null;
+        if (!btn) return;
+        var nameEl = btn.querySelector(".vis-name");
+        var label = (nameEl && nameEl.textContent ? nameEl.textContent.trim() : "") || "항목";
+        var isOn = btn.getAttribute("aria-pressed") === "true";
+        var nextState = isOn ? "숨김" : "보임";
+        if (!window.confirm("‘" + label + "’을(를) [" + nextState + "]으로 바꿀까요?")) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+        }
+      }, true);
+    }
+
+    // 3) 분·초 시간 설정 중앙 알림창
+    if (document.getElementById("pkTimeModalOverlay")) return;
+    var ov = document.createElement("div");
+    ov.id = "pkTimeModalOverlay";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.innerHTML =
+      '<div id="pkTimeModalCard">' +
+      '  <div id="pkTimeModalTitle">⏱️ 경기 시간 설정</div>' +
+      '  <div id="pkTimeModalPreview">00:00</div>' +
+      '  <div id="pkTimeModalInputs">' +
+      '    <input type="text" id="pkTimeMinInp" inputmode="numeric" pattern="[0-9]*" maxlength="2" aria-label="분">' +
+      '    <span>분</span>' +
+      '    <input type="text" id="pkTimeSecInp" inputmode="numeric" pattern="[0-9]*" maxlength="2" aria-label="초">' +
+      '    <span>초</span>' +
+      '  </div>' +
+      '  <div id="pkTimeModalBtns">' +
+      '    <button type="button" id="pkTimeModalCancel">취소</button>' +
+      '    <button type="button" id="pkTimeModalApply">⏱️ 시간 적용</button>' +
+      '  </div>' +
+      '</div>';
+    document.body.appendChild(ov);
+
+    var pv = document.getElementById("pkTimeModalPreview");
+    var mInp = document.getElementById("pkTimeMinInp");
+    var sInp = document.getElementById("pkTimeSecInp");
+    var cBtn = document.getElementById("pkTimeModalCancel");
+    var aBtn = document.getElementById("pkTimeModalApply");
+
+    function clampNum(v, max){
+      var n = parseInt(String(v || "").replace(/\D+/g, ""), 10);
+      if (!isFinite(n) || n < 0) n = 0;
+      if (n > max) n = max;
+      return n;
+    }
+    function pad2(n){ return (n < 10 ? "0" : "") + n; }
+    function updatePv(){
+      pv.textContent = pad2(clampNum(mInp.value, 99)) + ":" + pad2(clampNum(sInp.value, 59));
+    }
+    function openTimeModal(){
+      var curMin = 0, curSec = 0;
+      try {
+        var clk = document.getElementById("matchClockCtl");
+        if (clk && /^\d+:\d{2}$/.test(clk.textContent.trim())) {
+          var parts = clk.textContent.trim().split(":");
+          curMin = clampNum(parts[0], 99);
+          curSec = clampNum(parts[1], 59);
+        } else {
+          var om = document.getElementById("matchMinInput");
+          var os = document.getElementById("matchSecInput");
+          if (om) curMin = clampNum(om.value, 99);
+          if (os) curSec = clampNum(os.value, 59);
+        }
+      } catch(e){}
+      mInp.value = String(curMin);
+      sInp.value = String(curSec);
+      updatePv();
+      ov.classList.add("show");
+    }
+    function closeTimeModal(){
+      try { if (document.activeElement) document.activeElement.blur(); } catch(_){}
+      ov.classList.remove("show");
+    }
+
+    mInp.addEventListener("input", function(){
+      var cleaned = String(mInp.value || "").replace(/\D+/g, "").slice(0, 2);
+      if (mInp.value !== cleaned) mInp.value = cleaned;
+      updatePv();
+    });
+    sInp.addEventListener("input", function(){
+      var cleaned = String(sInp.value || "").replace(/\D+/g, "").slice(0, 2);
+      if (sInp.value !== cleaned) sInp.value = cleaned;
+      updatePv();
+    });
+    cBtn.addEventListener("click", closeTimeModal);
+    aBtn.addEventListener("click", function(){
+      var mm = clampNum(mInp.value, 99);
+      var ss = clampNum(sInp.value, 59);
+      var om = document.getElementById("matchMinInput");
+      var os = document.getElementById("matchSecInput");
+      if (om) om.value = String(mm);
+      if (os) os.value = String(ss);
+      if (typeof applyMatchTimeInputs === "function") applyMatchTimeInputs();
+      closeTimeModal();
+    });
+
+    ["matchMinInput", "matchSecInput", "matchTimeSet"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("click", function(ev){
+        if (!document.body.classList.contains("mode-remote")) return;
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        try { if (el.blur) el.blur(); } catch(_){}
+        openTimeModal();
+      }, true);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setupV61);
+  else setTimeout(setupV61, 250);
 })();
 </script>
 
