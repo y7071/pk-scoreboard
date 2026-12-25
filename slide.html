@@ -3628,7 +3628,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
               var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
               var frameDurUs = Math.round(1000000 / fps);
               var cancelledNow = false;
-              var encTag = "v54 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
+              var encTag = "v55 · " + outH + "p · All-I · " + Math.round(vConfig.bitrate / 1000000) + "M · " + (vConfig.hardwareAcceleration === "prefer-software" ? "SW" : "HW") + " · " + vConfig.codec;
               exp.lastEncTag = encTag;
               exp.cancelRequest = function () { cancelledNow = true; };
               el.exportWebmNote.hidden = true;
@@ -4728,6 +4728,115 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 
     var hasExtraProfile = !!(pos || grade || heightTxt || foot || prevTeam || (prevLogoImg && prevLogoImg.naturalWidth) || motto);
     var CX = IX + IW / 2;
+
+    var isEmblemOnly = !(num || name || pos || grade || heightTxt || foot || prevTeam || (prevLogoImg && prevLogoImg.naturalWidth));
+    if (isEmblemOnly) {
+      // A안: 프로 중계 엠블럼 전용 카드 (큰 로고 + 팀명 + 골드 라인 + 슬로건 정중앙 + 은은한 골드 배경 광채)
+      ctx.save();
+      var gGlow = ctx.createRadialGradient(CX, IY + IH * 0.36, 12, CX, IY + IH * 0.36, IW * 0.65);
+      gGlow.addColorStop(0, 'rgba(250, 204, 21, 0.16)');
+      gGlow.addColorStop(0.55, 'rgba(249, 115, 22, 0.05)');
+      gGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+      ctx.fillStyle = gGlow;
+      ctx.fillRect(IX, IY, IW, IH);
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.07)';
+      ctx.lineWidth = 22;
+      ctx.beginPath();
+      ctx.moveTo(IX + IW * 0.18, IY + IH + 20);
+      ctx.lineTo(IX + IW * 0.72, IY - 20);
+      ctx.moveTo(IX + IW * 0.38, IY + IH + 20);
+      ctx.lineTo(IX + IW * 0.92, IY - 20);
+      ctx.stroke();
+      ctx.restore();
+
+      var eSz = activeEmblems.length > 1 ? 82 : 96;
+      var eGap = 16;
+      var hasEm = activeEmblems.length > 0;
+      var blockH = (hasEm ? eSz + 24 : 0) + 58 + 18 + 42;
+      var ey = IY + Math.round((IH - 36 - blockH) / 2);
+
+      if (hasEm) {
+        var totalEmW = activeEmblems.length * eSz + (activeEmblems.length - 1) * eGap;
+        var ex0 = CX - totalEmW / 2;
+        for (var aek = 0; aek < activeEmblems.length; aek++) {
+          var aex = ex0 + aek * (eSz + eGap);
+          ctx.save();
+          ctx.shadowColor = 'rgba(250, 204, 21, 0.28)';
+          ctx.shadowBlur = 18;
+          rrect(ctx, aex, ey, eSz, eSz, 16);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.restore();
+          ctx.save();
+          rrect(ctx, aex, ey, eSz, eSz, 16);
+          ctx.clip();
+          drawContainOrBox(ctx, activeEmblems[aek], aex + 5, ey + 5, eSz - 10, eSz - 10);
+          ctx.restore();
+          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)';
+          rrect(ctx, aex, ey, eSz, eSz, 16);
+          ctx.stroke();
+        }
+        ey += eSz + 24;
+      }
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#facc15';
+      ctx.font = '900 22px ' + FONT_STACK;
+      setLetterSpacing(ctx, '3px');
+      ctx.fillText('PAJU HK', CX, ey + 13);
+      ctx.font = '800 17px ' + FONT_STACK;
+      setLetterSpacing(ctx, '2.6px');
+      ctx.fillStyle = '#fde68a';
+      ctx.fillText('FOOTBALL CENTER', CX, ey + 40);
+      setLetterSpacing(ctx, '0px');
+      ey += 58;
+
+      var divG = ctx.createLinearGradient(CX - 90, ey, CX + 90, ey);
+      divG.addColorStop(0, 'rgba(250,204,21,0)');
+      divG.addColorStop(0.5, 'rgba(250,204,21,0.75)');
+      divG.addColorStop(1, 'rgba(250,204,21,0)');
+      ctx.fillStyle = divG;
+      ctx.fillRect(CX - 90, ey + 4, 180, 2);
+      ey += 18;
+
+      var mTxt = '"' + motto + '"';
+      var mf = 19;
+      ctx.font = '800 ' + mf + 'px ' + FONT_STACK;
+      while (mf > 13 && ctx.measureText(mTxt).width > IW - 76) {
+        mf -= 1;
+        ctx.font = '800 ' + mf + 'px ' + FONT_STACK;
+      }
+      var mw = Math.min(IW - 48, ctx.measureText(mTxt).width + 44);
+      var mh = 42;
+      rrect(ctx, CX - mw / 2, ey, mw, mh, 21);
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.12)';
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+      ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(mTxt, CX, ey + mh / 2 + 1);
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.68)';
+      ctx.font = '800 12px ' + FONT_STACK;
+      setLetterSpacing(ctx, '2.6px');
+      ctx.fillText('ONE TEAM ONE DREAM', CX, IY + IH - 18);
+      setLetterSpacing(ctx, '0px');
+
+      ctx.restore();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+      rrect(ctx, IX + 1, IY + 1, IW - 2, IH - 2, IR);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
 
     if (!hasExtraProfile) {
       // 프로필이 비어 있거나 이름만 있을 때: 상하·좌우 정중앙 밸런스 배치!
@@ -6000,7 +6109,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
 
         var totalFrames = Math.max(1, Math.round((totalMs / 1000) * fps));
         var frameDurUs = Math.round(1000000 / fps);
-        var encTag = 'v54 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
+        var encTag = 'v55 · ' + outH + 'p · All-I · ' + Math.round(vConfig.bitrate / 1000000) + 'M · ' + (vConfig.hardwareAcceleration === 'prefer-software' ? 'SW' : 'HW') + ' · ' + vConfig.codec;
         exp.lastEncTag = encTag;
         el.exportWebmNote.hidden = true;
         updateExportProgress(0, '표준 H.264 MP4 인코딩 중…', 'MP4 · ' + Math.round(totalMs / 1000) + '초 · ' + outW + '×' + outH + ' · 장면 1/' + slides.length + ' · ' + encTag);
@@ -6338,7 +6447,7 @@ input[type="range"].pk-is-locked:disabled{opacity:.42;filter:grayscale(.45);poin
             // 첫 프레임 먼저 그리기
             drawExportFrame(ctx, slides, 0, 0, fadeMs, images, state.theme);
             el.exportWebmNote.hidden = ext !== 'webm';
-            exp.lastEncTag = 'v54 · MR · ' + recMime;
+            exp.lastEncTag = 'v55 · MR · ' + recMime;
             updateExportProgress(0, '영상 인코딩 중…', chosenLabel + ' · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 1/' + slides.length + ' · ' + exp.lastEncTag);
 
             var t0 = performance.now();
