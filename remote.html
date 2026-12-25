@@ -2441,6 +2441,232 @@ body.mode-remote .timer-col.v57-grid > #matchTimerReset {
 body.mode-remote .timer-col.v57-grid #matchTimeReset {
   display: none !important;
 }
+
+/* === 58. 3단 보기(전체/절반/간편) 2곳 동기화 + 좌측 홈 위 큰 점수판(상·하 세로 팀명) === */
+body.mode-remote #simpleModeBtn { display: none !important; }
+body.mode-remote .vis-top-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.38fr) !important;
+  gap: 5px !important;
+  align-items: stretch !important;
+}
+body.mode-remote .vm-bar {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 3px !important;
+  background: #0f1722 !important;
+  border: 1px solid #33465a !important;
+  border-radius: 8px !important;
+  padding: 2px !important;
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+}
+body.mode-remote .vm-btn {
+  margin: 0 !important;
+  padding: 0 3px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: #9fb2c7 !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+}
+body.mode-remote .vm-btn.is-active {
+  background: #ea580c !important;
+  border-color: #fb923c !important;
+  color: #fff7ed !important;
+  box-shadow: 0 0 0 1px rgba(251,146,60,0.35) !important;
+}
+body.mode-remote .vis-top-row .vm-bar .vm-btn {
+  height: 30px !important;
+  min-height: 30px !important;
+}
+body.mode-remote .qm-top-ctrl-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.38fr) !important;
+  gap: 5px !important;
+  align-items: stretch !important;
+  margin-bottom: 5px !important;
+}
+body.mode-remote #bigScoreToggleBtn {
+  margin: 0 !important;
+  padding: 0 8px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  border: 1.5px solid #476079 !important;
+  border-radius: 8px !important;
+  background: #172433 !important;
+  color: #e2ecf7 !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  white-space: nowrap !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  cursor: pointer !important;
+}
+body.mode-remote #bigScoreToggleBtn.is-open {
+  background: #0f3b3a !important;
+  border-color: #2dd4bf !important;
+  color: #ccfbf1 !important;
+}
+/* 3단 보기 모드 숨김 규칙 */
+body.mode-remote.vm-half #evBox,
+body.mode-remote.vm-half .ev-drawer-bar,
+body.mode-remote.vm-half .bottom-action-row,
+body.mode-remote.vm-half details.fold,
+body.mode-remote.vm-half details.fold-linked,
+body.mode-remote.vm-half .quickbar {
+  display: none !important;
+}
+body.mode-remote.vm-simple #matchRoundFold,
+body.mode-remote.vm-simple .phase-timer-split,
+body.mode-remote.vm-simple .tabs,
+body.mode-remote.vm-simple #evBox,
+body.mode-remote.vm-simple .ev-drawer-bar,
+body.mode-remote.vm-simple .bottom-action-row,
+body.mode-remote.vm-simple details.fold,
+body.mode-remote.vm-simple details.fold-linked,
+body.mode-remote.vm-simple .quickbar {
+  display: none !important;
+}
+/* 기본(가로) 점수판: -1 슬림, 0:0 슬림, +1 크게! */
+body.mode-remote .qm-score-split:not(.v58-big-open) {
+  grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr) !important;
+  gap: 4px !important;
+}
+body.mode-remote .qm-score-split:not(.v58-big-open) .qm-both-clear {
+  padding: 2px 1px !important;
+  font-size: 9.5px !important;
+  line-height: 1.15 !important;
+}
+body.mode-remote .qm-score-split:not(.v58-big-open) .qm-side-ctl {
+  display: grid !important;
+  grid-template-columns: 30px 28px minmax(0, 1fr) !important;
+  gap: 4px !important;
+  align-items: stretch !important;
+}
+body.mode-remote .qm-score-split:not(.v58-big-open) .qm-side-ctl .stepbtn:not(.plus) {
+  min-width: 0 !important;
+  width: 30px !important;
+  padding: 0 !important;
+  font-size: 12px !important;
+  min-height: 44px !important;
+}
+body.mode-remote .qm-score-split:not(.v58-big-open) .qm-side-ctl .scval {
+  min-width: 0 !important;
+  padding: 0 !important;
+  font-size: 19px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+body.mode-remote .qm-score-split:not(.v58-big-open) .qm-side-ctl .stepbtn.plus {
+  min-width: 0 !important;
+  width: 100% !important;
+  min-height: 44px !important;
+  font-size: 18px !important;
+  font-weight: 900 !important;
+}
+/* 큰 점수판 열림(상/하 2줄 + 좌측 세로 팀명) */
+body.mode-remote .qm-score-split.v58-big-open {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+body.mode-remote .qm-score-split.v58-big-open .qm-side.home { order: 1 !important; }
+body.mode-remote .qm-score-split.v58-big-open .qm-side.away { order: 2 !important; }
+body.mode-remote .qm-score-split.v58-big-open .qm-both-clear {
+  order: 3 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+}
+body.mode-remote .qm-score-split.v58-big-open .qm-side {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+  padding: 6px !important;
+}
+body.mode-remote .qm-score-split.v58-big-open .qm-side-head {
+  width: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px !important;
+  flex: 0 0 34px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(15, 23, 34, 0.72) !important;
+  border: 1px solid #3c5167 !important;
+  border-radius: 7px !important;
+  padding: 4px 2px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+body.mode-remote .qm-score-split.v58-big-open .qm-side-head .mini-team-logo {
+  display: none !important;
+}
+body.mode-remote .qm-score-split.v58-big-open .qm-side-name {
+  writing-mode: vertical-rl !important;
+  text-orientation: upright !important;
+  font-size: 10.5px !important;
+  font-weight: 900 !important;
+  line-height: 1.05 !important;
+  letter-spacing: -0.5px !important;
+  max-height: 70px !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-align: center !important;
+  color: #f8fafc !important;
+}
+body.mode-remote .qm-score-split.v58-big-open .qm-side-ctl {
+  flex: 1 1 auto !important;
+  display: grid !important;
+  grid-template-columns: 46px 60px minmax(0, 1fr) !important;
+  gap: 6px !important;
+  align-items: stretch !important;
+}
+body.mode-remote .qm-score-split.v58-big-open .qm-side-ctl .stepbtn:not(.plus) {
+  height: 70px !important;
+  min-height: 70px !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  padding: 0 !important;
+}
+body.mode-remote .qm-score-split.v58-big-open .qm-side-ctl .scval {
+  height: 70px !important;
+  font-size: 36px !important;
+  font-weight: 900 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #0d1520 !important;
+  border: 1px solid #33465a !important;
+  border-radius: 8px !important;
+}
+body.mode-remote .qm-score-split.v58-big-open .qm-side-ctl .stepbtn.plus {
+  height: 70px !important;
+  min-height: 70px !important;
+  font-size: 30px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.5px !important;
+}
+
 </style>
 <link rel="manifest" href="./manifest-remote.json">
 <meta name="theme-color" content="#18202a">
@@ -7726,6 +7952,133 @@ function evSaveColors(bg, fg){
     setTimeout(setupTimerV57, 120);
   }
 })();
+</script>
+<script>
+
+/* === 58. 3단 보기(전체/절반/간편) 2곳 동기화 + 좌측 홈 위 큰 점수판 === */
+(function(){
+  var VM_KEY = "pk_view_mode_v58";
+  var OLD_KEY = "pk_simple_mode_v1";
+  var BIG_KEY = "pk_big_score_v58";
+  var VALID = { full: 1, half: 1, simple: 1 };
+
+  function getSavedMode(){
+    try {
+      var v = localStorage.getItem(VM_KEY);
+      if (v && VALID[v]) return v;
+      if (localStorage.getItem(OLD_KEY) === "1") return "simple";
+    } catch(e){}
+    return "full";
+  }
+
+  function makeVmBar(id){
+    var bar = document.createElement("div");
+    bar.className = "vm-bar";
+    bar.id = id;
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", "화면 보기 모드");
+    var defs = [
+      { mode: "full", label: "전체보기" },
+      { mode: "half", label: "절반보기" },
+      { mode: "simple", label: "간편모드" }
+    ];
+    defs.forEach(function(d){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "vm-btn";
+      b.setAttribute("data-vm", d.mode);
+      b.textContent = d.label;
+      bar.appendChild(b);
+    });
+    return bar;
+  }
+
+  function setupV58(){
+    if (!document.body.classList.contains("mode-remote")) return;
+    if (document.getElementById("vmBarTop")) return;
+
+    var topRow = document.querySelector(".vis-top-row");
+    var scoreSplit = document.querySelector(".qm-score-split");
+    if (!scoreSplit) return;
+
+    var mode = getSavedMode();
+    var bigOpen = false;
+    try { bigOpen = localStorage.getItem(BIG_KEY) === "1"; } catch(e){}
+
+    var bars = [];
+    if (topRow) {
+      var topBar = makeVmBar("vmBarTop");
+      topRow.appendChild(topBar);
+      bars.push(topBar);
+    }
+
+    var ctrlRow = document.createElement("div");
+    ctrlRow.className = "qm-top-ctrl-row";
+    ctrlRow.id = "qmTopCtrlRow";
+
+    var bigBtn = document.createElement("button");
+    bigBtn.type = "button";
+    bigBtn.id = "bigScoreToggleBtn";
+    ctrlRow.appendChild(bigBtn);
+
+    var qmBar = makeVmBar("vmBarScore");
+    ctrlRow.appendChild(qmBar);
+    bars.push(qmBar);
+
+    scoreSplit.parentNode.insertBefore(ctrlRow, scoreSplit);
+
+    function applyMode(m){
+      if (!VALID[m]) m = "full";
+      mode = m;
+      document.body.classList.remove("simple-mode", "vm-full", "vm-half", "vm-simple");
+      document.body.classList.add("vm-" + m);
+      try {
+        localStorage.setItem(VM_KEY, m);
+        localStorage.setItem(OLD_KEY, m === "simple" ? "1" : "0");
+      } catch(e){}
+      bars.forEach(function(bar){
+        var btns = bar.querySelectorAll(".vm-btn");
+        for (var i = 0; i < btns.length; i++) {
+          var active = btns[i].getAttribute("data-vm") === m;
+          btns[i].classList.toggle("is-active", active);
+          btns[i].setAttribute("aria-pressed", active ? "true" : "false");
+        }
+      });
+    }
+
+    function applyBig(open){
+      bigOpen = !!open;
+      scoreSplit.classList.toggle("v58-big-open", bigOpen);
+      bigBtn.classList.toggle("is-open", bigOpen);
+      bigBtn.setAttribute("aria-pressed", bigOpen ? "true" : "false");
+      bigBtn.textContent = bigOpen ? "큰 점수판 닫기 ▲" : "큰 점수판 열기 ▼";
+      try { localStorage.setItem(BIG_KEY, bigOpen ? "1" : "0"); } catch(e){}
+    }
+
+    bars.forEach(function(bar){
+      bar.addEventListener("click", function(ev){
+        var t = ev.target && ev.target.closest ? ev.target.closest(".vm-btn") : null;
+        if (!t) return;
+        applyMode(t.getAttribute("data-vm"));
+      });
+    });
+
+    bigBtn.addEventListener("click", function(){
+      applyBig(!bigOpen);
+    });
+
+    applyMode(mode);
+    applyBig(bigOpen);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function(){ setTimeout(setupV58, 120); });
+  } else {
+    setTimeout(setupV58, 120);
+  }
+  setTimeout(setupV58, 600);
+})();
+
 </script>
 </body>
 </html>
