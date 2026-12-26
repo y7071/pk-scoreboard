@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>경기 전 VS 화면</title>
+<style>
+:root{
+  --bg:#0d141d;
+  --panel:#131f2e;
+  --panel2:#18273a;
+  --line:#2b415a;
+  --mint:#7ee2d1;
+  --orange:#f97316;
+  --blue:#2563eb;
+  --text:#f3f7fb;
+  --muted:#9db1c7;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 28px);
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+.wrap{max-width:760px;margin:0 auto}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:10px;flex-wrap:wrap;
+}
+.title-box{display:flex;align-items:center;gap:8px;min-width:0}
+.title-box h1{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.sync-pill{
+  font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;
+  background:#172738;border:1px solid #2b445e;color:var(--muted);white-space:nowrap;
+}
+.sync-pill.ok{color:#86efac;border-color:#1f6f46;background:#0f2a1d}
+.top-btns{display:flex;gap:6px;align-items:center}
+.tbtn{
+  appearance:none;border:1px solid var(--line);background:#1b2c40;color:#eaf2fa;
+  border-radius:999px;padding:7px 11px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;
+  text-decoration:none;display:inline-flex;align-items:center;gap:4px;
+}
+.tbtn:active{transform:scale(.97)}
+
+.preview-card{
+  background:#090f16;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;
+  box-shadow:0 12px 30px rgba(0,0,0,.45);
+}
+#vsCanvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#090f16}
+
+.style-row{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px;
+}
+.style-btn{
+  appearance:none;border:1.5px solid var(--line);background:var(--panel);color:#d7e4f2;
+  border-radius:11px;padding:9px 6px;font-size:12px;font-weight:800;cursor:pointer;text-align:center;
+  transition:border-color .15s,background .15s,transform .1s;
+}
+.style-btn.active{
+  border-color:var(--mint);background:#16313a;color:#fff;
+  box-shadow:0 0 0 1px rgba(126,226,209,.28);
+}
+.style-btn:active{transform:scale(.98)}
+
+.action-row{
+  display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px;
+}
+.save-btn{
+  appearance:none;border:none;border-radius:12px;padding:13px 14px;
+  background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;
+  font-size:14px;font-weight:900;cursor:pointer;letter-spacing:-.01em;
+  box-shadow:0 6px 18px rgba(249,115,22,.32);
+}
+.save-btn:active{transform:scale(.98)}
+.full-btn{
+  appearance:none;border:1.5px solid #355270;border-radius:12px;padding:13px 14px;
+  background:#182738;color:#eaf2fa;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;
+}
+
+.toggle-bar{
+  margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+  padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  font-size:12px;color:#d6e2ef;
+}
+.toggle-bar label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:700}
+.toggle-bar input[type="checkbox"]{width:16px;height:16px;accent-color:var(--mint)}
+
+.teams-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;
+}
+@media (max-width:520px){
+  .teams-grid{grid-template-columns:1fr}
+}
+.team-card{
+  background:var(--panel);border:1.5px solid var(--line);border-radius:13px;padding:12px;
+}
+.team-card.home{border-top:3px solid var(--orange)}
+.team-card.away{border-top:3px solid var(--blue)}
+.team-head{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;
+}
+.team-head b{font-size:13px;font-weight:900}
+.team-card.home .team-head b{color:#fdba74}
+.team-card.away .team-head b{color:#93c5fd}
+.field{margin-bottom:9px}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.field input[type="text"]{
+  width:100%;padding:9px 10px;border-radius:9px;border:1px solid #304966;
+  background:#0d1722;color:#fff;font-size:14px;font-weight:700;outline:none;
+}
+.field input[type="text"]:focus{border-color:var(--mint)}
+.logo-row{display:flex;align-items:center;gap:7px}
+.upload-btn{
+  flex:1;appearance:none;border:1px dashed #4a6b8e;background:#101d2b;color:#dce9f7;
+  border-radius:9px;padding:8px 10px;font-size:12px;font-weight:800;cursor:pointer;text-align:center;
+}
+.clear-btn{
+  appearance:none;border:1px solid #4a353b;background:#291a20;color:#fda4af;
+  border-radius:9px;padding:8px 10px;font-size:12px;font-weight:800;cursor:pointer;
+}
+.color-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cdot{
+  width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.22);
+  cursor:pointer;padding:0;
+}
+.cdot.active{border-color:#fff;box-shadow:0 0 0 2px var(--mint)}
+.cpick{width:28px;height:24px;border:none;background:none;padding:0;cursor:pointer}
+
+.meta-card{
+  margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+}
+@media (max-width:520px){
+  .meta-card{grid-template-columns:1fr}
+}
+
+.note{
+  margin-top:10px;font-size:11.5px;color:var(--muted);line-height:1.45;text-align:center;
+}
+
+/* Fullscreen mode */
+body.is-full{
+  padding:0;margin:0;background:#000;overflow:hidden;
+}
+body.is-full .wrap{
+  max-width:none;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;
+}
+body.is-full .topbar,
+body.is-full .style-row,
+body.is-full .action-row,
+body.is-full .toggle-bar,
+body.is-full .teams-grid,
+body.is-full .meta-card,
+body.is-full .note{display:none!important}
+body.is-full .preview-card{
+  width:100vw;height:100vh;border:none;border-radius:0;display:flex;align-items:center;justify-content:center;
+  background:#000;box-shadow:none;
+}
+body.is-full #vsCanvas{width:100%;height:100%;object-fit:contain}
+.exit-full{
+  display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:20;
+  appearance:none;border:1px solid rgba(255,255,255,.35);background:rgba(10,16,24,.7);
+  color:#fff;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;cursor:pointer;
+}
+body.is-full .exit-full{display:inline-flex}
+
+/* iOS save modal */
+.modal-ov{
+  display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.8);
+  align-items:center;justify-content:center;padding:16px;
+}
+.modal-ov.show{display:flex}
+.modal-box{
+  width:100%;max-width:520px;background:#132030;border:1.5px solid #355270;border-radius:16px;
+  padding:14px;text-align:center;
+}
+.modal-box img{width:100%;height:auto;border-radius:10px;border:1px solid #2b415a}
+.modal-box p{margin:10px 0;font-size:13px;color:#d6e4f2;line-height:1.45}
+</style>
+</head>
+<body>
+<button type="button" class="exit-full" id="exitFullBtn">✕ 편집으로</button>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="title-box">
+      <h1>⚽ 경기 전 VS 화면</h1>
+      <span class="sync-pill" id="syncPill">● 불러오는 중</span>
+    </div>
+    <div class="top-btns">
+      <button type="button" class="tbtn" id="pullBtn">↻ 리모컨 연동</button>
+      <a class="tbtn" href="remote.html?v=145" id="backRemote">← 리모컨</a>
+    </div>
+  </div>
+
+  <div class="preview-card">
+    <canvas id="vsCanvas" width="1920" height="1080"></canvas>
+  </div>
+
+  <div class="style-row">
+    <button type="button" class="style-btn active" data-style="1">1. 야간 스타디움</button>
+    <button type="button" class="style-btn" data-style="2">2. 네이비 & 골드</button>
+    <button type="button" class="style-btn" data-style="3">3. 카본 번개</button>
+  </div>
+
+  <div class="action-row">
+    <button type="button" class="save-btn" id="savePngBtn">💾 1920×1080 PNG 저장</button>
+    <button type="button" class="full-btn" id="fullBtn">📺 전체화면</button>
+  </div>
+
+  <div class="toggle-bar">
+    <label><input type="checkbox" id="showMetaChk" checked> 대회명·경기장 표시</label>
+    <label><input type="checkbox" id="splitRegionChk" checked> 지역명 2줄 분리</label>
+  </div>
+
+  <div class="teams-grid">
+    <div class="team-card home">
+      <div class="team-head"><b>HOME · 홈팀 (왼쪽)</b></div>
+      <div class="field">
+        <label>팀 이름</label>
+        <input type="text" id="homeNameInp" value="경기 파주 HK 축구센터" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>엠블럼 사진</label>
+        <div class="logo-row">
+          <label class="upload-btn" for="homeLogoInp">📷 사진 올리기</label>
+          <input type="file" id="homeLogoInp" accept="image/*" hidden>
+          <button type="button" class="clear-btn" id="homeLogoClr">✕</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>엠블럼 없을 때 배지 글자 (지역명 자동 제외)</label>
+        <input type="text" id="homeBadgeInp" placeholder="자동 생성" maxlength="4" autocomplete="off">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>팀 색</label>
+        <div class="color-row" id="homeColors"></div>
+      </div>
+    </div>
+
+    <div class="team-card away">
+      <div class="team-head"><b>AWAY · 원정팀 (오른쪽)</b></div>
+      <div class="field">
+        <label>팀 이름</label>
+        <input type="text" id="awayNameInp" value="서울 장훈고등학교" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>엠블럼 사진</label>
+        <div class="logo-row">
+          <label class="upload-btn" for="awayLogoInp">📷 사진 올리기</label>
+          <input type="file" id="awayLogoInp" accept="image/*" hidden>
+          <button type="button" class="clear-btn" id="awayLogoClr">✕</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>엠블럼 없을 때 배지 글자 (지역명 자동 제외)</label>
+        <input type="text" id="awayBadgeInp" placeholder="자동 생성" maxlength="4" autocomplete="off">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>팀 색</label>
+        <div class="color-row" id="awayColors"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="meta-card">
+    <div class="field" style="margin-bottom:0">
+      <label>상단 대회명 / 경기 구분 (선택)</label>
+      <input type="text" id="titleInp" value="2026 친선경기" autocomplete="off">
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label>하단 경기장 이름 (선택)</label>
+      <input type="text" id="venueInp" value="" placeholder="예: 파주 축구센터" autocomplete="off">
+    </div>
+  </div>
+
+  <p class="note">
+    기존 리모컨·방송화면은 수정하지 않고 팀명·팀색·엠블럼만 자동으로 읽어와요.<br>
+    엠블럼이 없으면 ‘서울’·‘경기’ 등 지역명을 건너뛰고 팀 이름 배지를 자동으로 만들어요.
+  </p>
+</div>
+
+<div class="modal-ov" id="iosSaveModal">
+  <div class="modal-box">
+    <img id="iosSaveImg" alt="VS 화면 미리보기">
+    <p>이미지를 <b>길게 눌러 ‘사진에 저장’</b>하시면 1920×1080 고화질로 저장돼요!</p>
+    <button type="button" class="tbtn" id="closeModalBtn" style="padding:9px 20px">닫기</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const W = 1920, H = 1080;
+  const TOPIC = "pk-sb-20261220-42c042";
+  const RELAYS = [
+    "https://ntfy.adminforge.de",
+    "https://ntfy.envs.net",
+    "https://ntfy.hostux.net"
+  ];
+  const PRESET_COLORS = [
+    "#f97316", "#2563eb", "#dc2626", "#16a34a",
+    "#1e3a8a", "#eab308", "#7c3aed", "#111827", "#f8fafc"
+  ];
+  const REGION_PREFIXES = new Set([
+    "서울","경기","인천","부산","대구","광주","대전","울산","세종",
+    "강원","충북","충남","전북","전남","경북","경남","제주",
+    "수원","성남","고양","용인","부천","안산","안양","남양주","화성","평택","의정부","시흥","파주","김포","광명","군포","하남","오산","양주","이천","구리","안성","포천","의왕","여주"
+  ]);
+  const STYLES = {
+    1: { src: "vs-style-1-stadium.png", lx: 0.228, rx: 0.772, cy: 0.455, r: 162, ny: 0.745, nameBg: "rgba(9,16,26,0.72)", accent: "#7ee2d1" },
+    2: { src: "vs-style-2-gold.png",    lx: 0.222, rx: 0.778, cy: 0.492, r: 158, ny: 0.790, nameBg: "rgba(10,14,22,0.78)", accent: "#f2d27d" },
+    3: { src: "vs-style-3-split.png",   lx: 0.222, rx: 0.778, cy: 0.468, r: 158, ny: 0.748, nameBg: "rgba(8,12,20,0.76)", accent: "#7ee2d1" }
+  };
+
+  const state = {
+    style: 1,
+    homeName: "경기 파주 HK 축구센터",
+    awayName: "서울 장훈고등학교",
+    homeBadgeManual: "",
+    awayBadgeManual: "",
+    homeColor: "#f97316",
+    awayColor: "#2563eb",
+    homeLogoSrc: "",
+    awayLogoSrc: "",
+    title: "2026 친선경기",
+    venue: "",
+    showMeta: true,
+    splitRegion: true
+  };
+
+  const bgImgs = {};
+  let homeImg = null, awayImg = null;
+  const canvas = document.getElementById("vsCanvas");
+  const ctx = canvas.getContext("2d");
+
+  const syncPill = document.getElementById("syncPill");
+  const homeNameInp = document.getElementById("homeNameInp");
+  const awayNameInp = document.getElementById("awayNameInp");
+  const homeBadgeInp = document.getElementById("homeBadgeInp");
+  const awayBadgeInp = document.getElementById("awayBadgeInp");
+  const titleInp = document.getElementById("titleInp");
+  const venueInp = document.getElementById("venueInp");
+  const showMetaChk = document.getElementById("showMetaChk");
+  const splitRegionChk = document.getElementById("splitRegionChk");
+
+  function loadImg(src) {
+    return new Promise((resolve) => {
+      if (!src) return resolve(null);
+      const im = new Image();
+      im.crossOrigin = "anonymous";
+      im.onload = () => resolve(im);
+      im.onerror = () => resolve(null);
+      im.src = src;
+    });
+  }
+
+  // "서울 장훈고등학교" -> { region: "서울", main: "장훈고등학교" }
+  // "경기 파주 HK 축구센터" -> { region: "경기", main: "파주 HK 축구센터" }
+  function splitTeamName(raw) {
+    const t = String(raw || "").trim().replace(/\s+/g, " ");
+    if (!t) return { region: "", main: "" };
+    const parts = t.split(" ");
+    if (parts.length >= 2 && REGION_PREFIXES.has(parts[0])) {
+      return { region: parts[0], main: parts.slice(1).join(" ") };
+    }
+    return { region: "", main: t };
+  }
+
+  // 지역명 건너뛰고 진짜 팀명에서 배지 글자 추출
+  function smartBadgeText(raw) {
+    const t = String(raw || "").trim().replace(/\s+/g, " ");
+    if (!t) return "FC";
+    const tokens = t.split(" ").filter(Boolean);
+    let idx = 0;
+    while (idx < tokens.length - 1 && REGION_PREFIXES.has(tokens[idx])) idx++;
+    const core = tokens[idx] || tokens[0];
+    // 영문 약자(HK, FC, U18 등)는 대문자로 2~3자
+    if (/^[A-Za-z0-9]+$/.test(core)) return core.toUpperCase().slice(0, 3);
+    // 한글 팀명은 앞 2글자 (예: 장훈고등학교 -> 장훈, 수원삼성 -> 수원)
+    const stripped = core.replace(/(고등학교|중학교|초등학교|대학교|축구센터|축구클럽|축구단|유소년)$/g, "");
+    if (stripped.length >= 2) return stripped.slice(0, 2);
+    return core.slice(0, 2);
+  }
+
+  function isLightColor(hex) {
+    const c = (hex || "").replace("#", "");
+    if (c.length !== 6) return false;
+    const r = parseInt(c.slice(0, 2), 16);
+    const g = parseInt(c.slice(2, 4), 16);
+    const b = parseInt(c.slice(4, 6), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 175;
+  }
+
+  function drawRoundedRect(x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function drawFallbackShield(cx, cy, radius, color, badgeText) {
+    ctx.save();
+    // outer glow
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 32;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 0.90, 0, Math.PI * 2);
+    const grad = ctx.createRadialGradient(
+      cx - radius * 0.25, cy - radius * 0.30, radius * 0.10,
+      cx, cy, radius * 0.92
+    );
+    grad.addColorStop(0, lighten(color, 26));
+    grad.addColorStop(0.55, color);
+    grad.addColorStop(1, darken(color, 42));
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.restore();
+
+    // metallic outer ring
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 0.90, 0, Math.PI * 2);
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 0.80, 0, Math.PI * 2);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(255,255,255,0.40)";
+    ctx.stroke();
+
+    // badge text
+    const txt = (badgeText || "FC").slice(0, 4);
+    const fs = txt.length <= 1 ? 116 : (txt.length === 2 ? 96 : (txt.length === 3 ? 76 : 62));
+    ctx.font = `900 ${fs}px "Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = isLightColor(color) ? "#0f172a" : "#ffffff";
+    ctx.shadowColor = isLightColor(color) ? "rgba(255,255,255,0.35)" : "rgba(0,0,0,0.45)";
+    ctx.shadowBlur = 12;
+    ctx.fillText(txt, cx, cy + 4);
+    ctx.restore();
+  }
+
+  function drawLogo(cx, cy, radius, img, color, badgeText) {
+    if (!img) {
+      drawFallbackShield(cx, cy, radius, color, badgeText);
+      return;
+    }
+    ctx.save();
+    // subtle dark/glow backing disc so dark or transparent emblems pop cleanly
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 28;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 0.90, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(10,16,26,0.52)";
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    const box = radius * 1.62;
+    const iw = img.naturalWidth || img.width || 1;
+    const ih = img.naturalHeight || img.height || 1;
+    const scale = Math.min(box / iw, box / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    ctx.shadowColor = "rgba(0,0,0,0.6)";
+    ctx.shadowBlur = 20;
+    ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+    ctx.restore();
+  }
+
+  function fitFont(text, maxW, startSize, minSize) {
+    let fs = startSize;
+    while (fs >= minSize) {
+      ctx.font = `900 ${fs}px "Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif`;
+      if (ctx.measureText(text).width <= maxW) return fs;
+      fs -= 2;
+    }
+    return minSize;
+  }
+
+  function drawTeamLabel(cx, y, rawName, color, bgFill) {
+    const maxW = 660;
+    const parts = state.splitRegion ? splitTeamName(rawName) : { region: "", main: String(rawName || "").trim() };
+    const mainTxt = parts.main || "팀명";
+    const hasRegion = !!parts.region;
+
+    const mainFs = fitFont(mainTxt, maxW - 56, hasRegion ? 62 : 60, 34);
+    ctx.font = `900 ${mainFs}px "Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif`;
+    const mw = ctx.measureText(mainTxt).width;
+    const pillW = Math.min(maxW, Math.max(300, mw + 76));
+    const pillH = hasRegion ? 132 : 96;
+    const px = cx - pillW / 2;
+    const py = y - pillH / 2;
+
+    ctx.save();
+    drawRoundedRect(px, py, pillW, pillH, 18);
+    ctx.fillStyle = bgFill;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+
+    // top accent bar
+    drawRoundedRect(cx - Math.min(110, pillW * 0.28), py - 2, Math.min(220, pillW * 0.56), 6, 3);
+    ctx.fillStyle = color;
+    ctx.fill();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(0,0,0,0.75)";
+    ctx.shadowBlur = 14;
+
+    if (hasRegion) {
+      ctx.font = `800 28px "Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif`;
+      ctx.fillStyle = "#cfe4f5";
+      ctx.fillText(parts.region, cx, py + 34);
+      ctx.font = `900 ${mainFs}px "Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif`;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(mainTxt, cx, py + 84);
+    } else {
+      ctx.font = `900 ${mainFs}px "Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif`;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(mainTxt, cx, cy_mid(py, pillH));
+    }
+    ctx.restore();
+  }
+
+  function cy_mid(y, h) { return y + h / 2 + 2; }
+
+  function lighten(hex, amt) {
+    const c = (hex || "#666666").replace("#", "");
+    if (c.length !== 6) return hex;
+    const r = Math.min(255, parseInt(c.slice(0, 2), 16) + amt);
+    const g = Math.min(255, parseInt(c.slice(2, 4), 16) + amt);
+    const b = Math.min(255, parseInt(c.slice(4, 6), 16) + amt);
+    return `rgb(${r},${g},${b})`;
+  }
+  function darken(hex, amt) {
+    const c = (hex || "#666666").replace("#", "");
+    if (c.length !== 6) return hex;
+    const r = Math.max(0, parseInt(c.slice(0, 2), 16) - amt);
+    const g = Math.max(0, parseInt(c.slice(2, 4), 16) - amt);
+    const b = Math.max(0, parseInt(c.slice(4, 6), 16) - amt);
+    return `rgb(${r},${g},${b})`;
+  }
+
+  function render() {
+    const st = STYLES[state.style] || STYLES[1];
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#080e16";
+    ctx.fillRect(0, 0, W, H);
+
+    const bg = bgImgs[state.style];
+    if (bg) {
+      // cover fit
+      const iw = bg.naturalWidth || W;
+      const ih = bg.naturalHeight || H;
+      const sc = Math.max(W / iw, H / ih);
+      const dw = iw * sc, dh = ih * sc;
+      ctx.drawImage(bg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    }
+
+    // optional top title & bottom venue
+    if (state.showMeta && state.title.trim()) {
+      ctx.save();
+      const tt = state.title.trim();
+      ctx.font = `900 34px "Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif`;
+      const tw = ctx.measureText(tt).width;
+      const pw = Math.min(1100, tw + 74);
+      drawRoundedRect(W / 2 - pw / 2, 56, pw, 62, 999);
+      ctx.fillStyle = "rgba(8,14,24,0.72)";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = st.accent;
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(tt, W / 2, 88);
+      ctx.restore();
+    }
+
+    if (state.showMeta && state.venue.trim()) {
+      ctx.save();
+      const vt = state.venue.trim();
+      ctx.font = `800 30px "Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif`;
+      const vw = ctx.measureText(vt).width;
+      const pw = Math.min(1000, vw + 68);
+      drawRoundedRect(W / 2 - pw / 2, 962, pw, 56, 999);
+      ctx.fillStyle = "rgba(8,14,24,0.74)";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(126,226,209,0.72)";
+      ctx.stroke();
+      ctx.fillStyle = st.accent;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(vt, W / 2, 991);
+      ctx.restore();
+    }
+
+    // home & away emblems
+    const hBadge = (state.homeBadgeManual || "").trim() || smartBadgeText(state.homeName);
+    const aBadge = (state.awayBadgeManual || "").trim() || smartBadgeText(state.awayName);
+    drawLogo(W * st.lx, H * st.cy, st.r, homeImg, state.homeColor, hBadge);
+    drawLogo(W * st.rx, H * st.cy, st.r, awayImg, state.awayColor, aBadge);
+
+    // home & away names
+    drawTeamLabel(W * st.lx, H * st.ny, state.homeName, state.homeColor, st.nameBg);
+    drawTeamLabel(W * st.rx, H * st.ny, state.awayName, state.awayColor, st.nameBg);
+  }
+
+  function renderColorDots(containerId, side) {
+    const el = document.getElementById(containerId);
+    el.innerHTML = "";
+    const cur = side === "home" ? state.homeColor : state.awayColor;
+    PRESET_COLORS.forEach((col) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "cdot" + (cur.toLowerCase() === col.toLowerCase() ? " active" : "");
+      b.style.background = col;
+      b.title = col;
+      b.addEventListener("click", () => {
+        if (side === "home") state.homeColor = col;
+        else state.awayColor = col;
+        renderColorDots(containerId, side);
+        render();
+      });
+      el.appendChild(b);
+    });
+    const cp = document.createElement("input");
+    cp.type = "color";
+    cp.className = "cpick";
+    cp.value = /^#[0-9a-fA-F]{6}$/.test(cur) ? cur : (side === "home" ? "#f97316" : "#2563eb");
+    cp.addEventListener("input", () => {
+      if (side === "home") state.homeColor = cp.value;
+      else state.awayColor = cp.value;
+      renderColorDots(containerId, side);
+      render();
+    });
+    el.appendChild(cp);
+  }
+
+  function updatePlaceholders() {
+    homeBadgeInp.placeholder = "자동: " + smartBadgeText(state.homeName);
+    awayBadgeInp.placeholder = "자동: " + smartBadgeText(state.awayName);
+  }
+
+  // Pull latest state from ntfy relays
+  async function pullFromRemote() {
+    syncPill.className = "sync-pill";
+    syncPill.textContent = "● 연동 중...";
+    for (const base of RELAYS) {
+      try {
+        const res = await fetch(`${base}/${TOPIC}/json?poll=1&since=24h`, { cache: "no-store" });
+        if (!res.ok) continue;
+        const txt = await res.text();
+        const lines = txt.trim().split("\n").filter(Boolean);
+        let latest = null;
+        for (let i = lines.length - 1; i >= 0; i--) {
+          try {
+            const env = JSON.parse(lines[i]);
+            if (env.event !== "message" || !env.message) continue;
+            const d = JSON.parse(env.message);
+            if (d && (d.homeName || d.awayName || d.match)) {
+              latest = d;
+              break;
+            }
+          } catch (_) {}
+        }
+        if (latest) {
+          if (latest.homeName) { state.homeName = latest.homeName; homeNameInp.value = latest.homeName; }
+          if (latest.awayName) { state.awayName = latest.awayName; awayNameInp.value = latest.awayName; }
+          if (latest.match) {
+            if (latest.match.homeColor) state.homeColor = latest.match.homeColor;
+            if (latest.match.awayColor) state.awayColor = latest.match.awayColor;
+            if (latest.match.title) {
+              const stg = latest.match.stage ? (" · " + latest.match.stage) : "";
+              state.title = latest.match.title + stg;
+              titleInp.value = state.title;
+            }
+            if (latest.match.homeLogo) {
+              state.homeLogoSrc = latest.match.homeLogo;
+              homeImg = await loadImg(latest.match.homeLogo);
+            }
+            if (latest.match.awayLogo) {
+              state.awayLogoSrc = latest.match.awayLogo;
+              awayImg = await loadImg(latest.match.awayLogo);
+            }
+          }
+          if (latest.info && latest.info.venueName) {
+            state.venue = latest.info.venueName;
+            venueInp.value = latest.info.venueName;
+          }
+          renderColorDots("homeColors", "home");
+          renderColorDots("awayColors", "away");
+          updatePlaceholders();
+          render();
+          syncPill.className = "sync-pill ok";
+          syncPill.textContent = "● 리모컨 연동됨";
+          return;
+        }
+      } catch (_) {}
+    }
+    syncPill.className = "sync-pill";
+    syncPill.textContent = "● 기본값 사용 중";
+  }
+
+  // Wire UI
+  document.querySelectorAll(".style-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".style-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.style = Number(btn.dataset.style) || 1;
+      render();
+    });
+  });
+
+  homeNameInp.addEventListener("input", () => { state.homeName = homeNameInp.value; updatePlaceholders(); render(); });
+  awayNameInp.addEventListener("input", () => { state.awayName = awayNameInp.value; updatePlaceholders(); render(); });
+  homeBadgeInp.addEventListener("input", () => { state.homeBadgeManual = homeBadgeInp.value; render(); });
+  awayBadgeInp.addEventListener("input", () => { state.awayBadgeManual = awayBadgeInp.value; render(); });
+  titleInp.addEventListener("input", () => { state.title = titleInp.value; render(); });
+  venueInp.addEventListener("input", () => { state.venue = venueInp.value; render(); });
+  showMetaChk.addEventListener("change", () => { state.showMeta = showMetaChk.checked; render(); });
+  splitRegionChk.addEventListener("change", () => { state.splitRegion = splitRegionChk.checked; render(); });
+
+  function wireLogoFile(inputId, clearId, side) {
+    document.getElementById(inputId).addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = async () => {
+        const im = await loadImg(r.result);
+        if (side === "home") { homeImg = im; state.homeLogoSrc = r.result; }
+        else { awayImg = im; state.awayLogoSrc = r.result; }
+        render();
+      };
+      r.readAsDataURL(f);
+    });
+    document.getElementById(clearId).addEventListener("click", () => {
+      document.getElementById(inputId).value = "";
+      if (side === "home") { homeImg = null; state.homeLogoSrc = ""; }
+      else { awayImg = null; state.awayLogoSrc = ""; }
+      render();
+    });
+  }
+  wireLogoFile("homeLogoInp", "homeLogoClr", "home");
+  wireLogoFile("awayLogoInp", "awayLogoClr", "away");
+
+  document.getElementById("pullBtn").addEventListener("click", pullFromRemote);
+
+  document.getElementById("fullBtn").addEventListener("click", () => {
+    document.body.classList.add("is-full");
+  });
+  document.getElementById("exitFullBtn").addEventListener("click", () => {
+    document.body.classList.remove("is-full");
+  });
+
+  document.getElementById("savePngBtn").addEventListener("click", () => {
+    render();
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const dataUrl = canvas.toDataURL("image/png");
+    if (isIOS) {
+      document.getElementById("iosSaveImg").src = dataUrl;
+      document.getElementById("iosSaveModal").classList.add("show");
+      return;
+    }
+    const a = document.createElement("a");
+    const safeH = (state.homeName || "home").replace(/[^\w가-힣]+/g, "_");
+    const safeA = (state.awayName || "away").replace(/[^\w가-힣]+/g, "_");
+    a.download = `VS_${safeH}_vs_${safeA}.png`;
+    a.href = dataUrl;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+  document.getElementById("closeModalBtn").addEventListener("click", () => {
+    document.getElementById("iosSaveModal").classList.remove("show");
+  });
+
+  // Init
+  (async () => {
+    renderColorDots("homeColors", "home");
+    renderColorDots("awayColors", "away");
+    updatePlaceholders();
+    const keys = [1, 2, 3];
+    await Promise.all(keys.map(async (k) => {
+      bgImgs[k] = await loadImg(STYLES[k].src);
+    }));
+    render();
+    pullFromRemote();
+  })();
+})();
+</script>
+</body>
+</html>
