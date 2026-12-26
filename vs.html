@@ -178,6 +178,40 @@ body.is-full .exit-full{display:inline-flex}
 }
 .modal-box img{width:100%;height:auto;border-radius:10px;border:1px solid #2b415a}
 .modal-box p{margin:10px 0;font-size:13px;color:#d6e4f2;line-height:1.45}
+
+/* === 239. 송출 중 빨간불 + 미리보기 확인창 === */
+@keyframes vsOnAirPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.55),0 6px 18px rgba(220,38,38,.45)}
+  50%{box-shadow:0 0 0 6px rgba(239,68,68,0),0 6px 22px rgba(239,68,68,.75)}
+}
+#castOnBtn.is-live{
+  background:linear-gradient(135deg,#dc2626,#b91c1c)!important;
+  border:1.5px solid #fca5a5!important;
+  animation:vsOnAirPulse 1.6s ease-in-out infinite!important;
+}
+#castOffBtn.is-live-ready{
+  background:linear-gradient(135deg,#334155,#1e293b)!important;
+  border-color:#fca5a5!important;
+  color:#fff!important;
+}
+.cast-badge{
+  display:none;margin:0 auto 6px;padding:4px 10px;border-radius:999px;
+  font-size:11.5px;font-weight:900;width:fit-content;
+  background:#7f1d1d;border:1px solid #f87171;color:#fee2e2;
+}
+.cast-badge.show{display:inline-flex;align-items:center;gap:5px}
+.cast-modal-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cast-cancel-btn{
+  appearance:none;border:1px solid #3c5470;background:#1b2c40;color:#e2ecf7;
+  border-radius:10px;padding:11px;font-size:13.5px;font-weight:800;cursor:pointer;
+}
+.cast-confirm-btn{
+  appearance:none;border:none;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;
+  border-radius:10px;padding:11px;font-size:13.5px;font-weight:900;cursor:pointer;
+}
+.cast-confirm-btn.hide-mode{
+  background:linear-gradient(135deg,#475569,#334155);
+}
 </style>
 </head>
 <body>
@@ -213,6 +247,7 @@ body.is-full .exit-full{display:inline-flex}
     <button type="button" class="save-btn" id="castOnBtn" style="background:linear-gradient(135deg,#0d9488,#0f766e);box-shadow:0 6px 16px rgba(13,148,136,.32);font-size:13px;padding:11px 10px">📡 방송화면 송출</button>
     <button type="button" class="full-btn" id="castOffBtn" style="border-color:#7f1d1d;background:#2a1416;color:#fecaca;font-size:13px;padding:11px 10px">방송화면 숨김</button>
   </div>
+  <div style="text-align:center;margin-top:6px"><span class="cast-badge" id="castLiveBadge">🔴 현재 방송 송출 중</span></div>
   <div id="castStatus" style="text-align:center;font-size:11.5px;color:#9db1c7;margin-top:5px;min-height:16px"></div>
 
   <div class="toggle-bar">
@@ -295,6 +330,18 @@ body.is-full .exit-full{display:inline-flex}
   </div>
 </div>
 
+
+<div class="modal-ov" id="castConfirmModal" role="dialog" aria-modal="true">
+  <div class="modal-box" style="max-width:460px;background:#101c2b;border-color:#355678">
+    <h3 id="castConfirmTitle" style="margin:0 0 8px;font-size:16px;font-weight:900;color:#fff">📡 방송화면 송출 확인</h3>
+    <img id="castConfirmImg" alt="송출할 VS 화면 미리보기" style="width:100%;height:auto;border-radius:10px;border:1.5px solid #45688c">
+    <p id="castConfirmDesc" style="margin:9px 0 0;font-size:13px;color:#cfe2f5">이 화면을 방송화면(`display.html`) 전체화면으로 송출할까요?</p>
+    <div class="cast-modal-btns">
+      <button type="button" class="cast-cancel-btn" id="castConfirmCancel">취소</button>
+      <button type="button" class="cast-confirm-btn" id="castConfirmOk">송출하기</button>
+    </div>
+  </div>
+</div>
 <script>
 (() => {
   const W = 1920, H = 1080;
@@ -843,10 +890,85 @@ body.is-full .exit-full{display:inline-flex}
         : "송출 실패 — 잠시 후 다시 눌러 주세요.";
     }
   }
+  const CAST_LIVE_KEY = "pk_vs_cast_is_live";
   const castOnBtn = document.getElementById("castOnBtn");
   const castOffBtn = document.getElementById("castOffBtn");
-  if (castOnBtn) castOnBtn.addEventListener("click", () => sendVsState(true));
-  if (castOffBtn) castOffBtn.addEventListener("click", () => sendVsState(false));
+  const castLiveBadge = document.getElementById("castLiveBadge");
+  const castConfirmModal = document.getElementById("castConfirmModal");
+  const castConfirmTitle = document.getElementById("castConfirmTitle");
+  const castConfirmImg = document.getElementById("castConfirmImg");
+  const castConfirmDesc = document.getElementById("castConfirmDesc");
+  const castConfirmCancel = document.getElementById("castConfirmCancel");
+  const castConfirmOk = document.getElementById("castConfirmOk");
+  let pendingCastMode = true;
+
+  function setCastLiveUI(live) {
+    try { localStorage.setItem(CAST_LIVE_KEY, live ? "1" : "0"); } catch (_) {}
+    if (castOnBtn) {
+      castOnBtn.classList.toggle("is-live", !!live);
+      castOnBtn.textContent = live ? "🔴 송출 중 (다시 송출)" : "📡 방송화면 송출";
+    }
+    if (castOffBtn) {
+      castOffBtn.classList.toggle("is-live-ready", !!live);
+      castOffBtn.textContent = live ? "⏹ 송출 취소(숨김)" : "방송화면 숨김";
+    }
+    if (castLiveBadge) castLiveBadge.classList.toggle("show", !!live);
+  }
+
+  function openCastConfirm(isOn) {
+    pendingCastMode = !!isOn;
+    render();
+    if (castConfirmImg) castConfirmImg.src = canvas.toDataURL("image/png");
+    if (castConfirmTitle) castConfirmTitle.textContent = isOn ? "📡 방송화면 송출 확인" : "⏹ 송출 취소(숨김) 확인";
+    if (castConfirmDesc) castConfirmDesc.textContent = isOn
+      ? "위 미리보기 화면을 방송화면 전체에 송출할까요?"
+      : "방송화면에 떠 있는 VS 화면을 숨기고 송출을 취소할까요?";
+    if (castConfirmOk) {
+      castConfirmOk.textContent = isOn ? "송출하기" : "송출 취소";
+      castConfirmOk.classList.toggle("hide-mode", !isOn);
+    }
+    if (castConfirmModal) castConfirmModal.classList.add("show");
+  }
+
+  if (castConfirmCancel) castConfirmCancel.addEventListener("click", () => {
+    if (castConfirmModal) castConfirmModal.classList.remove("show");
+  });
+  if (castConfirmOk) castConfirmOk.addEventListener("click", async () => {
+    if (castConfirmModal) castConfirmModal.classList.remove("show");
+    const wantOn = pendingCastMode;
+    await sendVsState(wantOn);
+    setCastLiveUI(wantOn);
+  });
+  if (castOnBtn) castOnBtn.addEventListener("click", () => openCastConfirm(true));
+  if (castOffBtn) castOffBtn.addEventListener("click", () => openCastConfirm(false));
+
+  // Restore saved live UI state
+  try {
+    if (localStorage.getItem(CAST_LIVE_KEY) === "1") setCastLiveUI(true);
+  } catch (_) {}
+
+  // Sync live UI state from ntfy relays on load
+  if (!IS_DISPLAY) {
+    (async () => {
+      for (const base of RELAYS) {
+        try {
+          const res = await fetch(`${base}/${VS_TOPIC}/json?poll=1&since=6h`, { cache: "no-store" });
+          if (!res.ok) continue;
+          const txt = await res.text();
+          const lines = txt.trim().split("\n").filter(Boolean);
+          for (let i = lines.length - 1; i >= 0; i--) {
+            try {
+              const env = JSON.parse(lines[i]);
+              if (env.event === "message" && env.message) {
+                const d = JSON.parse(env.message);
+                if (d && d.t === "vs") { setCastLiveUI(!!d.on); return; }
+              }
+            } catch (_) {}
+          }
+        } catch (_) {}
+      }
+    })();
+  }
 
   function applyVsPayload(d) {
     if (!d || d.t !== "vs") return;
