@@ -3194,6 +3194,18 @@ body.mode-match #pkEventModalOverlay {
 
 /* === 234. 우측 아래 경기장 이름 민트 포인트 (다크 테마 한정) === */
 .br-stack[data-theme="dark"] .br-venue .venue-txt,.wpanel[data-theme="dark"] .venue-txt{color:#7ee2d1!important}
+
+/* === 237. 상단 탭 4칸 균등 정렬 + VS화면 탭 === */
+body.mode-remote .tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important}
+body.mode-remote .tabs .tab-btn{min-width:0!important;padding:6px 2px!important;font-size:11px!important;white-space:nowrap!important;text-align:center!important}
+body.mode-remote .tab-btn.tab-vs[aria-selected="true"]{background:linear-gradient(180deg,#f97316,#c2410c)!important;border-color:#fdba74!important;color:#fff!important}
+body.mode-remote .tab-btn.tab-vs[aria-selected="false"]{background:#2a1d14!important;border-color:#6b4428!important;color:#fed7aa!important}
+body.mode-remote:not([data-tab="vs"]) .vs-only{display:none!important}
+body.mode-remote[data-tab="vs"] #matchControls,
+body.mode-remote[data-tab="vs"] #controls,
+body.mode-remote[data-tab="vs"] #extraControls,
+body.mode-remote[data-tab="vs"] #quickbar,
+body.mode-remote[data-tab="vs"] #toggleControls{display:none!important}
 </style>
 </head>
 <body class="mode-display">
@@ -3218,6 +3230,7 @@ body.mode-match #pkEventModalOverlay {
   <div class="tabs" id="tabs" role="tablist" aria-label="조작할 화면 선택">
    <button type="button" class="tab-btn tab-match" id="tabMatch" data-tab="match" role="tab" aria-selected="true" aria-controls="matchControls"><span class="tab-main">경기현황판</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-pk" id="tabPk" data-tab="pk" role="tab" aria-selected="false" aria-controls="controls"><span class="tab-main">승부차기</span><span class="tab-sub">열기</span></button>
+   <button type="button" class="tab-btn tab-vs" id="tabVs" data-tab="vs" role="tab" aria-selected="false" aria-controls="vsControls"><span class="tab-main">VS화면</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-extra" id="tabExtra" data-tab="extra" role="tab" aria-selected="false" aria-controls="extraControls"><span class="tab-main">위치·테마</span><span class="tab-sub">열기</span></button>
   </div>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
@@ -3867,6 +3880,15 @@ body.mode-match #pkEventModalOverlay {
   </div>
   <div class="hint">위젯마다 + / - 로 크기(45~180%), 방향 버튼(1회 24px)으로 위치를 바꾸고 방송 화면에 바로 반영됩니다. 우측 하단의 슬로건과 경기장 배지는 위아래 한 묶음으로 함께 움직입니다.</div>
  </section>
+
+ <section class="controlbox vs-only" id="vsControls" aria-label="경기 전 VS 화면" style="padding:6px;margin-top:6px;border-radius:12px;background:#0d141d;border:1px solid #2b415a">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px">
+   <span style="font-size:12px;font-weight:800;color:#7ee2d1">⚽ 경기 전 VS 화면 (리모컨 자동 연동)</span>
+   <a href="vs.html?v=1" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
+  </div>
+  <iframe id="vsFrame" data-src="vs.html?v=1" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
+ </section>
+
 </div>
 <script>
 window.__pkTeamInitial = function(raw){
@@ -4093,6 +4115,7 @@ const venueVisState = document.getElementById("venueVisState");
 const tabMatchBtn = document.getElementById("tabMatch");
 const tabPkBtn = document.getElementById("tabPk");
 const tabExtraBtn = document.getElementById("tabExtra");
+const tabVsBtn = document.getElementById("tabVs");
 
 const CYCLE = {"": "O", "O": "X", "X": ""};
 /* ---- 팀 로고: 사진을 고르면 여기(미리보기 대기)에만 두고, [적용] 때 방송으로 보낸다 ---- */
@@ -5625,11 +5648,13 @@ if (visPkBtn) visPkBtn.addEventListener("click", () => toggleVisibility("pk"));
 
 let activeTab = "match";
 function setActiveTab(tab){
- activeTab = tab === "pk" ? "pk" : (tab === "extra" ? "extra" : "match");
+ activeTab = tab === "pk" ? "pk" : (tab === "extra" ? "extra" : (tab === "vs" ? "vs" : "match"));
  document.body.dataset.tab = activeTab;
  if (tabMatchBtn) tabMatchBtn.setAttribute("aria-selected", String(activeTab === "match"));
  if (tabPkBtn) tabPkBtn.setAttribute("aria-selected", String(activeTab === "pk"));
  if (tabExtraBtn) tabExtraBtn.setAttribute("aria-selected", String(activeTab === "extra"));
+ if (tabVsBtn) tabVsBtn.setAttribute("aria-selected", String(activeTab === "vs"));
+ if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=1"); }
  if (!isDisplayMode){
   if (matchHolderEl) matchHolderEl.classList.toggle("tab-off", activeTab !== "match");
   if (pkHolderEl) pkHolderEl.classList.toggle("tab-off", activeTab !== "pk");
@@ -5646,6 +5671,7 @@ function setActiveTab(tab){
 if (tabMatchBtn) tabMatchBtn.addEventListener("click", () => setActiveTab("match"));
 if (tabPkBtn) tabPkBtn.addEventListener("click", () => setActiveTab("pk"));
 if (tabExtraBtn) tabExtraBtn.addEventListener("click", () => setActiveTab("extra"));
+if (tabVsBtn) tabVsBtn.addEventListener("click", () => setActiveTab("vs"));
 
 /* ---- 전광판·위젯 손가락/마우스 이동 및 핀치 크기 조절 (4개 각각 독립) ---- */
 const VIEW_MIN = 0.45;
