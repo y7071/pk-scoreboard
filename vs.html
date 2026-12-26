@@ -212,6 +212,22 @@ body.is-full .exit-full{display:inline-flex}
 .cast-confirm-btn.hide-mode{
   background:linear-gradient(135deg,#475569,#334155);
 }
+
+/* === 240. 전체 [적용] 버튼 + 화질 배지 + 이중 리모컨 차단 === */
+.apply-row{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}
+.apply-btn{
+  appearance:none;border:none;border-radius:8px;padding:9px 11px;
+  background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;
+  font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;
+}
+.apply-btn:active{transform:scale(.97)}
+.apply-btn.done{background:linear-gradient(135deg,#15803d,#166534)}
+.apply-btn.full{width:100%;margin-top:8px;padding:10px;font-size:13px}
+.logo-status{font-size:11px;font-weight:800;margin-top:4px;min-height:14px}
+.logo-status.hq{color:#86efac}
+.logo-status.lq{color:#fcd34d}
+.logo-status.pending{color:#7dd3fc}
+body.in-iframe #backRemote{display:none!important}
 </style>
 </head>
 <body>
@@ -225,7 +241,7 @@ body.is-full .exit-full{display:inline-flex}
     </div>
     <div class="top-btns">
       <button type="button" class="tbtn" id="pullBtn">↻ 리모컨 연동</button>
-      <a class="tbtn" href="remote.html?v=145" id="backRemote">← 리모컨</a>
+      <a class="tbtn" href="remote.html?v=148" id="backRemote">← 리모컨</a>
     </div>
   </div>
 
@@ -260,59 +276,85 @@ body.is-full .exit-full{display:inline-flex}
       <div class="team-head"><b>HOME · 홈팀 (왼쪽)</b></div>
       <div class="field">
         <label>팀 이름</label>
-        <input type="text" id="homeNameInp" value="경기 파주 HK 축구센터" autocomplete="off">
+        <div class="apply-row">
+          <input type="text" id="homeNameInp" value="경기 파주 HK 축구센터" autocomplete="off">
+          <button type="button" class="apply-btn" id="homeNameApply">적용</button>
+        </div>
       </div>
       <div class="field">
         <label>엠블럼 사진</label>
         <div class="logo-row">
-          <label class="upload-btn" for="homeLogoInp">📷 사진 올리기</label>
+          <label class="upload-btn" for="homeLogoInp">📷 사진 선택</label>
           <input type="file" id="homeLogoInp" accept="image/*" hidden>
+          <button type="button" class="apply-btn" id="homeLogoApply">적용</button>
           <button type="button" class="clear-btn" id="homeLogoClr">✕</button>
         </div>
+        <div class="logo-status" id="homeLogoStatus"></div>
       </div>
       <div class="field">
         <label>엠블럼 없을 때 배지 글자 (지역명 자동 제외)</label>
-        <input type="text" id="homeBadgeInp" placeholder="자동 생성" maxlength="4" autocomplete="off">
+        <div class="apply-row">
+          <input type="text" id="homeBadgeInp" placeholder="자동 생성" maxlength="4" autocomplete="off">
+          <button type="button" class="apply-btn" id="homeBadgeApply">적용</button>
+        </div>
       </div>
       <div class="field" style="margin-bottom:0">
         <label>팀 색</label>
         <div class="color-row" id="homeColors"></div>
+        <button type="button" class="apply-btn full" id="homeColorApply">홈팀 색 적용</button>
       </div>
+      <button type="button" class="apply-btn full" id="homeAllApply" style="background:linear-gradient(135deg,#ea580c,#c2410c)">홈팀 전체 적용</button>
     </div>
 
     <div class="team-card away">
       <div class="team-head"><b>AWAY · 원정팀 (오른쪽)</b></div>
       <div class="field">
         <label>팀 이름</label>
-        <input type="text" id="awayNameInp" value="서울 장훈고등학교" autocomplete="off">
+        <div class="apply-row">
+          <input type="text" id="awayNameInp" value="서울 장훈고등학교" autocomplete="off">
+          <button type="button" class="apply-btn" id="awayNameApply">적용</button>
+        </div>
       </div>
       <div class="field">
         <label>엠블럼 사진</label>
         <div class="logo-row">
-          <label class="upload-btn" for="awayLogoInp">📷 사진 올리기</label>
+          <label class="upload-btn" for="awayLogoInp">📷 사진 선택</label>
           <input type="file" id="awayLogoInp" accept="image/*" hidden>
+          <button type="button" class="apply-btn" id="awayLogoApply">적용</button>
           <button type="button" class="clear-btn" id="awayLogoClr">✕</button>
         </div>
+        <div class="logo-status" id="awayLogoStatus"></div>
       </div>
       <div class="field">
         <label>엠블럼 없을 때 배지 글자 (지역명 자동 제외)</label>
-        <input type="text" id="awayBadgeInp" placeholder="자동 생성" maxlength="4" autocomplete="off">
+        <div class="apply-row">
+          <input type="text" id="awayBadgeInp" placeholder="자동 생성" maxlength="4" autocomplete="off">
+          <button type="button" class="apply-btn" id="awayBadgeApply">적용</button>
+        </div>
       </div>
       <div class="field" style="margin-bottom:0">
         <label>팀 색</label>
         <div class="color-row" id="awayColors"></div>
+        <button type="button" class="apply-btn full" id="awayColorApply">원정팀 색 적용</button>
       </div>
+      <button type="button" class="apply-btn full" id="awayAllApply" style="background:linear-gradient(135deg,#2563eb,#1d4ed8)">원정팀 전체 적용</button>
     </div>
   </div>
 
   <div class="meta-card">
     <div class="field" style="margin-bottom:0">
-      <label>상단 대회명 / 경기 구분 (선택)</label>
-      <input type="text" id="titleInp" value="2026 친선경기" autocomplete="off">
+      <label>상단 대회명 (비우고 적용 시 자동)</label>
+      <div class="apply-row">
+        <input type="text" id="titleInp" value="2026 친선경기" autocomplete="off">
+        <button type="button" class="apply-btn" id="titleApply">적용</button>
+      </div>
     </div>
     <div class="field" style="margin-bottom:0">
-      <label>하단 경기장 이름 (선택)</label>
-      <input type="text" id="venueInp" value="" placeholder="예: 파주 축구센터" autocomplete="off">
+      <label>하단 경기장 이름 (비우고 적용 시 자동)</label>
+      <div class="apply-row">
+        <input type="text" id="venueInp" value="" placeholder="예: 파주 축구센터" autocomplete="off">
+        <button type="button" class="apply-btn" id="venueApply">적용</button>
+      </div>
     </div>
   </div>
 
@@ -521,12 +563,14 @@ body.is-full .exit-full{display:inline-flex}
     ctx.restore();
 
     ctx.save();
-    const box = radius * 1.62;
+    const box = radius * 1.38;
     const iw = img.naturalWidth || img.width || 1;
     const ih = img.naturalHeight || img.height || 1;
     const scale = Math.min(box / iw, box / ih);
     const dw = iw * scale;
     const dh = ih * scale;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.shadowColor = "rgba(0,0,0,0.6)";
     ctx.shadowBlur = 20;
     ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
@@ -734,28 +778,30 @@ body.is-full .exit-full{display:inline-flex}
           } catch (_) {}
         }
         if (latest) {
-          if (latest.homeName) { state.homeName = latest.homeName; homeNameInp.value = latest.homeName; }
-          if (latest.awayName) { state.awayName = latest.awayName; awayNameInp.value = latest.awayName; }
+          const lsGet = (k) => { try { return localStorage.getItem(k) || ""; } catch (_) { return ""; } };
+          if (!lsGet("pk_vs_home_name") && latest.homeName) { state.homeName = latest.homeName; homeNameInp.value = latest.homeName; }
+          if (!lsGet("pk_vs_away_name") && latest.awayName) { state.awayName = latest.awayName; awayNameInp.value = latest.awayName; }
           if (latest.match) {
-            if (latest.match.homeColor) state.homeColor = latest.match.homeColor;
-            if (latest.match.awayColor) state.awayColor = latest.match.awayColor;
-            if (latest.match.title) {
-              const stg = latest.match.stage ? (" · " + latest.match.stage) : "";
-              state.title = latest.match.title + stg;
+            if (!lsGet("pk_vs_home_color") && latest.match.homeColor) state.homeColor = latest.match.homeColor;
+            if (!lsGet("pk_vs_away_color") && latest.match.awayColor) state.awayColor = latest.match.awayColor;
+            if (!lsGet("pk_vs_title") && latest.match.title) {
+              state.title = latest.match.title;
               titleInp.value = state.title;
             }
-            const savedH = (() => { try { return localStorage.getItem(HQ_KEY_H) || ""; } catch (_) { return ""; } })();
-            const savedA = (() => { try { return localStorage.getItem(HQ_KEY_A) || ""; } catch (_) { return ""; } })();
+            const savedH = lsGet(HQ_KEY_H);
+            const savedA = lsGet(HQ_KEY_A);
             if (!savedH && latest.match.homeLogo) {
               state.homeLogoSrc = latest.match.homeLogo;
               homeImg = await loadImg(latest.match.homeLogo);
+              if (typeof updateLogoStatus === "function") updateLogoStatus("home", homeImg, false);
             }
             if (!savedA && latest.match.awayLogo) {
               state.awayLogoSrc = latest.match.awayLogo;
               awayImg = await loadImg(latest.match.awayLogo);
+              if (typeof updateLogoStatus === "function") updateLogoStatus("away", awayImg, false);
             }
           }
-          if (latest.info && latest.info.venueName) {
+          if (!lsGet("pk_vs_venue") && latest.info && latest.info.venueName) {
             state.venue = latest.info.venueName;
             venueInp.value = latest.info.venueName;
           }
@@ -783,41 +829,118 @@ body.is-full .exit-full{display:inline-flex}
     });
   });
 
-  homeNameInp.addEventListener("input", () => { state.homeName = homeNameInp.value; updatePlaceholders(); render(); });
-  awayNameInp.addEventListener("input", () => { state.awayName = awayNameInp.value; updatePlaceholders(); render(); });
-  homeBadgeInp.addEventListener("input", () => { state.homeBadgeManual = homeBadgeInp.value; render(); });
-  awayBadgeInp.addEventListener("input", () => { state.awayBadgeManual = awayBadgeInp.value; render(); });
-  titleInp.addEventListener("input", () => { state.title = titleInp.value; render(); });
-  venueInp.addEventListener("input", () => { state.venue = venueInp.value; render(); });
+  // 240. 리모컨 탭 안(iframe)에서 열리면 ← 리모컨 버튼 자동 숨김 (이중 리모컨 차단)
+  if (!IS_DISPLAY && window.self !== window.top) {
+    document.body.classList.add("in-iframe");
+  }
+
+  function flashDone(btn, origText) {
+    if (!btn) return;
+    btn.classList.add("done");
+    btn.textContent = "적용됨";
+    setTimeout(() => { btn.classList.remove("done"); btn.textContent = origText; }, 1100);
+  }
+  function lsSet(k, v) {
+    try {
+      if (v) localStorage.setItem(k, v);
+      else localStorage.removeItem(k);
+    } catch (_) {}
+  }
+  function updateLogoStatus(side, img, isHqSaved, pendingMsg) {
+    const el = document.getElementById(side === "home" ? "homeLogoStatus" : "awayLogoStatus");
+    if (!el) return;
+    if (pendingMsg) { el.className = "logo-status pending"; el.textContent = pendingMsg; return; }
+    if (!img) { el.className = "logo-status"; el.textContent = ""; return; }
+    const nw = img.naturalWidth || img.width || 0;
+    const nh = img.naturalHeight || img.height || 0;
+    if (isHqSaved || Math.max(nw, nh) >= 220) {
+      el.className = "logo-status hq";
+      el.textContent = `✅ 고화질 원본 (${nw}×${nh})`;
+    } else {
+      el.className = "logo-status lq";
+      el.textContent = `⚠️ 리모컨 저화질 썸네일 (${nw}×${nh}) · 사진 선택→적용 추천`;
+    }
+  }
+
+  // Restore saved manual overrides on boot
+  try {
+    const hn = localStorage.getItem("pk_vs_home_name"); if (hn) { state.homeName = hn; homeNameInp.value = hn; }
+    const an = localStorage.getItem("pk_vs_away_name"); if (an) { state.awayName = an; awayNameInp.value = an; }
+    const hb = localStorage.getItem("pk_vs_home_badge"); if (hb !== null) { state.homeBadgeManual = hb; homeBadgeInp.value = hb; }
+    const ab = localStorage.getItem("pk_vs_away_badge"); if (ab !== null) { state.awayBadgeManual = ab; awayBadgeInp.value = ab; }
+    const hc = localStorage.getItem("pk_vs_home_color"); if (hc) state.homeColor = hc;
+    const ac = localStorage.getItem("pk_vs_away_color"); if (ac) state.awayColor = ac;
+    const tt = localStorage.getItem("pk_vs_title"); if (tt) { state.title = tt; titleInp.value = tt; }
+    const vn = localStorage.getItem("pk_vs_venue"); if (vn) { state.venue = vn; venueInp.value = vn; }
+  } catch (_) {}
+
   showMetaChk.addEventListener("change", () => { state.showMeta = showMetaChk.checked; render(); });
   splitRegionChk.addEventListener("change", () => { state.splitRegion = splitRegionChk.checked; render(); });
+
+  const applyHomeName = () => { const v = homeNameInp.value.trim(); lsSet("pk_vs_home_name", v); if (v) state.homeName = v; updatePlaceholders(); render(); };
+  const applyAwayName = () => { const v = awayNameInp.value.trim(); lsSet("pk_vs_away_name", v); if (v) state.awayName = v; updatePlaceholders(); render(); };
+  const applyHomeBadge = () => { const v = homeBadgeInp.value.trim(); lsSet("pk_vs_home_badge", v); state.homeBadgeManual = v; render(); };
+  const applyAwayBadge = () => { const v = awayBadgeInp.value.trim(); lsSet("pk_vs_away_badge", v); state.awayBadgeManual = v; render(); };
+  const applyHomeColor = () => { lsSet("pk_vs_home_color", state.homeColor); render(); };
+  const applyAwayColor = () => { lsSet("pk_vs_away_color", state.awayColor); render(); };
+  const applyTitle = () => { const v = titleInp.value.trim(); lsSet("pk_vs_title", v); state.title = v; render(); };
+  const applyVenue = () => { const v = venueInp.value.trim(); lsSet("pk_vs_venue", v); state.venue = v; render(); };
+
+  document.getElementById("homeNameApply").addEventListener("click", (e) => { applyHomeName(); flashDone(e.currentTarget, "적용"); });
+  document.getElementById("awayNameApply").addEventListener("click", (e) => { applyAwayName(); flashDone(e.currentTarget, "적용"); });
+  document.getElementById("homeBadgeApply").addEventListener("click", (e) => { applyHomeBadge(); flashDone(e.currentTarget, "적용"); });
+  document.getElementById("awayBadgeApply").addEventListener("click", (e) => { applyAwayBadge(); flashDone(e.currentTarget, "적용"); });
+  document.getElementById("homeColorApply").addEventListener("click", (e) => { applyHomeColor(); flashDone(e.currentTarget, "홈팀 색 적용"); });
+  document.getElementById("awayColorApply").addEventListener("click", (e) => { applyAwayColor(); flashDone(e.currentTarget, "원정팀 색 적용"); });
+  document.getElementById("titleApply").addEventListener("click", (e) => { applyTitle(); flashDone(e.currentTarget, "적용"); });
+  document.getElementById("venueApply").addEventListener("click", (e) => { applyVenue(); flashDone(e.currentTarget, "적용"); });
+
+  let pendingLogoHome = null;
+  let pendingLogoAway = null;
+
+  async function applyLogo(side) {
+    const pend = side === "home" ? pendingLogoHome : pendingLogoAway;
+    if (!pend) return;
+    const im = await loadImg(pend);
+    if (side === "home") {
+      homeImg = im; state.homeLogoSrc = pend; lsSet(HQ_KEY_H, pend); pendingLogoHome = null;
+      updateLogoStatus("home", im, true);
+    } else {
+      awayImg = im; state.awayLogoSrc = pend; lsSet(HQ_KEY_A, pend); pendingLogoAway = null;
+      updateLogoStatus("away", im, true);
+    }
+    render();
+  }
+
+  document.getElementById("homeLogoApply").addEventListener("click", async (e) => { await applyLogo("home"); flashDone(e.currentTarget, "적용"); });
+  document.getElementById("awayLogoApply").addEventListener("click", async (e) => { await applyLogo("away"); flashDone(e.currentTarget, "적용"); });
+  document.getElementById("homeAllApply").addEventListener("click", async (e) => {
+    applyHomeName(); applyHomeBadge(); applyHomeColor(); await applyLogo("home"); flashDone(e.currentTarget, "홈팀 전체 적용");
+  });
+  document.getElementById("awayAllApply").addEventListener("click", async (e) => {
+    applyAwayName(); applyAwayBadge(); applyAwayColor(); await applyLogo("away"); flashDone(e.currentTarget, "원정팀 전체 적용");
+  });
 
   function wireLogoFile(inputId, clearId, side) {
     document.getElementById(inputId).addEventListener("change", (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
       const r = new FileReader();
-      r.onload = async () => {
-        const im = await loadImg(r.result);
-        if (side === "home") {
-          homeImg = im; state.homeLogoSrc = r.result;
-          try { localStorage.setItem(HQ_KEY_H, r.result); } catch (_) {}
-        } else {
-          awayImg = im; state.awayLogoSrc = r.result;
-          try { localStorage.setItem(HQ_KEY_A, r.result); } catch (_) {}
-        }
-        render();
+      r.onload = () => {
+        if (side === "home") pendingLogoHome = r.result;
+        else pendingLogoAway = r.result;
+        updateLogoStatus(side, null, false, "선택됨 → 오른쪽 [적용] 버튼을 눌러 확정하세요");
       };
       r.readAsDataURL(f);
     });
     document.getElementById(clearId).addEventListener("click", () => {
       document.getElementById(inputId).value = "";
       if (side === "home") {
-        homeImg = null; state.homeLogoSrc = "";
-        try { localStorage.removeItem(HQ_KEY_H); } catch (_) {}
+        pendingLogoHome = null; homeImg = null; state.homeLogoSrc = "";
+        lsSet(HQ_KEY_H, ""); updateLogoStatus("home", null, false);
       } else {
-        awayImg = null; state.awayLogoSrc = "";
-        try { localStorage.removeItem(HQ_KEY_A); } catch (_) {}
+        pendingLogoAway = null; awayImg = null; state.awayLogoSrc = "";
+        lsSet(HQ_KEY_A, ""); updateLogoStatus("away", null, false);
       }
       render();
     });
@@ -997,8 +1120,8 @@ body.is-full .exit-full{display:inline-flex}
     try {
       const sh = localStorage.getItem(HQ_KEY_H) || "";
       const sa = localStorage.getItem(HQ_KEY_A) || "";
-      if (sh) { state.homeLogoSrc = sh; homeImg = await loadImg(sh); }
-      if (sa) { state.awayLogoSrc = sa; awayImg = await loadImg(sa); }
+      if (sh) { state.homeLogoSrc = sh; homeImg = await loadImg(sh); updateLogoStatus("home", homeImg, true); }
+      if (sa) { state.awayLogoSrc = sa; awayImg = await loadImg(sa); updateLogoStatus("away", awayImg, true); }
     } catch (_) {}
     renderColorDots("homeColors", "home");
     renderColorDots("awayColors", "away");
