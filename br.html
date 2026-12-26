@@ -312,7 +312,7 @@ body.mode-display .toparea,body.mode-display .matchcontrols{display:none!importa
 .venue-txt{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;line-height:1.12}
 .venue-panel:empty{display:none}
 .wpanel[data-theme="dark"]{background:linear-gradient(160deg,rgba(28,46,66,.94),rgba(10,18,28,.95));border-color:#65c9b8;color:#fff;box-shadow:0 0 0 1px rgba(101,201,184,.4),0 6px 18px rgba(0,0,0,.5),0 0 18px rgba(101,201,184,.22),inset 0 1px 0 rgba(255,255,255,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.wpanel[data-theme="dark"] .clock-date{color:#cfe9e5}
+.wpanel[data-theme="dark"] .clock-date{color:#7ee2d1!important}
 .wpanel[data-theme="dark"] .clock-time{color:#fff;text-shadow:0 0 10px rgba(101,201,184,.55)}
 .wpanel[data-theme="gold"]{background:linear-gradient(155deg,#191a1f 0%,#0c0d10 52%,#141116 100%);border-color:#e2b857;color:#fff;box-shadow:0 0 0 1px rgba(226,184,87,.55),0 6px 20px rgba(0,0,0,.65),0 0 18px rgba(226,184,87,.2),inset 0 0 0 1px rgba(226,184,87,.28)}
 .wpanel[data-theme="gold"] .clock-date{color:#d9c07a}
@@ -957,6 +957,9 @@ html[data-only="cel"] .scorecard-overlay{display:none!important}
 .br-stack #sloganText,.br-stack #venueText{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;max-width:100%!important;height:100%!important;line-height:1!important;text-align:center!important;white-space:nowrap!important;letter-spacing:0!important;margin:0!important;padding:0!important;transform:none!important}
 .br-stack #sloganText{font-size:var(--slogan-fs,10px)!important}
 .br-stack #venueText{font-size:var(--venue-fs,10.5px)!important}
+
+/* === 234. 우측 아래 경기장 이름 민트 포인트 (다크 테마 한정) === */
+.br-stack[data-theme="dark"] .br-venue .venue-txt,.wpanel[data-theme="dark"] .venue-txt{color:#7ee2d1!important}
 </style>
 </head>
 <body class="mode-display">
