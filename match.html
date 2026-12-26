@@ -189,7 +189,7 @@ body{font-family:Arial,"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","
 .m-logo.is-initial img{display:none!important}
 .m-logo-char{display:none;width:100%;height:100%;align-items:center;justify-content:center;font-size:18px;font-weight:900;line-height:1;color:#f8fafc;-webkit-text-stroke:.6px #f8fafc;paint-order:stroke fill;letter-spacing:0;text-align:center;user-select:none}
 .m-logo.is-initial .m-logo-char{display:flex}
-.m-logo img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.m-logo img{display:block;width:100%;height:100%;object-fit:contain;padding:1px;box-sizing:border-box;border-radius:50%}
 .mpanel[data-theme="light"] .m-logo{box-shadow:0 0 0 1px rgba(22,43,77,.65),0 1px 4px rgba(22,43,77,.25)}
 .m-name{flex:1 1 0;min-width:0;min-height:22px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:var(--name-fs,8px);font-weight:800;line-height:1;letter-spacing:0;white-space:nowrap;overflow:hidden;padding:2.5px 5px 2px;border-radius:7px;box-shadow:none;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%,rgba(0,0,0,.16)),var(--hc);color:var(--hct)}
 .m-name-txt{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;line-height:1}
@@ -906,7 +906,7 @@ html[data-only="cel"] .event-toast{display:none!important}
 .sc-logo{width:62px;height:62px;border-radius:50%;overflow:hidden;border:2.5px solid var(--hc,#f07f2a);padding:3px;background:#fff;display:flex;align-items:center;justify-content:center}
 .sc-logo.away{border-color:var(--ac,#1c7ed6)}
 .sc-logo.is-empty{display:none!important}
-.sc-logo img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.sc-logo img{display:block;width:100%;height:100%;object-fit:contain;padding:2px;box-sizing:border-box;border-radius:50%}
 .sc-name{font-size:15px;font-weight:700;color:#f1f5f9;line-height:1.2;word-break:keep-all}
 .sc-scores{display:flex;align-items:center;gap:10px}
 .sc-num{min-width:56px;padding:8px 14px;border-radius:12px;background:#102532;border:2px solid var(--hc,#f07f2a);color:#f1f5f9;font-size:40px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;text-align:center}
@@ -3543,6 +3543,14 @@ body.mode-remote[data-tab="vs"] #toggleControls{display:none!important}
      </div>
      <button type="button" id="matchApplyNames">팀 이름 적용</button>
     </div>
+    <div class="mrow" role="group" aria-label="엠블럼 없을 때 배지 글자 직접 입력">
+     <strong class="mhead">배지 글자</strong>
+     <div class="editbox" style="flex:1 1 100%;margin-bottom:0">
+      <label>홈 배지(비우면 자동)<input id="pkHomeBadgeInp" type="text" maxlength="2" placeholder="예: HK" autocomplete="off"></label>
+      <label>원정 배지(비우면 자동)<input id="pkAwayBadgeInp" type="text" maxlength="2" placeholder="예: 장훈" autocomplete="off"></label>
+     </div>
+    </div>
+
     <div class="mrow" role="group" aria-label="홈팀 팀 색상">
      <strong class="mhead">홈 색상</strong>
      <input type="color" class="colorinput" id="matchHomeColor" value="#f07f2a" aria-label="홈팀 색상 고르기">
@@ -3884,14 +3892,18 @@ body.mode-remote[data-tab="vs"] #toggleControls{display:none!important}
  <section class="controlbox vs-only" id="vsControls" aria-label="경기 전 VS 화면" style="padding:6px;margin-top:6px;border-radius:12px;background:#0d141d;border:1px solid #2b415a">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px">
    <span style="font-size:12px;font-weight:800;color:#7ee2d1">⚽ 경기 전 VS 화면 (리모컨 자동 연동)</span>
-   <a href="vs.html?v=1" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
+   <a href="vs.html?v=2" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
   </div>
-  <iframe id="vsFrame" data-src="vs.html?v=1" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
+  <iframe id="vsFrame" data-src="vs.html?v=2" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
  </section>
 
 </div>
 <script>
-window.__pkTeamInitial = function(raw){
+window.__pkTeamInitial = function(raw, side){
+ try {
+  if (side === "home") { var hb = (localStorage.getItem("pk_home_badge") || "").trim(); if (hb) return hb.slice(0, 2); }
+  if (side === "away") { var ab = (localStorage.getItem("pk_away_badge") || "").trim(); if (ab) return ab.slice(0, 2); }
+ } catch (_) {}
  var s = String(raw || "").trim().replace(/\s+/g, " ");
  if (!s) return "?";
  var R = {"서울":1,"경기":1,"인천":1,"부산":1,"대구":1,"광주":1,"대전":1,"울산":1,"세종":1,"강원":1,"충북":1,"충남":1,"전북":1,"전남":1,"경북":1,"경남":1,"제주":1};
@@ -5654,7 +5666,7 @@ function setActiveTab(tab){
  if (tabPkBtn) tabPkBtn.setAttribute("aria-selected", String(activeTab === "pk"));
  if (tabExtraBtn) tabExtraBtn.setAttribute("aria-selected", String(activeTab === "extra"));
  if (tabVsBtn) tabVsBtn.setAttribute("aria-selected", String(activeTab === "vs"));
- if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=1"); }
+ if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=2"); }
  if (!isDisplayMode){
   if (matchHolderEl) matchHolderEl.classList.toggle("tab-off", activeTab !== "match");
   if (pkHolderEl) pkHolderEl.classList.toggle("tab-off", activeTab !== "pk");
@@ -6902,7 +6914,7 @@ function maybeShowEventToast(ev){
   ? window.__pkLookupRoster(ev.kind === "sub" ? (ev.inn || ev.out) : ev.num)
   : null;
  const teamLogoUrl = (pkEvPlayer && pkEvPlayer.photo) ? pkEvPlayer.photo : (ev.side === "away" ? (match.awayLogo || "") : (match.homeLogo || ""));
- const teamFallbackChar = (window.__pkTeamInitial ? window.__pkTeamInitial(ev.team || (ev.side === "away" ? teamName("away") : teamName("home")) || "") : String(ev.team || (ev.side === "away" ? teamName("away") : teamName("home")) || "").trim().slice(0, 1).toUpperCase()) || "?";
+ const teamFallbackChar = (window.__pkTeamInitial ? window.__pkTeamInitial(ev.team || (ev.side === "away" ? teamName("away") : teamName("home")) || "", ev.side === "away" ? "away" : "home") : String(ev.team || (ev.side === "away" ? teamName("away") : teamName("home")) || "").trim().slice(0, 1).toUpperCase()) || "?";
  if (ev.kind === "sub") {
   if (evtLogoEl) evtLogoEl.hidden = true;
   if (evtIconEl) { evtIconEl.classList.remove("is-ring"); evtIconEl.hidden = true; }
@@ -9305,6 +9317,101 @@ function evSaveColors(bg, fg){
     closeC();
     if (fn) fn();
   });
+})();
+</script>
+
+<div id="pkVsOverlay" hidden style="position:fixed;inset:0;z-index:9999;background:#000;display:none">
+ <iframe id="pkVsDisplayFrame" title="방송용 VS 화면" style="width:100vw;height:100vh;border:0;display:block;background:#000"></iframe>
+</div>
+
+<script>
+(function(){
+ function initVs238(){
+  // 1) 배지 글자 직접 입력 저장/적용
+  var hi = document.getElementById("pkHomeBadgeInp");
+  var ai = document.getElementById("pkAwayBadgeInp");
+  try {
+   if (hi) hi.value = localStorage.getItem("pk_home_badge") || "";
+   if (ai) ai.value = localStorage.getItem("pk_away_badge") || "";
+  } catch (_) {}
+  function bindBadge(el, key){
+   if (!el) return;
+   el.addEventListener("input", function(){
+    try {
+     var v = el.value.trim().slice(0, 2);
+     if (v) localStorage.setItem(key, v);
+     else localStorage.removeItem(key);
+    } catch (_) {}
+    try { if (typeof renderMatch === "function") renderMatch(); } catch (_) {}
+    try { if (typeof updateMatchControls === "function") updateMatchControls(); } catch (_) {}
+   });
+  }
+  bindBadge(hi, "pk_home_badge");
+  bindBadge(ai, "pk_away_badge");
+
+  // 2) 방송화면(display) 모드에서만 VS 전체화면 오버레이 수신
+  if (typeof isDisplayMode === "undefined" || !isDisplayMode) return;
+  var ov = document.getElementById("pkVsOverlay");
+  var fr = document.getElementById("pkVsDisplayFrame");
+  if (!ov || !fr) return;
+  var VS_TOPIC = "pk-sb-20261220-42c042-vs";
+  var RELAYS = ["https://ntfy.adminforge.de","https://ntfy.envs.net","https://ntfy.hostux.net"];
+  var lastTs = 0;
+
+  function applyMsg(d){
+   if (!d || d.t !== "vs") return;
+   if (d.ts && d.ts <= lastTs) return;
+   if (d.ts) lastTs = d.ts;
+   if (!d.on) {
+    ov.hidden = true;
+    ov.style.display = "none";
+    return;
+   }
+   ov.hidden = false;
+   ov.style.display = "block";
+   if (!fr.getAttribute("src")) {
+    fr.setAttribute("src", "vs.html?v=2&display=1");
+    fr.addEventListener("load", function(){
+     try { fr.contentWindow.postMessage(d, "*"); } catch (_) {}
+    }, { once: true });
+   } else {
+    try { fr.contentWindow.postMessage(d, "*"); } catch (_) {}
+   }
+  }
+
+  function pollLatest(){
+   RELAYS.forEach(function(base){
+    fetch(base + "/" + VS_TOPIC + "/json?poll=1&since=6h", { cache: "no-store" })
+     .then(function(r){ return r.ok ? r.text() : ""; })
+     .then(function(txt){
+      if (!txt) return;
+      var lines = txt.trim().split("\n").filter(Boolean);
+      for (var i = lines.length - 1; i >= 0; i--){
+       try {
+        var env = JSON.parse(lines[i]);
+        if (env.event === "message" && env.message) {
+         var d = JSON.parse(env.message);
+         if (d && d.t === "vs") { applyMsg(d); break; }
+        }
+       } catch (_) {}
+      }
+     }).catch(function(){});
+   });
+  }
+  pollLatest();
+  try {
+   var es = new EventSource(RELAYS[0] + "/" + VS_TOPIC + "/sse");
+   es.onmessage = function(e){
+    try {
+     var env = JSON.parse(e.data);
+     if (env && env.event === "message" && env.message) applyMsg(JSON.parse(env.message));
+    } catch (_) {}
+   };
+  } catch (_) {}
+  setInterval(pollLatest, 5000);
+ }
+ if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initVs238);
+ else initVs238();
 })();
 </script>
 </body>

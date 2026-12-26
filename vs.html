@@ -209,6 +209,11 @@ body.is-full .exit-full{display:inline-flex}
     <button type="button" class="save-btn" id="savePngBtn">💾 1920×1080 PNG 저장</button>
     <button type="button" class="full-btn" id="fullBtn">📺 전체화면</button>
   </div>
+  <div class="action-row" style="grid-template-columns:1fr 1fr;margin-top:7px">
+    <button type="button" class="save-btn" id="castOnBtn" style="background:linear-gradient(135deg,#0d9488,#0f766e);box-shadow:0 6px 16px rgba(13,148,136,.32);font-size:13px;padding:11px 10px">📡 방송화면 송출</button>
+    <button type="button" class="full-btn" id="castOffBtn" style="border-color:#7f1d1d;background:#2a1416;color:#fecaca;font-size:13px;padding:11px 10px">방송화면 숨김</button>
+  </div>
+  <div id="castStatus" style="text-align:center;font-size:11.5px;color:#9db1c7;margin-top:5px;min-height:16px"></div>
 
   <div class="toggle-bar">
     <label><input type="checkbox" id="showMetaChk" checked> 대회명·경기장 표시</label>
@@ -294,6 +299,10 @@ body.is-full .exit-full{display:inline-flex}
 (() => {
   const W = 1920, H = 1080;
   const TOPIC = "pk-sb-20261220-42c042";
+  const VS_TOPIC = "pk-sb-20261220-42c042-vs";
+  const HQ_KEY_H = "pk_vs_hq_home_logo";
+  const HQ_KEY_A = "pk_vs_hq_away_logo";
+  const IS_DISPLAY = new URLSearchParams(location.search).get("display") === "1";
   const RELAYS = [
     "https://ntfy.adminforge.de",
     "https://ntfy.envs.net",
@@ -688,11 +697,13 @@ body.is-full .exit-full{display:inline-flex}
               state.title = latest.match.title + stg;
               titleInp.value = state.title;
             }
-            if (latest.match.homeLogo) {
+            const savedH = (() => { try { return localStorage.getItem(HQ_KEY_H) || ""; } catch (_) { return ""; } })();
+            const savedA = (() => { try { return localStorage.getItem(HQ_KEY_A) || ""; } catch (_) { return ""; } })();
+            if (!savedH && latest.match.homeLogo) {
               state.homeLogoSrc = latest.match.homeLogo;
               homeImg = await loadImg(latest.match.homeLogo);
             }
-            if (latest.match.awayLogo) {
+            if (!savedA && latest.match.awayLogo) {
               state.awayLogoSrc = latest.match.awayLogo;
               awayImg = await loadImg(latest.match.awayLogo);
             }
@@ -741,16 +752,26 @@ body.is-full .exit-full{display:inline-flex}
       const r = new FileReader();
       r.onload = async () => {
         const im = await loadImg(r.result);
-        if (side === "home") { homeImg = im; state.homeLogoSrc = r.result; }
-        else { awayImg = im; state.awayLogoSrc = r.result; }
+        if (side === "home") {
+          homeImg = im; state.homeLogoSrc = r.result;
+          try { localStorage.setItem(HQ_KEY_H, r.result); } catch (_) {}
+        } else {
+          awayImg = im; state.awayLogoSrc = r.result;
+          try { localStorage.setItem(HQ_KEY_A, r.result); } catch (_) {}
+        }
         render();
       };
       r.readAsDataURL(f);
     });
     document.getElementById(clearId).addEventListener("click", () => {
       document.getElementById(inputId).value = "";
-      if (side === "home") { homeImg = null; state.homeLogoSrc = ""; }
-      else { awayImg = null; state.awayLogoSrc = ""; }
+      if (side === "home") {
+        homeImg = null; state.homeLogoSrc = "";
+        try { localStorage.removeItem(HQ_KEY_H); } catch (_) {}
+      } else {
+        awayImg = null; state.awayLogoSrc = "";
+        try { localStorage.removeItem(HQ_KEY_A); } catch (_) {}
+      }
       render();
     });
   }
@@ -789,8 +810,74 @@ body.is-full .exit-full{display:inline-flex}
     document.getElementById("iosSaveModal").classList.remove("show");
   });
 
+  const castStatus = document.getElementById("castStatus");
+  async function sendVsState(on) {
+    if (castStatus) castStatus.textContent = on ? "송출 중..." : "숨기는 중...";
+    const payload = JSON.stringify({
+      t: "vs",
+      on: !!on,
+      style: state.style,
+      hn: state.homeName,
+      an: state.awayName,
+      hc: state.homeColor,
+      ac: state.awayColor,
+      hb: state.homeBadgeManual,
+      ab: state.awayBadgeManual,
+      tt: state.title,
+      vn: state.venue,
+      sm: state.showMeta,
+      sr: state.splitRegion,
+      ts: Date.now()
+    });
+    let ok = false;
+    for (const base of RELAYS) {
+      try {
+        const res = await fetch(`${base}/${VS_TOPIC}`, { method: "POST", body: payload });
+        if (res.ok) ok = true;
+      } catch (_) {}
+    }
+    if (castStatus) {
+      castStatus.style.color = ok ? "#86efac" : "#fca5a5";
+      castStatus.textContent = ok
+        ? (on ? "✅ 방송화면에 VS 화면을 송출했어요!" : "방송화면에서 VS 화면을 숨겼어요.")
+        : "송출 실패 — 잠시 후 다시 눌러 주세요.";
+    }
+  }
+  const castOnBtn = document.getElementById("castOnBtn");
+  const castOffBtn = document.getElementById("castOffBtn");
+  if (castOnBtn) castOnBtn.addEventListener("click", () => sendVsState(true));
+  if (castOffBtn) castOffBtn.addEventListener("click", () => sendVsState(false));
+
+  function applyVsPayload(d) {
+    if (!d || d.t !== "vs") return;
+    if (d.style && STYLES[d.style]) state.style = Number(d.style);
+    if (typeof d.hn === "string") { state.homeName = d.hn; homeNameInp.value = d.hn; }
+    if (typeof d.an === "string") { state.awayName = d.an; awayNameInp.value = d.an; }
+    if (typeof d.hc === "string" && d.hc) state.homeColor = d.hc;
+    if (typeof d.ac === "string" && d.ac) state.awayColor = d.ac;
+    if (typeof d.hb === "string") { state.homeBadgeManual = d.hb; homeBadgeInp.value = d.hb; }
+    if (typeof d.ab === "string") { state.awayBadgeManual = d.ab; awayBadgeInp.value = d.ab; }
+    if (typeof d.tt === "string") { state.title = d.tt; titleInp.value = d.tt; }
+    if (typeof d.vn === "string") { state.venue = d.vn; venueInp.value = d.vn; }
+    if (typeof d.sm === "boolean") { state.showMeta = d.sm; showMetaChk.checked = d.sm; }
+    if (typeof d.sr === "boolean") { state.splitRegion = d.sr; splitRegionChk.checked = d.sr; }
+    updatePlaceholders();
+    render();
+  }
+
   // Init
   (async () => {
+    if (IS_DISPLAY) {
+      document.body.classList.add("is-full");
+      const ex = document.getElementById("exitFullBtn");
+      if (ex) ex.style.display = "none";
+    }
+    try {
+      const sh = localStorage.getItem(HQ_KEY_H) || "";
+      const sa = localStorage.getItem(HQ_KEY_A) || "";
+      if (sh) { state.homeLogoSrc = sh; homeImg = await loadImg(sh); }
+      if (sa) { state.awayLogoSrc = sa; awayImg = await loadImg(sa); }
+    } catch (_) {}
     renderColorDots("homeColors", "home");
     renderColorDots("awayColors", "away");
     updatePlaceholders();
@@ -800,6 +887,11 @@ body.is-full .exit-full{display:inline-flex}
     }));
     render();
     pullFromRemote();
+    if (IS_DISPLAY) {
+      window.addEventListener("message", (ev) => {
+        if (ev.data && ev.data.t === "vs") applyVsPayload(ev.data);
+      });
+    }
   })();
 })();
 </script>
