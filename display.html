@@ -8243,7 +8243,7 @@ function evSaveColors(bg, fg){
 
     function showGoalSubAlert(side){
       if (window.__pkOpenEventModal) {
-        window.__pkOpenEventModal("goal", side, "점수를 올렸어요! 번호를 넣거나 비운 채로 눌러 주세요");
+        window.__pkOpenEventModal("goal", side, "점수를 올렸어요! 번호를 넣거나 비운 채로 눌러 주세요", true);
         return;
       }
       isConfirming = false;
@@ -8421,12 +8421,8 @@ function evSaveColors(bg, fg){
         if (suppressNextGoalSub[side]) { suppressNextGoalSub[side] = false; goalPendingScore[side] = false; return; }
         if (goalPendingScore[side]) { goalPendingScore[side] = false; return; }
         if (now - lastGoalSentAt[side] < DUP_WINDOW_MS) return;
-        if (goalSubWaitId) clearTimeout(goalSubWaitId);
-        goalSubWaitId = setTimeout(function(){
-          if (Date.now() - lastGoalSentAt[side] >= DUP_WINDOW_MS) {
-            showGoalSubAlert(side);
-          }
-        }, 5000);
+        if (goalSubWaitId) { clearTimeout(goalSubWaitId); goalSubWaitId = null; }
+        showGoalSubAlert(side);
       });
     });
   }
@@ -9107,9 +9103,9 @@ function evSaveColors(bg, fg){
       stateM = null;
     }
 
-    function openM(kind, side, customSub){
+    function openM(kind, side, customSub, fromScorePlus){
       if (okTimer) { clearTimeout(okTimer); okTimer = null; }
-      stateM = { kind: kind, side: side };
+      stateM = { kind: kind, side: side, fromScorePlus: !!fromScorePlus };
       var m = META[kind];
       card.className = "k-" + kind;
       titleEl.textContent = m.icon + " " + (side === "away" ? "원정팀" : "홈팀") + " " + m.label + " 자막 송출";
@@ -9182,7 +9178,7 @@ function evSaveColors(bg, fg){
         if (nReal) nReal.value = nV;
         if (typeof sendMatchEvent === "function") sendMatchEvent(k, side);
         if (nReal) nReal.value = "";
-        if (k === "goal" && window.__pkNotifyGoalSent) window.__pkNotifyGoalSent(side);
+        if (k === "goal" && !stateM.fromScorePlus && window.__pkNotifyGoalSent) window.__pkNotifyGoalSent(side);
         doneTitle = (nV ? ("✅ #" + nV + " ") : "✅ ") + META[k].label + " 자막 송출 완료!";
       }
       card.classList.add("is-ok");
