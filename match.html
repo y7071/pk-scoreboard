@@ -3509,7 +3509,7 @@ body.mode-match #pkEventModalOverlay {
 
   <div class="bottom-action-row">
    <button type="button" class="big-action-btn settings" id="matchDetailsToggle" aria-expanded="false" aria-controls="matchDetails">⚙ 팀·대회·경기장 설정</button>
-   <a class="big-action-btn video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=65" target="_blank" rel="noopener">🎬 영상편집 만들기</a>
+   <a class="big-action-btn video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=70" target="_blank" rel="noopener">🎬 영상편집 만들기</a>
   </div>
   <details class="fold fold-linked" id="matchDetails">
    <summary class="sr-only-sum">팀·대회·경기장 설정</summary>
@@ -7380,7 +7380,7 @@ renderScorecard();
 
  setTimeout(function(){ lastSnap = snapObj(); updateBtns(); }, 800);
 })();
-document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=65&t="+Date.now();}},true);
+document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=70&t="+Date.now();}},true);
 
 /* === 21. 등번호 자막(.event-toast) 전용 자동 대비 + 바탕색/팀이름색 설정 === */
 function evHexToRgb(hex){
@@ -8854,9 +8854,9 @@ function evSaveColors(bg, fg){
       '  <div id="pkTimeModalTitle">⏱️ 경기 시간 설정</div>' +
       '  <div id="pkTimeModalPreview">00:00</div>' +
       '  <div id="pkTimeModalInputs">' +
-      '    <input type="text" id="pkTimeMinInp" inputmode="numeric" pattern="[0-9]*" maxlength="2" aria-label="분">' +
+      '    <input type="text" id="pkTimeMinInp" name="pk_tm_min_nc" inputmode="numeric" pattern="[0-9]*" maxlength="2" aria-label="분" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other">' +
       '    <span>분</span>' +
-      '    <input type="text" id="pkTimeSecInp" inputmode="numeric" pattern="[0-9]*" maxlength="2" aria-label="초">' +
+      '    <input type="text" id="pkTimeSecInp" name="pk_tm_sec_nc" inputmode="numeric" pattern="[0-9]*" maxlength="2" aria-label="초" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other">' +
       '    <span>초</span>' +
       '  </div>' +
       '  <div id="pkTimeModalBtns">' +
@@ -9101,10 +9101,10 @@ function evSaveColors(bg, fg){
       numEl = null; outEl = null; inEl = null;
       if (kind === "sub") {
         outEl = document.createElement("input");
-        outEl.type = "text"; outEl.inputMode = "numeric"; outEl.maxLength = 3; outEl.placeholder = "OUT 번호";
+        outEl.type = "text"; outEl.name = "pk_ev_out_nc"; outEl.inputMode = "numeric"; outEl.maxLength = 3; outEl.placeholder = "OUT 번호"; outEl.autocomplete = "off"; outEl.spellcheck = false; outEl.setAttribute("autocorrect","off"); outEl.setAttribute("autocapitalize","off"); outEl.setAttribute("data-form-type","other");
         var arr = document.createElement("span"); arr.className = "pv-arrow"; arr.textContent = "→";
         inEl = document.createElement("input");
-        inEl.type = "text"; inEl.inputMode = "numeric"; inEl.maxLength = 3; inEl.placeholder = "IN 번호";
+        inEl.type = "text"; inEl.name = "pk_ev_in_nc"; inEl.inputMode = "numeric"; inEl.maxLength = 3; inEl.placeholder = "IN 번호"; inEl.autocomplete = "off"; inEl.spellcheck = false; inEl.setAttribute("autocorrect","off"); inEl.setAttribute("autocapitalize","off"); inEl.setAttribute("data-form-type","other");
         var outPrevLen = 0;
         [outEl, inEl].forEach(function(inp){
           inp.addEventListener("input", function(){
@@ -9123,7 +9123,7 @@ function evSaveColors(bg, fg){
         inpWrap.appendChild(outEl); inpWrap.appendChild(arr); inpWrap.appendChild(inEl);
       } else {
         numEl = document.createElement("input");
-        numEl.type = "text"; numEl.inputMode = "numeric"; numEl.maxLength = 3; numEl.placeholder = "등번호 입력 (비워도 됨)";
+        numEl.type = "text"; numEl.name = "pk_ev_num_nc"; numEl.inputMode = "numeric"; numEl.maxLength = 3; numEl.placeholder = "등번호 입력 (비워도 됨)"; numEl.autocomplete = "off"; numEl.spellcheck = false; numEl.setAttribute("autocorrect","off"); numEl.setAttribute("autocapitalize","off"); numEl.setAttribute("data-form-type","other");
         numEl.addEventListener("input", function(){
           var c = String(numEl.value || "").replace(/\D+/g, "").slice(0, 3);
           if (numEl.value !== c) numEl.value = c;
