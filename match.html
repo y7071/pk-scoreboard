@@ -1234,7 +1234,7 @@ body[data-ac-dark="1"] .panel .team.away-team .score{
 }
 
 /* === 24. 상단 .remotebar 4개 버튼 동일 높이(28px) · 1줄 정밀 정렬 === */
-body.mode-remote .remotebar{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:4px!important;padding:2px 0 4px!important;min-height:32px!important;box-sizing:border-box!important}
+body.mode-remote .remotebar{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:4px!important;padding:2px 8px 4px!important;min-height:32px!important;box-sizing:border-box!important}
 body.mode-remote .remotebar-actions{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:4px!important;flex:0 0 auto!important}
 body.mode-remote #syncBadge{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:28px!important;min-height:28px!important;padding:0 8px!important;font-size:13px!important;font-weight:800!important;line-height:1!important;white-space:nowrap!important;flex:1 1 auto!important;min-width:0!important;box-sizing:border-box!important;margin:0!important}
 body.mode-remote #syncBadgeLabel{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:13px!important;font-weight:800!important}
@@ -3198,18 +3198,41 @@ body.mode-match #pkEventModalOverlay {
 /* === 237. 상단 탭 4칸 균등 정렬 + VS화면 탭 === */
 body.mode-remote .tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important}
 body.mode-remote .tabs .tab-btn{min-width:0!important;padding:6px 2px!important;font-size:11px!important;white-space:nowrap!important;text-align:center!important}
-body.mode-remote .tab-btn.tab-vs[aria-selected="true"]{background:linear-gradient(180deg,#f97316,#c2410c)!important;border-color:#fdba74!important;color:#fff!important}
-body.mode-remote .tab-btn.tab-vs[aria-selected="false"]{background:#2a1d14!important;border-color:#6b4428!important;color:#fed7aa!important}
+body.mode-remote .tab-btn.tab-vs[aria-selected="true"]{background:#7c3aed!important;border-color:#c4b5fd!important;color:#fff!important;box-shadow:0 0 12px rgba(139,92,246,.55)!important}
+body.mode-remote .tab-btn.tab-vs[aria-selected="false"]{background:#2e1065!important;border-color:#8b5cf6!important;color:#ede9fe!important}
 body.mode-remote:not([data-tab="vs"]) .vs-only{display:none!important}
 body.mode-remote[data-tab="vs"] #matchControls,
 body.mode-remote[data-tab="vs"] #controls,
 body.mode-remote[data-tab="vs"] #extraControls,
 body.mode-remote[data-tab="vs"] #quickbar,
 body.mode-remote[data-tab="vs"] #toggleControls{display:none!important}
-
-/* === 241. VS화면 탭 보라색 구분 === */
-.tab-btn.tab-vs{background:#2e1065!important;border-color:#7c3aed!important;color:#ede9fe!important}
-.tab-btn.tab-vs[aria-selected="true"]{background:linear-gradient(180deg,#8b5cf6,#6d28d9)!important;border-color:#c4b5fd!important;color:#fff!important;box-shadow:0 0 0 1px rgba(196,181,253,.45),0 4px 12px rgba(109,40,217,.45)!important}
+</style>
+<style>
+/* === 242. 상단 6탭(3x2) + 팀·대회명 설정 탭 + VS 하프타임/경기종료 + 적용됨 녹색불 === */
+body.mode-remote .tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;margin-top:5px!important}
+body.mode-remote .tabs .tab-btn{min-width:0!important;min-height:40px!important;padding:5px 4px!important;font-size:11.5px!important;white-space:nowrap!important;text-align:center!important;border-radius:9px!important}
+body.mode-remote .tabs .tab-btn .tab-main{font-size:11.5px!important;font-weight:900!important;line-height:1.15!important}
+body.mode-remote .tabs .tab-btn .tab-sub{font-size:9.5px!important;line-height:1!important}
+body.mode-remote .tab-btn.tab-setup{background:#12332d!important;border-color:#2dd4bf!important;color:#ccfbf1!important}
+body.mode-remote .tab-btn.tab-setup[aria-selected="true"]{background:#0d9488!important;border-color:#99f6e4!important;color:#fff!important;box-shadow:0 0 12px rgba(45,212,191,.5)!important}
+body.mode-remote .tab-btn.tab-video{background:#2d1440!important;border-color:#c084fc!important;color:#f3e8ff!important;text-decoration:none!important}
+body.mode-remote .tab-btn.tab-video:active{background:#7e22ce!important;color:#fff!important}
+body.mode-remote:not([data-tab="setup"]) .setup-only{display:none!important}
+body.mode-remote[data-tab="setup"] .match-only,
+body.mode-remote[data-tab="setup"] .pk-only,
+body.mode-remote[data-tab="setup"] .extra-only,
+body.mode-remote[data-tab="setup"] .vs-only{display:none!important}
+body.mode-remote[data-tab="setup"] #setupControls{display:block!important}
+body.mode-remote[data-tab="setup"] #matchDetails{display:block!important;border:0!important;margin:0!important;padding:0!important;background:transparent!important}
+body.mode-remote[data-tab="setup"] #matchDetails > summary{display:none!important}
+body.mode-remote[data-tab="setup"] #matchDetails .foldbody{display:block!important;padding:6px 4px!important}
+body.mode-remote .vs-sc-bar{display:grid!important;grid-template-columns:1.2fr 1.2fr 0.75fr!important;gap:6px!important;margin:0 0 8px!important;padding:6px!important;background:#162230!important;border:1px solid #354b61!important;border-radius:10px!important}
+body.mode-remote .vs-sc-bar .ev-btn{height:38px!important;min-height:38px!important;font-size:12.5px!important;font-weight:800!important;border-radius:8px!important;margin:0!important;white-space:nowrap!important}
+body.mode-remote .bottom-action-row{display:none!important}
+body.mode-remote .ev-drawer-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.pk-badge-apply-row{display:flex;justify-content:center;margin-top:6px}
+.pk-badge-apply-btn{min-height:34px;padding:0 16px;border-radius:8px;border:1.5px solid #4fd1b5;background:#1b4d45;color:#e6fff9;font-size:12px;font-weight:800;cursor:pointer}
+.pk-applied-ok{background:#15803d!important;border-color:#86efac!important;color:#fff!important;box-shadow:0 0 10px rgba(34,197,94,.45)!important}
 </style>
 </head>
 <body class="mode-display">
@@ -3233,9 +3256,11 @@ body.mode-remote[data-tab="vs"] #toggleControls{display:none!important}
   </div>
   <div class="tabs" id="tabs" role="tablist" aria-label="조작할 화면 선택">
    <button type="button" class="tab-btn tab-match" id="tabMatch" data-tab="match" role="tab" aria-selected="true" aria-controls="matchControls"><span class="tab-main">경기현황판</span><span class="tab-sub">열기</span></button>
+   <button type="button" class="tab-btn tab-setup" id="tabSetup" data-tab="setup" role="tab" aria-selected="false" aria-controls="setupControls"><span class="tab-main">팀·대회명 설정</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-pk" id="tabPk" data-tab="pk" role="tab" aria-selected="false" aria-controls="controls"><span class="tab-main">승부차기</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-vs" id="tabVs" data-tab="vs" role="tab" aria-selected="false" aria-controls="vsControls"><span class="tab-main">VS화면</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-extra" id="tabExtra" data-tab="extra" role="tab" aria-selected="false" aria-controls="extraControls"><span class="tab-main">위치·테마</span><span class="tab-sub">열기</span></button>
+   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=71" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
   </div>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
  </div>
@@ -3477,7 +3502,6 @@ body.mode-remote[data-tab="vs"] #toggleControls{display:none!important}
     <div class="ev-drawer-bar" role="group" aria-label="자막·카드·전체 카드 메뉴">
      <button type="button" class="ev-drawer-btn" data-ev-drawer="dur" aria-expanded="false"><span>숨김·표시시간</span><small id="evDurBadge">5초 ▼</small></button>
      <button type="button" class="ev-drawer-btn" data-ev-drawer="cards" aria-expanded="false"><span>카드 수</span><small>▼</small></button>
-     <button type="button" class="ev-drawer-btn" data-ev-drawer="sc" aria-expanded="false"><span>전체 카드</span><small>▼</small></button>
     </div>
     <div class="ev-drawer-panel" id="evDurPanel" hidden>
      <div class="ev-row ev-durrow" role="group" aria-label="자막 표시 시간(초)">
@@ -3500,13 +3524,6 @@ body.mode-remote[data-tab="vs"] #toggleControls{display:none!important}
       <button type="button" class="ev-btn hide" id="cardsResetBtn" style="padding:4px 8px;font-size:11px">초기화</button>
      </div>
     </div>
-    <div class="ev-drawer-panel" id="evScPanel" hidden>
-     <div class="ev-row sc-row" role="group" aria-label="하프타임·경기종료 스코어카드">
-      <button type="button" class="ev-btn scbtn" id="scHalfBtn" data-sc="half" aria-pressed="false">⏸ 하프타임</button>
-      <button type="button" class="ev-btn scbtn" id="scEndBtn" data-sc="end" aria-pressed="false">🏁 경기종료</button>
-      <button type="button" class="ev-btn hide" id="scHideBtn" aria-label="스코어카드 닫기">닫기</button>
-     </div>
-    </div>
     <div class="ev-color-drawer-wrap" style="margin-top:4px">
      <button type="button" id="evColorToggleBtn" style="width:100%;padding:5px 8px;border-radius:7px;background:#1c3144;border:1px solid #355068;color:#cbd5e1;font-size:11px;font-weight:700;cursor:pointer">자막 색 설정 ▼</button>
      <div id="evColorDrawer" hidden style="margin-top:5px;padding:7px 8px;border-radius:8px;background:rgba(15,23,42,.88);border:1px solid rgba(75,158,144,.45);display:none;flex-direction:column;gap:6px;font-size:11px;color:#e2e8f0">
@@ -3527,10 +3544,10 @@ body.mode-remote[data-tab="vs"] #toggleControls{display:none!important}
    </div>
   </div>
 
-  <div class="bottom-action-row">
-   <button type="button" class="big-action-btn settings" id="matchDetailsToggle" aria-expanded="false" aria-controls="matchDetails">⚙ 팀·대회·경기장 설정</button>
-   <a class="big-action-btn video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=71" target="_blank" rel="noopener">🎬 영상편집 만들기</a>
-  </div>
+
+ </section>
+
+ <section class="controlbox setup-only" id="setupControls" aria-label="팀·대회명 설정">
   <details class="fold fold-linked" id="matchDetails">
    <summary class="sr-only-sum">팀·대회·경기장 설정</summary>
    <div class="foldbody">
@@ -3552,6 +3569,7 @@ body.mode-remote[data-tab="vs"] #toggleControls{display:none!important}
      <div class="editbox" style="flex:1 1 100%;margin-bottom:0">
       <label>홈 배지(비우면 자동)<input id="pkHomeBadgeInp" type="text" maxlength="2" placeholder="예: HK" autocomplete="off"></label>
       <label>원정 배지(비우면 자동)<input id="pkAwayBadgeInp" type="text" maxlength="2" placeholder="예: 장훈" autocomplete="off"></label>
+      <div class="pk-badge-apply-row"><button type="button" class="pk-badge-apply-btn" id="pkBadgeApplyBtn">배지 적용</button></div>
      </div>
     </div>
 
@@ -3894,17 +3912,26 @@ body.mode-remote[data-tab="vs"] #toggleControls{display:none!important}
  </section>
 
  <section class="controlbox vs-only" id="vsControls" aria-label="경기 전 VS 화면" style="padding:6px;margin-top:6px;border-radius:12px;background:#0d141d;border:1px solid #2b415a">
+  <div class="vs-sc-bar" id="vsScBar" role="group" aria-label="하프타임·경기종료 스코어카드">
+   <button type="button" class="ev-btn scbtn" id="scHalfBtn" data-sc="half" aria-pressed="false">⏸ 하프타임</button>
+   <button type="button" class="ev-btn scbtn" id="scEndBtn" data-sc="end" aria-pressed="false">🏁 경기종료</button>
+   <button type="button" class="ev-btn hide" id="scHideBtn" aria-label="스코어카드 닫기">닫기</button>
+  </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px">
    <span style="font-size:12px;font-weight:800;color:#7ee2d1">⚽ 경기 전 VS 화면 (리모컨 자동 연동)</span>
-   <a href="vs.html?v=4" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
+   <a href="vs.html?v=5" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
   </div>
-  <iframe id="vsFrame" data-src="vs.html?v=4" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
+  <iframe id="vsFrame" data-src="vs.html?v=5" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
  </section>
 
 </div>
 <script>
 window.__pkTeamInitial = function(raw, side){
  try {
+  if (typeof match === "object" && match) {
+   if (side === "home" && String(match.homeBadge || "").trim()) return String(match.homeBadge).trim().slice(0, 2);
+   if (side === "away" && String(match.awayBadge || "").trim()) return String(match.awayBadge).trim().slice(0, 2);
+  }
   if (side === "home") { var hb = (localStorage.getItem("pk_home_badge") || "").trim(); if (hb) return hb.slice(0, 2); }
   if (side === "away") { var ab = (localStorage.getItem("pk_away_badge") || "").trim(); if (ab) return ab.slice(0, 2); }
  } catch (_) {}
@@ -4132,6 +4159,7 @@ const tabMatchBtn = document.getElementById("tabMatch");
 const tabPkBtn = document.getElementById("tabPk");
 const tabExtraBtn = document.getElementById("tabExtra");
 const tabVsBtn = document.getElementById("tabVs");
+const tabSetupBtn = document.getElementById("tabSetup");
 
 const CYCLE = {"": "O", "O": "X", "X": ""};
 /* ---- 팀 로고: 사진을 고르면 여기(미리보기 대기)에만 두고, [적용] 때 방송으로 보낸다 ---- */
@@ -4248,6 +4276,8 @@ function saveState(){
     awayScore: match.awayScore,
     homeLogo: match.homeLogo || "",
     awayLogo: match.awayLogo || "",
+    homeBadge: match.homeBadge || "",
+    awayBadge: match.awayBadge || "",
     homeColor: match.homeColor,
     awayColor: match.awayColor,
     phase: match.phase,
@@ -4565,7 +4595,8 @@ function setLogoBox(box, img, dataUrl, fallbackName){
   charEl.textContent = "";
  } else {
   img.removeAttribute("src");
-  const ch = (window.__pkTeamInitial ? window.__pkTeamInitial(fallbackName) : String(fallbackName || "").trim().slice(0, 1).toUpperCase()) || "?";
+  const _sd = (box && box.id && box.id.toLowerCase().includes("away")) ? "away" : "home";
+  const ch = (window.__pkTeamInitial ? window.__pkTeamInitial(fallbackName, _sd) : String(fallbackName || "").trim().slice(0, 1).toUpperCase()) || "?";
   charEl.textContent = ch;
   box.hidden = false;
   box.classList.remove("is-empty");
@@ -4769,7 +4800,8 @@ function syncMiniTeamLogo(el, dataUrl, fallbackName){
   el.appendChild(im);
  } else {
   el.classList.remove("has-img");
-  el.textContent = (window.__pkTeamInitial ? window.__pkTeamInitial(fallbackName) : String(fallbackName || "").trim().slice(0, 1).toUpperCase()) || "?";
+  const _msd = (el && el.id && el.id.toLowerCase().includes("away")) ? "away" : "home";
+  el.textContent = (window.__pkTeamInitial ? window.__pkTeamInitial(fallbackName, _msd) : String(fallbackName || "").trim().slice(0, 1).toUpperCase()) || "?";
  }
 }
 const evHomeHeadEl = document.getElementById("evHomeHead");
@@ -5664,13 +5696,15 @@ if (visPkBtn) visPkBtn.addEventListener("click", () => toggleVisibility("pk"));
 
 let activeTab = "match";
 function setActiveTab(tab){
- activeTab = tab === "pk" ? "pk" : (tab === "extra" ? "extra" : (tab === "vs" ? "vs" : "match"));
+ activeTab = tab === "pk" ? "pk" : (tab === "extra" ? "extra" : (tab === "vs" ? "vs" : (tab === "setup" ? "setup" : "match")));
  document.body.dataset.tab = activeTab;
  if (tabMatchBtn) tabMatchBtn.setAttribute("aria-selected", String(activeTab === "match"));
  if (tabPkBtn) tabPkBtn.setAttribute("aria-selected", String(activeTab === "pk"));
  if (tabExtraBtn) tabExtraBtn.setAttribute("aria-selected", String(activeTab === "extra"));
  if (tabVsBtn) tabVsBtn.setAttribute("aria-selected", String(activeTab === "vs"));
- if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=4"); }
+ if (tabSetupBtn) tabSetupBtn.setAttribute("aria-selected", String(activeTab === "setup"));
+ if (activeTab === "setup"){ const _md = document.getElementById("matchDetails"); if (_md) _md.open = true; }
+ if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=5"); }
  if (!isDisplayMode){
   if (matchHolderEl) matchHolderEl.classList.toggle("tab-off", activeTab !== "match");
   if (pkHolderEl) pkHolderEl.classList.toggle("tab-off", activeTab !== "pk");
@@ -5688,6 +5722,7 @@ if (tabMatchBtn) tabMatchBtn.addEventListener("click", () => setActiveTab("match
 if (tabPkBtn) tabPkBtn.addEventListener("click", () => setActiveTab("pk"));
 if (tabExtraBtn) tabExtraBtn.addEventListener("click", () => setActiveTab("extra"));
 if (tabVsBtn) tabVsBtn.addEventListener("click", () => setActiveTab("vs"));
+if (tabSetupBtn) tabSetupBtn.addEventListener("click", () => setActiveTab("setup"));
 
 /* ---- 전광판·위젯 손가락/마우스 이동 및 핀치 크기 조절 (4개 각각 독립) ---- */
 const VIEW_MIN = 0.45;
@@ -6307,6 +6342,8 @@ function buildSyncPayload(){
    awayScore: match.awayScore,
    homeLogo: match.homeLogo || "",
    awayLogo: match.awayLogo || "",
+   homeBadge: match.homeBadge || "",
+   awayBadge: match.awayBadge || "",
    homeColor: match.homeColor,
    awayColor: match.awayColor,
    phase: match.phase,
@@ -6349,6 +6386,8 @@ function applySyncedState(s){
  match.awayScore = s.match.awayScore;
  match.homeLogo = s.match.homeLogo;
  match.awayLogo = s.match.awayLogo;
+ if (typeof s.match.homeBadge === "string") match.homeBadge = s.match.homeBadge;
+ if (typeof s.match.awayBadge === "string") match.awayBadge = s.match.awayBadge;
  match.homeColor = s.match.homeColor;
  match.awayColor = s.match.awayColor;
  match.phase = s.match.phase;
@@ -6737,6 +6776,8 @@ function restoreSavedState(){
   match.awayScore = parsed.awayScore;
   match.homeLogo = parsed.homeLogo;
   match.awayLogo = parsed.awayLogo;
+  if (typeof parsed.homeBadge === "string") match.homeBadge = parsed.homeBadge;
+  if (typeof parsed.awayBadge === "string") match.awayBadge = parsed.awayBadge;
   match.homeColor = parsed.homeColor;
   match.awayColor = parsed.awayColor;
   match.phase = parsed.phase;
@@ -9331,27 +9372,68 @@ function evSaveColors(bg, fg){
 <script>
 (function(){
  function initVs238(){
-  // 1) 배지 글자 직접 입력 저장/적용
+  // 1) 배지 글자 [배지 적용] 버튼 + 전 화면·ntfy 실시간 연동
   var hi = document.getElementById("pkHomeBadgeInp");
   var ai = document.getElementById("pkAwayBadgeInp");
+  var abBtn = document.getElementById("pkBadgeApplyBtn");
   try {
-   if (hi) hi.value = localStorage.getItem("pk_home_badge") || "";
-   if (ai) ai.value = localStorage.getItem("pk_away_badge") || "";
+   if (hi) hi.value = (typeof match === "object" && match && match.homeBadge) || localStorage.getItem("pk_home_badge") || "";
+   if (ai) ai.value = (typeof match === "object" && match && match.awayBadge) || localStorage.getItem("pk_away_badge") || "";
   } catch (_) {}
-  function bindBadge(el, key){
-   if (!el) return;
-   el.addEventListener("input", function(){
+  function markBtnApplied(btn, applied){
+   if (!btn) return;
+   if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent.trim();
+   if (applied){
+    btn.classList.add("pk-applied-ok");
+    btn.textContent = "✓ 적용됨";
+   } else {
+    btn.classList.remove("pk-applied-ok");
+    btn.textContent = btn.dataset.origLabel;
+   }
+  }
+  if (abBtn){
+   abBtn.addEventListener("click", function(){
+    var hv = hi ? hi.value.trim().slice(0, 2) : "";
+    var av = ai ? ai.value.trim().slice(0, 2) : "";
     try {
-     var v = el.value.trim().slice(0, 2);
-     if (v) localStorage.setItem(key, v);
-     else localStorage.removeItem(key);
+     if (hv) localStorage.setItem("pk_home_badge", hv); else localStorage.removeItem("pk_home_badge");
+     if (av) localStorage.setItem("pk_away_badge", av); else localStorage.removeItem("pk_away_badge");
     } catch (_) {}
+    if (typeof match === "object" && match){
+     match.homeBadge = hv;
+     match.awayBadge = av;
+    }
     try { if (typeof renderMatch === "function") renderMatch(); } catch (_) {}
     try { if (typeof updateMatchControls === "function") updateMatchControls(); } catch (_) {}
+    try { if (typeof render === "function") render(); } catch (_) {}
+    try { if (typeof commitLocalChange === "function") commitLocalChange(); } catch (_) {}
+    markBtnApplied(abBtn, true);
    });
   }
-  bindBadge(hi, "pk_home_badge");
-  bindBadge(ai, "pk_away_badge");
+  [hi, ai].forEach(function(el){
+   if (!el) return;
+   el.addEventListener("input", function(){ markBtnApplied(abBtn, false); });
+  });
+  // 모든 적용 버튼 녹색불 ✓ 적용됨 유지 (다시 입력/변경 시 복귀)
+  var applyPairs = [
+   ["matchTitleApply", ["matchTitleInput"]],
+   ["matchApplyNames", ["matchHomeInput", "matchAwayInput"]],
+   ["matchRoundApply", ["matchRoundInput"]],
+   ["venueApplyBtn", ["venueInput"]],
+   ["sloganApplyBtn", ["sloganInput"]],
+   ["celebrateApplyBtn", ["celebrateInput"]],
+   ["homeApply", ["homeInput"]],
+   ["awayApply", ["awayInput"]]
+  ];
+  applyPairs.forEach(function(pair){
+   var b = document.getElementById(pair[0]);
+   if (!b) return;
+   b.addEventListener("click", function(){ setTimeout(function(){ markBtnApplied(b, true); }, 20); });
+   pair[1].forEach(function(iid){
+    var inp = document.getElementById(iid);
+    if (inp) inp.addEventListener("input", function(){ markBtnApplied(b, false); });
+   });
+  });
 
   // 2) 방송화면(display) 모드에서만 VS 전체화면 오버레이 수신
   if (typeof isDisplayMode === "undefined" || !isDisplayMode) return;
@@ -9374,7 +9456,7 @@ function evSaveColors(bg, fg){
    ov.hidden = false;
    ov.style.display = "block";
    if (!fr.getAttribute("src")) {
-    fr.setAttribute("src", "vs.html?v=4&display=1");
+    fr.setAttribute("src", "vs.html?v=5&display=1");
     fr.addEventListener("load", function(){
      try { fr.contentWindow.postMessage(d, "*"); } catch (_) {}
     }, { once: true });
