@@ -7145,10 +7145,7 @@ document.getElementById("nextMatchResetBtn")?.addEventListener("click", () => {
  ["evHomeNum", "evAwayNum", "evHomeOut", "evHomeIn", "evAwayOut", "evAwayIn"].forEach(id => {
   const el = document.getElementById(id);
   if (el) el.value = "";
- };
- if (window.__pkAskConfirm) { window.__pkAskConfirm("🔄 다음 경기 초기화", "유지: 대회명, 경기장·슬로건, 홈팀, 위치·크기·잠금\n초기화: 점수, 타이머, 추가시간, 경기 상태, 카드 수, 자막·스코어카드, 승부차기, 상대팀", _do, "초기화"); return; }
- _do();
-});
+ });
  renderCardCounts();
  renderScorecard();
  state.home = Array(DEFAULT_COUNT).fill("");
@@ -7160,6 +7157,9 @@ document.getElementById("nextMatchResetBtn")?.addEventListener("click", () => {
  updateMatchControls();
  showNotice("다음 경기로 초기화했습니다. (대회명·홈팀·위치·크기 유지)");
  commitLocalChange();
+ };
+ if (window.__pkAskConfirm) { window.__pkAskConfirm("🔄 다음 경기 초기화", "유지: 대회명, 경기장·슬로건, 홈팀, 위치·크기·잠금\n초기화: 점수, 타이머, 추가시간, 경기 상태, 카드 수, 자막·스코어카드, 승부차기, 상대팀", _do, "초기화"); return; }
+ _do();
 });
 renderCardCounts();
 function applyOverlayScales(){
