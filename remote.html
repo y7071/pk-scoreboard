@@ -3216,6 +3216,10 @@ body.mode-remote[data-tab="vs"] #controls,
 body.mode-remote[data-tab="vs"] #extraControls,
 body.mode-remote[data-tab="vs"] #quickbar,
 body.mode-remote[data-tab="vs"] #toggleControls{display:none!important}
+
+/* === 241. VS화면 탭 보라색 구분 === */
+.tab-btn.tab-vs{background:#2e1065!important;border-color:#7c3aed!important;color:#ede9fe!important}
+.tab-btn.tab-vs[aria-selected="true"]{background:linear-gradient(180deg,#8b5cf6,#6d28d9)!important;border-color:#c4b5fd!important;color:#fff!important;box-shadow:0 0 0 1px rgba(196,181,253,.45),0 4px 12px rgba(109,40,217,.45)!important}
 </style>
 <link rel="manifest" href="./manifest-remote.json">
 <meta name="theme-color" content="#18202a">
@@ -3910,9 +3914,9 @@ body.mode-remote[data-tab="vs"] #toggleControls{display:none!important}
  <section class="controlbox vs-only" id="vsControls" aria-label="경기 전 VS 화면" style="padding:6px;margin-top:6px;border-radius:12px;background:#0d141d;border:1px solid #2b415a">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px">
    <span style="font-size:12px;font-weight:800;color:#7ee2d1">⚽ 경기 전 VS 화면 (리모컨 자동 연동)</span>
-   <a href="vs.html?v=2" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
+   <a href="vs.html?v=4" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
   </div>
-  <iframe id="vsFrame" data-src="vs.html?v=2" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
+  <iframe id="vsFrame" data-src="vs.html?v=4" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
  </section>
 
 </div>
@@ -5685,7 +5689,7 @@ function setActiveTab(tab){
  if (tabPkBtn) tabPkBtn.setAttribute("aria-selected", String(activeTab === "pk"));
  if (tabExtraBtn) tabExtraBtn.setAttribute("aria-selected", String(activeTab === "extra"));
  if (tabVsBtn) tabVsBtn.setAttribute("aria-selected", String(activeTab === "vs"));
- if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=2"); }
+ if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=4"); }
  if (!isDisplayMode){
   if (matchHolderEl) matchHolderEl.classList.toggle("tab-off", activeTab !== "match");
   if (pkHolderEl) pkHolderEl.classList.toggle("tab-off", activeTab !== "pk");
@@ -9389,7 +9393,7 @@ function evSaveColors(bg, fg){
    ov.hidden = false;
    ov.style.display = "block";
    if (!fr.getAttribute("src")) {
-    fr.setAttribute("src", "vs.html?v=2&display=1");
+    fr.setAttribute("src", "vs.html?v=4&display=1");
     fr.addEventListener("load", function(){
      try { fr.contentWindow.postMessage(d, "*"); } catch (_) {}
     }, { once: true });
