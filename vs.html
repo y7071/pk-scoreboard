@@ -1330,8 +1330,11 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
     var prevImg = document.getElementById("iosAlwaysPreviewImg");
     var prevHint = document.getElementById("iosAlwaysPreviewHint");
     var prevBtn = document.getElementById("iosPrevRefreshBtn");
+    var lastPrevUrl = "";
     function setPrevImg(u){
       if (!prevImg || !u) return;
+      if (u === lastPrevUrl) return;
+      lastPrevUrl = u;
       prevImg.onload = function(){
         if (prevHint) prevHint.textContent = "✅ 갤럭시 최신 화면과 동기화됨 (방송 시 이 화면이 그대로 나가요)";
       };
@@ -1342,15 +1345,17 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
       var cachedPrev = localStorage.getItem("pk_vs_exact_img");
       if (cachedPrev) setPrevImg(cachedPrev);
     } catch (_) {}
-    function refreshPrev(){
-      if (prevHint) prevHint.textContent = "갤럭시 실제 방송 화면 확인 중…";
+    function refreshPrev(silent){
+      if (!silent && prevHint) prevHint.textContent = "갤럭시 실제 방송 화면 확인 중…";
       window.__vsFetchLatestImg(function(url){
         if (url) setPrevImg(url);
-        else if (prevHint && !(prevImg && prevImg.src)) prevHint.textContent = "아직 갤럭시에 저장된 VS 화면이 없어요.";
+        else if (!silent && prevHint && !(prevImg && prevImg.src)) prevHint.textContent = "아직 갤럭시에 저장된 VS 화면이 없어요.";
       });
     }
-    refreshPrev();
-    if (prevBtn) prevBtn.addEventListener("click", refreshPrev);
+    refreshPrev(false);
+    if (prevBtn) prevBtn.addEventListener("click", function(){ lastPrevUrl = ""; refreshPrev(false); });
+    setInterval(function(){ if (!document.hidden) refreshPrev(true); }, 4000);
+    document.addEventListener("visibilitychange", function(){ if (!document.hidden) refreshPrev(true); });
     try {
       var esPrev = new EventSource(RELAYS[0] + "/" + VS_IMG_TOPIC + "/sse");
       esPrev.onmessage = function(ev){
@@ -1389,13 +1394,19 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
       } catch (_) {}
     }
     // 1) 방송 송출 확인 버튼, 2) 배경 1/2/3 선택, 3) 엠블럼 적용 버튼 클릭 후 잠시 뒤 자동 업로드
+    var __upTimer = null;
+    function scheduleUpload(ms){
+      if (__upTimer) clearTimeout(__upTimer);
+      __upTimer = setTimeout(uploadSnapshot, ms || 650);
+    }
     document.addEventListener("click", function(e){
       var el = e.target;
       if (!el || !el.closest) return;
-      if (el.closest("#castConfirmOk, #castConfirmYes, .style-btn, #homeLogoApply, #awayLogoApply, #castOnBtn")) {
-        setTimeout(uploadSnapshot, 450);
+      if (el.closest("button, .style-btn, #homeLogoApply, #awayLogoApply, #castConfirmOk, #castOnBtn")) {
+        scheduleUpload(550);
       }
     }, true);
+    document.addEventListener("change", function(){ scheduleUpload(650); }, true);
     // 첫 진입 1.2초 뒤에도 한 번 자동 동기화
     setTimeout(uploadSnapshot, 1200);
   }
