@@ -248,9 +248,31 @@ body.vs-ios-cast .note{display:none!important}
 body.vs-ios-cast .vs-3col-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 body.vs-ios-cast .vs-3col-actions .save-btn,
 body.vs-ios-cast .vs-3col-actions .full-btn{min-height:56px!important;font-size:15px!important;font-weight:900!important}
+
+/* === 246. display=1 방송화면 버튼 완전 차단 + 16:9 꽉 찬 순수 캔버스 === */
+body.display-mode,
+body.display-mode html { margin:0!important; padding:0!important; overflow:hidden!important; background:#000!important; }
+body.display-mode > *:not(.wrap),
+body.display-mode .wrap > *:not(.preview-card),
+body.display-mode .vs-3col-actions,
+body.display-mode .action-row,
+body.display-mode .style-row,
+body.display-mode .toggle-bar,
+body.display-mode .teams-grid,
+body.display-mode .note,
+body.display-mode .topbar,
+body.display-mode #castStatus,
+body.display-mode #castConfirmModal,
+body.display-mode #iosSaveModal { display:none!important; }
+body.display-mode .wrap { padding:0!important; margin:0!important; max-width:none!important; width:100vw!important; height:100vh!important; }
+body.display-mode .preview-card { padding:0!important; margin:0!important; border:0!important; border-radius:0!important; background:#000!important; box-shadow:none!important; width:100vw!important; height:100vh!important; display:flex!important; align-items:center!important; justify-content:center!important; }
+body.display-mode canvas { width:100vw!important; height:100vh!important; max-width:100vw!important; max-height:100vh!important; object-fit:contain!important; border-radius:0!important; display:block!important; }
+#vsExactBroadcastImg { position:fixed; inset:0; width:100vw; height:100vh; object-fit:contain; background:#000; z-index:50; display:none; }
+body.display-mode #vsExactBroadcastImg.show { display:block!important; }
 </style>
 </head>
 <body>
+<img id="vsExactBroadcastImg" alt="VS 방송화면">
 <button type="button" class="exit-full" id="exitFullBtn">✕ 편집으로</button>
 
 <div class="wrap">
@@ -998,6 +1020,7 @@ body.vs-ios-cast .vs-3col-actions .full-btn{min-height:56px!important;font-size:
     const payload = JSON.stringify({
       t: "vs",
       on: !!on,
+      fromIOS: (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)),
       style: state.style,
       hn: state.homeName,
       an: state.awayName,
@@ -1180,6 +1203,99 @@ body.vs-ios-cast .vs-3col-actions .full-btn{min-height:56px!important;font-size:
       if (sv && th) { th.src = sv; th.classList.add("show"); }
     } catch (_) {}
   });
+})();
+</script>
+<script>
+(function(){
+  var VS_IMG_TOPIC = "pk-sb-20261220-42c042-vs-img";
+  var RELAYS = ["https://ntfy.adminforge.de", "https://ntfy.envs.net", "https://ntfy.hostux.net"];
+  var isDisp = new URLSearchParams(location.search).get("display") === "1";
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  if (isDisp) {
+    // 방송화면(display=1): 갤럭시가 저장/송출한 최신 완성 이미지가 있으면 그걸 100% 그대로 띄움
+    var imgEl = document.getElementById("vsExactBroadcastImg");
+    function applyExact(url){
+      if (!imgEl || !url) return;
+      imgEl.onload = function(){ imgEl.classList.add("show"); };
+      imgEl.src = url;
+    }
+    try {
+      var cached = localStorage.getItem("pk_vs_exact_img");
+      if (cached) applyExact(cached);
+    } catch (_) {}
+    function pollLatest(){
+      for (var i = 0; i < 1; i++) {
+        fetch(RELAYS[i] + "/" + VS_IMG_TOPIC + "/json?poll=1&since=all")
+          .then(function(r){ return r.text(); })
+          .then(function(t){
+            var lines = t.trim().split("\n").filter(Boolean);
+            for (var k = lines.length - 1; k >= 0; k--) {
+              try {
+                var o = JSON.parse(lines[k]);
+                if (o.attachment && o.attachment.url) {
+                  var u = o.attachment.url + "?t=" + (o.time || Date.now());
+                  try { localStorage.setItem("pk_vs_exact_img", u); } catch (_) {}
+                  applyExact(u);
+                  return;
+                }
+              } catch (_) {}
+            }
+          }).catch(function(){});
+      }
+    }
+    pollLatest();
+    try {
+      var es = new EventSource(RELAYS[0] + "/" + VS_IMG_TOPIC + "/sse");
+      es.onmessage = function(ev){
+        try {
+          var o = JSON.parse(ev.data);
+          if (o.attachment && o.attachment.url) {
+            var u = o.attachment.url + "?t=" + (o.time || Date.now());
+            try { localStorage.setItem("pk_vs_exact_img", u); } catch (_) {}
+            applyExact(u);
+          }
+        } catch (_) {}
+      };
+    } catch (_) {}
+    return;
+  }
+
+  // 갤럭시: [방송 송출] 확정 시 현재 고화질 1280x720 완성 이미지를 ntfy에 업로드해
+  // 아이폰에서 송출해도, 카메라파이라이브 저장 공간이 달라도 100% 똑같은 갤럭시 화면이 방송되도록 보장!
+  if (!isIOS) {
+    function uploadSnapshot(){
+      var cv = document.getElementById("vsCanvas");
+      if (!cv) return;
+      try {
+        var tmp = document.createElement("canvas");
+        tmp.width = 1280; tmp.height = 720;
+        var tc = tmp.getContext("2d");
+        tc.imageSmoothingEnabled = true; tc.imageSmoothingQuality = "high";
+        tc.drawImage(cv, 0, 0, 1280, 720);
+        tmp.toBlob(function(blob){
+          if (!blob) return;
+          RELAYS.forEach(function(base){
+            fetch(base + "/" + VS_IMG_TOPIC, {
+              method: "PUT",
+              body: blob,
+              headers: { "Filename": "vs-broadcast.jpg" }
+            }).catch(function(){});
+          });
+        }, "image/jpeg", 0.88);
+      } catch (_) {}
+    }
+    // 1) 방송 송출 확인 버튼, 2) 배경 1/2/3 선택, 3) 엠블럼 적용 버튼 클릭 후 잠시 뒤 자동 업로드
+    document.addEventListener("click", function(e){
+      var el = e.target;
+      if (!el || !el.closest) return;
+      if (el.closest("#castConfirmYes, .style-btn, #homeLogoApply, #awayLogoApply, #castOnBtn")) {
+        setTimeout(uploadSnapshot, 450);
+      }
+    }, true);
+    // 첫 진입 1.2초 뒤에도 한 번 자동 동기화
+    setTimeout(uploadSnapshot, 1200);
+  }
 })();
 </script>
 </body>
