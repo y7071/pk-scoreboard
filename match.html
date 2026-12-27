@@ -10048,9 +10048,12 @@ function evSaveColors(bg, fg){
         });
       }
     }
-    if (tabsEl && row && row.parentNode && row.nextElementSibling !== topVis && row.nextElementSibling !== tabsEl) {
-      tabsEl.parentNode.insertBefore(row, tabsEl);
-      if (topVis) tabsEl.parentNode.insertBefore(topVis, tabsEl);
+    var visBar = document.getElementById("visBar");
+    if (visBar && row && visBar.parentNode && row.nextElementSibling !== visBar) {
+      visBar.parentNode.insertBefore(row, visBar);
+      if (topVis && visBar.nextElementSibling !== topVis) {
+        visBar.parentNode.insertBefore(topVis, visBar.nextSibling);
+      }
     }
   }
   function boot249(){
