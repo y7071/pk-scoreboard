@@ -1448,7 +1448,14 @@ body.mode-overlay::before { display: none; }
     return {
       id: p.id, num: p.num || '', name: p.name || '',
       pos: pos, grade: grade, foot: foot, height: heightTxt,
-      isCaptain: !!p.isCaptain,
+      isCaptain: (function(){
+        try {
+          var _cm = JSON.parse(localStorage.getItem('pk_slide_caps_v1') || '{}');
+          var _ck = String(p.num || '').trim() + '|' + String(p.name || '').trim();
+          if (_ck !== '|' && Object.prototype.hasOwnProperty.call(_cm, _ck)) return !!_cm[_ck];
+        } catch (_) {}
+        return !!p.isCaptain;
+      })(),
       prevTeam: p.prevTeam || '', prevLogo: p.prevLogo || '',
       motto: p.motto || '',
       photoY: (typeof p.photoY === 'number' && isFinite(p.photoY)) ? p.photoY : 18,
@@ -2297,13 +2304,24 @@ body.mode-overlay::before { display: none; }
       on(thumb, 'click', function () { activePreviewStaffId = null; schedulePlayerLivePreview(p.id); });
       var capBtn = document.createElement('button');
       capBtn.type = 'button';
+      try {
+        var _cm0 = JSON.parse(localStorage.getItem('pk_slide_caps_v1') || '{}');
+        var _ck0 = String(p.num || '').trim() + '|' + String(p.name || '').trim();
+        if (_ck0 !== '|' && Object.prototype.hasOwnProperty.call(_cm0, _ck0)) p.isCaptain = !!_cm0[_ck0];
+      } catch (_) {}
       capBtn.className = 'cap-toggle-btn' + (p.isCaptain ? ' is-captain' : '');
       capBtn.textContent = p.isCaptain ? '© 주장 ON' : '© 주장 지정';
       on(capBtn, 'click', function () {
         p.isCaptain = !p.isCaptain;
         capBtn.className = 'cap-toggle-btn' + (p.isCaptain ? ' is-captain' : '');
         capBtn.textContent = p.isCaptain ? '© 주장 ON' : '© 주장 지정';
+        try {
+          var _cm = JSON.parse(localStorage.getItem('pk_slide_caps_v1') || '{}');
+          var _ck = String(p.num || '').trim() + '|' + String(p.name || '').trim();
+          if (_ck !== '|') { _cm[_ck] = p.isCaptain ? 1 : 0; localStorage.setItem('pk_slide_caps_v1', JSON.stringify(_cm)); }
+        } catch (_) {}
         scheduleSave();
+        if (typeof saveNow === 'function') { try { saveNow(); } catch (_) {} }
         activePreviewStaffId = null;
         schedulePlayerLivePreview(p.id);
       });
@@ -5072,7 +5090,7 @@ body.mode-overlay::before { display: none; }
           ctx.font = '900 12.5px ' + FONT_STACK;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('C 주장', cBx + 28, cBy + 12.5);
+          ctx.fillText('C 주장', cBx + 28, cBy + 11.2);
         } else {
           ctx.textAlign = 'center';
           ctx.fillText(name, CX, sy);
@@ -5161,7 +5179,7 @@ body.mode-overlay::before { display: none; }
         ctx.font = '900 12.5px ' + FONT_STACK;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('C 주장', cxB + 28, cyB + 12.5);
+        ctx.fillText('C 주장', cxB + 28, cyB + 11.2);
       }
       y += Math.round(nf * 1.15) + 8;
     }
