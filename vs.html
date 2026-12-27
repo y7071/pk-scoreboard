@@ -961,8 +961,9 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
         const h = im.naturalHeight || im.height || 0;
         if (!w || !h) { resolve(""); return; }
         const side = Math.min(w, h);
-        const sizes = [64, 56, 48, 40, 32, 24];
-        const quals = [0.76, 0.62, 0.48, 0.36, 0.25];
+        const sizes = [64, 56, 48, 40, 32, 24, 20, 16];
+        const quals = [0.76, 0.62, 0.48, 0.36, 0.25, 0.18];
+        let lastU = "";
         for (const sz of sizes) {
           const cv = document.createElement("canvas");
           cv.width = sz; cv.height = sz;
@@ -973,10 +974,11 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
             let u = "";
             try { u = cv.toDataURL("image/webp", q); } catch (_) {}
             if (!u || !u.startsWith("data:image/webp")) u = cv.toDataURL("image/jpeg", q);
-            if (u.length <= (maxChars || 950)) { resolve(u); return; }
+            lastU = u;
+            if (u.length <= (maxChars || 990)) { resolve(u); return; }
           }
         }
-        resolve("");
+        resolve(lastU);
       };
       im.onerror = () => resolve("");
       im.src = dataUrl;
@@ -1105,7 +1107,7 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
     }
     render();
     pushHqFromVs(side, pend);
-    const compact = await makeCompactLogo(pend, 950);
+    const compact = await makeCompactLogo(pend, 990);
     if (compact) {
       try { window.parent?.postMessage({ t: "pk_vs_logo_sync", side, dataUrl: compact }, "*"); } catch (_) {}
     }

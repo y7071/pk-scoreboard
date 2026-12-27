@@ -981,6 +981,11 @@ body.mode-overlay::before { display: none; }
 .s-thumb-actions .s-move-btn, .s-thumb-actions .s-pick-btn { font-size: 10.5px!important; padding: 4px 6px!important; white-space: nowrap!important; }
 .s-thumb-actions .s-pick-btn { background: #1e3a5f!important; border: 1px solid #38bdf8!important; color: #e0f2fe!important; font-weight: 800!important; }
 
+/* === 270. 코칭스태프 순서 이동만 사진 밑 폭 안에 중앙 정렬 === */
+.s-thumb-col { width: 76px!important; min-width: 76px!important; max-width: 76px!important; }
+.s-thumb-actions { width: 100%!important; justify-content: center!important; }
+.s-thumb-actions .s-move-btn { width: 100%!important; padding: 4px 2px!important; font-size: 10px!important; text-align: center!important; }
+
 </style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
@@ -5832,13 +5837,7 @@ body.mode-overlay::before { display: none; }
         renderStaffList();
         schedulePlayerLivePreview();
       });
-      var sPickBtn = document.createElement('button');
-      sPickBtn.type = 'button';
-      sPickBtn.className = 's-mini-btn s-pick-btn';
-      sPickBtn.textContent = '📷 사진 선택';
-      on(sPickBtn, 'click', function (ev) { ev.stopPropagation(); pInput.click(); });
       sAct.appendChild(sMoveBtn);
-      sAct.appendChild(sPickBtn);
       sCol.appendChild(sAct);
       li.appendChild(sCol); li.appendChild(fl);
       list.appendChild(li);
