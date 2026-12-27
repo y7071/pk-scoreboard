@@ -986,6 +986,50 @@ body.mode-overlay::before { display: none; }
 .s-thumb-actions { width: 100%!important; justify-content: center!important; }
 .s-thumb-actions .s-move-btn { width: 100%!important; padding: 4px 2px!important; font-size: 10px!important; text-align: center!important; }
 
+/* === 272. 선수 카드 하단 4버튼 가로 1줄 칼정렬 === */
+.photo-item .photo-actions,
+.photo-item .actions {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 4px !important;
+  width: 100% !important;
+  grid-column: 1 / -1 !important;
+}
+.photo-item .photo-actions > button,
+.photo-item .actions > button {
+  white-space: nowrap !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  width: auto !important;
+  height: 32px !important;
+  padding: 0 4px !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+  letter-spacing: -0.3px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+.photo-item .photo-actions > .drag-handle,
+.photo-item .actions > .drag-handle {
+  flex: 1.05 1 0 !important;
+}
+.photo-item .photo-actions > .photo-replace-btn,
+.photo-item .actions > .photo-replace-btn {
+  flex: 1.15 1 0 !important;
+}
+.photo-item .photo-actions > .photo-clear-btn,
+.photo-item .actions > .photo-clear-btn {
+  flex: 0.9 1 0 !important;
+}
+.photo-item .photo-actions > .del,
+.photo-item .actions > .del {
+  flex: 0.9 1 0 !important;
+}
+
 </style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
@@ -2764,12 +2808,10 @@ body.mode-overlay::before { display: none; }
       var delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.className = 'icon-btn del';
-      delBtn.textContent = '삭제';
+      delBtn.textContent = '전체 삭제';
       delBtn.setAttribute('aria-label', (idx + 1) + '번 선수 삭제');
       on(delBtn, 'click', function () { if (!confirm((p.num ? 'NO. ' + p.num + ' ' : '') + (p.name || '선수') + ' 사진을 정말 삭제할까요?')) return; removePhoto(p.id); });
 
-      actions.appendChild(upBtn);
-      actions.appendChild(downBtn);
       actions.appendChild(delBtn);
 
       var topCtrlRow = document.createElement('div');
