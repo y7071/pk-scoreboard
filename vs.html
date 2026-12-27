@@ -1103,7 +1103,7 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
         let cached = "";
         try { cached = localStorage.getItem("pk_vs_exact_img") || ""; } catch (_) {}
         castConfirmImg.src = cached || canvas.toDataURL("image/png");
-        if (typeof window.__vsFetchLatestImg === "function") {
+        if (typeof window.__vsFetchLatestImg === "function") try {
           window.__vsFetchLatestImg(function(url) {
             if (url && castConfirmImg) {
               castConfirmImg.src = url;
@@ -1113,7 +1113,7 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
               castConfirmDesc.textContent = "갤럭시에 저장된 VS 화면이 아직 없어 기본 화면으로 표시했어요.";
             }
           });
-        }
+        } catch (_) {}
       } else {
         castConfirmImg.src = canvas.toDataURL("image/png");
       }
@@ -1217,32 +1217,6 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
   try {
     var isDisp = new URLSearchParams(location.search).get("display") === "1";
     var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  window.__vsFetchLatestImg = function(cb){
-    var done = false;
-    function finish(u){ if (!done) { done = true; cb(u || ""); } }
-    var idx = 0;
-    function tryNext(){
-      if (done) return;
-      if (idx >= RELAYS.length) { finish(""); return; }
-      var base = RELAYS[idx++];
-      fetch(base + "/" + VS_IMG_TOPIC + "/json?poll=1&since=all")
-        .then(function(r){ return r.text(); })
-        .then(function(t){
-          var lines = t.trim().split("\n").filter(Boolean);
-          for (var k = lines.length - 1; k >= 0; k--) {
-            try {
-              var o = JSON.parse(lines[k]);
-              if (o.attachment && o.attachment.url) {
-                finish(o.attachment.url + "?t=" + (o.time || Date.now()));
-                return;
-              }
-            } catch (_) {}
-          }
-          tryNext();
-        }).catch(function(){ tryNext(); });
-    }
-    tryNext();
-  };
     if (isIOS && !isDisp) document.body.classList.add("vs-ios-cast");
   } catch (_) {}
   ["home", "away"].forEach(function(sd){
@@ -1274,6 +1248,32 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
   var RELAYS = ["https://ntfy.adminforge.de", "https://ntfy.envs.net", "https://ntfy.hostux.net"];
   var isDisp = new URLSearchParams(location.search).get("display") === "1";
   var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  window.__vsFetchLatestImg = function(cb){
+    var done = false;
+    function finish(u){ if (!done) { done = true; cb(u || ""); } }
+    var idx = 0;
+    function tryNext(){
+      if (done) return;
+      if (idx >= RELAYS.length) { finish(""); return; }
+      var base = RELAYS[idx++];
+      fetch(base + "/" + VS_IMG_TOPIC + "/json?poll=1&since=all")
+        .then(function(r){ return r.text(); })
+        .then(function(t){
+          var lines = t.trim().split("\n").filter(Boolean);
+          for (var k = lines.length - 1; k >= 0; k--) {
+            try {
+              var o = JSON.parse(lines[k]);
+              if (o.attachment && o.attachment.url) {
+                finish(o.attachment.url + "?t=" + (o.time || Date.now()));
+                return;
+              }
+            } catch (_) {}
+          }
+          tryNext();
+        }).catch(function(){ tryNext(); });
+    }
+    tryNext();
+  };
 
   if (isDisp) {
     document.body.classList.add("display-mode");
