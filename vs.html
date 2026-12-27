@@ -651,6 +651,7 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
     return `rgb(${r},${g},${b})`;
   }
 
+  window.__vsRender = render;
   function render() {
     const st = STYLES[state.style] || STYLES[1];
     ctx.clearRect(0, 0, W, H);
@@ -1699,9 +1700,12 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
     function refresh(){
       var val = Math.round((window[gkey] || 1) * 100);
       lbl.textContent = val + "%";
-      if (typeof render === "function") try { render(); } catch (_) {}
-      // 기존 render 트리거 보조: 스타일 버튼 대신 window resize 이벤트로 캔버스 다시 그리기
-      window.dispatchEvent(new Event("resize"));
+      if (typeof window.__vsRender === "function") try { window.__vsRender(); } catch (_) {}
+      else if (typeof render === "function") try { render(); } catch (_) {}
+      if (window.__vsScaleUploadTimer) clearTimeout(window.__vsScaleUploadTimer);
+      window.__vsScaleUploadTimer = setTimeout(function(){
+        if (typeof window.__vsUploadSnapshotNow === "function") try { window.__vsUploadSnapshotNow(); } catch (_) {}
+      }, 450);
     }
     row.querySelector('[data-act="dn"]').addEventListener("click", function(){
       var nv = Math.max(0.6, Math.round(((window[gkey] || 1) - 0.05) * 100) / 100);
