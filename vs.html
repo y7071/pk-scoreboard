@@ -268,7 +268,7 @@ body.display-mode .wrap { padding:0!important; margin:0!important; max-width:non
 body.display-mode .preview-card { padding:0!important; margin:0!important; border:0!important; border-radius:0!important; background:#000!important; box-shadow:none!important; width:100vw!important; height:100vh!important; display:flex!important; align-items:center!important; justify-content:center!important; }
 body.display-mode canvas { width:100vw!important; height:100vh!important; max-width:100vw!important; max-height:100vh!important; object-fit:contain!important; border-radius:0!important; display:block!important; }
 #vsExactBroadcastImg { position:fixed; inset:0; width:100vw; height:100vh; object-fit:contain; background:#000; z-index:50; display:none; }
-body.display-mode #vsExactBroadcastImg.show { display:block!important; }
+#vsExactBroadcastImg.show { display:block!important; }
 </style>
 </head>
 <body>
@@ -373,6 +373,7 @@ body.display-mode #vsExactBroadcastImg.show { display:block!important; }
   const HQ_KEY_H = "pk_vs_hq_home_logo";
   const HQ_KEY_A = "pk_vs_hq_away_logo";
   const IS_DISPLAY = new URLSearchParams(location.search).get("display") === "1";
+  if (IS_DISPLAY) document.body.classList.add("display-mode");
   const RELAYS = [
     "https://ntfy.adminforge.de",
     "https://ntfy.envs.net",
@@ -1213,6 +1214,7 @@ body.display-mode #vsExactBroadcastImg.show { display:block!important; }
   var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
   if (isDisp) {
+    document.body.classList.add("display-mode");
     // 방송화면(display=1): 갤럭시가 저장/송출한 최신 완성 이미지가 있으면 그걸 100% 그대로 띄움
     var imgEl = document.getElementById("vsExactBroadcastImg");
     function applyExact(url){
