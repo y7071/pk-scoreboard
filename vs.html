@@ -948,6 +948,149 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
   let pendingLogoHome = null;
   let pendingLogoAway = null;
 
+  const HQ_LOGO_TOPICS = { home: "pk-sb-20261220-42c042-vs-hlogo", away: "pk-sb-20261220-42c042-vs-alogo" };
+  const HQ_LOGO_RELAYS = ["https://ntfy.adminforge.de", "https://ntfy.hostux.net"];
+  const HQ_TS_KEY = { home: "pk_vs_hq_h_ts", away: "pk_vs_hq_a_ts" };
+
+  function makeCompactLogo(dataUrl, maxChars) {
+    return new Promise((resolve) => {
+      const im = new Image();
+      im.onload = () => {
+        const w = im.naturalWidth || im.width || 0;
+        const h = im.naturalHeight || im.height || 0;
+        if (!w || !h) { resolve(""); return; }
+        const side = Math.min(w, h);
+        const sizes = [64, 56, 48, 40, 32, 24];
+        const quals = [0.76, 0.62, 0.48, 0.36, 0.25];
+        for (const sz of sizes) {
+          const cv = document.createElement("canvas");
+          cv.width = sz; cv.height = sz;
+          const ctx = cv.getContext("2d");
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, sz, sz);
+          ctx.drawImage(im, (w - side) / 2, (h - side) / 2, side, side, 0, 0, sz, sz);
+          for (const q of quals) {
+            let u = "";
+            try { u = cv.toDataURL("image/webp", q); } catch (_) {}
+            if (!u || !u.startsWith("data:image/webp")) u = cv.toDataURL("image/jpeg", q);
+            if (u.length <= (maxChars || 950)) { resolve(u); return; }
+          }
+        }
+        resolve("");
+      };
+      im.onerror = () => resolve("");
+      im.src = dataUrl;
+    });
+  }
+
+  function pushHqFromVs(side, dataUrl) {
+    if (IS_DISPLAY || !dataUrl) return;
+    const im = new Image();
+    im.onload = () => {
+      const w = im.naturalWidth || im.width || 0;
+      const h = im.naturalHeight || im.height || 0;
+      if (!w || !h) return;
+      const scale = Math.min(1, 512 / Math.max(w, h));
+      const tw = Math.max(1, Math.round(w * scale));
+      const th = Math.max(1, Math.round(h * scale));
+      const cv = document.createElement("canvas");
+      cv.width = tw; cv.height = th;
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, tw, th);
+      ctx.drawImage(im, 0, 0, tw, th);
+      const ts = Date.now();
+      lsSet(HQ_TS_KEY[side], String(ts));
+      cv.toBlob((blob) => {
+        if (!blob) return;
+        HQ_LOGO_RELAYS.forEach((base) => {
+          fetch(base + "/" + HQ_LOGO_TOPICS[side], {
+            method: "PUT",
+            body: blob,
+            headers: { "Filename": side + "-hq.jpg" }
+          }).catch(() => {});
+        });
+      }, "image/jpeg", 0.9);
+    };
+    im.src = dataUrl;
+  }
+
+  function pushHqClearFromVs(side) {
+    if (IS_DISPLAY) return;
+    lsSet(HQ_TS_KEY[side], String(Date.now()));
+    HQ_LOGO_RELAYS.forEach((base) => {
+      fetch(base + "/" + HQ_LOGO_TOPICS[side], { method: "POST", body: "CLEAR" }).catch(() => {});
+    });
+    try { window.parent?.postMessage({ t: "pk_vs_logo_clear", side }, "*"); } catch (_) {}
+  }
+
+  async function applyRemoteHqLogo(side, src, ts) {
+    const th = document.getElementById(side === "home" ? "homeLogoThumb" : "awayLogoThumb");
+    if (!src) {
+      if (side === "home") { homeImg = null; state.homeLogoSrc = ""; lsSet(HQ_KEY_H, ""); updateLogoStatus("home", null, false); }
+      else { awayImg = null; state.awayLogoSrc = ""; lsSet(HQ_KEY_A, ""); updateLogoStatus("away", null, false); }
+      if (th) { th.classList.remove("show"); th.removeAttribute("src"); }
+      if (ts) lsSet(HQ_TS_KEY[side], String(ts));
+      render();
+      if (typeof window.__vsUploadSnapshotNow === "function") try { window.__vsUploadSnapshotNow(); } catch (_) {}
+      return;
+    }
+    const im = await loadImg(src);
+    if (!im) return;
+    if (side === "home") { homeImg = im; state.homeLogoSrc = src; lsSet(HQ_KEY_H, src); updateLogoStatus("home", im, true, "고화질 자동 연동됨"); }
+    else { awayImg = im; state.awayLogoSrc = src; lsSet(HQ_KEY_A, src); updateLogoStatus("away", im, true, "고화질 자동 연동됨"); }
+    if (th) { th.src = src; th.classList.add("show"); }
+    if (ts) lsSet(HQ_TS_KEY[side], String(ts));
+    render();
+    if (typeof window.__vsUploadSnapshotNow === "function") try { window.__vsUploadSnapshotNow(); } catch (_) {}
+  }
+
+  async function pullHqLogosFromRelay() {
+    if (IS_DISPLAY) return;
+    for (const side of ["home", "away"]) {
+      let best = null;
+      await Promise.all(HQ_LOGO_RELAYS.map(async (base) => {
+        try {
+          const r = await fetch(base + "/" + HQ_LOGO_TOPICS[side] + "/json?poll=1&since=all&_=" + Date.now(), { cache: "no-store" });
+          if (!r.ok) return;
+          const txt = await r.text();
+          const lines = txt.trim().split("\n").filter(Boolean);
+          for (let i = lines.length - 1; i >= 0; i--) {
+            try {
+              const o = JSON.parse(lines[i]);
+              const t = Number(o.time || 0) * 1000;
+              if (o.attachment && o.attachment.url) {
+                if (!best || t > best.ts) best = { url: o.attachment.url + "?t=" + (o.time || Date.now()), clear: false, ts: t };
+                break;
+              } else if (o.event === "message" && String(o.message || "").trim() === "CLEAR") {
+                if (!best || t > best.ts) best = { url: "", clear: true, ts: t };
+                break;
+              }
+            } catch (_) {}
+          }
+        } catch (_) {}
+      }));
+      if (!best) continue;
+      let localTs = 0;
+      try { localTs = Number(localStorage.getItem(HQ_TS_KEY[side]) || 0); } catch (_) {}
+      const curSrc = side === "home" ? state.homeLogoSrc : state.awayLogoSrc;
+      if (best.ts > localTs || (!curSrc && !best.clear && best.url)) {
+        await applyRemoteHqLogo(side, best.clear ? "" : best.url, best.ts);
+      }
+    }
+  }
+
+  if (!IS_DISPLAY) {
+    window.addEventListener("message", (ev) => {
+      const d = ev && ev.data;
+      if (!d || typeof d !== "object") return;
+      if (d.t === "pk_hq_logo" && (d.side === "home" || d.side === "away") && typeof d.dataUrl === "string") {
+        applyRemoteHqLogo(d.side, d.dataUrl, Number(d.ts || Date.now()));
+      } else if (d.t === "pk_hq_logo_clear" && (d.side === "home" || d.side === "away")) {
+        applyRemoteHqLogo(d.side, "", Number(d.ts || Date.now()));
+      }
+    });
+    setTimeout(pullHqLogosFromRelay, 900);
+  }
+
   async function applyLogo(side) {
     const pend = side === "home" ? pendingLogoHome : pendingLogoAway;
     if (!pend) return;
@@ -960,6 +1103,11 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
       updateLogoStatus("away", im, true);
     }
     render();
+    pushHqFromVs(side, pend);
+    const compact = await makeCompactLogo(pend, 950);
+    if (compact) {
+      try { window.parent?.postMessage({ t: "pk_vs_logo_sync", side, dataUrl: compact }, "*"); } catch (_) {}
+    }
   }
 
   document.getElementById("homeLogoApply")?.addEventListener("click", async (e) => { const btn = e.currentTarget; await applyLogo("home"); btn.classList.add("is-applied"); btn.textContent = "✓ 적용됨"; });
@@ -993,6 +1141,7 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
         pendingLogoAway = null; awayImg = null; state.awayLogoSrc = "";
         lsSet(HQ_KEY_A, ""); updateLogoStatus("away", null, false);
       }
+      pushHqClearFromVs(side);
       render();
     });
   }
