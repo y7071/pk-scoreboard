@@ -3672,7 +3672,7 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
    <button type="button" class="tab-btn tab-pk" id="tabPk" data-tab="pk" role="tab" aria-selected="false" aria-controls="controls"><span class="tab-main">승부차기</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-vs" id="tabVs" data-tab="vs" role="tab" aria-selected="false" aria-controls="vsControls"><span class="tab-main">VS/하프타임 화면</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-extra" id="tabExtra" data-tab="extra" role="tab" aria-selected="false" aria-controls="extraControls"><span class="tab-main">위치·테마</span><span class="tab-sub">열기</span></button>
-   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=77" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
+   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=78" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
   </div>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
  </div>
@@ -4343,9 +4343,9 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px">
    <span style="font-size:12px;font-weight:800;color:#7ee2d1">⚽ 경기 전 VS 화면 (리모컨 자동 연동)</span>
-   <a href="vs.html?v=21" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
+   <a href="vs.html?v=22" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
   </div>
-  <iframe id="vsFrame" data-src="vs.html?v=21" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
+  <iframe id="vsFrame" data-src="vs.html?v=22" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
  </section>
 
 </div>
@@ -5690,10 +5690,10 @@ if (!isDisplayMode) {
  window.addEventListener("message", (ev) => {
   const d = ev && ev.data;
   if (!d || typeof d !== "object") return;
-  if (d.t === "pk_vs_logo_sync" && (d.side === "home" || d.side === "away") && typeof d.dataUrl === "string") {
+  if (false && d.t === "pk_vs_logo_sync" && (d.side === "home" || d.side === "away") && typeof d.dataUrl === "string") {
    setMatchLogo(d.side, d.dataUrl);
    showNotice((d.side === "away" ? "어웨이팀" : "홈팀") + " 로고가 VS 화면에서 자동 연동되었습니다.");
-  } else if (d.t === "pk_vs_logo_clear" && (d.side === "home" || d.side === "away")) {
+  } else if (false && d.t === "pk_vs_logo_clear" && (d.side === "home" || d.side === "away")) {
    setMatchLogo(d.side, "");
    showNotice((d.side === "away" ? "어웨이팀" : "홈팀") + " 로고가 VS 화면에서 함께 지워졌습니다.");
   }
@@ -6248,7 +6248,7 @@ function setActiveTab(tab){
  if (tabVsBtn) tabVsBtn.setAttribute("aria-selected", String(activeTab === "vs"));
  if (tabSetupBtn) tabSetupBtn.setAttribute("aria-selected", String(activeTab === "setup"));
  if (activeTab === "setup"){ const _md = document.getElementById("matchDetails"); if (_md) _md.open = true; }
- if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=21"); }
+ if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=22"); }
  if (!isDisplayMode){
   if (matchHolderEl) matchHolderEl.classList.toggle("tab-off", activeTab !== "match");
   if (pkHolderEl) pkHolderEl.classList.toggle("tab-off", activeTab !== "pk");
@@ -8110,7 +8110,7 @@ renderScorecard();
 
  setTimeout(function(){ lastSnap = snapObj(); updateBtns(); }, 800);
 })();
-document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=77&t="+Date.now();}},true);
+document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=78&t="+Date.now();}},true);
 
 /* === 21. 등번호 자막(.event-toast) 전용 자동 대비 + 바탕색/팀이름색 설정 === */
 function evHexToRgb(hex){
@@ -10128,7 +10128,7 @@ function evSaveColors(bg, fg){
    ov.hidden = false;
    ov.style.display = "block";
    if (!fr.getAttribute("src")) {
-    fr.setAttribute("src", "vs.html?v=21&display=1");
+    fr.setAttribute("src", "vs.html?v=22&display=1");
     fr.addEventListener("load", function(){
      try { fr.contentWindow.postMessage(d, "*"); } catch (_) {}
     }, { once: true });
@@ -10496,76 +10496,6 @@ function evSaveColors(bg, fg){
 })();
 </script>
 
-<script>
-(function(){
-  if (typeof isDisplayMode !== "undefined" && isDisplayMode) return;
-  const _t = { home: "pk-sb-20261220-42c042-vs-hlogo", away: "pk-sb-20261220-42c042-vs-alogo" };
-  const _rel = ["https://ntfy.adminforge.de", "https://ntfy.hostux.net"];
-  const _tk = { home: "pk_rem_hq_h_ts", away: "pk_rem_hq_a_ts" };
-  async function compactFromUrl(url){
-    return new Promise((resolve) => {
-      const im = new Image();
-      im.crossOrigin = "anonymous";
-      im.onload = () => {
-        const w = im.naturalWidth || im.width || 0, h = im.naturalHeight || im.height || 0;
-        if (!w || !h) { resolve(""); return; }
-        const side = Math.min(w, h);
-        let lastU = "";
-        for (const sz of [64, 56, 48, 40, 32, 24, 20, 16]) {
-          const cv = document.createElement("canvas"); cv.width = sz; cv.height = sz;
-          const ctx = cv.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, sz, sz);
-          ctx.drawImage(im, (w - side) / 2, (h - side) / 2, side, side, 0, 0, sz, sz);
-          for (const q of [0.74, 0.58, 0.42, 0.28, 0.18]) {
-            let u = "";
-            try { u = cv.toDataURL("image/webp", q); } catch (_) {}
-            if (!u || !u.startsWith("data:image/webp")) u = cv.toDataURL("image/jpeg", q);
-            lastU = u;
-            if (u.length <= 990) { resolve(u); return; }
-          }
-        }
-        resolve(lastU);
-      };
-      im.onerror = () => resolve("");
-      im.src = url;
-    });
-  }
-  async function pullSide(side){
-    let best = null;
-    for (const base of _rel) {
-      try {
-        const res = await fetch(base + "/" + _t[side] + "/json?poll=1&since=all&_=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) continue;
-        const txt = await res.text();
-        txt.trim().split("\n").forEach((line) => {
-          if (!line) return;
-          try {
-            const o = JSON.parse(line);
-            if (!o || o.event !== "message") return;
-            if (!best || (o.time || 0) >= (best.o.time || 0)) best = { o, base };
-          } catch (_) {}
-        });
-      } catch (_) {}
-    }
-    if (!best) return;
-    const o = best.o;
-    const lastTs = Number(localStorage.getItem(_tk[side]) || 0);
-    const oMs = (o.time || 0) * 1000;
-    if (oMs <= lastTs) return;
-    if (o.message === "CLEAR") {
-      try { localStorage.setItem(_tk[side], String(oMs)); } catch (_) {}
-      if (typeof setMatchLogo === "function") setMatchLogo(side, "");
-    } else if (o.attachment && o.attachment.url) {
-      const c = await compactFromUrl(o.attachment.url + (o.attachment.url.includes("?") ? "&" : "?") + "_=" + Date.now());
-      if (c && typeof setMatchLogo === "function") {
-        try { localStorage.setItem(_tk[side], String(oMs)); } catch (_) {}
-        setMatchLogo(side, c);
-      }
-    }
-  }
-  function pullAll(){ pullSide("home"); pullSide("away"); }
-  setTimeout(pullAll, 1400);
-  document.addEventListener("visibilitychange", function(){ if (!document.hidden) pullAll(); });
-})();
-</script>
+<!-- 272: removed VS->remote logo pull-back script -->
 </body>
 </html>
