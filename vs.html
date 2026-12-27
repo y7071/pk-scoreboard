@@ -278,7 +278,8 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
 #vsExactBroadcastImg.show { display:block!important; }
 
 /* === 272. VS 화면 로고 선택란 제거 (리모컨 팀·대회명 설정 한 곳으로 통일, 엠블럼 크기만 유지) === */
-.team-grid { display: none !important; }
+.teams-grid .logo-row { display: none !important; }
+.teams-grid .team-head b { font-size: 13px; }
 </style>
 </head>
 <body>
@@ -329,7 +330,7 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
 
   <div class="teams-grid">
     <div class="team-card home">
-      <div class="team-head"><b>HOME · 홈팀 고화질 엠블럼</b></div>
+      <div class="team-head"><b>HOME · 홈팀 엠블럼 크기</b></div>
       <div class="field" style="margin-bottom:0">
         <div class="logo-row">
           <label class="upload-btn" for="homeLogoInp">📷 사진 선택</label>
@@ -343,7 +344,7 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
     </div>
 
     <div class="team-card away">
-      <div class="team-head"><b>AWAY · 원정팀 고화질 엠블럼</b></div>
+      <div class="team-head"><b>AWAY · 원정팀 엠블럼 크기</b></div>
       <div class="field" style="margin-bottom:0">
         <div class="logo-row">
           <label class="upload-btn" for="awayLogoInp">📷 사진 선택</label>
@@ -358,8 +359,7 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
   </div>
 
   <p class="note">
-    팀 이름·배지 글자·팀 색·대회명·경기장은 <b>팀·대회명 설정 탭</b>에서 바꾸면 실시간으로 자동 연동돼요.<br>
-    엠블럼 사진만 저화질 방지를 위해 여기서 직접 고화질 원본을 선택해 주세요. (미선택 시 배지 글자 표시)
+    팀 이름·배지 글자·팀 색·대회명·경기장·<b>엠블럼 로고</b>는 모두 <b>팀·대회명 설정 탭</b>에서 바꾸면 실시간으로 자동 연동돼요.
   </p>
 </div>
 
