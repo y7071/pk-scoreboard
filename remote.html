@@ -3306,6 +3306,44 @@ body.mode-remote[data-tab="vs"] #toggleControls{display:none!important}
   opacity: 0.35!important;
   pointer-events: none!important;
 }
+
+/* === 251. 화면 가운데 좌·우 끝 반투명 탭 이동 화살표 (리모컨 전용) === */
+.pk-side-nav-arrow {
+  display: none;
+}
+body.mode-remote .pk-side-nav-arrow {
+  display: flex!important;
+  position: fixed!important;
+  top: 50%!important;
+  transform: translateY(-50%)!important;
+  z-index: 900!important;
+  width: 28px!important;
+  height: 62px!important;
+  border-radius: 10px!important;
+  background: rgba(15,23,42,0.58)!important;
+  border: 1px solid rgba(126,226,209,0.38)!important;
+  color: rgba(248,250,252,0.9)!important;
+  font-size: 16px!important;
+  font-weight: 900!important;
+  align-items: center!important;
+  justify-content: center!important;
+  padding: 0!important;
+  cursor: pointer!important;
+  backdrop-filter: blur(4px)!important;
+  -webkit-tap-highlight-color: transparent!important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.35)!important;
+}
+body.mode-remote .pk-side-nav-arrow:active {
+  background: rgba(52,211,153,0.75)!important;
+  color: #052e16!important;
+}
+body.mode-remote .pk-side-nav-arrow.is-prev { left: 2px!important; }
+body.mode-remote .pk-side-nav-arrow.is-next { right: 2px!important; }
+body.mode-remote .pk-side-nav-arrow:disabled {
+  opacity: 0.16!important;
+  pointer-events: none!important;
+}
+body.mode-display .pk-side-nav-arrow { display: none!important; }
 </style>
 <link rel="manifest" href="./manifest-remote.json">
 <meta name="theme-color" content="#18202a">
@@ -9936,6 +9974,59 @@ function evSaveColors(bg, fg){
   else boot249();
   setTimeout(boot249, 400);
   setTimeout(fixTop2Rows, 900);
+})();
+</script>
+<script>
+(function(){
+  var ORDER = ["main", "setup", "pk", "vs", "extra"];
+  function initSideArrows(){
+    if (document.body.classList.contains("mode-display")) return;
+    if (document.getElementById("pkSidePrevBtn")) return;
+    var prev = document.createElement("button");
+    prev.type = "button";
+    prev.id = "pkSidePrevBtn";
+    prev.className = "pk-side-nav-arrow is-prev";
+    prev.setAttribute("aria-label", "이전 화면");
+    prev.textContent = "◀";
+    var next = document.createElement("button");
+    next.type = "button";
+    next.id = "pkSideNextBtn";
+    next.className = "pk-side-nav-arrow is-next";
+    next.setAttribute("aria-label", "다음 화면");
+    next.textContent = "▶";
+    document.body.appendChild(prev);
+    document.body.appendChild(next);
+
+    function curIdx(){
+      var t = document.body.getAttribute("data-tab") || "main";
+      var i = ORDER.indexOf(t);
+      return i === -1 ? 0 : i;
+    }
+    function syncState(){
+      var i = curIdx();
+      prev.disabled = (i <= 0);
+      next.disabled = (i >= ORDER.length - 1);
+    }
+    function go(delta){
+      var ni = curIdx() + delta;
+      if (ni < 0 || ni >= ORDER.length) return;
+      var target = ORDER[ni];
+      if (typeof setActiveTab === "function") setActiveTab(target);
+      else {
+        var map = { main:"tabMain", setup:"tabSetup", pk:"tabPk", vs:"tabVs", extra:"tabExtra" };
+        var b = document.getElementById(map[target]);
+        if (b) b.click();
+      }
+      setTimeout(syncState, 50);
+    }
+    prev.addEventListener("click", function(){ go(-1); });
+    next.addEventListener("click", function(){ go(1); });
+    new MutationObserver(syncState).observe(document.body, { attributes:true, attributeFilter:["data-tab"] });
+    syncState();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initSideArrows);
+  else initSideArrows();
+  setTimeout(initSideArrows, 500);
 })();
 </script>
 </body>
