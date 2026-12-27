@@ -957,6 +957,23 @@ body.mode-overlay::before { display: none; }
   padding: 4px 8px 3px !important;
 }
 
+/* === 255. 프로필 옆 © 주장 버튼 글자 상하좌우 정중앙 보정 === */
+.photo-card .cap-toggle-btn,
+.photo-card .player-top-ctrl .cap-toggle-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  width: 100% !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 8px 1px !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+  letter-spacing: -0.1px !important;
+  box-sizing: border-box !important;
+}
+
 </style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
@@ -2312,13 +2329,34 @@ body.mode-overlay::before { display: none; }
       capBtn.className = 'cap-toggle-btn' + (p.isCaptain ? ' is-captain' : '');
       capBtn.textContent = p.isCaptain ? '© 주장 ON' : '© 주장 지정';
       on(capBtn, 'click', function () {
-        p.isCaptain = !p.isCaptain;
+        var nextOn = !p.isCaptain;
+        // 255: 팀당 주장은 1명만! 새로 켜면 기존 주장 전원 자동 해제
+        var _cm = {};
+        if (nextOn && state && Array.isArray(state.photos)) {
+          state.photos.forEach(function (other) {
+            if (other && other.id !== p.id && other.isCaptain) other.isCaptain = false;
+          });
+          document.querySelectorAll('.cap-toggle-btn.is-captain').forEach(function (btnEl) {
+            if (btnEl !== capBtn) {
+              btnEl.className = 'cap-toggle-btn';
+              btnEl.textContent = '© 주장 지정';
+            }
+          });
+        }
+        p.isCaptain = nextOn;
         capBtn.className = 'cap-toggle-btn' + (p.isCaptain ? ' is-captain' : '');
         capBtn.textContent = p.isCaptain ? '© 주장 ON' : '© 주장 지정';
         try {
-          var _cm = JSON.parse(localStorage.getItem('pk_slide_caps_v1') || '{}');
           var _ck = String(p.num || '').trim() + '|' + String(p.name || '').trim();
-          if (_ck !== '|') { _cm[_ck] = p.isCaptain ? 1 : 0; localStorage.setItem('pk_slide_caps_v1', JSON.stringify(_cm)); }
+          if (nextOn) {
+            // 새 주장 1명만 저장 (다른 키 모두 0으로 초기화!)
+            _cm = {};
+            if (_ck !== '|') _cm[_ck] = 1;
+          } else {
+            _cm = JSON.parse(localStorage.getItem('pk_slide_caps_v1') || '{}');
+            if (_ck !== '|') delete _cm[_ck];
+          }
+          localStorage.setItem('pk_slide_caps_v1', JSON.stringify(_cm));
         } catch (_) {}
         scheduleSave();
         if (typeof saveNow === 'function') { try { saveNow(); } catch (_) {} }

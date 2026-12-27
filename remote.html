@@ -3358,6 +3358,44 @@ body.mode-display .pk-side-nav-arrow { display: none!important; }
   justify-content: center!important;
   white-space: nowrap!important;
 }
+
+/* === 255. 경기현황판 접기 버튼 활성 색 + 팀·대회명 설정 적용됨 3개 동일 크기 가로 중앙 === */
+body:not(.pk-tabs-collapsed) #pkTabsFoldRow > #pkTabsFoldBtn {
+  background: linear-gradient(180deg, rgba(20,184,166,0.32), rgba(15,118,110,0.42))!important;
+  border-color: rgba(94,234,212,0.85)!important;
+  color: #ccfbf1!important;
+  box-shadow: 0 0 0 1px rgba(45,212,191,0.22) inset!important;
+}
+body.pk-tabs-collapsed #pkTabsFoldRow > #pkTabsFoldBtn {
+  background: #142235!important;
+  border-color: #36506f!important;
+  color: #e2e8f0!important;
+}
+#matchTitleApply,
+#applyNames,
+#pkBadgeApplyBtn {
+  display: flex!important;
+  align-items: center!important;
+  justify-content: center!important;
+  width: 46%!important;
+  min-width: 140px!important;
+  max-width: 220px!important;
+  height: 38px!important;
+  min-height: 38px!important;
+  margin: 8px auto 2px!important;
+  padding: 0 16px!important;
+  font-size: 13px!important;
+  font-weight: 800!important;
+  border-radius: 10px!important;
+  text-align: center!important;
+  white-space: nowrap!important;
+  box-sizing: border-box!important;
+}
+.pk-badge-apply-row {
+  display: flex!important;
+  justify-content: center!important;
+  width: 100%!important;
+}
 </style>
 <link rel="manifest" href="./manifest-remote.json">
 <meta name="theme-color" content="#18202a">
@@ -3454,7 +3492,7 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
    <button type="button" class="tab-btn tab-pk" id="tabPk" data-tab="pk" role="tab" aria-selected="false" aria-controls="controls"><span class="tab-main">승부차기</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-vs" id="tabVs" data-tab="vs" role="tab" aria-selected="false" aria-controls="vsControls"><span class="tab-main">VS/하프타임 화면</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-extra" id="tabExtra" data-tab="extra" role="tab" aria-selected="false" aria-controls="extraControls"><span class="tab-main">위치·테마</span><span class="tab-sub">열기</span></button>
-   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=73" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
+   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=74" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
   </div>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
  </div>
@@ -7717,7 +7755,7 @@ renderScorecard();
 
  setTimeout(function(){ lastSnap = snapObj(); updateBtns(); }, 800);
 })();
-document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=73&t="+Date.now();}},true);
+document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=74&t="+Date.now();}},true);
 
 /* === 21. 등번호 자막(.event-toast) 전용 자동 대비 + 바탕색/팀이름색 설정 === */
 function evHexToRgb(hex){
