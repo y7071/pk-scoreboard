@@ -1256,7 +1256,7 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
       if (done) return;
       if (idx >= RELAYS.length) { finish(""); return; }
       var base = RELAYS[idx++];
-      fetch(base + "/" + VS_IMG_TOPIC + "/json?poll=1&since=all")
+      fetch(base + "/" + VS_IMG_TOPIC + "/json?poll=1&since=all&_=" + Date.now(), { cache: "no-store" })
         .then(function(r){ return r.text(); })
         .then(function(t){
           var lines = t.trim().split("\n").filter(Boolean);
@@ -1290,7 +1290,7 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
     } catch (_) {}
     function pollLatest(){
       for (var i = 0; i < 1; i++) {
-        fetch(RELAYS[i] + "/" + VS_IMG_TOPIC + "/json?poll=1&since=all")
+        fetch(RELAYS[i] + "/" + VS_IMG_TOPIC + "/json?poll=1&since=all&_=" + Date.now(), { cache: "no-store" })
           .then(function(r){ return r.text(); })
           .then(function(t){
             var lines = t.trim().split("\n").filter(Boolean);
@@ -1336,7 +1336,7 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
       if (u === lastPrevUrl) return;
       lastPrevUrl = u;
       prevImg.onload = function(){
-        if (prevHint) prevHint.textContent = "✅ 갤럭시 최신 화면과 동기화됨 (방송 시 이 화면이 그대로 나가요)";
+        var d = new Date(); if (prevHint) prevHint.textContent = "✅ 동기화됨 (" + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0") + ":" + String(d.getSeconds()).padStart(2,"0") + " · 방송 시 그대로 나가요)";
       };
       prevImg.src = u;
       try { localStorage.setItem("pk_vs_exact_img", u); } catch (_) {}
