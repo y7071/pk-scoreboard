@@ -3239,7 +3239,7 @@ body.mode-remote .ev-drawer-row{grid-template-columns:repeat(3,minmax(0,1fr))!im
 body.mode-remote .ev-drawer-bar.v36-four-col{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 #tabVs .tab-main{font-size:11px!important;letter-spacing:-0.04em!important;white-space:nowrap!important}
 .pk-tabs-fold-row{display:flex;justify-content:center;margin:4px 0 0}
-.pk-tabs-fold-btn{width:100%;min-height:24px;height:24px;padding:0 10px;border-radius:7px;border:1px solid #355068;background:#162433;color:#cbd5e1;font-size:10.5px;font-weight:800;cursor:pointer;line-height:1;letter-spacing:.02em}
+.pk-tabs-fold-btn{width:100%;min-height:36px;height:36px;padding:0 12px;border-radius:9px;border:1.5px solid #48617a;background:#1a2a3b;color:#f1f5f9;font-size:12.5px;font-weight:800;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;letter-spacing:0}
 body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
 
 /* 2글자 배지 자동 축소 + 세로 꺾임 방지 */
@@ -9583,7 +9583,7 @@ function evSaveColors(bg, fg){
    tabsEl.parentNode.insertBefore(row, tabsEl);
    function applyFold(c){
     document.body.classList.toggle("pk-tabs-collapsed", !!c);
-    btn.textContent = c ? "메뉴 6개 열기 ▼" : "메뉴 6개 접기 ▲";
+    btn.textContent = c ? "경기현황판 6개 열기 ▼" : "경기현황판 6개 접기 ▲";
     try { localStorage.setItem("pk_tabs_collapsed", c ? "1" : "0"); } catch (_) {}
    }
    var savedC = false;
