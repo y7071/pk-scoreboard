@@ -3465,6 +3465,41 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
 .vs-pos-card h4{margin:0 0 6px;font-size:12px;color:#c4b5fd;display:flex;justify-content:space-between;align-items:center}
 .vs-pos-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .vs-pos-grid button{min-height:32px;border-radius:7px;border:1px solid #48617a;background:#1f3145;color:#f1f5f9;font-size:12px;font-weight:800;cursor:pointer}
+
+/* === 256. 대회명/팀이름/배지적용 3개 버튼 픽셀 단위 동일 크기(170x38) + 가로 정중앙 일직선 === */
+#matchTitleApply,
+#applyNames,
+#pkBadgeApplyBtn {
+  grid-column: 1 / -1!important;
+  justify-self: center!important;
+  align-self: center!important;
+  display: flex!important;
+  align-items: center!important;
+  justify-content: center!important;
+  width: 170px!important;
+  min-width: 170px!important;
+  max-width: 170px!important;
+  height: 38px!important;
+  min-height: 38px!important;
+  max-height: 38px!important;
+  margin: 6px auto 0!important;
+  padding: 0 12px!important;
+  font-size: 13px!important;
+  font-weight: 800!important;
+  border-radius: 10px!important;
+  text-align: center!important;
+  white-space: nowrap!important;
+  box-sizing: border-box!important;
+}
+.pk-badge-apply-row {
+  grid-column: 1 / -1!important;
+  display: flex!important;
+  justify-content: center!important;
+  align-items: center!important;
+  width: 100%!important;
+  margin: 0!important;
+  padding: 0!important;
+}
 </style>
 </head>
 <body class="mode-remote">
