@@ -1078,11 +1078,31 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
   function openCastConfirm(isOn) {
     pendingCastMode = !!isOn;
     render();
-    if (castConfirmImg) castConfirmImg.src = canvas.toDataURL("image/png");
+    const isIOSModal = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     if (castConfirmTitle) castConfirmTitle.textContent = isOn ? "📡 방송화면 송출 확인" : "⏹ 방송 숨김 확인";
     if (castConfirmDesc) castConfirmDesc.textContent = isOn
-      ? "위 미리보기 화면을 방송화면 전체에 송출할까요?"
+      ? (isIOSModal ? "갤럭시 실제 방송 화면을 불러오는 중…" : "위 미리보기 화면을 방송화면 전체에 송출할까요?")
       : "방송화면에 떠 있는 VS 화면을 숨기고 송출을 취소할까요?";
+    if (castConfirmImg) {
+      if (isIOSModal) {
+        let cached = "";
+        try { cached = localStorage.getItem("pk_vs_exact_img") || ""; } catch (_) {}
+        castConfirmImg.src = cached || canvas.toDataURL("image/png");
+        if (typeof window.__vsFetchLatestImg === "function") {
+          window.__vsFetchLatestImg(function(url) {
+            if (url && castConfirmImg) {
+              castConfirmImg.src = url;
+              try { localStorage.setItem("pk_vs_exact_img", url); } catch (_) {}
+              if (castConfirmDesc && isOn) castConfirmDesc.textContent = "위 갤럭시 실제 방송 화면(1280×720)을 그대로 송출할까요?";
+            } else if (castConfirmDesc && isOn && !cached) {
+              castConfirmDesc.textContent = "갤럭시에 저장된 VS 화면이 아직 없어 기본 화면으로 표시했어요.";
+            }
+          });
+        }
+      } else {
+        castConfirmImg.src = canvas.toDataURL("image/png");
+      }
+    }
     if (castConfirmOk) {
       castConfirmOk.textContent = isOn ? "송출하기" : "송출 취소";
       castConfirmOk.classList.toggle("hide-mode", !isOn);
@@ -1182,6 +1202,32 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
   try {
     var isDisp = new URLSearchParams(location.search).get("display") === "1";
     var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  window.__vsFetchLatestImg = function(cb){
+    var done = false;
+    function finish(u){ if (!done) { done = true; cb(u || ""); } }
+    var idx = 0;
+    function tryNext(){
+      if (done) return;
+      if (idx >= RELAYS.length) { finish(""); return; }
+      var base = RELAYS[idx++];
+      fetch(base + "/" + VS_IMG_TOPIC + "/json?poll=1&since=all")
+        .then(function(r){ return r.text(); })
+        .then(function(t){
+          var lines = t.trim().split("\n").filter(Boolean);
+          for (var k = lines.length - 1; k >= 0; k--) {
+            try {
+              var o = JSON.parse(lines[k]);
+              if (o.attachment && o.attachment.url) {
+                finish(o.attachment.url + "?t=" + (o.time || Date.now()));
+                return;
+              }
+            } catch (_) {}
+          }
+          tryNext();
+        }).catch(function(){ tryNext(); });
+    }
+    tryNext();
+  };
     if (isIOS && !isDisp) document.body.classList.add("vs-ios-cast");
   } catch (_) {}
   ["home", "away"].forEach(function(sd){
@@ -1292,7 +1338,7 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
     document.addEventListener("click", function(e){
       var el = e.target;
       if (!el || !el.closest) return;
-      if (el.closest("#castConfirmYes, .style-btn, #homeLogoApply, #awayLogoApply, #castOnBtn")) {
+      if (el.closest("#castConfirmOk, #castConfirmYes, .style-btn, #homeLogoApply, #awayLogoApply, #castOnBtn")) {
         setTimeout(uploadSnapshot, 450);
       }
     }, true);
