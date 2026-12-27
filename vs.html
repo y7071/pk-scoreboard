@@ -232,6 +232,22 @@ body.in-iframe #backRemote{display:none!important}
 .sync-pill{cursor:pointer;user-select:none}
 .sync-pill.err{background:#450a0a;border:1px solid #f87171;color:#fecaca}
 .apply-btn.is-applied{background:#15803d!important;border-color:#86efac!important;color:#fff!important;box-shadow:0 0 10px rgba(34,197,94,.45)!important}
+
+/* === 243. VS 아이폰 송출 전용 + 3칸 균등 버튼 + 엠블럼 선택 미리보기 === */
+.vs-3col-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin-top:8px!important}
+.vs-3col-actions .save-btn,
+.vs-3col-actions .full-btn{font-size:12px!important;padding:10px 6px!important;min-height:40px!important;border-radius:10px!important;white-space:nowrap!important;text-align:center!important;margin:0!important}
+.logo-thumb{width:38px;height:38px;border-radius:8px;object-fit:contain;background:#fff;border:1.5px solid #65c9b8;flex:0 0 auto;display:none}
+.logo-thumb.show{display:block}
+body.vs-ios-cast .preview-card,
+body.vs-ios-cast .style-row,
+body.vs-ios-cast #savePngBtn,
+body.vs-ios-cast .toggle-bar,
+body.vs-ios-cast .teams-grid,
+body.vs-ios-cast .note{display:none!important}
+body.vs-ios-cast .vs-3col-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body.vs-ios-cast .vs-3col-actions .save-btn,
+body.vs-ios-cast .vs-3col-actions .full-btn{min-height:56px!important;font-size:15px!important;font-weight:900!important}
 </style>
 </head>
 <body>
@@ -244,7 +260,7 @@ body.in-iframe #backRemote{display:none!important}
       <span class="sync-pill" id="syncPill">● 불러오는 중</span>
     </div>
     <div class="top-btns">
-      <a class="tbtn" href="remote.html?v=150" id="backRemote">← 리모컨</a>
+      <a class="tbtn" href="remote.html?v=151" id="backRemote">← 리모컨</a>
     </div>
   </div>
 
@@ -258,20 +274,17 @@ body.in-iframe #backRemote{display:none!important}
     <button type="button" class="style-btn" data-style="3">3. 카본 번개</button>
   </div>
 
-  <div class="action-row">
-    <button type="button" class="save-btn" id="savePngBtn">💾 1920×1080 PNG 저장</button>
-    <button type="button" class="full-btn" id="fullBtn">📺 전체화면</button>
-  </div>
-  <div class="action-row" style="grid-template-columns:1fr 1fr;margin-top:7px">
-    <button type="button" class="save-btn" id="castOnBtn" style="background:linear-gradient(135deg,#0d9488,#0f766e);box-shadow:0 6px 16px rgba(13,148,136,.32);font-size:13px;padding:11px 10px">📡 방송화면 송출</button>
-    <button type="button" class="full-btn" id="castOffBtn" style="border-color:#7f1d1d;background:#2a1416;color:#fecaca;font-size:13px;padding:11px 10px">방송화면 숨김</button>
+  <div class="vs-3col-actions">
+    <button type="button" class="save-btn" id="savePngBtn">💾 PNG 저장</button>
+    <button type="button" class="save-btn" id="castOnBtn" style="background:linear-gradient(135deg,#0d9488,#0f766e);box-shadow:0 6px 16px rgba(13,148,136,.32)">📡 방송 송출</button>
+    <button type="button" class="full-btn" id="castOffBtn" style="border-color:#7f1d1d;background:#2a1416;color:#fecaca">방송 숨김</button>
   </div>
   <div style="text-align:center;margin-top:6px"><span class="cast-badge" id="castLiveBadge">🔴 현재 방송 송출 중</span></div>
   <div id="castStatus" style="text-align:center;font-size:11.5px;color:#9db1c7;margin-top:5px;min-height:16px"></div>
 
   <div class="toggle-bar">
     <label><input type="checkbox" id="showMetaChk" checked> 대회명·경기장 표시</label>
-    <label><input type="checkbox" id="splitRegionChk" checked> 지역명 2줄 분리</label>
+    <label><input type="checkbox" id="splitRegionChk" checked> 팀이름 2줄 분리</label>
   </div>
 
   <div class="teams-grid">
@@ -280,6 +293,7 @@ body.in-iframe #backRemote{display:none!important}
       <div class="field" style="margin-bottom:0">
         <div class="logo-row">
           <label class="upload-btn" for="homeLogoInp">📷 사진 선택</label>
+          <img class="logo-thumb" id="homeLogoThumb" alt="홈 미리보기">
           <input type="file" id="homeLogoInp" accept="image/*" hidden>
           <button type="button" class="apply-btn" id="homeLogoApply">적용</button>
           <button type="button" class="clear-btn" id="homeLogoClr">✕</button>
@@ -293,6 +307,7 @@ body.in-iframe #backRemote{display:none!important}
       <div class="field" style="margin-bottom:0">
         <div class="logo-row">
           <label class="upload-btn" for="awayLogoInp">📷 사진 선택</label>
+          <img class="logo-thumb" id="awayLogoThumb" alt="원정 미리보기">
           <input type="file" id="awayLogoInp" accept="image/*" hidden>
           <button type="button" class="apply-btn" id="awayLogoApply">적용</button>
           <button type="button" class="clear-btn" id="awayLogoClr">✕</button>
@@ -507,7 +522,7 @@ body.in-iframe #backRemote{display:none!important}
     ctx.restore();
 
     ctx.save();
-    const box = radius * 1.38;
+    const box = radius * 1.56;
     const iw = img.naturalWidth || img.width || 1;
     const ih = img.naturalHeight || img.height || 1;
     const scale = Math.min(box / iw, box / ih);
@@ -947,7 +962,7 @@ body.in-iframe #backRemote{display:none!important}
 
   document.getElementById("pullBtn")?.addEventListener("click", pullFromRemote);
 
-  document.getElementById("fullBtn").addEventListener("click", () => {
+  document.getElementById("fullBtn")?.addEventListener("click", () => {
     document.body.classList.add("is-full");
   });
   document.getElementById("exitFullBtn").addEventListener("click", () => {

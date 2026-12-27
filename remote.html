@@ -3252,6 +3252,34 @@ body.mode-remote .ev-drawer-row{grid-template-columns:repeat(3,minmax(0,1fr))!im
 .pk-badge-apply-btn{min-height:34px;padding:0 16px;border-radius:8px;border:1.5px solid #4fd1b5;background:#1b4d45;color:#e6fff9;font-size:12px;font-weight:800;cursor:pointer}
 .pk-applied-ok{background:#15803d!important;border-color:#86efac!important;color:#fff!important;box-shadow:0 0 10px rgba(34,197,94,.45)!important}
 </style>
+<style>
+/* === 243. 3칸 균등 정렬 + 6탭 접기/열기 + 2글자 배지 축소/1줄 + 하프타임 배지 + VS 중앙 68% === */
+body.mode-remote .ev-drawer-bar.v36-four-col{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#tabVs .tab-main{font-size:11px!important;letter-spacing:-0.04em!important;white-space:nowrap!important}
+.pk-tabs-fold-row{display:flex;justify-content:center;margin:4px 0 0}
+.pk-tabs-fold-btn{width:100%;min-height:24px;height:24px;padding:0 10px;border-radius:7px;border:1px solid #355068;background:#162433;color:#cbd5e1;font-size:10.5px;font-weight:800;cursor:pointer;line-height:1;letter-spacing:.02em}
+body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
+
+/* 2글자 배지 자동 축소 + 세로 꺾임 방지 */
+.m-logo.is-initial .m-logo-char,
+.mini-team-logo,
+.sc-logo.is-initial{white-space:nowrap!important;line-height:1!important}
+.m-logo.is-initial.is-2char .m-logo-char{font-size:0.62em!important;letter-spacing:-0.05em!important}
+.mini-team-logo.is-2char{font-size:7.8px!important;letter-spacing:-0.06em!important;padding:0 1px!important}
+.sc-logo.is-initial{display:flex!important;align-items:center!important;justify-content:center!important;background:#fff!important;color:#0f172a!important;border:2px solid #cbd5e1!important;font-weight:900!important;font-size:20px!important;border-radius:50%!important}
+.sc-logo.is-initial.is-2char{font-size:14px!important;letter-spacing:-0.04em!important}
+
+/* VS 방송 오버레이 중앙 68% 카드형 (점수판·시계·슬로건 노출) */
+#pkVsOverlay{position:fixed!important;inset:0!important;z-index:9999!important;background:transparent!important;pointer-events:none!important;display:flex!important;align-items:center!important;justify-content:center!important}
+#pkVsOverlay[hidden]{display:none!important}
+#pkVsDisplayFrame{width:68vw!important;height:38.25vw!important;max-width:92vw!important;max-height:78vh!important;border:2px solid rgba(126,226,209,.6)!important;border-radius:14px!important;box-shadow:0 16px 48px rgba(0,0,0,.65)!important;background:#071019!important;transform:translate(var(--vs-x,0px),var(--vs-y,0px)) scale(var(--vs-scale,1))!important;transform-origin:center center!important;pointer-events:none!important}
+
+/* 위치·테마 VS화면 크기/위치 조절 카드 */
+.vs-pos-card{margin-top:8px;padding:8px;border-radius:10px;background:#162230;border:1px solid #355068}
+.vs-pos-card h4{margin:0 0 6px;font-size:12px;color:#c4b5fd;display:flex;justify-content:space-between;align-items:center}
+.vs-pos-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.vs-pos-grid button{min-height:32px;border-radius:7px;border:1px solid #48617a;background:#1f3145;color:#f1f5f9;font-size:12px;font-weight:800;cursor:pointer}
+</style>
 </head>
 <body class="mode-remote">
 <div class="wrap">
@@ -3276,9 +3304,9 @@ body.mode-remote .ev-drawer-row{grid-template-columns:repeat(3,minmax(0,1fr))!im
    <button type="button" class="tab-btn tab-match" id="tabMatch" data-tab="match" role="tab" aria-selected="true" aria-controls="matchControls"><span class="tab-main">경기현황판</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-setup" id="tabSetup" data-tab="setup" role="tab" aria-selected="false" aria-controls="setupControls"><span class="tab-main">팀·대회명 설정</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-pk" id="tabPk" data-tab="pk" role="tab" aria-selected="false" aria-controls="controls"><span class="tab-main">승부차기</span><span class="tab-sub">열기</span></button>
-   <button type="button" class="tab-btn tab-vs" id="tabVs" data-tab="vs" role="tab" aria-selected="false" aria-controls="vsControls"><span class="tab-main">VS화면</span><span class="tab-sub">열기</span></button>
+   <button type="button" class="tab-btn tab-vs" id="tabVs" data-tab="vs" role="tab" aria-selected="false" aria-controls="vsControls"><span class="tab-main">VS/하프타임 화면</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-extra" id="tabExtra" data-tab="extra" role="tab" aria-selected="false" aria-controls="extraControls"><span class="tab-main">위치·테마</span><span class="tab-sub">열기</span></button>
-   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=71" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
+   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=72" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
   </div>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
  </div>
@@ -3926,6 +3954,18 @@ body.mode-remote .ev-drawer-row{grid-template-columns:repeat(3,minmax(0,1fr))!im
     </div>
    </div>
   </div>
+  <div class="vs-pos-card" id="vsPosCard">
+   <h4><span>VS화면 크기·위치 (방송화면)</span><span id="vsPosVal" style="color:#7ee2d1;font-size:11px">100%</span></h4>
+   <div class="vs-pos-grid">
+    <button type="button" id="vsScaleDown">크기 −</button>
+    <button type="button" id="vsScaleUp">크기 +</button>
+    <button type="button" id="vsMoveUp">↑</button>
+    <button type="button" id="vsMoveDown">↓</button>
+    <button type="button" id="vsMoveLeft">←</button>
+    <button type="button" id="vsMoveRight">→</button>
+    <button type="button" id="vsPosReset" style="grid-column:span 2;background:#3a1d24;border-color:#9f3e4b;color:#fecdd3">위치·크기 초기화</button>
+   </div>
+  </div>
   <div class="hint">위젯마다 + / - 로 크기(45~180%), 방향 버튼(1회 24px)으로 위치를 바꾸고 방송 화면에 바로 반영됩니다. 우측 하단의 슬로건과 경기장 배지는 위아래 한 묶음으로 함께 움직입니다.</div>
  </section>
 
@@ -3937,9 +3977,9 @@ body.mode-remote .ev-drawer-row{grid-template-columns:repeat(3,minmax(0,1fr))!im
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px">
    <span style="font-size:12px;font-weight:800;color:#7ee2d1">⚽ 경기 전 VS 화면 (리모컨 자동 연동)</span>
-   <a href="vs.html?v=5" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
+   <a href="vs.html?v=6" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
   </div>
-  <iframe id="vsFrame" data-src="vs.html?v=5" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
+  <iframe id="vsFrame" data-src="vs.html?v=6" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
  </section>
 
 </div>
@@ -4236,6 +4276,9 @@ function buildInfoPayload(){
   cpos: normalizeCelebratePhotoPos(celebrate.photoPos),
   ev: extra.ev ? { id: String(extra.ev.id || ""), kind: String(extra.ev.kind || ""), side: String(extra.ev.side || ""), num: String(extra.ev.num || ""), out: String(extra.ev.out || ""), inn: String(extra.ev.inn || ""), min: String(extra.ev.min || ""), team: String(extra.ev.team || ""), color: String(extra.ev.color || ""), evbg: String(extra.evbg || extra.ev.evbg || ""), evfg: String(extra.evfg || extra.ev.evfg || ""), dur: Math.min(30, Math.max(1, Number(extra.ev.dur) || 5)), ts: Number(extra.ev.ts) || 0 } : null,
   sc: (extra.sc === "half" || extra.sc === "end") ? extra.sc : "",
+  vsScale: isFinite(extra.vsScale) ? extra.vsScale : 1,
+  vsX: isFinite(extra.vsX) ? extra.vsX : 0,
+  vsY: isFinite(extra.vsY) ? extra.vsY : 0,
   hy: Math.max(0, Math.min(99, Math.floor(Number(extra.hy) || 0))),
   hr: Math.max(0, Math.min(99, Math.floor(Number(extra.hr) || 0))),
   ay: Math.max(0, Math.min(99, Math.floor(Number(extra.ay) || 0))),
@@ -4619,6 +4662,7 @@ function setLogoBox(box, img, dataUrl, fallbackName){
   box.hidden = false;
   box.classList.remove("is-empty");
   box.classList.add("is-initial");
+  box.classList.toggle("is-2char", Array.from(String(ch || "")).length >= 2);
  }
 }
 function textCharLen(s){
@@ -4810,7 +4854,7 @@ function updateMatchControls(){
 function syncMiniTeamLogo(el, dataUrl, fallbackName){
  if (!el) return;
  if (dataUrl){
-  el.classList.add("has-img");
+  el.classList.add("has-img"); el.classList.remove("is-2char");
   el.innerHTML = "";
   const im = document.createElement("img");
   im.alt = "";
@@ -4819,7 +4863,9 @@ function syncMiniTeamLogo(el, dataUrl, fallbackName){
  } else {
   el.classList.remove("has-img");
   const _msd = (el && el.id && el.id.toLowerCase().includes("away")) ? "away" : "home";
-  el.textContent = (window.__pkTeamInitial ? window.__pkTeamInitial(fallbackName, _msd) : String(fallbackName || "").trim().slice(0, 1).toUpperCase()) || "?";
+  const _mch = (window.__pkTeamInitial ? window.__pkTeamInitial(fallbackName, _msd) : String(fallbackName || "").trim().slice(0, 1).toUpperCase()) || "?";
+  el.textContent = _mch;
+  el.classList.toggle("is-2char", Array.from(_mch).length >= 2);
  }
 }
 const evHomeHeadEl = document.getElementById("evHomeHead");
@@ -5723,7 +5769,7 @@ function setActiveTab(tab){
  if (tabVsBtn) tabVsBtn.setAttribute("aria-selected", String(activeTab === "vs"));
  if (tabSetupBtn) tabSetupBtn.setAttribute("aria-selected", String(activeTab === "setup"));
  if (activeTab === "setup"){ const _md = document.getElementById("matchDetails"); if (_md) _md.open = true; }
- if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=5"); }
+ if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=6"); }
  if (!isDisplayMode){
   if (matchHolderEl) matchHolderEl.classList.toggle("tab-off", activeTab !== "match");
   if (pkHolderEl) pkHolderEl.classList.toggle("tab-off", activeTab !== "pk");
@@ -6422,6 +6468,9 @@ function applySyncedState(s){
  extra.sloganText = s.info.sloganText;
  extra.sloganColor = s.info.sloganColor;
  extra.sc = (s.info.sc === "half" || s.info.sc === "end") ? s.info.sc : "";
+ if (isFinite(Number(s.info.vsScale))) extra.vsScale = Number(s.info.vsScale);
+ if (isFinite(Number(s.info.vsX))) extra.vsX = Number(s.info.vsX);
+ if (isFinite(Number(s.info.vsY))) extra.vsY = Number(s.info.vsY);
  extra.hy = Math.max(0, Math.min(99, Math.floor(Number(s.info.hy) || 0)));
  extra.hr = Math.max(0, Math.min(99, Math.floor(Number(s.info.hr) || 0)));
  extra.ay = Math.max(0, Math.min(99, Math.floor(Number(s.info.ay) || 0)));
@@ -6775,6 +6824,9 @@ function restoreSavedState(){
   celebrate.fg = info.celeFg || "";
   celebrate.photoPos = normalizeCelebratePhotoPos(info.celePhotoPos);
   extra.sc = (info.sc === "half" || info.sc === "end") ? info.sc : "";
+  if (isFinite(Number(info.vsScale))) extra.vsScale = Number(info.vsScale);
+  if (isFinite(Number(info.vsX))) extra.vsX = Number(info.vsX);
+  if (isFinite(Number(info.vsY))) extra.vsY = Number(info.vsY);
   extra.hy = Math.max(0, Math.min(99, Math.floor(Number(info.hy) || 0)));
   extra.hr = Math.max(0, Math.min(99, Math.floor(Number(info.hr) || 0)));
   extra.ay = Math.max(0, Math.min(99, Math.floor(Number(info.ay) || 0)));
@@ -7132,8 +7184,21 @@ function renderScorecard(){
  if (aName) aName.textContent = String(getTeamLabelText(document.getElementById("awayLabel")) || "원정팀").trim();
  if (hScore) hScore.textContent = String(match.homeScore ?? 0);
  if (aScore) aScore.textContent = String(match.awayScore ?? 0);
- if (hLogo && hLogoImg) { if (match.homeLogo) { hLogoImg.src = match.homeLogo; hLogo.classList.remove("is-empty"); } else { hLogoImg.removeAttribute("src"); hLogo.classList.add("is-empty"); } }
- if (aLogo && aLogoImg) { if (match.awayLogo) { aLogoImg.src = match.awayLogo; aLogo.classList.remove("is-empty"); } else { aLogoImg.removeAttribute("src"); aLogo.classList.add("is-empty"); } }
+ function _scApplyLogo(box, img, url, name, side){
+  if (!box || !img) return;
+  let ch = box.querySelector(".sc-logo-char");
+  if (!ch) { ch = document.createElement("span"); ch.className = "sc-logo-char"; box.appendChild(ch); }
+  if (url) { img.src = url; img.hidden = false; ch.textContent = ""; box.classList.remove("is-empty", "is-initial", "is-2char"); }
+  else {
+   img.removeAttribute("src"); img.hidden = true;
+   const txt = (window.__pkTeamInitial ? window.__pkTeamInitial(name, side) : String(name || "").trim().slice(0, 1)) || "?";
+   ch.textContent = txt;
+   box.classList.remove("is-empty"); box.classList.add("is-initial");
+   box.classList.toggle("is-2char", Array.from(txt).length >= 2);
+  }
+ }
+ _scApplyLogo(hLogo, hLogoImg, match.homeLogo, hName ? hName.textContent : "", "home");
+ _scApplyLogo(aLogo, aLogoImg, match.awayLogo, aName ? aName.textContent : "", "away");
  scOverlayEl.hidden = false;
 }
 function setScorecardMode(mode){
@@ -7152,8 +7217,8 @@ document.getElementById("evYellowBtn")?.addEventListener("click", () => sendMatc
 document.getElementById("evRedBtn")?.addEventListener("click", () => sendMatchEvent("red"));
 document.getElementById("evSubBtn")?.addEventListener("click", () => sendMatchEvent("sub"));
 document.getElementById("evHideBtn")?.addEventListener("click", () => sendMatchEvent("hide"));
-if (scHalfBtn) scHalfBtn.addEventListener("click", () => setScorecardMode("half"));
-if (scEndBtn) scEndBtn.addEventListener("click", () => setScorecardMode("end"));
+if (scHalfBtn) scHalfBtn.addEventListener("click", () => { if (window.__pkAskConfirm && extra.sc !== "half") { window.__pkAskConfirm("‘하프타임’ 전체 화면을 방송에 띄울까요?", () => setScorecardMode("half")); } else if (window.__pkAskConfirm) { window.__pkAskConfirm("‘하프타임’ 화면을 닫을까요?", () => setScorecardMode("half")); } else setScorecardMode("half"); });
+if (scEndBtn) scEndBtn.addEventListener("click", () => { if (window.__pkAskConfirm && extra.sc !== "end") { window.__pkAskConfirm("‘경기종료’ 전체 화면을 방송에 띄울까요?", () => setScorecardMode("end")); } else if (window.__pkAskConfirm) { window.__pkAskConfirm("‘경기종료’ 화면을 닫을까요?", () => setScorecardMode("end")); } else setScorecardMode("end"); });
 (function initScCardDrag(){
  const card = scOverlayEl ? scOverlayEl.querySelector(".sc-card") : null;
  if (!card) return;
@@ -7197,7 +7262,7 @@ if (scEndBtn) scEndBtn.addEventListener("click", () => setScorecardMode("end"));
  card.addEventListener("pointerup", endDrag);
  card.addEventListener("pointercancel", endDrag);
 })();
-if (scHideBtn) scHideBtn.addEventListener("click", () => setScorecardMode(""));
+if (scHideBtn) scHideBtn.addEventListener("click", () => { if (window.__pkAskConfirm) { window.__pkAskConfirm("전체 화면(하프타임/경기종료)을 닫을까요?", () => setScorecardMode("")); } else setScorecardMode(""); });
 
 function renderCardCounts(){
  const hy = Math.max(0, Math.min(99, Math.floor(Number(extra.hy) || 0)));
@@ -7504,7 +7569,7 @@ renderScorecard();
 
  setTimeout(function(){ lastSnap = snapObj(); updateBtns(); }, 800);
 })();
-document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=71&t="+Date.now();}},true);
+document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=72&t="+Date.now();}},true);
 
 /* === 21. 등번호 자막(.event-toast) 전용 자동 대비 + 바탕색/팀이름색 설정 === */
 function evHexToRgb(hex){
@@ -9384,8 +9449,8 @@ function evSaveColors(bg, fg){
 })();
 </script>
 
-<div id="pkVsOverlay" hidden style="position:fixed;inset:0;z-index:9999;background:#000;display:none">
- <iframe id="pkVsDisplayFrame" title="방송용 VS 화면" style="width:100vw;height:100vh;border:0;display:block;background:#000"></iframe>
+<div id="pkVsOverlay" hidden>
+ <iframe id="pkVsDisplayFrame" title="방송용 VS 화면"></iframe>
 </div>
 
 <script>
@@ -9475,7 +9540,7 @@ function evSaveColors(bg, fg){
    ov.hidden = false;
    ov.style.display = "block";
    if (!fr.getAttribute("src")) {
-    fr.setAttribute("src", "vs.html?v=5&display=1");
+    fr.setAttribute("src", "vs.html?v=6&display=1");
     fr.addEventListener("load", function(){
      try { fr.contentWindow.postMessage(d, "*"); } catch (_) {}
     }, { once: true });
@@ -9519,5 +9584,102 @@ function evSaveColors(bg, fg){
  else initVs238();
 })();
 </script>
+
+<script>
+(function(){
+ function init243(){
+  // 1) 상단 6탭 접기/열기 토글
+  var tabsEl = document.getElementById("tabs");
+  if (tabsEl && !document.getElementById("pkTabsFoldRow")){
+   var row = document.createElement("div");
+   row.className = "pk-tabs-fold-row";
+   row.id = "pkTabsFoldRow";
+   var btn = document.createElement("button");
+   btn.type = "button";
+   btn.className = "pk-tabs-fold-btn";
+   btn.id = "pkTabsFoldBtn";
+   row.appendChild(btn);
+   tabsEl.parentNode.insertBefore(row, tabsEl);
+   function applyFold(c){
+    document.body.classList.toggle("pk-tabs-collapsed", !!c);
+    btn.textContent = c ? "메뉴 6개 열기 ▼" : "메뉴 6개 접기 ▲";
+    try { localStorage.setItem("pk_tabs_collapsed", c ? "1" : "0"); } catch (_) {}
+   }
+   var savedC = false;
+   try { savedC = localStorage.getItem("pk_tabs_collapsed") === "1"; } catch (_) {}
+   applyFold(savedC);
+   btn.addEventListener("click", function(){
+    applyFold(!document.body.classList.contains("pk-tabs-collapsed"));
+   });
+  }
+
+  // 2) VS화면 크기·위치 조절 (ntfy extra.vsScale/vsX/vsY 동기화)
+  function applyVsTransform(){
+   var ov = document.getElementById("pkVsOverlay");
+   var sc = (typeof extra === "object" && extra && isFinite(extra.vsScale)) ? extra.vsScale : 1;
+   var vx = (typeof extra === "object" && extra && isFinite(extra.vsX)) ? extra.vsX : 0;
+   var vy = (typeof extra === "object" && extra && isFinite(extra.vsY)) ? extra.vsY : 0;
+   if (ov){
+    ov.style.setProperty("--vs-scale", String(sc));
+    ov.style.setProperty("--vs-x", vx + "px");
+    ov.style.setProperty("--vs-y", vy + "px");
+   }
+   var lbl = document.getElementById("vsPosVal");
+   if (lbl) lbl.textContent = Math.round(sc * 100) + "% (" + vx + "," + vy + ")";
+  }
+  function nudgeVs(ds, dx, dy){
+   if (typeof extra !== "object" || !extra) return;
+   var sc = isFinite(extra.vsScale) ? extra.vsScale : 1;
+   var vx = isFinite(extra.vsX) ? extra.vsX : 0;
+   var vy = isFinite(extra.vsY) ? extra.vsY : 0;
+   extra.vsScale = Math.max(0.45, Math.min(1.6, Math.round((sc + ds) * 100) / 100));
+   extra.vsX = Math.max(-400, Math.min(400, vx + dx));
+   extra.vsY = Math.max(-300, Math.min(300, vy + dy));
+   applyVsTransform();
+   try { if (typeof commitLocalChange === "function") commitLocalChange(); } catch (_) {}
+  }
+  document.getElementById("vsScaleDown")?.addEventListener("click", function(){ nudgeVs(-0.08, 0, 0); });
+  document.getElementById("vsScaleUp")?.addEventListener("click", function(){ nudgeVs(0.08, 0, 0); });
+  document.getElementById("vsMoveUp")?.addEventListener("click", function(){ nudgeVs(0, 0, -24); });
+  document.getElementById("vsMoveDown")?.addEventListener("click", function(){ nudgeVs(0, 0, 24); });
+  document.getElementById("vsMoveLeft")?.addEventListener("click", function(){ nudgeVs(0, -24, 0); });
+  document.getElementById("vsMoveRight")?.addEventListener("click", function(){ nudgeVs(0, 24, 0); });
+  document.getElementById("vsPosReset")?.addEventListener("click", function(){
+   if (typeof extra !== "object" || !extra) return;
+   extra.vsScale = 1; extra.vsX = 0; extra.vsY = 0;
+   applyVsTransform();
+   try { if (typeof commitLocalChange === "function") commitLocalChange(); } catch (_) {}
+  });
+  setInterval(applyVsTransform, 600);
+
+  // 3) 안전 좌우 스와이프 탭 전환 (85px 이상, 입력칸·버튼·캔버스·iframe 위 무시)
+  var ORDER = ["match", "setup", "pk", "vs", "extra"];
+  var sx = 0, sy = 0, tracking = false;
+  document.addEventListener("touchstart", function(e){
+   if (!document.body.classList.contains("mode-remote")) return;
+   if (!e.touches || e.touches.length !== 1) return;
+   var t = e.target;
+   if (t && t.closest && t.closest("input,textarea,select,button,a,iframe,canvas,.panel,.wpanel,.modal-ov,#pkConfirmModalOverlay")) { tracking = false; return; }
+   sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true;
+  }, { passive: true });
+  document.addEventListener("touchend", function(e){
+   if (!tracking) return;
+   tracking = false;
+   if (!e.changedTouches || e.changedTouches.length !== 1) return;
+   var dx = e.changedTouches[0].clientX - sx;
+   var dy = e.changedTouches[0].clientY - sy;
+   if (Math.abs(dx) < 85 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+   var cur = document.body.dataset.tab || "match";
+   var idx = ORDER.indexOf(cur);
+   if (idx === -1) return;
+   var nextIdx = dx < 0 ? Math.min(ORDER.length - 1, idx + 1) : Math.max(0, idx - 1);
+   if (nextIdx !== idx && typeof setActiveTab === "function") setActiveTab(ORDER[nextIdx]);
+  }, { passive: true });
+ }
+ if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init243);
+ else init243();
+})();
+</script>
+
 </body>
 </html>
