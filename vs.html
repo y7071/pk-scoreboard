@@ -260,7 +260,7 @@ body.vs-ios-cast .vs-3col-actions .full-btn{min-height:56px!important;font-size:
       <span class="sync-pill" id="syncPill">● 불러오는 중</span>
     </div>
     <div class="top-btns">
-      <a class="tbtn" href="remote.html?v=151" id="backRemote">← 리모컨</a>
+      <a class="tbtn" href="remote.html?v=153" id="backRemote">← 리모컨</a>
     </div>
   </div>
 
@@ -366,9 +366,9 @@ body.vs-ios-cast .vs-3col-actions .full-btn{min-height:56px!important;font-size:
     "수원","성남","고양","용인","부천","안산","안양","남양주","화성","평택","의정부","시흥","파주","김포","광명","군포","하남","오산","양주","이천","구리","안성","포천","의왕","여주"
   ]);
   const STYLES = {
-    1: { src: "vs-style-1-stadium.png", lx: 0.228, rx: 0.772, cy: 0.455, r: 162, ny: 0.745, nameBg: "rgba(9,16,26,0.72)", accent: "#7ee2d1" },
-    2: { src: "vs-style-2-gold.png",    lx: 0.222, rx: 0.778, cy: 0.492, r: 158, ny: 0.790, nameBg: "rgba(10,14,22,0.78)", accent: "#f2d27d" },
-    3: { src: "vs-style-3-split.png",   lx: 0.222, rx: 0.778, cy: 0.468, r: 158, ny: 0.748, nameBg: "rgba(8,12,20,0.76)", accent: "#7ee2d1" }
+    1: { src: "vs-style-1-stadium.png", lx: 0.228, rx: 0.772, cy: 0.455, r: 205, ny: 0.745, nameBg: "rgba(9,16,26,0.72)", accent: "#7ee2d1" },
+    2: { src: "vs-style-2-gold.png",    lx: 0.222, rx: 0.778, cy: 0.492, r: 198, ny: 0.790, nameBg: "rgba(10,14,22,0.78)", accent: "#f2d27d" },
+    3: { src: "vs-style-3-split.png",   lx: 0.222, rx: 0.778, cy: 0.468, r: 198, ny: 0.748, nameBg: "rgba(8,12,20,0.76)", accent: "#7ee2d1" }
   };
 
   const state = {
@@ -1150,6 +1150,36 @@ body.vs-ios-cast .vs-3col-actions .full-btn{min-height:56px!important;font-size:
       });
     }
   })();
+})();
+</script>
+<script>
+(function(){
+  try {
+    var isDisp = new URLSearchParams(location.search).get("display") === "1";
+    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (isIOS && !isDisp) document.body.classList.add("vs-ios-cast");
+  } catch (_) {}
+  ["home", "away"].forEach(function(sd){
+    var fi = document.getElementById(sd === "home" ? "homeLogoInp" : "awayLogoInp");
+    var th = document.getElementById(sd === "home" ? "homeLogoThumb" : "awayLogoThumb");
+    var cl = document.getElementById(sd === "home" ? "homeLogoClr" : "awayLogoClr");
+    if (fi && th) {
+      fi.addEventListener("change", function(){
+        var f = fi.files && fi.files[0];
+        if (!f) { th.classList.remove("show"); th.removeAttribute("src"); return; }
+        var rd = new FileReader();
+        rd.onload = function(){ th.src = String(rd.result || ""); th.classList.add("show"); };
+        rd.readAsDataURL(f);
+      });
+    }
+    if (cl && th) {
+      cl.addEventListener("click", function(){ th.classList.remove("show"); th.removeAttribute("src"); });
+    }
+    try {
+      var sv = localStorage.getItem(sd === "home" ? "pk_vs_hq_home_logo" : "pk_vs_hq_away_logo");
+      if (sv && th) { th.src = sv; th.classList.add("show"); }
+    } catch (_) {}
+  });
 })();
 </script>
 </body>

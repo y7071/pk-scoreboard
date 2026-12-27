@@ -3238,7 +3238,13 @@ body.mode-remote .ev-drawer-row{grid-template-columns:repeat(3,minmax(0,1fr))!im
 /* === 243. 3칸 균등 정렬 + 6탭 접기/열기 + 2글자 배지 축소/1줄 + 하프타임 배지 + VS 중앙 68% === */
 body.mode-remote .ev-drawer-bar.v36-four-col{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 #tabVs .tab-main{font-size:11px!important;letter-spacing:-0.04em!important;white-space:nowrap!important}
-.pk-tabs-fold-row{display:flex;justify-content:center;margin:4px 0 0}
+.pk-tabs-fold-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important;margin:5px 0 4px!important;align-items:stretch!important}
+.pk-tabs-fold-row #visBarToggleBtn{width:100%!important;height:36px!important;min-height:36px!important;margin:0!important;padding:0 8px!important;border-radius:9px!important;font-size:12px!important;font-weight:800!important;white-space:nowrap!important;display:flex!important;align-items:center!important;justify-content:center!important}
+body.mode-remote .vis-top-row{display:grid!important;grid-template-columns:1fr!important;gap:0!important;margin:4px 0 0!important}
+body.mode-remote .vis-top-row > .vm-bar,
+body.mode-remote .vis-top-row > div{width:100%!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;box-sizing:border-box!important}
+body.mode-remote .vis-top-row > .vm-bar button,
+body.mode-remote .vis-top-row > div button{width:100%!important;min-width:0!important;height:36px!important;min-height:36px!important;font-size:12.5px!important;font-weight:800!important;display:flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important}
 .pk-tabs-fold-btn{width:100%;min-height:36px;height:36px;padding:0 12px;border-radius:9px;border:1.5px solid #48617a;background:#1a2a3b;color:#f1f5f9;font-size:12.5px;font-weight:800;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;letter-spacing:0}
 body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
 
@@ -3959,9 +3965,9 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px">
    <span style="font-size:12px;font-weight:800;color:#7ee2d1">⚽ 경기 전 VS 화면 (리모컨 자동 연동)</span>
-   <a href="vs.html?v=6" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
+   <a href="vs.html?v=7" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
   </div>
-  <iframe id="vsFrame" data-src="vs.html?v=6" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
+  <iframe id="vsFrame" data-src="vs.html?v=7" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
  </section>
 
 </div>
@@ -5750,7 +5756,7 @@ function setActiveTab(tab){
  if (tabVsBtn) tabVsBtn.setAttribute("aria-selected", String(activeTab === "vs"));
  if (tabSetupBtn) tabSetupBtn.setAttribute("aria-selected", String(activeTab === "setup"));
  if (activeTab === "setup"){ const _md = document.getElementById("matchDetails"); if (_md) _md.open = true; }
- if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=6"); }
+ if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=7"); }
  if (!isDisplayMode){
   if (matchHolderEl) matchHolderEl.classList.toggle("tab-off", activeTab !== "match");
   if (pkHolderEl) pkHolderEl.classList.toggle("tab-off", activeTab !== "pk");
@@ -7198,8 +7204,8 @@ document.getElementById("evYellowBtn")?.addEventListener("click", () => sendMatc
 document.getElementById("evRedBtn")?.addEventListener("click", () => sendMatchEvent("red"));
 document.getElementById("evSubBtn")?.addEventListener("click", () => sendMatchEvent("sub"));
 document.getElementById("evHideBtn")?.addEventListener("click", () => sendMatchEvent("hide"));
-if (scHalfBtn) scHalfBtn.addEventListener("click", () => { if (window.__pkAskConfirm && extra.sc !== "half") { window.__pkAskConfirm("‘하프타임’ 전체 화면을 방송에 띄울까요?", () => setScorecardMode("half")); } else if (window.__pkAskConfirm) { window.__pkAskConfirm("‘하프타임’ 화면을 닫을까요?", () => setScorecardMode("half")); } else setScorecardMode("half"); });
-if (scEndBtn) scEndBtn.addEventListener("click", () => { if (window.__pkAskConfirm && extra.sc !== "end") { window.__pkAskConfirm("‘경기종료’ 전체 화면을 방송에 띄울까요?", () => setScorecardMode("end")); } else if (window.__pkAskConfirm) { window.__pkAskConfirm("‘경기종료’ 화면을 닫을까요?", () => setScorecardMode("end")); } else setScorecardMode("end"); });
+if (scHalfBtn) scHalfBtn.addEventListener("click", () => { if (window.__pkAskConfirm && extra.sc !== "half") { window.__pkAskConfirm("‘하프타임’ 화면을 띄울까요?", "확인을 누르면 방송화면에 바로 표시됩니다.", () => setScorecardMode("half"), "띄우기"); } else if (window.__pkAskConfirm) { window.__pkAskConfirm("‘하프타임’ 화면을 닫을까요?", "확인을 누르면 방송화면에서 숨겨집니다.", () => setScorecardMode("half"), "닫기"); } else setScorecardMode("half"); });
+if (scEndBtn) scEndBtn.addEventListener("click", () => { if (window.__pkAskConfirm && extra.sc !== "end") { window.__pkAskConfirm("‘경기종료’ 화면을 띄울까요?", "확인을 누르면 방송화면에 바로 표시됩니다.", () => setScorecardMode("end"), "띄우기"); } else if (window.__pkAskConfirm) { window.__pkAskConfirm("‘경기종료’ 화면을 닫을까요?", "확인을 누르면 방송화면에서 숨겨집니다.", () => setScorecardMode("end"), "닫기"); } else setScorecardMode("end"); });
 (function initScCardDrag(){
  const card = scOverlayEl ? scOverlayEl.querySelector(".sc-card") : null;
  if (!card) return;
@@ -7243,7 +7249,7 @@ if (scEndBtn) scEndBtn.addEventListener("click", () => { if (window.__pkAskConfi
  card.addEventListener("pointerup", endDrag);
  card.addEventListener("pointercancel", endDrag);
 })();
-if (scHideBtn) scHideBtn.addEventListener("click", () => { if (window.__pkAskConfirm) { window.__pkAskConfirm("전체 화면(하프타임/경기종료)을 닫을까요?", () => setScorecardMode("")); } else setScorecardMode(""); });
+if (scHideBtn) scHideBtn.addEventListener("click", () => { if (window.__pkAskConfirm) { window.__pkAskConfirm("전체 화면을 닫을까요?", "하프타임·경기종료 카드를 방송화면에서 숨깁니다.", () => setScorecardMode(""), "닫기"); } else setScorecardMode(""); });
 
 function renderCardCounts(){
  const hy = Math.max(0, Math.min(99, Math.floor(Number(extra.hy) || 0)));
@@ -9521,7 +9527,7 @@ function evSaveColors(bg, fg){
    ov.hidden = false;
    ov.style.display = "block";
    if (!fr.getAttribute("src")) {
-    fr.setAttribute("src", "vs.html?v=6&display=1");
+    fr.setAttribute("src", "vs.html?v=7&display=1");
     fr.addEventListener("load", function(){
      try { fr.contentWindow.postMessage(d, "*"); } catch (_) {}
     }, { once: true });
@@ -9592,6 +9598,16 @@ function evSaveColors(bg, fg){
    btn.addEventListener("click", function(){
     applyFold(!document.body.classList.contains("pk-tabs-collapsed"));
    });
+   // 245: 화면 보임/숨김 (6개) 버튼을 접기 버튼 오른쪽에 반반(50:50) 배치
+   var visBtn = document.getElementById("visBarToggleBtn");
+   if (visBtn && visBtn.parentNode !== row) {
+    row.appendChild(visBtn);
+   }
+   // 빈 위쪽 줄을 #pkTabsFoldRow 위에 균등 3칸(전체보기/절반보기/간편모드)으로 정돈
+   var topVis = document.querySelector(".vis-top-row");
+   if (topVis && row.parentNode) {
+    row.parentNode.insertBefore(topVis, row.nextSibling);
+   }
   }
 
   // 2) VS화면 크기·위치 조절 (ntfy extra.vsScale/vsX/vsY 동기화)
