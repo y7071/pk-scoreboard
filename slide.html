@@ -974,6 +974,13 @@ body.mode-overlay::before { display: none; }
   box-sizing: border-box !important;
 }
 
+/* === 268. 선수/코칭스태프 순서 이동 옆 사진 선택 버튼 === */
+.photo-replace-btn { background: #1e3a5f!important; border: 1px solid #38bdf8!important; color: #e0f2fe!important; font-weight: 800!important; white-space: nowrap!important; }
+.s-thumb-col { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 0 auto; }
+.s-thumb-actions { display: flex; gap: 4px; align-items: center; justify-content: center; flex-wrap: nowrap; }
+.s-thumb-actions .s-move-btn, .s-thumb-actions .s-pick-btn { font-size: 10.5px!important; padding: 4px 6px!important; white-space: nowrap!important; }
+.s-thumb-actions .s-pick-btn { background: #1e3a5f!important; border: 1px solid #38bdf8!important; color: #e0f2fe!important; font-weight: 800!important; }
+
 </style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
@@ -2685,6 +2692,33 @@ body.mode-overlay::before { display: none; }
         startPhotoDrag(ev, li, p.id);
       });
       actions.appendChild(dragHandle);
+
+      var rpInp = document.createElement('input');
+      rpInp.type = 'file';
+      rpInp.accept = 'image/*';
+      rpInp.hidden = true;
+      var rpBtn = document.createElement('button');
+      rpBtn.type = 'button';
+      rpBtn.className = 'icon-btn photo-replace-btn';
+      rpBtn.textContent = '📷 사진 선택';
+      rpBtn.title = '이 선수 사진 교체';
+      on(rpBtn, 'click', function (ev) { ev.stopPropagation(); rpInp.click(); });
+      on(rpInp, 'change', function () {
+        var f = rpInp.files && rpInp.files[0]; rpInp.value = '';
+        if (!f) return;
+        var rd = new FileReader();
+        rd.onload = function () {
+          p.dataUrl = String(rd.result || '');
+          if (typeof p.rawDataUrl === 'string') p.rawDataUrl = p.dataUrl;
+          scheduleSave();
+          renderPhotoList();
+          if (typeof selectPlayerPreview === 'function') selectPlayerPreview(p.id);
+          else schedulePlayerLivePreview();
+        };
+        rd.readAsDataURL(f);
+      });
+      actions.appendChild(rpInp);
+      actions.appendChild(rpBtn);
 
       var upBtn = document.createElement('button');
       upBtn.type = 'button';
@@ -5777,7 +5811,36 @@ body.mode-overlay::before { display: none; }
       fl.appendChild(r2);
       fl.appendChild(adjBox);
 
-      li.appendChild(thm); li.appendChild(fl);
+      var sCol = document.createElement('div');
+      sCol.className = 's-thumb-col';
+      sCol.appendChild(thm);
+      var sAct = document.createElement('div');
+      sAct.className = 's-thumb-actions';
+      var sMoveBtn = document.createElement('button');
+      sMoveBtn.type = 'button';
+      sMoveBtn.className = 's-mini-btn s-move-btn';
+      sMoveBtn.textContent = '⠿ 순서 이동';
+      sMoveBtn.title = '누르면 다음 순서와 자리 바꿈';
+      on(sMoveBtn, 'click', function (ev) {
+        ev.stopPropagation();
+        if (state.staff.length < 2) return;
+        var nextIdx = (idx + 1) % state.staff.length;
+        var tmpS = state.staff[idx];
+        state.staff[idx] = state.staff[nextIdx];
+        state.staff[nextIdx] = tmpS;
+        scheduleSave();
+        renderStaffList();
+        schedulePlayerLivePreview();
+      });
+      var sPickBtn = document.createElement('button');
+      sPickBtn.type = 'button';
+      sPickBtn.className = 's-mini-btn s-pick-btn';
+      sPickBtn.textContent = '📷 사진 선택';
+      on(sPickBtn, 'click', function (ev) { ev.stopPropagation(); pInput.click(); });
+      sAct.appendChild(sMoveBtn);
+      sAct.appendChild(sPickBtn);
+      sCol.appendChild(sAct);
+      li.appendChild(sCol); li.appendChild(fl);
       list.appendChild(li);
     });
   }

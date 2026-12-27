@@ -3502,6 +3502,92 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
   padding: 0!important;
 }
 </style>
+<style>
+/* === 268. 팀·대회명 설정 정렬·적용 버튼 통일·엠블럼 확대 + 다중 교체/경고/퇴장 === */
+#matchTitleApply, #matchApplyNames, #applyNames, #pkBadgeApplyBtn {
+  width: 136px!important;
+  min-width: 136px!important;
+  max-width: 136px!important;
+  height: 32px!important;
+  min-height: 32px!important;
+  max-height: 32px!important;
+  padding: 0 10px!important;
+  font-size: 12.5px!important;
+  font-weight: 800!important;
+  line-height: 30px!important;
+  border-radius: 9px!important;
+  display: flex!important;
+  align-items: center!important;
+  justify-content: center!important;
+  margin: 4px auto 0 auto!important;
+  grid-column: 1 / -1!important;
+  text-align: center!important;
+  white-space: nowrap!important;
+  box-sizing: border-box!important;
+}
+#matchDetails .mrow > strong.mhead {
+  min-width: 58px!important;
+  width: 58px!important;
+  flex: 0 0 58px!important;
+  white-space: nowrap!important;
+}
+#matchHomeLogoApply, #matchAwayLogoApply {
+  min-height: 36px!important;
+  height: 36px!important;
+  min-width: 68px!important;
+  padding: 0 12px!important;
+  font-size: 13px!important;
+  font-weight: 900!important;
+  border-radius: 9px!important;
+  white-space: nowrap!important;
+  display: inline-flex!important;
+  align-items: center!important;
+  justify-content: center!important;
+}
+#matchHomeLogoApply.pk-applied-ok, #matchAwayLogoApply.pk-applied-ok {
+  background: #15803d!important;
+  border: 1.5px solid #86efac!important;
+  color: #fff!important;
+  box-shadow: 0 0 10px rgba(34,197,94,.45)!important;
+}
+#matchHomeLogoPreview, #matchAwayLogoPreview {
+  width: 48px!important;
+  height: 48px!important;
+  min-width: 48px!important;
+  min-height: 48px!important;
+  flex: 0 0 48px!important;
+  border-radius: 10px!important;
+  overflow: hidden!important;
+  background: #fff!important;
+  display: inline-flex!important;
+  align-items: center!important;
+  justify-content: center!important;
+}
+#matchHomeLogoPreview[hidden], #matchAwayLogoPreview[hidden] { display: none!important; }
+#matchHomeLogoPreview img, #matchAwayLogoPreview img {
+  width: 100%!important;
+  height: 100%!important;
+  object-fit: contain!important;
+}
+.pk-ev-sub-rows { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.pk-ev-sub-row { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.pk-ev-sub-row input { flex: 1 1 0; min-width: 0; }
+.pk-ev-add-sub {
+  margin-top: 6px; width: 100%; min-height: 34px; border-radius: 9px;
+  border: 1.5px dashed #4fd1b5; background: rgba(15,118,110,.22);
+  color: #7ee2d1; font-size: 12.5px; font-weight: 800; cursor: pointer;
+}
+.pk-ev-del-sub {
+  flex: 0 0 32px; height: 34px; border-radius: 8px;
+  border: 1px solid #7f1d1d; background: #2a1416; color: #fecaca;
+  font-size: 13px; font-weight: 900; cursor: pointer;
+}
+.pk-sub-multi { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.pk-sub-line { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.92em; line-height: 1.25; }
+.pk-sub-line img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid #cbd5e1; background: #fff; }
+.pk-sub-line img.is-out { border-color: #f87171; }
+.pk-sub-line img.is-in { border-color: #4ade80; }
+</style>
 </head>
 <body class="mode-remote">
 <div class="wrap">
@@ -3528,7 +3614,7 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
    <button type="button" class="tab-btn tab-pk" id="tabPk" data-tab="pk" role="tab" aria-selected="false" aria-controls="controls"><span class="tab-main">승부차기</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-vs" id="tabVs" data-tab="vs" role="tab" aria-selected="false" aria-controls="vsControls"><span class="tab-main">VS/하프타임 화면</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-extra" id="tabExtra" data-tab="extra" role="tab" aria-selected="false" aria-controls="extraControls"><span class="tab-main">위치·테마</span><span class="tab-sub">열기</span></button>
-   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=74" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
+   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=75" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
   </div>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
  </div>
@@ -3822,7 +3908,7 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
     <div class="mrow">
      <label class="mlabel" for="matchTitleInput">대회명</label>
      <input id="matchTitleInput" type="text" maxlength="80" value="2026 파주 HK 축구센터 U-18 친선경기" placeholder="비우면 제목 숨김" autocomplete="off">
-     <button type="button" class="applybtn" id="matchTitleApply" aria-label="입력한 대회명을 방송 화면에 적용">적용</button>
+     <button type="button" class="applybtn" id="matchTitleApply" aria-label="입력한 대회명을 방송 화면에 적용">대회명 적용</button>
     </div>
     <div class="mrow" role="group" aria-label="팀 이름 (승부차기 전광판과 함께 바뀜)">
      <strong class="mhead">팀 이름</strong>
@@ -3856,7 +3942,7 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
      </span>
     </div>
     <div class="mrow" role="group" aria-label="어웨이팀 팀 색상">
-     <strong class="mhead">어웨이 색상</strong>
+     <strong class="mhead">어웨이</strong>
      <input type="color" class="colorinput" id="matchAwayColor" value="#1c7ed6" aria-label="어웨이팀 색상 고르기">
      <span class="colorswatches">
       <button type="button" class="swatch" data-team="away" data-color="#e03131" style="background:#e03131" aria-label="어웨이팀 빨강" aria-pressed="false"></button>
@@ -3878,7 +3964,7 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
      <span class="logostate" id="matchHomeLogoState">없음</span>
     </div>
     <div class="mrow" role="group" aria-label="어웨이팀 로고">
-     <strong class="mhead">어웨이 로고</strong>
+     <strong class="mhead">어웨이</strong>
      <label class="filebtn">사진 선택<input type="file" id="matchAwayLogoInput" accept="image/*"></label>
      <span class="logo-preview" id="matchAwayLogoPreview" hidden><img id="matchAwayLogoPreviewImg" alt="어웨이팀 로고 미리보기"></span>
      <button type="button" class="applybtn" id="matchAwayLogoApply" aria-label="선택한 어웨이팀 로고를 방송 화면에 적용" disabled>적용</button>
@@ -5132,8 +5218,14 @@ const evHomeHeadEl = document.getElementById("evHomeHead");
  if (matchAwayLogoState) matchAwayLogoState.textContent = pendingLogos.away ? "적용 대기" : (match.awayLogo ? "등록됨" : "없음");
  if (matchHomeLogoClearBtn) matchHomeLogoClearBtn.disabled = !match.homeLogo && !pendingLogos.home;
  if (matchAwayLogoClearBtn) matchAwayLogoClearBtn.disabled = !match.awayLogo && !pendingLogos.away;
- if (matchHomeLogoApplyBtn) matchHomeLogoApplyBtn.disabled = !pendingLogos.home;
- if (matchAwayLogoApplyBtn) matchAwayLogoApplyBtn.disabled = !pendingLogos.away;
+ if (matchHomeLogoApplyBtn) {
+  if (pendingLogos.home) { matchHomeLogoApplyBtn.classList.remove("pk-applied-ok"); matchHomeLogoApplyBtn.textContent = "적용"; matchHomeLogoApplyBtn.disabled = false; }
+  else if (!matchHomeLogoApplyBtn.classList.contains("pk-applied-ok")) { matchHomeLogoApplyBtn.disabled = true; }
+ }
+ if (matchAwayLogoApplyBtn) {
+  if (pendingLogos.away) { matchAwayLogoApplyBtn.classList.remove("pk-applied-ok"); matchAwayLogoApplyBtn.textContent = "적용"; matchAwayLogoApplyBtn.disabled = false; }
+  else if (!matchAwayLogoApplyBtn.classList.contains("pk-applied-ok")) { matchAwayLogoApplyBtn.disabled = true; }
+ }
  renderLogoPreviews();
  renderMatchClock();
 }
@@ -5550,6 +5642,8 @@ function applyPendingLogo(team){
  pendingLogoFiles[team] = null;
  setMatchLogo(team, pending);
  if (rawFile) pkPushHqLogoToVs(team, rawFile);
+ const _lbtn = team === "away" ? matchAwayLogoApplyBtn : matchHomeLogoApplyBtn;
+ if (_lbtn) { _lbtn.classList.add("pk-applied-ok"); _lbtn.textContent = "적용함"; _lbtn.disabled = false; }
  showNotice((team === "away" ? "어웨이팀" : "홈팀") + " 로고를 방송 화면에 적용했습니다.");
 }
 if (matchTitleInput){
@@ -5637,6 +5731,7 @@ matchHomeLogoClearBtn.addEventListener("click", () => {
  if (isDisplayMode) return;
  pendingLogoFiles.home = null;
  setMatchLogo("home", "");
+ if (matchHomeLogoApplyBtn) { matchHomeLogoApplyBtn.classList.remove("pk-applied-ok"); matchHomeLogoApplyBtn.textContent = "적용"; matchHomeLogoApplyBtn.disabled = true; }
  pkPushHqLogoClearToVs("home");
  showNotice("홈팀 로고를 지웠습니다.");
 });
@@ -5644,6 +5739,7 @@ matchAwayLogoClearBtn.addEventListener("click", () => {
  if (isDisplayMode) return;
  pendingLogoFiles.away = null;
  setMatchLogo("away", "");
+ if (matchAwayLogoApplyBtn) { matchAwayLogoApplyBtn.classList.remove("pk-applied-ok"); matchAwayLogoApplyBtn.textContent = "적용"; matchAwayLogoApplyBtn.disabled = true; }
  pkPushHqLogoClearToVs("away");
  showNotice("어웨이팀 로고를 지웠습니다.");
 });
@@ -7362,8 +7458,17 @@ function maybeShowEventToast(ev){
   : null;
  const teamLogoUrl = (pkEvPlayer && pkEvPlayer.photo) ? pkEvPlayer.photo : (ev.side === "away" ? (match.awayLogo || "") : (match.homeLogo || ""));
  const teamFallbackChar = (window.__pkTeamInitial ? window.__pkTeamInitial(ev.team || (ev.side === "away" ? teamName("away") : teamName("home")) || "", ev.side === "away" ? "away" : "home") : String(ev.team || (ev.side === "away" ? teamName("away") : teamName("home")) || "").trim().slice(0, 1).toUpperCase()) || "?";
- if (ev.kind === "sub") {
+ const _subOutP = (ev.kind === "sub" && ev.side !== "away" && ev.out && window.__pkLookupRoster) ? window.__pkLookupRoster(ev.out) : null;
+ const _subInP = (ev.kind === "sub" && ev.side !== "away" && ev.inn && window.__pkLookupRoster) ? window.__pkLookupRoster(ev.inn) : null;
+ const _subHasPhoto = !!((_subOutP && _subOutP.photo) || (_subInP && _subInP.photo));
+ const _subTeamLogo = ev.side === "away" ? (match.awayLogo || "") : (match.homeLogo || "");
+ if (ev.kind === "sub" && (_subHasPhoto || !_subTeamLogo)) {
   if (evtLogoEl) evtLogoEl.hidden = true;
+  if (evtIconEl) { evtIconEl.classList.remove("is-ring"); evtIconEl.hidden = true; }
+ } else if (ev.kind === "sub" && _subTeamLogo && evtLogoEl && evtLogoImgEl) {
+  evtLogoImgEl.src = _subTeamLogo;
+  evtLogoEl.style.setProperty("--evt-logo-ring", teamColor);
+  evtLogoEl.hidden = false;
   if (evtIconEl) { evtIconEl.classList.remove("is-ring"); evtIconEl.hidden = true; }
  } else if (isLogoRing && teamLogoUrl && evtLogoEl && evtLogoImgEl) {
   evtLogoImgEl.src = teamLogoUrl;
@@ -7395,7 +7500,42 @@ function maybeShowEventToast(ev){
  if (evtMainEl) {
   evtMainEl.textContent = "";
   if (ev.kind === "sub") {
-   if (!ev.out && !ev.inn) {
+   if (window.__pkSubPageTimer) { clearInterval(window.__pkSubPageTimer); window.__pkSubPageTimer = null; }
+   const _multiSubs = Array.isArray(ev.subs) && ev.subs.length > 0 ? ev.subs : null;
+   if (_multiSubs && _multiSubs.length > 1) {
+    const _wrap = document.createElement("div");
+    _wrap.className = "pk-sub-multi";
+    const _renderSubPage = (startIdx) => {
+     _wrap.textContent = "";
+     const _page = _multiSubs.slice(startIdx, startIdx + (_multiSubs.length <= 3 ? 3 : 2));
+     _page.forEach((pair) => {
+      const _line = document.createElement("div");
+      _line.className = "pk-sub-line";
+      const _op = (ev.side !== "away" && pair.out && window.__pkLookupRoster) ? window.__pkLookupRoster(pair.out) : null;
+      const _ip = (ev.side !== "away" && pair.inn && window.__pkLookupRoster) ? window.__pkLookupRoster(pair.inn) : null;
+      if (_op && _op.photo) { const _oi = document.createElement("img"); _oi.src = _op.photo; _oi.className = "is-out"; _oi.alt = ""; _line.appendChild(_oi); }
+      const _ot = document.createElement("span"); _ot.style.color = "#fda4af"; _ot.style.fontWeight = "800";
+      _ot.textContent = pair.out ? ("▼" + pair.out + (_op && _op.name ? " " + _op.name : "")) : "▼OUT";
+      _line.appendChild(_ot);
+      const _ar = document.createElement("span"); _ar.style.color = "#94a3b8"; _ar.textContent = "→"; _line.appendChild(_ar);
+      const _it = document.createElement("span"); _it.style.color = "#86efac"; _it.style.fontWeight = "800";
+      _it.textContent = pair.inn ? ("▲" + pair.inn + (_ip && _ip.name ? " " + _ip.name : "")) : "▲IN";
+      _line.appendChild(_it);
+      if (_ip && _ip.photo) { const _ii = document.createElement("img"); _ii.src = _ip.photo; _ii.className = "is-in"; _ii.alt = ""; _line.appendChild(_ii); }
+      _wrap.appendChild(_line);
+     });
+    };
+    _renderSubPage(0);
+    evtMainEl.appendChild(_wrap);
+    if (_multiSubs.length > 3) {
+     let _pIdx = 0;
+     window.__pkSubPageTimer = setInterval(() => {
+      _pIdx += 2;
+      if (_pIdx >= _multiSubs.length) _pIdx = 0;
+      _renderSubPage(_pIdx);
+     }, 3500);
+    }
+   } else if (!ev.out && !ev.inn) {
     evtMainEl.textContent = "선수 교체";
    } else {
     const pkOutP = (ev.side !== "away" && ev.out && window.__pkLookupRoster) ? window.__pkLookupRoster(ev.out) : null;
@@ -7462,20 +7602,22 @@ function sendMatchEvent(kind, explicitSide){
  const numEl = document.getElementById(side === "away" ? "evAwayNum" : "evHomeNum") || evNumInput;
  const outEl = document.getElementById(side === "away" ? "evAwayOut" : "evHomeOut") || evOutInput;
  const inEl = document.getElementById(side === "away" ? "evAwayIn" : "evHomeIn") || evInInput;
- const num = numEl ? String(numEl.value || "").trim().slice(0, 4) : "";
+ const num = numEl ? String(numEl.value || "").trim().slice(0, 32) : "";
  const out = outEl ? String(outEl.value || "").trim().slice(0, 4) : "";
  const inn = inEl ? String(inEl.value || "").trim().slice(0, 4) : "";
  const dur = getEvDurSec();
+ const _cardCnt = num ? Math.max(1, num.split(/[,\s]+/).filter(Boolean).length) : 1;
  if (kind === "yellow") {
-  if (side === "away") extra.ay = Math.min(99, (Number(extra.ay) || 0) + 1);
-  else extra.hy = Math.min(99, (Number(extra.hy) || 0) + 1);
+  if (side === "away") extra.ay = Math.min(99, (Number(extra.ay) || 0) + _cardCnt);
+  else extra.hy = Math.min(99, (Number(extra.hy) || 0) + _cardCnt);
   renderCardCounts();
  } else if (kind === "red") {
-  if (side === "away") extra.ar = Math.min(99, (Number(extra.ar) || 0) + 1);
-  else extra.hr = Math.min(99, (Number(extra.hr) || 0) + 1);
+  if (side === "away") extra.ar = Math.min(99, (Number(extra.ar) || 0) + _cardCnt);
+  else extra.hr = Math.min(99, (Number(extra.hr) || 0) + _cardCnt);
   renderCardCounts();
  }
  const ev = { id: kind + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), kind, side, num, out, inn, min, team, color, dur, ts: Date.now() };
+ if (kind === "sub" && Array.isArray(window.__pkPendingSubs) && window.__pkPendingSubs.length > 1) ev.subs = window.__pkPendingSubs.map(function(pr){ return { out: pr.out, inn: pr.inn }; });
  extra.ev = ev;
  if (kind === "hide") hideEventToast();
  else maybeShowEventToast(ev);
@@ -7900,7 +8042,7 @@ renderScorecard();
 
  setTimeout(function(){ lastSnap = snapObj(); updateBtns(); }, 800);
 })();
-document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=74&t="+Date.now();}},true);
+document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=75&t="+Date.now();}},true);
 
 /* === 21. 등번호 자막(.event-toast) 전용 자동 대비 + 바탕색/팀이름색 설정 === */
 function evHexToRgb(hex){
@@ -9559,9 +9701,13 @@ function evSaveColors(bg, fg){
         var iV = inEl ? String(inEl.value || "").replace(/\D+/g, "").slice(0, 3) : "";
         var op = lookup(side, oV);
         var ip = lookup(side, iV);
+        var _pvSubLogo = (typeof match !== "undefined" && match) ? (side === "away" ? (match.awayLogo || "") : (match.homeLogo || "")) : "";
         if (op && op.photo) {
           var oi = document.createElement("img"); oi.src = op.photo; oi.className = "pv-img is-out"; oi.alt = "";
           pvEl.appendChild(oi);
+        } else if (!(ip && ip.photo) && _pvSubLogo) {
+          var sl = document.createElement("img"); sl.src = _pvSubLogo; sl.className = "pv-img"; sl.alt = "";
+          pvEl.appendChild(sl);
         }
         var tw = document.createElement("div"); tw.className = "pv-txt";
         var tt = document.createElement("div"); tt.className = "pv-team"; tt.textContent = tName;
@@ -9583,11 +9729,15 @@ function evSaveColors(bg, fg){
           pvEl.appendChild(ii);
         }
       } else {
-        var nV = numEl ? String(numEl.value || "").replace(/\D+/g, "").slice(0, 3) : "";
+        var nV = numEl ? String(numEl.value || "").replace(/[^0-9,\s]+/g, "").trim().replace(/\s+/g, ", ").replace(/,\s*,+/g, ", ") : "";
         var p = lookup(side, nV);
+        var _pvLogo = (typeof match !== "undefined" && match) ? (side === "away" ? (match.awayLogo || "") : (match.homeLogo || "")) : "";
         if (p && p.photo) {
           var pi = document.createElement("img"); pi.src = p.photo; pi.className = "pv-img"; pi.alt = "";
           pvEl.appendChild(pi);
+        } else if (_pvLogo) {
+          var pl = document.createElement("img"); pl.src = _pvLogo; pl.className = "pv-img"; pl.alt = "";
+          pvEl.appendChild(pl);
         }
         var tw2 = document.createElement("div"); tw2.className = "pv-txt";
         var tt2 = document.createElement("div"); tt2.className = "pv-team"; tt2.textContent = tName;
@@ -9624,32 +9774,62 @@ function evSaveColors(bg, fg){
       inpWrap.innerHTML = "";
       numEl = null; outEl = null; inEl = null;
       if (kind === "sub") {
-        outEl = document.createElement("input");
-        outEl.type = "text"; outEl.name = "pk_ev_out_nc"; outEl.inputMode = "numeric"; outEl.maxLength = 3; outEl.placeholder = "OUT 번호"; outEl.autocomplete = "off"; outEl.spellcheck = false; outEl.setAttribute("autocorrect","off"); outEl.setAttribute("autocapitalize","off"); outEl.setAttribute("data-form-type","other");
-        var arr = document.createElement("span"); arr.className = "pv-arrow"; arr.textContent = "→";
-        inEl = document.createElement("input");
-        inEl.type = "text"; inEl.name = "pk_ev_in_nc"; inEl.inputMode = "numeric"; inEl.maxLength = 3; inEl.placeholder = "IN 번호"; inEl.autocomplete = "off"; inEl.spellcheck = false; inEl.setAttribute("autocorrect","off"); inEl.setAttribute("autocapitalize","off"); inEl.setAttribute("data-form-type","other");
-        var outPrevLen = 0;
-        [outEl, inEl].forEach(function(inp){
-          inp.addEventListener("input", function(){
-            var c = String(inp.value || "").replace(/\D+/g, "").slice(0, 3);
-            if (inp.value !== c) inp.value = c;
-            renderPv();
-            if (inp === outEl) {
-              var newLen = c.length;
-              if (outPrevLen < 2 && newLen >= 2 && inEl) {
-                try { inEl.focus(); } catch(_){}
-              }
-              outPrevLen = newLen;
-            }
+        var rowsWrap = document.createElement("div");
+        rowsWrap.className = "pk-ev-sub-rows";
+        window.__pkSubRows = [];
+        function addSubRow(focusFirst){
+          var r = document.createElement("div");
+          r.className = "pk-ev-sub-row";
+          var oI = document.createElement("input");
+          oI.type = "text"; oI.inputMode = "numeric"; oI.maxLength = 3; oI.placeholder = "OUT 번호"; oI.autocomplete = "off";
+          var ar = document.createElement("span"); ar.className = "pv-arrow"; ar.textContent = "→";
+          var iI = document.createElement("input");
+          iI.type = "text"; iI.inputMode = "numeric"; iI.maxLength = 3; iI.placeholder = "IN 번호"; iI.autocomplete = "off";
+          var pair = { outEl: oI, inEl: iI, row: r };
+          var prevL = 0;
+          [oI, iI].forEach(function(inp){
+            inp.addEventListener("input", function(){
+              var c = String(inp.value || "").replace(/\D+/g, "").slice(0, 3);
+              if (inp.value !== c) inp.value = c;
+              renderPv();
+              if (inp === oI && prevL < 2 && c.length >= 2) { try { iI.focus(); } catch(_){} }
+              prevL = c.length;
+            });
           });
+          r.appendChild(oI); r.appendChild(ar); r.appendChild(iI);
+          if (window.__pkSubRows.length > 0) {
+            var dB = document.createElement("button");
+            dB.type = "button"; dB.className = "pk-ev-del-sub"; dB.textContent = "✕";
+            dB.addEventListener("click", function(){
+              window.__pkSubRows = window.__pkSubRows.filter(function(x){ return x !== pair; });
+              r.remove();
+              if (window.__pkSubRows[0]) { outEl = window.__pkSubRows[0].outEl; inEl = window.__pkSubRows[0].inEl; }
+              renderPv();
+            });
+            r.appendChild(dB);
+          }
+          window.__pkSubRows.push(pair);
+          rowsWrap.appendChild(r);
+          if (window.__pkSubRows.length === 1) { outEl = oI; inEl = iI; }
+          if (focusFirst) { try { oI.focus({ preventScroll: true }); } catch(_) {} }
+        }
+        addSubRow(false);
+        var addB = document.createElement("button");
+        addB.type = "button"; addB.className = "pk-ev-add-sub"; addB.textContent = "+ 교체 선수 추가 (2명 이상 동시 교체)";
+        addB.addEventListener("click", function(){
+          if (window.__pkSubRows.length >= 6) return;
+          addSubRow(true);
+          renderPv();
         });
-        inpWrap.appendChild(outEl); inpWrap.appendChild(arr); inpWrap.appendChild(inEl);
+        inpWrap.style.display = "block";
+        inpWrap.appendChild(rowsWrap);
+        inpWrap.appendChild(addB);
       } else {
+        inpWrap.style.display = "";
         numEl = document.createElement("input");
-        numEl.type = "text"; numEl.name = "pk_ev_num_nc"; numEl.inputMode = "numeric"; numEl.maxLength = 3; numEl.placeholder = "등번호 입력 (비워도 됨)"; numEl.autocomplete = "off"; numEl.spellcheck = false; numEl.setAttribute("autocorrect","off"); numEl.setAttribute("autocapitalize","off"); numEl.setAttribute("data-form-type","other");
+        numEl.type = "text"; numEl.name = "pk_ev_num_nc"; numEl.inputMode = "text"; numEl.maxLength = 32; numEl.placeholder = "등번호 입력 (여러 명: 7, 11)"; numEl.autocomplete = "off"; numEl.spellcheck = false; numEl.setAttribute("autocorrect","off"); numEl.setAttribute("autocapitalize","off"); numEl.setAttribute("data-form-type","other");
         numEl.addEventListener("input", function(){
-          var c = String(numEl.value || "").replace(/\D+/g, "").slice(0, 3);
+          var c = String(numEl.value || "").replace(/[^0-9,\s]+/g, "").slice(0, 32);
           if (numEl.value !== c) numEl.value = c;
           renderPv();
         });
@@ -9671,18 +9851,26 @@ function evSaveColors(bg, fg){
       var prefix = side === "away" ? "evAway" : "evHome";
       var doneTitle = "";
       if (k === "sub") {
-        var oV = outEl ? String(outEl.value || "").replace(/\D+/g, "").slice(0, 3) : "";
-        var iV = inEl ? String(inEl.value || "").replace(/\D+/g, "").slice(0, 3) : "";
+        var _pairs = (window.__pkSubRows || []).map(function(pr){
+          return {
+            out: String(pr.outEl.value || "").replace(/\D+/g, "").slice(0, 3),
+            inn: String(pr.inEl.value || "").replace(/\D+/g, "").slice(0, 3)
+          };
+        }).filter(function(pr){ return pr.out || pr.inn; });
+        var oV = _pairs[0] ? _pairs[0].out : "";
+        var iV = _pairs[0] ? _pairs[0].inn : "";
         var oReal = document.getElementById(prefix + "Out");
         var iReal = document.getElementById(prefix + "In");
         if (oReal) oReal.value = oV;
         if (iReal) iReal.value = iV;
+        window.__pkPendingSubs = _pairs.length > 1 ? _pairs : null;
         if (typeof sendMatchEvent === "function") sendMatchEvent("sub", side);
+        window.__pkPendingSubs = null;
         if (oReal) oReal.value = "";
         if (iReal) iReal.value = "";
-        doneTitle = "✅ 교체 자막 송출 완료!";
+        doneTitle = _pairs.length > 1 ? ("✅ " + _pairs.length + "쌍 동시 교체 송출 완료!") : "✅ 교체 자막 송출 완료!";
       } else {
-        var nV = numEl ? String(numEl.value || "").replace(/\D+/g, "").slice(0, 3) : "";
+        var nV = numEl ? String(numEl.value || "").replace(/[^0-9,\s]+/g, "").trim().replace(/\s+/g, ", ").replace(/,\s*,+/g, ", ") : "";
         var nReal = document.getElementById(prefix + "Num");
         if (nReal) nReal.value = nV;
         if (typeof sendMatchEvent === "function") sendMatchEvent(k, side);
