@@ -6466,6 +6466,8 @@ function parseMatchState(raw){
   awayScore: clampIntNum(m.awayScore, 0, MAX_MATCH_SCORE, 0),
   homeLogo: normalizeLogoDataUrl(m.homeLogo),
   awayLogo: normalizeLogoDataUrl(m.awayLogo),
+  homeBadge: typeof m.homeBadge === "string" ? m.homeBadge.trim().slice(0, 2) : "",
+  awayBadge: typeof m.awayBadge === "string" ? m.awayBadge.trim().slice(0, 2) : "",
   homeColor: normalizeHexColor(m.homeColor, DEFAULT_HOME_COLOR),
   awayColor: normalizeHexColor(m.awayColor, DEFAULT_AWAY_COLOR),
   phase: normalizePhase(m.phase),
@@ -6654,8 +6656,16 @@ function applySyncedState(s){
  match.awayScore = s.match.awayScore;
  match.homeLogo = s.match.homeLogo;
  match.awayLogo = s.match.awayLogo;
- if (typeof s.match.homeBadge === "string") match.homeBadge = s.match.homeBadge;
- if (typeof s.match.awayBadge === "string") match.awayBadge = s.match.awayBadge;
+ if (typeof s.match.homeBadge === "string") {
+  match.homeBadge = s.match.homeBadge;
+  try { if (s.match.homeBadge) localStorage.setItem("pk_home_badge", s.match.homeBadge); else localStorage.removeItem("pk_home_badge"); } catch (_) {}
+  try { const _hi = document.getElementById("pkHomeBadgeInp"); if (_hi && document.activeElement !== _hi) _hi.value = s.match.homeBadge; } catch (_) {}
+ }
+ if (typeof s.match.awayBadge === "string") {
+  match.awayBadge = s.match.awayBadge;
+  try { if (s.match.awayBadge) localStorage.setItem("pk_away_badge", s.match.awayBadge); else localStorage.removeItem("pk_away_badge"); } catch (_) {}
+  try { const _ai = document.getElementById("pkAwayBadgeInp"); if (_ai && document.activeElement !== _ai) _ai.value = s.match.awayBadge; } catch (_) {}
+ }
  match.homeColor = s.match.homeColor;
  match.awayColor = s.match.awayColor;
  match.phase = s.match.phase;
