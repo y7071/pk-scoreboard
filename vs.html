@@ -391,8 +391,8 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
   if (IS_DISPLAY) document.body.classList.add("display-mode");
   const RELAYS = [
     "https://ntfy.adminforge.de",
-    "https://ntfy.envs.net",
-    "https://ntfy.hostux.net"
+    "https://ntfy.hostux.net",
+    "https://ntfy.envs.net"
   ];
   const PRESET_COLORS = [
     "#f97316", "#2563eb", "#dc2626", "#16a34a",
@@ -1034,6 +1034,9 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
   const castStatus = document.getElementById("castStatus");
   async function sendVsState(on) {
     if (castStatus) castStatus.textContent = on ? "송출 중..." : "숨기는 중...";
+    if (on && typeof window.__vsUploadSnapshotNow === "function") {
+      try { await window.__vsUploadSnapshotNow(); } catch (_) {}
+    }
     const payload = JSON.stringify({
       t: "vs",
       on: !!on,
@@ -1142,13 +1145,23 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
     if (localStorage.getItem(CAST_LIVE_KEY) === "1") setCastLiveUI(true);
   } catch (_) {}
 
-  // Sync live UI state from ntfy relays on load
+  // Sync live UI state (🔴 송출 중 red-light) in REAL TIME across Galaxy & iPhone
   if (!IS_DISPLAY) {
-    (async () => {
-      for (const base of RELAYS) {
+    let lastLiveTs = 0;
+    function applyLiveMsg(d) {
+      if (!d || d.t !== "vs") return;
+      const ts = Number(d.ts || 0);
+      if (ts && ts < lastLiveTs) return;
+      if (ts) lastLiveTs = ts;
+      setCastLiveUI(!!d.on);
+    }
+    const LIVE_RELAYS = RELAYS.slice(0, 2); // adminforge.de, hostux.net
+    async function pollLiveUI() {
+      let best = null;
+      await Promise.all(LIVE_RELAYS.map(async (base) => {
         try {
-          const res = await fetch(`${base}/${VS_TOPIC}/json?poll=1&since=6h`, { cache: "no-store" });
-          if (!res.ok) continue;
+          const res = await fetch(`${base}/${VS_TOPIC}/json?poll=1&since=12h&_=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) return;
           const txt = await res.text();
           const lines = txt.trim().split("\n").filter(Boolean);
           for (let i = lines.length - 1; i >= 0; i--) {
@@ -1156,17 +1169,43 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
               const env = JSON.parse(lines[i]);
               if (env.event === "message" && env.message) {
                 const d = JSON.parse(env.message);
-                if (d && d.t === "vs") { setCastLiveUI(!!d.on); return; }
+                if (d && d.t === "vs") {
+                  const ts = Number(d.ts || env.time || 0);
+                  if (!best || ts > best.ts) best = { d, ts };
+                  return;
+                }
               }
             } catch (_) {}
           }
         } catch (_) {}
-      }
-    })();
+      }));
+      if (best) applyLiveMsg(Object.assign({}, best.d, { ts: best.ts }));
+    }
+    pollLiveUI();
+    setInterval(() => { if (!document.hidden) pollLiveUI(); }, 5000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) pollLiveUI(); });
+    LIVE_RELAYS.forEach((base) => {
+      try {
+        const esLive = new EventSource(`${base}/${VS_TOPIC}/sse`);
+        esLive.onmessage = (ev) => {
+          try {
+            const env = JSON.parse(ev.data);
+            if (env && env.event === "message" && env.message) {
+              const d = JSON.parse(env.message);
+              applyLiveMsg(Object.assign({}, d, { ts: Number(d.ts || env.time || 0) }));
+            }
+          } catch (_) {}
+        };
+      } catch (_) {}
+    });
   }
 
   function applyVsPayload(d) {
     if (!d || d.t !== "vs") return;
+    if (IS_DISPLAY && d.fromIOS) {
+      if (typeof window.__vsRefreshBroadcastImg === "function") try { window.__vsRefreshBroadcastImg(); } catch (_) {}
+      return;
+    }
     if (d.style && STYLES[d.style]) state.style = Number(d.style);
     if (typeof d.hn === "string") { state.homeName = d.hn; if (homeNameInp) homeNameInp.value = d.hn; }
     if (typeof d.an === "string") { state.awayName = d.an; if (awayNameInp) awayNameInp.value = d.an; }
@@ -1206,7 +1245,10 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
     pullFromRemote();
     if (IS_DISPLAY) {
       window.addEventListener("message", (ev) => {
-        if (ev.data && ev.data.t === "vs") applyVsPayload(ev.data);
+        if (ev.data && ev.data.t === "vs") {
+          if (typeof window.__vsRefreshBroadcastImg === "function") try { window.__vsRefreshBroadcastImg(); } catch (_) {}
+          applyVsPayload(ev.data);
+        }
       });
     }
   })();
@@ -1245,83 +1287,92 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
 <script>
 (function(){
   var VS_IMG_TOPIC = "pk-sb-20261220-42c042-vs-img";
-  var RELAYS = ["https://ntfy.adminforge.de", "https://ntfy.envs.net", "https://ntfy.hostux.net"];
+  var RELAYS = ["https://ntfy.adminforge.de", "https://ntfy.hostux.net", "https://ntfy.envs.net"];
+  var PRIMARY_RELAYS = ["https://ntfy.adminforge.de", "https://ntfy.hostux.net"];
   var isDisp = new URLSearchParams(location.search).get("display") === "1";
   var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var latestSeenTime = 0;
+
+  function fetchRelayLatest(base){
+    return fetch(base + "/" + VS_IMG_TOPIC + "/json?poll=1&since=all&_=" + Date.now(), { cache: "no-store" })
+      .then(function(r){ return r.ok ? r.text() : ""; })
+      .then(function(t){
+        if (!t) return null;
+        var lines = t.trim().split("\n").filter(Boolean);
+        for (var k = lines.length - 1; k >= 0; k--) {
+          try {
+            var o = JSON.parse(lines[k]);
+            if (o.attachment && o.attachment.url) {
+              return { url: o.attachment.url + "?t=" + (o.time || Date.now()), time: Number(o.time || 0) };
+            }
+          } catch (_) {}
+        }
+        return null;
+      }).catch(function(){ return null; });
+  }
+
   window.__vsFetchLatestImg = function(cb){
-    var done = false;
-    function finish(u){ if (!done) { done = true; cb(u || ""); } }
-    var idx = 0;
-    function tryNext(){
-      if (done) return;
-      if (idx >= RELAYS.length) { finish(""); return; }
-      var base = RELAYS[idx++];
-      fetch(base + "/" + VS_IMG_TOPIC + "/json?poll=1&since=all&_=" + Date.now(), { cache: "no-store" })
-        .then(function(r){ return r.text(); })
-        .then(function(t){
-          var lines = t.trim().split("\n").filter(Boolean);
-          for (var k = lines.length - 1; k >= 0; k--) {
-            try {
-              var o = JSON.parse(lines[k]);
-              if (o.attachment && o.attachment.url) {
-                finish(o.attachment.url + "?t=" + (o.time || Date.now()));
-                return;
-              }
-            } catch (_) {}
-          }
-          tryNext();
-        }).catch(function(){ tryNext(); });
-    }
-    tryNext();
+    Promise.all(PRIMARY_RELAYS.map(fetchRelayLatest)).then(function(results){
+      var best = null;
+      for (var i = 0; i < results.length; i++) {
+        var item = results[i];
+        if (item && (!best || item.time > best.time)) best = item;
+      }
+      if (best && best.url) {
+        cb(best.url, best.time);
+        return;
+      }
+      fetchRelayLatest(RELAYS[2]).then(function(fallback){
+        cb(fallback ? fallback.url : "", fallback ? fallback.time : 0);
+      });
+    });
   };
 
   if (isDisp) {
     document.body.classList.add("display-mode");
-    // 방송화면(display=1): 갤럭시가 저장/송출한 최신 완성 이미지가 있으면 그걸 100% 그대로 띄움
     var imgEl = document.getElementById("vsExactBroadcastImg");
-    function applyExact(url){
+    var lastDispUrl = "";
+    function applyExact(url, ts){
       if (!imgEl || !url) return;
-      imgEl.onload = function(){ imgEl.classList.add("show"); };
-      imgEl.src = url;
+      if (ts && ts < latestSeenTime) return;
+      if (ts) latestSeenTime = ts;
+      if (url === lastDispUrl && imgEl.classList.contains("show")) return;
+      lastDispUrl = url;
+      var probe = new Image();
+      probe.onload = function(){
+        imgEl.src = url;
+        imgEl.classList.add("show");
+        try { localStorage.setItem("pk_vs_exact_img", url); } catch (_) {}
+      };
+      probe.src = url;
     }
     try {
       var cached = localStorage.getItem("pk_vs_exact_img");
-      if (cached) applyExact(cached);
+      if (cached) applyExact(cached, 0);
     } catch (_) {}
     function pollLatest(){
-      for (var i = 0; i < 1; i++) {
-        fetch(RELAYS[i] + "/" + VS_IMG_TOPIC + "/json?poll=1&since=all&_=" + Date.now(), { cache: "no-store" })
-          .then(function(r){ return r.text(); })
-          .then(function(t){
-            var lines = t.trim().split("\n").filter(Boolean);
-            for (var k = lines.length - 1; k >= 0; k--) {
-              try {
-                var o = JSON.parse(lines[k]);
-                if (o.attachment && o.attachment.url) {
-                  var u = o.attachment.url + "?t=" + (o.time || Date.now());
-                  try { localStorage.setItem("pk_vs_exact_img", u); } catch (_) {}
-                  applyExact(u);
-                  return;
-                }
-              } catch (_) {}
-            }
-          }).catch(function(){});
-      }
+      window.__vsFetchLatestImg(function(url, ts){
+        if (url) applyExact(url, ts);
+      });
     }
+    window.__vsRefreshBroadcastImg = pollLatest;
     pollLatest();
-    try {
-      var es = new EventSource(RELAYS[0] + "/" + VS_IMG_TOPIC + "/sse");
-      es.onmessage = function(ev){
-        try {
-          var o = JSON.parse(ev.data);
-          if (o.attachment && o.attachment.url) {
-            var u = o.attachment.url + "?t=" + (o.time || Date.now());
-            try { localStorage.setItem("pk_vs_exact_img", u); } catch (_) {}
-            applyExact(u);
-          }
-        } catch (_) {}
-      };
-    } catch (_) {}
+    setInterval(pollLatest, 5000);
+    document.addEventListener("visibilitychange", function(){ if (!document.hidden) pollLatest(); });
+    PRIMARY_RELAYS.forEach(function(base){
+      try {
+        var es = new EventSource(base + "/" + VS_IMG_TOPIC + "/sse");
+        es.onmessage = function(ev){
+          try {
+            var o = JSON.parse(ev.data);
+            if (o.attachment && o.attachment.url) {
+              var ts = Number(o.time || 0);
+              applyExact(o.attachment.url + "?t=" + (ts || Date.now()), ts);
+            }
+          } catch (_) {}
+        };
+      } catch (_) {}
+    });
     return;
   }
 
@@ -1331,69 +1382,86 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
     var prevHint = document.getElementById("iosAlwaysPreviewHint");
     var prevBtn = document.getElementById("iosPrevRefreshBtn");
     var lastPrevUrl = "";
-    function setPrevImg(u){
+    var lastPrevTs = 0;
+    function setPrevImg(u, ts, force){
       if (!prevImg || !u) return;
-      if (u === lastPrevUrl) return;
+      if (!force && ts && ts < lastPrevTs) return;
+      if (!force && u === lastPrevUrl) {
+        if (prevHint && prevImg.complete && prevImg.naturalWidth > 0) {
+          var dn = new Date();
+          prevHint.textContent = "✅ 동기화됨 (" + String(dn.getHours()).padStart(2,"0") + ":" + String(dn.getMinutes()).padStart(2,"0") + ":" + String(dn.getSeconds()).padStart(2,"0") + " · 방송 시 그대로 나가요)";
+        }
+        return;
+      }
+      if (ts && ts > lastPrevTs) lastPrevTs = ts;
       lastPrevUrl = u;
-      prevImg.onload = function(){
-        var d = new Date(); if (prevHint) prevHint.textContent = "✅ 동기화됨 (" + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0") + ":" + String(d.getSeconds()).padStart(2,"0") + " · 방송 시 그대로 나가요)";
+      var probe = new Image();
+      probe.onload = function(){
+        prevImg.src = u;
+        var d = new Date();
+        if (prevHint) prevHint.textContent = "✅ 동기화됨 (" + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0") + ":" + String(d.getSeconds()).padStart(2,"0") + " · 방송 시 그대로 나가요)";
+        try { localStorage.setItem("pk_vs_exact_img", u); } catch (_) {}
       };
-      prevImg.src = u;
-      try { localStorage.setItem("pk_vs_exact_img", u); } catch (_) {}
+      probe.src = u;
     }
     try {
       var cachedPrev = localStorage.getItem("pk_vs_exact_img");
-      if (cachedPrev) setPrevImg(cachedPrev);
+      if (cachedPrev) setPrevImg(cachedPrev, 0, true);
     } catch (_) {}
-    function refreshPrev(silent){
+    function refreshPrev(silent, force){
       if (!silent && prevHint) prevHint.textContent = "갤럭시 실제 방송 화면 확인 중…";
-      window.__vsFetchLatestImg(function(url){
-        if (url) setPrevImg(url);
+      window.__vsFetchLatestImg(function(url, ts){
+        if (url) setPrevImg(url, ts, !!force);
         else if (!silent && prevHint && !(prevImg && prevImg.src)) prevHint.textContent = "아직 갤럭시에 저장된 VS 화면이 없어요.";
       });
     }
-    refreshPrev(false);
-    if (prevBtn) prevBtn.addEventListener("click", function(){ lastPrevUrl = ""; refreshPrev(false); });
-    setInterval(function(){ if (!document.hidden) refreshPrev(true); }, 4000);
-    document.addEventListener("visibilitychange", function(){ if (!document.hidden) refreshPrev(true); });
-    try {
-      var esPrev = new EventSource(RELAYS[0] + "/" + VS_IMG_TOPIC + "/sse");
-      esPrev.onmessage = function(ev){
-        try {
-          var o = JSON.parse(ev.data);
-          if (o.attachment && o.attachment.url) {
-            setPrevImg(o.attachment.url + "?t=" + (o.time || Date.now()));
-          }
-        } catch (_) {}
-      };
-    } catch (_) {}
+    refreshPrev(false, true);
+    if (prevBtn) prevBtn.addEventListener("click", function(){ lastPrevUrl = ""; lastPrevTs = 0; refreshPrev(false, true); });
+    setInterval(function(){ if (!document.hidden) refreshPrev(true, false); }, 5000);
+    document.addEventListener("visibilitychange", function(){ if (!document.hidden) refreshPrev(true, false); });
+    PRIMARY_RELAYS.forEach(function(base){
+      try {
+        var esPrev = new EventSource(base + "/" + VS_IMG_TOPIC + "/sse");
+        esPrev.onmessage = function(ev){
+          try {
+            var o = JSON.parse(ev.data);
+            if (o.attachment && o.attachment.url) {
+              var ts = Number(o.time || 0);
+              setPrevImg(o.attachment.url + "?t=" + (ts || Date.now()), ts, false);
+            }
+          } catch (_) {}
+        };
+      } catch (_) {}
+    });
   }
 
-  // 갤럭시: [방송 송출] 확정 시 현재 고화질 1280x720 완성 이미지를 ntfy에 업로드해
-  // 아이폰에서 송출해도, 카메라파이라이브 저장 공간이 달라도 100% 똑같은 갤럭시 화면이 방송되도록 보장!
+  // 갤럭시: 모든 변경과 [방송 송출] 직전에 고화질 1280x720 완성 이미지를 ntfy에 업로드
   if (!isIOS) {
     function uploadSnapshot(){
-      var cv = document.getElementById("vsCanvas");
-      if (!cv) return;
-      try {
-        var tmp = document.createElement("canvas");
-        tmp.width = 1280; tmp.height = 720;
-        var tc = tmp.getContext("2d");
-        tc.imageSmoothingEnabled = true; tc.imageSmoothingQuality = "high";
-        tc.drawImage(cv, 0, 0, 1280, 720);
-        tmp.toBlob(function(blob){
-          if (!blob) return;
-          RELAYS.forEach(function(base){
-            fetch(base + "/" + VS_IMG_TOPIC, {
-              method: "PUT",
-              body: blob,
-              headers: { "Filename": "vs-broadcast.jpg" }
-            }).catch(function(){});
-          });
-        }, "image/jpeg", 0.88);
-      } catch (_) {}
+      return new Promise(function(resolve){
+        var cv = document.getElementById("vsCanvas");
+        if (!cv) { resolve(false); return; }
+        try {
+          var tmp = document.createElement("canvas");
+          tmp.width = 1280; tmp.height = 720;
+          var tc = tmp.getContext("2d");
+          tc.imageSmoothingEnabled = true; tc.imageSmoothingQuality = "high";
+          tc.drawImage(cv, 0, 0, 1280, 720);
+          tmp.toBlob(function(blob){
+            if (!blob) { resolve(false); return; }
+            var reqs = PRIMARY_RELAYS.map(function(base){
+              return fetch(base + "/" + VS_IMG_TOPIC, {
+                method: "PUT",
+                body: blob,
+                headers: { "Filename": "vs-broadcast.jpg" }
+              }).then(function(r){ return r.ok; }).catch(function(){ return false; });
+            });
+            Promise.all(reqs).then(function(res){ resolve(res.some(Boolean)); });
+          }, "image/jpeg", 0.88);
+        } catch (_) { resolve(false); }
+      });
     }
-    // 1) 방송 송출 확인 버튼, 2) 배경 1/2/3 선택, 3) 엠블럼 적용 버튼 클릭 후 잠시 뒤 자동 업로드
+    window.__vsUploadSnapshotNow = uploadSnapshot;
     var __upTimer = null;
     function scheduleUpload(ms){
       if (__upTimer) clearTimeout(__upTimer);
@@ -1407,7 +1475,6 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
       }
     }, true);
     document.addEventListener("change", function(){ scheduleUpload(650); }, true);
-    // 첫 진입 1.2초 뒤에도 한 번 자동 동기화
     setTimeout(uploadSnapshot, 1200);
   }
 })();
