@@ -3216,6 +3216,96 @@ body.mode-remote[data-tab="vs"] #controls,
 body.mode-remote[data-tab="vs"] #extraControls,
 body.mode-remote[data-tab="vs"] #quickbar,
 body.mode-remote[data-tab="vs"] #toggleControls{display:none!important}
+
+/* === 249. 상단 2줄 완벽 대칭 (50:50 36px + 33:33:33) + 확인창 카드 미리보기 + VS 잠금 === */
+#pkTabsFoldRow {
+  display: grid!important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)!important;
+  gap: 6px!important;
+  align-items: stretch!important;
+  width: 100%!important;
+  margin: 4px 0 4px!important;
+  padding: 0!important;
+}
+#pkTabsFoldRow > #pkTabsFoldBtn,
+#pkTabsFoldRow > #visBarToggleBtn {
+  width: 100%!important;
+  height: 36px!important;
+  min-height: 36px!important;
+  max-height: 36px!important;
+  margin: 0!important;
+  padding: 0 6px!important;
+  box-sizing: border-box!important;
+  display: flex!important;
+  align-items: center!important;
+  justify-content: center!important;
+  font-size: 12px!important;
+  font-weight: 800!important;
+  border-radius: 9px!important;
+  white-space: nowrap!important;
+  line-height: 1!important;
+}
+.vis-top-row {
+  display: block!important;
+  width: 100%!important;
+  margin: 0 0 6px!important;
+  padding: 0!important;
+}
+.vis-top-row .view-seg,
+.vis-top-row .viewmode-seg,
+.vis-top-row > div,
+.vis-top-row .view-mode-group {
+  display: grid!important;
+  grid-template-columns: repeat(3, minmax(0, 1fr))!important;
+  width: 100%!important;
+  gap: 3px!important;
+  box-sizing: border-box!important;
+}
+.vis-top-row button {
+  width: 100%!important;
+  min-width: 0!important;
+  height: 32px!important;
+  min-height: 32px!important;
+  padding: 0 4px!important;
+  margin: 0!important;
+  display: flex!important;
+  align-items: center!important;
+  justify-content: center!important;
+  text-align: center!important;
+  white-space: nowrap!important;
+  font-size: 12px!important;
+}
+#pkConfirmPreview {
+  display: none;
+  margin: 10px 0 12px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(126,226,209,0.35);
+  background: linear-gradient(180deg,#0f1c2e,#09121e);
+  padding: 12px 10px;
+  text-align: center;
+  color: #f8fafc;
+}
+#pkConfirmPreview.show { display: block; }
+#vsPosLockBtn {
+  background: #1e293b;
+  border: 1px solid #475569;
+  color: #e2e8f0;
+  font-weight: 800;
+  font-size: 12px;
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+#vsPosLockBtn[aria-pressed="true"] {
+  background: #34d399!important;
+  border-color: #6ee7b7!important;
+  color: #052e16!important;
+}
+.vs-pos-card.is-locked button:not(#vsPosLockBtn) {
+  opacity: 0.35!important;
+  pointer-events: none!important;
+}
 </style>
 <link rel="manifest" href="./manifest-remote.json">
 <meta name="theme-color" content="#18202a">
@@ -3983,9 +4073,9 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px">
    <span style="font-size:12px;font-weight:800;color:#7ee2d1">⚽ 경기 전 VS 화면 (리모컨 자동 연동)</span>
-   <a href="vs.html?v=9" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
+   <a href="vs.html?v=10" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
   </div>
-  <iframe id="vsFrame" data-src="vs.html?v=9" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
+  <iframe id="vsFrame" data-src="vs.html?v=10" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
  </section>
 
 </div>
@@ -5775,7 +5865,7 @@ function setActiveTab(tab){
  if (tabVsBtn) tabVsBtn.setAttribute("aria-selected", String(activeTab === "vs"));
  if (tabSetupBtn) tabSetupBtn.setAttribute("aria-selected", String(activeTab === "setup"));
  if (activeTab === "setup"){ const _md = document.getElementById("matchDetails"); if (_md) _md.open = true; }
- if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=9"); }
+ if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=10"); }
  if (!isDisplayMode){
   if (matchHolderEl) matchHolderEl.classList.toggle("tab-off", activeTab !== "match");
   if (pkHolderEl) pkHolderEl.classList.toggle("tab-off", activeTab !== "pk");
@@ -9546,7 +9636,7 @@ function evSaveColors(bg, fg){
    ov.hidden = false;
    ov.style.display = "block";
    if (!fr.getAttribute("src")) {
-    fr.setAttribute("src", "vs.html?v=9&display=1");
+    fr.setAttribute("src", "vs.html?v=10&display=1");
     fr.addEventListener("load", function(){
      try { fr.contentWindow.postMessage(d, "*"); } catch (_) {}
     }, { once: true });
@@ -9697,5 +9787,113 @@ function evSaveColors(bg, fg){
 })();
 </script>
 
+<script>
+(function(){
+  // 1) 확인창 안 하프타임/경기종료 실시간 카드 미리보기 빌더
+  function buildScPreview(mode){
+    try {
+      var title = (typeof match !== "undefined" && match && match.title) ? match.title : "친선경기";
+      var hName = (typeof homeName !== "undefined" ? homeName : (document.getElementById("homeName")?.value || "HOME"));
+      var aName = (typeof awayName !== "undefined" ? awayName : (document.getElementById("awayName")?.value || "AWAY"));
+      var hSc = (typeof homeScore !== "undefined" ? homeScore : 0);
+      var aSc = (typeof awayScore !== "undefined" ? awayScore : 0);
+      var hCol = (typeof match !== "undefined" && match && match.homeColor) ? match.homeColor : "#ea580c";
+      var aCol = (typeof match !== "undefined" && match && match.awayColor) ? match.awayColor : "#2563eb";
+      var hLogo = (typeof match !== "undefined" && match && match.homeLogo) ? match.homeLogo : "";
+      var aLogo = (typeof match !== "undefined" && match && match.awayLogo) ? match.awayLogo : "";
+      var badge = (mode === "half") ? "HALF TIME · 하프타임" : "FULL TIME · 경기 종료";
+      var badgeCol = (mode === "half") ? "#f59e0b" : "#ef4444";
+      function logoHtml(logo, name, col, side){
+        if (logo && /^data:image\//i.test(logo)) {
+          return '<div style="width:42px;height:42px;border-radius:50%;background:#fff;padding:2px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid '+col+'"><img src="'+logo+'" style="width:100%;height:100%;object-fit:contain"></div>';
+        }
+        var ch = (typeof window.__pkTeamInitial === "function") ? window.__pkTeamInitial(name, side) : String(name||"").slice(0,1);
+        var fs = String(ch).length >= 2 ? "12px" : "17px";
+        return '<div style="width:42px;height:42px;border-radius:50%;background:'+col+';color:#fff;font-weight:900;font-size:'+fs+';margin:0 auto 4px;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,0.55);white-space:nowrap">'+String(ch).replace(/</g,"&lt;")+'</div>';
+      }
+      return ''
+        + '<div style="display:inline-block;background:'+badgeCol+';color:#0b1220;font-weight:900;font-size:10px;padding:2px 9px;border-radius:999px;margin-bottom:5px;letter-spacing:.3px">'+badge+'</div>'
+        + '<div style="font-size:10px;color:#94a3b8;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+String(title).replace(/</g,"&lt;")+'</div>'
+        + '<div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px">'
+        + '  <div>'+logoHtml(hLogo,hName,hCol,"home")+'<div style="font-size:11px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+String(hName).replace(/</g,"&lt;")+'</div></div>'
+        + '  <div style="font-size:24px;font-weight:900;color:#fff;letter-spacing:1px;padding:0 6px">'+hSc+' <span style="color:#64748b">:</span> '+aSc+'</div>'
+        + '  <div>'+logoHtml(aLogo,aName,aCol,"away")+'<div style="font-size:11px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+String(aName).replace(/</g,"&lt;")+'</div></div>'
+        + '</div>';
+    } catch (_) { return ""; }
+  }
+  window.__pkBuildScorecardPreview = buildScPreview;
+
+  // __pkAskConfirm 래핑: 제목에 하프타임/경기종료 포함 & 띄울 때 자동으로 미리보기 카드 표시!
+  function hookConfirm(){
+    var orig = window.__pkAskConfirm;
+    if (!orig || orig.__pk249Wrapped) return;
+    function wrapped(title, body, onYes, okLabel){
+      var ov = document.getElementById("pkConfirmModalOverlay");
+      var card = document.getElementById("pkConfirmModalCard");
+      if (card && !document.getElementById("pkConfirmPreview")){
+        var pv = document.createElement("div");
+        pv.id = "pkConfirmPreview";
+        var btns = card.querySelector(".pk-confirm-btns");
+        if (btns) card.insertBefore(pv, btns);
+      }
+      var res = orig(title, body, onYes, okLabel);
+      var pvEl = document.getElementById("pkConfirmPreview");
+      if (pvEl) {
+        var t = String(title || "");
+        if (okLabel === "띄우기" && t.indexOf("하프타임") !== -1) {
+          pvEl.innerHTML = buildScPreview("half");
+          pvEl.classList.add("show");
+        } else if (okLabel === "띄우기" && t.indexOf("경기종료") !== -1) {
+          pvEl.innerHTML = buildScPreview("end");
+          pvEl.classList.add("show");
+        } else {
+          pvEl.innerHTML = "";
+          pvEl.classList.remove("show");
+        }
+      }
+      return res;
+    }
+    wrapped.__pk249Wrapped = true;
+    window.__pkAskConfirm = wrapped;
+  }
+
+  // 2) VS화면 크기·위치 잠금/해제 버튼
+  function initVsLock(){
+    var card = document.getElementById("vsPosCard");
+    if (!card || document.getElementById("vsPosLockBtn")) return;
+    var grid = card.querySelector(".vs-pos-grid");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "vsPosLockBtn";
+    btn.style.gridColumn = "span 2";
+    btn.style.marginTop = "2px";
+    if (grid) grid.appendChild(btn);
+    function applyLock(locked){
+      card.classList.toggle("is-locked", !!locked);
+      btn.setAttribute("aria-pressed", locked ? "true" : "false");
+      btn.textContent = locked ? "위치/크기 잠금 해제" : "위치/크기 잠금";
+      ["vsScaleDown","vsScaleUp","vsMoveUp","vsMoveDown","vsMoveLeft","vsMoveRight","vsPosReset"].forEach(function(id){
+        var el = document.getElementById(id);
+        if (el) el.disabled = !!locked;
+      });
+      try { localStorage.setItem("pk_vs_pos_locked", locked ? "1" : "0"); } catch (_) {}
+    }
+    var saved = false;
+    try { saved = localStorage.getItem("pk_vs_pos_locked") === "1"; } catch (_) {}
+    applyLock(saved);
+    btn.addEventListener("click", function(){
+      applyLock(btn.getAttribute("aria-pressed") !== "true");
+    });
+  }
+
+  function boot249(){
+    hookConfirm();
+    initVsLock();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot249);
+  else boot249();
+  setTimeout(boot249, 400);
+})();
+</script>
 </body>
 </html>
