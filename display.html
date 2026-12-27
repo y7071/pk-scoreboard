@@ -4073,9 +4073,9 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px">
    <span style="font-size:12px;font-weight:800;color:#7ee2d1">⚽ 경기 전 VS 화면 (리모컨 자동 연동)</span>
-   <a href="vs.html?v=10" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
+   <a href="vs.html?v=11" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
   </div>
-  <iframe id="vsFrame" data-src="vs.html?v=10" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
+  <iframe id="vsFrame" data-src="vs.html?v=11" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
  </section>
 
 </div>
@@ -5865,7 +5865,7 @@ function setActiveTab(tab){
  if (tabVsBtn) tabVsBtn.setAttribute("aria-selected", String(activeTab === "vs"));
  if (tabSetupBtn) tabSetupBtn.setAttribute("aria-selected", String(activeTab === "setup"));
  if (activeTab === "setup"){ const _md = document.getElementById("matchDetails"); if (_md) _md.open = true; }
- if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=10"); }
+ if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=11"); }
  if (!isDisplayMode){
   if (matchHolderEl) matchHolderEl.classList.toggle("tab-off", activeTab !== "match");
   if (pkHolderEl) pkHolderEl.classList.toggle("tab-off", activeTab !== "pk");
@@ -9636,7 +9636,7 @@ function evSaveColors(bg, fg){
    ov.hidden = false;
    ov.style.display = "block";
    if (!fr.getAttribute("src")) {
-    fr.setAttribute("src", "vs.html?v=10&display=1");
+    fr.setAttribute("src", "vs.html?v=11&display=1");
     fr.addEventListener("load", function(){
      try { fr.contentWindow.postMessage(d, "*"); } catch (_) {}
     }, { once: true });
@@ -9792,32 +9792,36 @@ function evSaveColors(bg, fg){
   // 1) 확인창 안 하프타임/경기종료 실시간 카드 미리보기 빌더
   function buildScPreview(mode){
     try {
-      var title = (typeof match !== "undefined" && match && match.title) ? match.title : "친선경기";
-      var hName = (typeof homeName !== "undefined" ? homeName : (document.getElementById("homeName")?.value || "HOME"));
-      var aName = (typeof awayName !== "undefined" ? awayName : (document.getElementById("awayName")?.value || "AWAY"));
-      var hSc = (typeof homeScore !== "undefined" ? homeScore : 0);
-      var aSc = (typeof awayScore !== "undefined" ? awayScore : 0);
+      var title = (typeof match !== "undefined" && match && match.title) ? String(match.title).trim() : "친선경기";
+      var stage = (typeof match !== "undefined" && match && match.stage) ? String(match.stage).trim() : "";
+      var hEl = document.getElementById("homeLabel");
+      var aEl = document.getElementById("awayLabel");
+      var hName = (typeof getTeamLabelText === "function" && hEl) ? String(getTeamLabelText(hEl) || "홈팀").trim() : "홈팀";
+      var aName = (typeof getTeamLabelText === "function" && aEl) ? String(getTeamLabelText(aEl) || "원정팀").trim() : "원정팀";
+      var hSc = (typeof match !== "undefined" && match && match.homeScore != null) ? String(match.homeScore) : "0";
+      var aSc = (typeof match !== "undefined" && match && match.awayScore != null) ? String(match.awayScore) : "0";
       var hCol = (typeof match !== "undefined" && match && match.homeColor) ? match.homeColor : "#ea580c";
       var aCol = (typeof match !== "undefined" && match && match.awayColor) ? match.awayColor : "#2563eb";
-      var hLogo = (typeof match !== "undefined" && match && match.homeLogo) ? match.homeLogo : "";
-      var aLogo = (typeof match !== "undefined" && match && match.awayLogo) ? match.awayLogo : "";
+      var hLogo = (typeof match !== "undefined" && match && match.homeLogo) ? String(match.homeLogo) : "";
+      var aLogo = (typeof match !== "undefined" && match && match.awayLogo) ? String(match.awayLogo) : "";
       var badge = (mode === "half") ? "HALF TIME · 하프타임" : "FULL TIME · 경기 종료";
       var badgeCol = (mode === "half") ? "#f59e0b" : "#ef4444";
+      function esc(x){ return String(x == null ? "" : x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
       function logoHtml(logo, name, col, side){
         if (logo && /^data:image\//i.test(logo)) {
-          return '<div style="width:42px;height:42px;border-radius:50%;background:#fff;padding:2px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid '+col+'"><img src="'+logo+'" style="width:100%;height:100%;object-fit:contain"></div>';
+          return '<div style="width:44px;height:44px;border-radius:50%;background:#fff;padding:3px;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid '+esc(col)+'"><img src="'+logo+'" style="width:100%;height:100%;object-fit:contain"></div>';
         }
-        var ch = (typeof window.__pkTeamInitial === "function") ? window.__pkTeamInitial(name, side) : String(name||"").slice(0,1);
-        var fs = String(ch).length >= 2 ? "12px" : "17px";
-        return '<div style="width:42px;height:42px;border-radius:50%;background:'+col+';color:#fff;font-weight:900;font-size:'+fs+';margin:0 auto 4px;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,0.55);white-space:nowrap">'+String(ch).replace(/</g,"&lt;")+'</div>';
+        var ch = (typeof window.__pkTeamInitial === "function") ? window.__pkTeamInitial(name, side) : String(name||"").trim().slice(0,1);
+        var fs = Array.from(String(ch||"")).length >= 2 ? "12px" : "17px";
+        return '<div style="width:44px;height:44px;border-radius:50%;background:'+esc(col)+';color:#fff;font-weight:900;font-size:'+fs+';margin:0 auto 5px;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,0.6);white-space:nowrap">'+esc(ch || "?")+'</div>';
       }
       return ''
-        + '<div style="display:inline-block;background:'+badgeCol+';color:#0b1220;font-weight:900;font-size:10px;padding:2px 9px;border-radius:999px;margin-bottom:5px;letter-spacing:.3px">'+badge+'</div>'
-        + '<div style="font-size:10px;color:#94a3b8;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+String(title).replace(/</g,"&lt;")+'</div>'
-        + '<div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px">'
-        + '  <div>'+logoHtml(hLogo,hName,hCol,"home")+'<div style="font-size:11px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+String(hName).replace(/</g,"&lt;")+'</div></div>'
-        + '  <div style="font-size:24px;font-weight:900;color:#fff;letter-spacing:1px;padding:0 6px">'+hSc+' <span style="color:#64748b">:</span> '+aSc+'</div>'
-        + '  <div>'+logoHtml(aLogo,aName,aCol,"away")+'<div style="font-size:11px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+String(aName).replace(/</g,"&lt;")+'</div></div>'
+        + '<div style="display:inline-block;background:'+badgeCol+';color:#0b1220;font-weight:900;font-size:10px;padding:2px 10px;border-radius:999px;margin-bottom:4px;letter-spacing:.3px">'+badge+'</div>'
+        + '<div style="font-size:10px;color:#cbd5e1;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(title)+(stage ? ' · '+esc(stage) : '')+'</div>'
+        + '<div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px">'
+        + '  <div style="min-width:0">'+logoHtml(hLogo,hName,hCol,"home")+'<div style="font-size:11px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(hName)+'</div></div>'
+        + '  <div style="font-size:26px;font-weight:900;color:#fff;letter-spacing:1px;padding:0 6px;line-height:1">'+esc(hSc)+' <span style="color:#64748b">:</span> '+esc(aSc)+'</div>'
+        + '  <div style="min-width:0">'+logoHtml(aLogo,aName,aCol,"away")+'<div style="font-size:11px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(aName)+'</div></div>'
         + '</div>';
     } catch (_) { return ""; }
   }
@@ -9886,13 +9890,52 @@ function evSaveColors(bg, fg){
     });
   }
 
+  function fixTop2Rows(){
+    var row = document.getElementById("pkTabsFoldRow");
+    var visBtn = document.getElementById("visBarToggleBtn");
+    var topVis = document.querySelector(".vis-top-row");
+    var tabsEl = document.getElementById("tabs");
+    if (row && visBtn && visBtn.parentNode !== row) {
+      row.appendChild(visBtn);
+    }
+    if (row && topVis && row.parentNode) {
+      if (topVis.previousElementSibling !== row) {
+        row.parentNode.insertBefore(topVis, row.nextSibling);
+      }
+      // 3개 버튼이 들어있는 직접 부모 컨테이너를 가로 꽉 찬 3등분 그리드로 강제
+      topVis.style.cssText = "display:block!important;width:100%!important;margin:0 0 6px!important;padding:0!important;";
+      var btns = topVis.querySelectorAll("button");
+      if (btns.length >= 3) {
+        var holder = btns[0].parentNode;
+        if (holder && holder !== topVis) {
+          holder.style.cssText = "display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%!important;gap:4px!important;margin:0!important;box-sizing:border-box!important;";
+        }
+        btns.forEach(function(b){
+          b.style.width = "100%";
+          b.style.minWidth = "0";
+          b.style.height = "34px";
+          b.style.display = "flex";
+          b.style.alignItems = "center";
+          b.style.justifyContent = "center";
+          b.style.padding = "0 4px";
+          b.style.margin = "0";
+        });
+      }
+    }
+    if (tabsEl && row && row.parentNode && row.nextElementSibling !== topVis && row.nextElementSibling !== tabsEl) {
+      tabsEl.parentNode.insertBefore(row, tabsEl);
+      if (topVis) tabsEl.parentNode.insertBefore(topVis, tabsEl);
+    }
+  }
   function boot249(){
     hookConfirm();
     initVsLock();
+    fixTop2Rows();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot249);
   else boot249();
   setTimeout(boot249, 400);
+  setTimeout(fixTop2Rows, 900);
 })();
 </script>
 </body>

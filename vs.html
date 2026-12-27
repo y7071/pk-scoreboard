@@ -1354,17 +1354,19 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
     if (!anchor) return;
     var rowId = "vsScaleRow_" + side;
     if (document.getElementById(rowId)) return;
-    var card = anchor.closest(".team-card, .hq-card, div") || anchor.parentNode.parentNode;
+    var card = anchor.closest(".team-card") || anchor.parentNode.parentNode;
     var row = document.createElement("div");
     row.id = rowId;
-    row.style.cssText = "display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px;align-items:center;margin-top:8px;";
+    row.style.cssText = "display:block;width:100%;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);";
     var key = (side === "home") ? "pk_vs_hscale" : "pk_vs_ascale";
     var gkey = (side === "home") ? "__vsHomeScale" : "__vsAwayScale";
     row.innerHTML = ''
-      + '<span style="font-size:11px;font-weight:800;color:#cbd5e1;white-space:nowrap">엠블럼 크기</span>'
-      + '<button type="button" data-act="dn" style="background:#1e293b;border:1px solid #475569;color:#fff;font-weight:900;font-size:13px;border-radius:8px;padding:6px 0;cursor:pointer">− 작게</button>'
-      + '<span data-lbl="1" style="font-size:12px;font-weight:900;color:#7ee2d1;min-width:44px;text-align:center">100%</span>'
-      + '<button type="button" data-act="up" style="background:#1e293b;border:1px solid #475569;color:#fff;font-weight:900;font-size:13px;border-radius:8px;padding:6px 0;cursor:pointer">+ 크게</button>';
+      + '<div style="font-size:11px;font-weight:800;color:#cbd5e1;margin-bottom:6px;letter-spacing:.2px">엠블럼 크기</div>'
+      + '<div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;width:100%">'
+      + '  <button type="button" data-act="dn" style="background:#1e293b;border:1px solid #475569;color:#fff;font-weight:900;font-size:14px;border-radius:10px;padding:10px 0;min-height:42px;white-space:nowrap;cursor:pointer">− 작게</button>'
+      + '  <span data-lbl="1" style="font-size:14px;font-weight:900;color:#7ee2d1;min-width:52px;text-align:center;white-space:nowrap">100%</span>'
+      + '  <button type="button" data-act="up" style="background:#1e293b;border:1px solid #475569;color:#fff;font-weight:900;font-size:14px;border-radius:10px;padding:10px 0;min-height:42px;white-space:nowrap;cursor:pointer">+ 크게</button>'
+      + '</div>';
     card.appendChild(row);
     var lbl = row.querySelector('[data-lbl="1"]');
     function refresh(){
