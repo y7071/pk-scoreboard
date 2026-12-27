@@ -390,9 +390,8 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
   const IS_DISPLAY = new URLSearchParams(location.search).get("display") === "1";
   if (IS_DISPLAY) document.body.classList.add("display-mode");
   const RELAYS = [
-    "https://ntfy.adminforge.de",
     "https://ntfy.hostux.net",
-    "https://ntfy.envs.net"
+    "https://ntfy.adminforge.de"
   ];
   const PRESET_COLORS = [
     "#f97316", "#2563eb", "#dc2626", "#16a34a",
@@ -1439,8 +1438,8 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
 <script>
 (function(){
   var VS_IMG_TOPIC = "pk-sb-20261220-42c042-vs-img";
-  var RELAYS = ["https://ntfy.adminforge.de", "https://ntfy.hostux.net", "https://ntfy.envs.net"];
-  var PRIMARY_RELAYS = ["https://ntfy.adminforge.de", "https://ntfy.hostux.net"];
+  var RELAYS = ["https://ntfy.hostux.net", "https://ntfy.adminforge.de"];
+  var PRIMARY_RELAYS = ["https://ntfy.hostux.net", "https://ntfy.adminforge.de"];
   var isDisp = new URLSearchParams(location.search).get("display") === "1";
   var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var latestSeenTime = 0;

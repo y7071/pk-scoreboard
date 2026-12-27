@@ -1873,7 +1873,7 @@ body.mode-overlay::before { display: none; }
       if (Array.isArray(main.photos)) {
         state.photos = [];
         main.photos.slice(0, MAX_PHOTOS_SOFT).forEach(function (p) {
-          if (!p || typeof p.dataUrl !== 'string' || p.dataUrl.indexOf('data:image') !== 0) return;
+          if (!p || (p.dataUrl && (typeof p.dataUrl !== 'string' || p.dataUrl.indexOf('data:image') !== 0))) return;
           state.photos.push({ id: String(p.id || uid()), num: sanitizeNum(p.num), name: sanitizeName(p.name), pos: sanitizeShort(p.pos, 16), grade: sanitizeShort(p.grade, 12), foot: sanitizeShort(p.foot, 10), prevTeam: sanitizeShort(p.prevTeam, 24), prevLogo: (p.prevLogo || ''), height: sanitizeShort(p.height, 12), motto: sanitizeShort(p.motto, 36), photoY: (typeof p.photoY === 'number' ? p.photoY : 18), photoX: (typeof p.photoX === 'number' && isFinite(p.photoX) ? p.photoX : null), photoScale: (typeof p.photoScale === 'number' && isFinite(p.photoScale) ? p.photoScale : null), photoFit: (p.photoFit === 'cover' || p.photoFit === 'contain' ? p.photoFit : ''), dataUrl: p.dataUrl });
         });
       }
@@ -2252,7 +2252,7 @@ body.mode-overlay::before { display: none; }
       thumb.className = 'thumb';
       var img = document.createElement('img');
       img.alt = (p.name || ('선수 ' + (idx + 1))) + ' 사진';
-      img.src = p.dataUrl;
+      img.src = p.dataUrl || state.emblemDataUrl || '';
       img.draggable = false;
       var initPy = (typeof p.photoY === 'number' && isFinite(p.photoY)) ? Math.round(p.photoY) : 18;
       img.style.objectPosition = '50% ' + initPy + '%';
@@ -2725,6 +2725,24 @@ body.mode-overlay::before { display: none; }
       actions.appendChild(rpInp);
       actions.appendChild(rpBtn);
 
+      if (p.dataUrl) {
+        var clrPhBtn = document.createElement('button');
+        clrPhBtn.type = 'button';
+        clrPhBtn.className = 'icon-btn photo-clear-btn';
+        clrPhBtn.textContent = '사진 빼기';
+        clrPhBtn.title = '사진만 빼고 팀 로고로 표시';
+        on(clrPhBtn, 'click', function (ev) {
+          ev.stopPropagation();
+          p.dataUrl = '';
+          if (typeof p.rawDataUrl === 'string') p.rawDataUrl = '';
+          scheduleSave();
+          renderPhotoList();
+          if (typeof selectPlayerPreview === 'function') selectPlayerPreview(p.id);
+          else schedulePlayerLivePreview();
+        });
+        actions.appendChild(clrPhBtn);
+      }
+
       var upBtn = document.createElement('button');
       upBtn.type = 'button';
       upBtn.className = 'icon-btn up';
@@ -2746,7 +2764,7 @@ body.mode-overlay::before { display: none; }
       var delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.className = 'icon-btn del';
-      delBtn.textContent = '✕ 삭제';
+      delBtn.textContent = '삭제';
       delBtn.setAttribute('aria-label', (idx + 1) + '번 선수 삭제');
       on(delBtn, 'click', function () { if (!confirm((p.num ? 'NO. ' + p.num + ' ' : '') + (p.name || '선수') + ' 사진을 정말 삭제할까요?')) return; removePhoto(p.id); });
 
@@ -4209,7 +4227,7 @@ body.mode-overlay::before { display: none; }
       node.dataset.number = sanitizeNum(p.num);
       node.dataset.name = sanitizeName(p.name).trim();
       var pCtx = pcv.getContext('2d');
-      getPreviewImg(p.dataUrl, function (pImg) {
+      getPreviewImg(p.dataUrl || state.emblemDataUrl || '', function (pImg) {
         getPreviewImg(state.emblemDataUrl, function (e1) {
           getPreviewImg(state.emblem2DataUrl, function (e2) {
             getPreviewImg(p.prevLogo, function (plImg) {
@@ -5965,7 +5983,7 @@ body.mode-overlay::before { display: none; }
     for (var ci = 0; ci < cards.length; ci++) {
       cards[ci].classList.toggle('is-preview-active', cards[ci].dataset.id === p.id);
     }
-    getPreviewImg(p.dataUrl, function (pImg) {
+    getPreviewImg(p.dataUrl || state.emblemDataUrl || '', function (pImg) {
       getPreviewImg(state.emblemDataUrl, function (e1) {
         getPreviewImg(state.emblem2DataUrl, function (e2) {
           getPreviewImg(p.prevLogo || '', function (plImg) {
@@ -6634,7 +6652,7 @@ body.mode-overlay::before { display: none; }
           var ids = Object.keys(state.photos.reduce(function (acc, p) { acc[p.id] = 1; return acc; }, {}));
           var tasks = ids.map(function (id) {
             var p = state.photos.filter(function (x) { return x.id === id; })[0];
-            return loadImageForCanvas(p.dataUrl).then(function (img) { images[id] = img; });
+            return loadImageForCanvas(p.dataUrl || state.emblemDataUrl || '').then(function (img) { images[id] = img; });
           });
           if (state.emblemDataUrl) {
             tasks.push(loadImageForCanvas(state.emblemDataUrl).then(function (img) { images.__emblem = img; }));
