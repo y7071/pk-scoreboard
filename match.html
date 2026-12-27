@@ -3334,6 +3334,20 @@ body.mode-remote .pk-side-nav-arrow:disabled {
   pointer-events: none!important;
 }
 body.mode-display .pk-side-nav-arrow { display: none!important; }
+
+/* === 252. 대회명 [적용] 버튼 크기 통일 + 2글자 배지 확대 === */
+#matchTitleApply {
+  min-height: 36px!important;
+  height: 36px!important;
+  padding: 0 18px!important;
+  font-size: 13px!important;
+  font-weight: 800!important;
+  border-radius: 9px!important;
+  display: inline-flex!important;
+  align-items: center!important;
+  justify-content: center!important;
+  white-space: nowrap!important;
+}
 </style>
 <style>
 /* === 242. 상단 6탭(3x2) + 팀·대회명 설정 탭 + VS 하프타임/경기종료 + 적용됨 녹색불 === */
@@ -3380,10 +3394,10 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
 .m-logo.is-initial .m-logo-char,
 .mini-team-logo,
 .sc-logo.is-initial{white-space:nowrap!important;line-height:1!important}
-.m-logo.is-initial.is-2char .m-logo-char{font-size:0.62em!important;letter-spacing:-0.05em!important}
-.mini-team-logo.is-2char{font-size:7.8px!important;letter-spacing:-0.06em!important;padding:0 1px!important}
+.m-logo.is-initial.is-2char .m-logo-char{font-size:0.78em!important;letter-spacing:-0.05em!important}
+.mini-team-logo.is-2char{font-size:9.0px!important;letter-spacing:-0.06em!important;padding:0 1px!important}
 .sc-logo.is-initial{display:flex!important;align-items:center!important;justify-content:center!important;background:#fff!important;color:#0f172a!important;border:2px solid #cbd5e1!important;font-weight:900!important;font-size:20px!important;border-radius:50%!important}
-.sc-logo.is-initial.is-2char{font-size:14px!important;letter-spacing:-0.04em!important}
+.sc-logo.is-initial.is-2char{font-size:18px!important;letter-spacing:-0.04em!important}
 
 /* VS 방송 오버레이 중앙 68% 카드형 (점수판·시계·슬로건 노출) */
 #pkVsOverlay{position:fixed!important;inset:0!important;z-index:9999!important;background:transparent!important;pointer-events:none!important;display:flex!important;align-items:center!important;justify-content:center!important}
@@ -9832,15 +9846,24 @@ function evSaveColors(bg, fg){
         }
         var ch = (typeof window.__pkTeamInitial === "function") ? window.__pkTeamInitial(name, side) : String(name||"").trim().slice(0,1);
         var fs = Array.from(String(ch||"")).length >= 2 ? "12px" : "17px";
-        return '<div style="width:44px;height:44px;border-radius:50%;background:'+esc(col)+';color:#fff;font-weight:900;font-size:'+fs+';margin:0 auto 5px;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,0.6);white-space:nowrap">'+esc(ch || "?")+'</div>';
+        var _c = String(col||"").replace("#","");
+        var _hex = _c.length===3 ? _c[0]+_c[0]+_c[1]+_c[1]+_c[2]+_c[2] : _c;
+        var _isLight = false;
+        if (/^[0-9a-f]{6}$/i.test(_hex)) {
+          var _r=parseInt(_hex.slice(0,2),16), _g=parseInt(_hex.slice(2,4),16), _b=parseInt(_hex.slice(4,6),16);
+          _isLight = (_r*0.299 + _g*0.587 + _b*0.114) > 170;
+        }
+        var _fg = _isLight ? "#0f172a" : "#ffffff";
+        var _bd = _isLight ? "rgba(15,23,42,0.35)" : "rgba(255,255,255,0.6)";
+        return '<div style="width:44px;height:44px;border-radius:50%;background:'+esc(col)+';color:'+_fg+';font-weight:900;font-size:'+(Array.from(String(ch||"")).length>=2?"14px":"19px")+';margin:0 auto 5px;display:flex;align-items:center;justify-content:center;border:2px solid '+_bd+';white-space:nowrap">'+esc(ch || "?")+'</div>';
       }
       return ''
         + '<div style="display:inline-block;background:'+badgeCol+';color:#0b1220;font-weight:900;font-size:10px;padding:2px 10px;border-radius:999px;margin-bottom:4px;letter-spacing:.3px">'+badge+'</div>'
         + '<div style="font-size:10px;color:#cbd5e1;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(title)+(stage ? ' · '+esc(stage) : '')+'</div>'
         + '<div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px">'
-        + '  <div style="min-width:0">'+logoHtml(hLogo,hName,hCol,"home")+'<div style="font-size:11px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(hName)+'</div></div>'
+        + '  <div style="min-width:0">'+logoHtml(hLogo,hName,hCol,"home")+'<div style="font-size:11px;font-weight:800;color:#fff;line-height:1.25;word-break:keep-all">'+esc(hName)+'</div></div>'
         + '  <div style="font-size:26px;font-weight:900;color:#fff;letter-spacing:1px;padding:0 6px;line-height:1">'+esc(hSc)+' <span style="color:#64748b">:</span> '+esc(aSc)+'</div>'
-        + '  <div style="min-width:0">'+logoHtml(aLogo,aName,aCol,"away")+'<div style="font-size:11px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(aName)+'</div></div>'
+        + '  <div style="min-width:0">'+logoHtml(aLogo,aName,aCol,"away")+'<div style="font-size:11px;font-weight:800;color:#fff;line-height:1.25;word-break:keep-all">'+esc(aName)+'</div></div>'
         + '</div>';
     } catch (_) { return ""; }
   }
