@@ -1074,24 +1074,24 @@ body.mode-overlay::before { display: none; }
 }
 
 /* === 276. 선수 카드 .card-actions 진짜 클래스 정밀 정렬 + 9.5px 글자 축소 === */
-.photo-item .card-actions {
+.photo-card .card-actions {
   display: grid !important;
-  grid-template-columns: 78px minmax(0, 1fr) 44px 44px !important;
+  grid-template-columns: 72px minmax(0, 1fr) 44px 44px !important;
   gap: 6px !important;
   align-items: center !important;
   width: 100% !important;
   margin-top: 6px !important;
 }
-.photo-item .card-actions > .drag-handle {
-  width: 78px !important;
-  min-width: 78px !important;
+.photo-card .card-actions > .drag-handle {
+  width: 72px !important;
+  min-width: 72px !important;
   height: 34px !important;
   margin: 0 !important;
   padding: 0 4px !important;
   font-size: 10.5px !important;
   justify-content: center !important;
 }
-.photo-item .card-actions > .photo-replace-btn {
+.photo-card .card-actions > .photo-replace-btn {
   width: 100% !important;
   min-width: 0 !important;
   height: 34px !important;
@@ -1101,8 +1101,8 @@ body.mode-overlay::before { display: none; }
   justify-content: center !important;
   white-space: nowrap !important;
 }
-.photo-item .card-actions > .photo-clear-btn,
-.photo-item .card-actions > .del {
+.photo-card .card-actions > .photo-clear-btn,
+.photo-card .card-actions > .del {
   width: 44px !important;
   min-width: 44px !important;
   height: 34px !important;
@@ -1116,7 +1116,7 @@ body.mode-overlay::before { display: none; }
   justify-content: center !important;
   text-align: center !important;
 }
-.photo-item .card-actions > .photo-clear-btn:disabled {
+.photo-card .card-actions > .photo-clear-btn:disabled {
   opacity: 0.35 !important;
   cursor: default !important;
 }
