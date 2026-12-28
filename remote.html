@@ -3677,25 +3677,27 @@ html.pkq-open,body.pkq-open,html.pkq-open:has(body.mode-remote){overflow:hidden!
 #quickMatchOverlay[hidden]{display:none!important}
 #quickMatchOverlay *{box-sizing:border-box!important;-webkit-tap-highlight-color:transparent}
 #quickMatchOverlay button{font-family:inherit!important;cursor:pointer!important;-webkit-appearance:none!important;appearance:none!important;margin:0!important;touch-action:manipulation!important}
-/* v188: 딱 2줄 — 1줄 홈|원정 카드, 2줄 하단 컨트롤 바 (별도 상단 헤더 없음)
-   카드: 왼쪽 칸(팀명 / − · 점수) + 오른쪽 칸(+ 카드 높이 꽉 찬 세로 버튼) */
+/* v189: 딱 2줄 — 1줄 홈|원정 카드(2줄 컨트롤의 자연스러운 폭에 좌우 끝선 칼정렬), 2줄 하단 컨트롤 바 (별도 상단 헤더 없음)
+   카드: 왼쪽 칸(팀명 / − · 점수 둥근 박스) + 오른쪽 칸(+ 카드 높이 꽉 찬 세로 버튼 · 팀 색 자동 연동) */
 #quickMatchOverlay .pkq-shell{width:100%;max-width:560px;height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:4px 6px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom));padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right))}
-#quickMatchOverlay .pkq-grid{flex:0 0 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:"home away" "controls controls";align-content:center;align-items:stretch;gap:4px}
+/* v189 정렬: 그리드 폭 = 2줄(컨트롤)의 자연 max-content 폭. 카드는 contain:inline-size 로 고유 폭 기여 0 → 2줄을 늘리지 않고 1줄 카드가 그 폭에 딱 맞음 */
+#quickMatchOverlay .pkq-grid{flex:0 0 auto;min-height:0;align-self:center;width:max-content;max-width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:"home away" "controls controls";align-content:center;align-items:stretch;gap:4px}
 #quickMatchOverlay .pkq-center{display:contents}
-#quickMatchOverlay .pkq-team{min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"left plus";align-items:stretch;column-gap:3px;border-radius:9px;border:1px solid rgba(148,163,184,.3);background:rgba(15,23,42,.72);padding:3px 4px 3px 6px}
+#quickMatchOverlay .pkq-team{min-width:0;min-height:0;contain:inline-size;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"left plus";align-items:stretch;column-gap:4px;border-radius:9px;border:1px solid rgba(148,163,184,.3);background:rgba(15,23,42,.72);padding:2px 4px 2px 6px}
 #quickMatchOverlay .pkq-team.home{grid-area:home;border-color:rgba(240,127,42,.55);background:linear-gradient(180deg,rgba(240,127,42,.18),rgba(15,23,42,.8))}
 #quickMatchOverlay .pkq-team.away{grid-area:away;border-color:rgba(28,126,214,.58);background:linear-gradient(180deg,rgba(28,126,214,.2),rgba(15,23,42,.8))}
-#quickMatchOverlay .pkq-team-left{grid-area:left;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#quickMatchOverlay .pkq-team-left{grid-area:left;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
 #quickMatchOverlay .pkq-team-name{width:100%;max-width:100%;text-align:center;font-size:clamp(10px,2.9vh,12px);font-weight:900;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.12}
-#quickMatchOverlay .pkq-score-row{display:flex;align-items:center;justify-content:center;gap:4px;max-width:100%;min-width:0}
+#quickMatchOverlay .pkq-score-row{display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.8vw,8px);max-width:100%;min-width:0}
 #quickMatchOverlay .pkq-step{flex:0 0 auto;border-radius:8px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;user-select:none;padding:0}
-/* 점수 올리는 + 버튼: 카드 위~아래 꽉 차는 큰 세로 버튼 (녹색=홈 / 파랑=원정) */
-#quickMatchOverlay .pkq-step.plus{grid-area:plus;align-self:stretch;justify-self:end;min-height:clamp(54px,21vh,84px);width:clamp(46px,12vw,62px);font-size:clamp(24px,8.5vh,34px);border-radius:10px;color:#fff;border:2px solid #4ade80;background:linear-gradient(180deg,#22c55e,#15803d);box-shadow:0 3px 12px rgba(34,197,94,.34)}
+/* 점수 올리는 + 버튼: 카드 위~아래 꽉 차는 큰 세로 버튼 — 배경·글자·테두리는 실제 팀 색(JS)이 실시간 적용 */
+#quickMatchOverlay .pkq-step.plus{grid-area:plus;align-self:stretch;justify-self:end;min-height:clamp(46px,16vh,64px);width:clamp(46px,12vw,62px);font-size:clamp(24px,8vh,32px);border-radius:10px;color:#fff;border:2px solid #4ade80;background:linear-gradient(180deg,#22c55e,#15803d);box-shadow:0 3px 12px rgba(34,197,94,.34)}
 #quickMatchOverlay .pkq-team.away .pkq-step.plus{border-color:#60a5fa;background:linear-gradient(180deg,#3b82f6,#1d4ed8);box-shadow:0 3px 12px rgba(59,130,246,.34)}
 /* 가끔 쓰는 − 버튼: 아담하게 */
-#quickMatchOverlay .pkq-step.minus{width:clamp(30px,7.6vw,38px);height:clamp(24px,8.4vh,30px);font-size:clamp(13px,4vh,16px);border-radius:6px;color:#cbd5e1;background:#1e293b;border:1px solid #475569}
+#quickMatchOverlay .pkq-step.minus{width:clamp(30px,7.6vw,38px);height:clamp(24px,8.4vh,30px);font-size:clamp(13px,4vh,16px);border-radius:7px;color:#cbd5e1;background:#1e293b;border:1px solid #475569}
 #quickMatchOverlay .pkq-step:active{filter:brightness(1.2);transform:scale(.96)}
-#quickMatchOverlay .pkq-score{flex:0 0 auto;min-width:1.05em;text-align:center;font-size:clamp(18px,5.6vh,24px);font-weight:900;line-height:1.15;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+/* 점수 숫자: − 버튼과 어울리는 깔끔한 둥근 사각 박스 */
+#quickMatchOverlay .pkq-score{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;height:clamp(26px,8.8vh,32px);padding:0 clamp(4px,1.4vw,7px);text-align:center;font-size:clamp(18px,5.6vh,24px);font-weight:900;line-height:1;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px rgba(0,0,0,.5);border-radius:8px;border:1.5px solid rgba(148,163,184,.55);background:rgba(15,23,42,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 /* 2줄: 하단 컨트롤 바 — 왼쪽 끝을 홈 카드 왼쪽 끝에 맞춰 시작 */
 #quickMatchOverlay .pkq-controls{grid-area:controls;position:relative;display:flex;align-items:center;justify-content:flex-start;gap:clamp(3px,1.4vw,8px);width:100%;min-width:0;min-height:clamp(32px,10.5vh,42px)}
 #quickMatchOverlay .pkq-phasebar{flex:0 0 auto;display:flex;align-items:center;min-width:0}
@@ -3731,15 +3733,17 @@ html.pkq-open,body.pkq-open,html.pkq-open:has(body.mode-remote){overflow:hidden!
 #quickMatchOverlay .pkq-resetview{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:clamp(32px,10.5vh,42px);width:clamp(38px,9.5vw,48px);padding:0 2px;border-radius:7px;border:1.5px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-size:clamp(8.5px,2.4vh,10.5px);font-weight:900;white-space:nowrap;line-height:1.05}
 #quickMatchOverlay .pkq-resetview span{display:block}
 #quickMatchOverlay .pkq-resetview:active{background:#075985}
+
 @media (orientation:portrait){
- #quickMatchOverlay .pkq-shell{max-width:380px;gap:5px}
+ #quickMatchOverlay .pkq-shell{max-width:400px;gap:5px}
  #quickMatchOverlay .pkq-grid{gap:6px}
- #quickMatchOverlay .pkq-team{padding:4px 5px 4px 8px;column-gap:4px}
+ #quickMatchOverlay .pkq-team{padding:3px 5px 3px 8px;column-gap:5px}
+ #quickMatchOverlay .pkq-team-left{gap:6px}
  #quickMatchOverlay .pkq-team-name{font-size:11.5px}
- #quickMatchOverlay .pkq-step.plus{min-height:88px;width:54px;font-size:32px;border-radius:11px}
+ #quickMatchOverlay .pkq-step.plus{min-height:76px;width:54px;font-size:31px;border-radius:11px}
  #quickMatchOverlay .pkq-step.minus{width:38px;height:32px;font-size:16px;border-radius:9px}
- #quickMatchOverlay .pkq-score{font-size:28px}
- #quickMatchOverlay .pkq-controls{gap:4px;min-height:40px}
+ #quickMatchOverlay .pkq-score{font-size:28px;height:38px;min-width:1.7em;padding:0 6px;border-radius:10px}
+ #quickMatchOverlay .pkq-controls{gap:3px;min-height:40px}
  #quickMatchOverlay .pkq-phase-toggle{height:38px;font-size:12px;padding:0 6px}
  #quickMatchOverlay .pkq-clock{font-size:20px}
  #quickMatchOverlay .pkq-tbtn{height:38px;font-size:12px;padding:0 6px}
@@ -3750,8 +3754,9 @@ html.pkq-open,body.pkq-open,html.pkq-open:has(body.mode-remote){overflow:hidden!
  #quickMatchOverlay .pkq-phase{height:36px;font-size:11.5px}
 }
 @media (orientation:portrait) and (max-height:560px){
- #quickMatchOverlay .pkq-step.plus{min-height:64px;width:48px;font-size:26px}
+ #quickMatchOverlay .pkq-step.plus{min-height:56px;width:48px;font-size:26px}
  #quickMatchOverlay .pkq-team-name{font-size:11px}
+ #quickMatchOverlay .pkq-score{font-size:24px;height:32px}
  #quickMatchOverlay .pkq-clock{font-size:18px}
  #quickMatchOverlay .pkq-phase-toggle{height:32px;font-size:11px}
  #quickMatchOverlay .pkq-tbtn{height:32px;font-size:11px}
@@ -3776,15 +3781,18 @@ body.mode-remote #vmBarTop > #quickDrawerToggle.is-open{background:#0369a1!impor
 </style>
 
 <style>
-/* === 283c. 초간단바 손가락 핀치 크기 조절(0.30~1.6) + 가로 [ − | 100 | + ] 버튼 === */
+/* === 284. 초간단바 가로·세로 독립 핀치(scaleX/scaleY 0.30~1.60) + 한 손가락 드래그 이동 + 가로 [ − | 100 | + ] 버튼 === */
 #quickMatchOverlay{touch-action:none!important}
-#quickMatchOverlay .pkq-grid{transform:translate(var(--pkq-px,0px),var(--pkq-py,0px)) scale(var(--pkq-zoom,1));transform-origin:center center;will-change:transform;transition:transform .12s ease-out}
+#quickMatchOverlay button{touch-action:none!important}
+#quickMatchOverlay .pkq-grid{transform:translate(var(--pkq-x,0px),var(--pkq-y,0px)) scale(var(--pkq-sx,1),var(--pkq-sy,1));transform-origin:center center;will-change:transform;transition:transform .12s ease-out}
 #quickMatchOverlay.is-pinching .pkq-grid,#quickMatchOverlay.is-panning .pkq-grid{transition:none}
 body.mode-remote #quickMatchOverlay .pkq-zbtn{width:clamp(27px,7vw,34px)!important;height:clamp(30px,10vh,38px)!important;font-size:clamp(14px,4vh,17px)!important}
 body.mode-remote #quickMatchOverlay .pkq-zval{width:clamp(38px,10vw,46px)!important;height:clamp(30px,10vh,38px)!important;font-size:clamp(9.5px,2.6vh,11.5px)!important}
+body.mode-remote #quickMatchOverlay .pkq-zval.is-split{width:auto!important;min-width:clamp(38px,10vw,46px)!important;padding:0 3px!important;font-size:8.5px!important;letter-spacing:-.03em}
 @media (orientation:portrait){
  body.mode-remote #quickMatchOverlay .pkq-zbtn{width:28px!important;height:38px!important;font-size:16px!important}
  body.mode-remote #quickMatchOverlay .pkq-zval{width:40px!important;height:38px!important;font-size:10.5px!important}
+ body.mode-remote #quickMatchOverlay .pkq-zval.is-split{width:auto!important;min-width:40px!important;font-size:8.5px!important}
 }
 </style>
 </head>
@@ -10579,7 +10587,7 @@ function evSaveColors(bg, fg){
      <div class="pkq-team-name" data-pkq="homeName">홈팀</div>
      <div class="pkq-score-row">
       <button type="button" class="pkq-step minus" data-pkq="homeMinus" aria-label="홈팀 점수 1 빼기">−</button>
-      <span class="pkq-score" data-pkq="homeScore" aria-live="polite">0</span>
+      <span class="pkq-score" id="quickHomeScore" data-pkq="homeScore" aria-live="polite">0</span>
      </div>
     </div>
     <button type="button" class="pkq-step plus" data-pkq="homePlus" aria-label="홈팀 점수 1 더하기">+</button>
@@ -10589,7 +10597,7 @@ function evSaveColors(bg, fg){
      <div class="pkq-team-name" data-pkq="awayName">원정팀</div>
      <div class="pkq-score-row">
       <button type="button" class="pkq-step minus" data-pkq="awayMinus" aria-label="원정팀 점수 1 빼기">−</button>
-      <span class="pkq-score" data-pkq="awayScore" aria-live="polite">0</span>
+      <span class="pkq-score" id="quickAwayScore" data-pkq="awayScore" aria-live="polite">0</span>
      </div>
     </div>
     <button type="button" class="pkq-step plus" data-pkq="awayPlus" aria-label="원정팀 점수 1 더하기">+</button>
@@ -10619,7 +10627,7 @@ function evSaveColors(bg, fg){
       <button type="button" class="pkq-zval" id="quickZoomVal" aria-label="초간단바 크기 100%로 되돌리기" title="누르면 100%로 복귀">100%</button>
       <button type="button" class="pkq-zbtn" id="quickZoomIn" aria-label="초간단바 확대">+</button>
      </div>
-     <button type="button" class="pkq-resetview" id="quickScreenReset" aria-label="화면 초기화 — 전체보기 화면으로 전환 (크기는 기억됩니다)"><span>화면</span><span>초기화</span></button>
+     <button type="button" class="pkq-resetview" id="quickScreenReset" aria-label="화면 초기화 — 전체보기 화면으로 전환 (크기·위치는 그대로 기억됩니다)"><span>화면</span><span>초기화</span></button>
     </div>
    </section>
   </div>
@@ -10676,6 +10684,7 @@ function evSaveColors(bg, fg){
   m.phases.forEach(btn => { setPressed(btn, btn.getAttribute("data-qphase") === ph); });
   if (m.phaseLabel) m.phaseLabel.textContent = QUICK_PHASE_LABEL[ph] || "전반";
   if (phaseToggle) phaseToggle.classList.toggle("is-end", ph === "end");
+  syncPlusColors();
  }
  if (m.homePlus) m.homePlus.addEventListener("click", () => { changeMatchScore("home", 1); syncAll(); });
  if (m.homeMinus) m.homeMinus.addEventListener("click", () => { changeMatchScore("home", -1); syncAll(); });
@@ -10703,12 +10712,12 @@ function evSaveColors(bg, fg){
    syncAll();
   }
  });
- /* 화면 초기화: 핀치 크기(localStorage)는 그대로 유지·위치만 정렬 → 초간단바 닫기 → 전체보기 화면 전환 */
+ /* v189: 화면 초기화 — 확인 후 오버레이를 닫고 전체보기로 복귀. 위치·크기 {sx,sy,x,y}는 초기화하지 않고 그대로 기억! */
  const screenResetBtn = document.getElementById("quickScreenReset");
  if (screenResetBtn) screenResetBtn.addEventListener("click", () => {
   if (isDisplayNow()) return;
   const doResetView = function(){
-   panX = 0; panY = 0; applyZoomUI();
+   /* v189: panX/panY/sx/sy 그대로 유지 — 다음에 열어도(새로고침해도) 이 위치·크기 그대로 */
    closeQuick();
    const fullBtn = document.querySelector('#vmBarTop .vm-btn[data-vm="full"], #vmBarScore .vm-btn[data-vm="full"]');
    if (fullBtn) {
@@ -10720,8 +10729,8 @@ function evSaveColors(bg, fg){
    }
   };
   if (typeof window.__pkAskConfirm === "function") {
-   window.__pkAskConfirm("🖥️ 화면 초기화", "전체보기로 돌아갈까요? (크기는 기억됩니다)", doResetView, "초기화");
-  } else if (window.confirm("전체보기로 돌아갈까요? (크기는 기억됩니다)")) {
+   window.__pkAskConfirm("🖥️ 화면 초기화", "전체보기로 돌아갈까요? (크기·위치는 그대로 기억됩니다)", doResetView, "초기화");
+  } else if (window.confirm("전체보기로 돌아갈까요? (크기·위치는 그대로 기억됩니다)")) {
    doResetView();
   }
  });
@@ -10747,86 +10756,268 @@ function evSaveColors(bg, fg){
  let attachTries = 0;
  (function tryAttach(){ if (attachToggle()) return; if (attachTries++ < 60) setTimeout(tryAttach, 100); })();
 
- const ZOOM_KEY = "pk_quickbar_zoom_v1", ZMIN = 0.3, ZMAX = 1.6;
- let qZoom = 1, panX = 0, panY = 0, pinch = null, panState = null, suppressClickUntil = 0;
- try { const sv = parseFloat(localStorage.getItem(ZOOM_KEY)); if (isFinite(sv)) qZoom = Math.min(ZMAX, Math.max(ZMIN, Math.round(sv * 100) / 100)); } catch (e) {}
+ /* v189: 가로·세로 독립 핀치(scaleX/scaleY 0.30~1.60) + 한 손가락 포인터/터치 드래그 + 위치·크기 자동 기억(pk_quickbar_state_v2) */
+ const STATE_KEY = "pk_quickbar_state_v2", LEGACY_ZOOM_KEY = "pk_quickbar_zoom_v1";
+ const S_MIN = 0.3, S_MAX = 1.6, DRAG_PX = 6, AXIS_PX = 16;
+ let sx = 1, sy = 1, panX = 0, panY = 0;
+ let pointers = new Map(), pinch = null, panState = null, suppressClickUntil = 0;
+ let plusColorKey = "";
  const gridEl = ov.querySelector(".pkq-grid");
+ function round3(v){ return Math.round(v * 1000) / 1000; }
+ function round1(v){ return Math.round(v * 10) / 10; }
+ function clampScale(v){ return round3(Math.max(S_MIN, Math.min(S_MAX, isFinite(Number(v)) ? Number(v) : 1))); }
+ function loadQuickState(){
+  try {
+   const raw = localStorage.getItem(STATE_KEY);
+   if (raw){
+    const o = JSON.parse(raw) || {};
+    if (isFinite(Number(o.sx))) sx = clampScale(o.sx);
+    if (isFinite(Number(o.sy))) sy = clampScale(o.sy);
+    if (isFinite(Number(o.x))) panX = round1(Number(o.x));
+    if (isFinite(Number(o.y))) panY = round1(Number(o.y));
+    return;
+   }
+   /* v188 이하 호환: pk_quickbar_zoom_v1(양 축 동일 배율) 읽기 */
+   const lv = parseFloat(localStorage.getItem(LEGACY_ZOOM_KEY));
+   if (isFinite(lv)){ const z = clampScale(Math.round(lv * 100) / 100); sx = z; sy = z; }
+  } catch (e) {}
+ }
+ function saveQuickState(){
+  try { localStorage.setItem(STATE_KEY, JSON.stringify({ sx: round3(sx), sy: round3(sy), x: round1(panX), y: round1(panY) })); } catch (e) {}
+ }
  function clampPan(){
-  if (!gridEl || qZoom <= 1.001){ panX = 0; panY = 0; return; }
-  const w = gridEl.clientWidth || 0, h = gridEl.clientHeight || 0;
-  const mx = Math.max(0, (w * (qZoom - 1)) / 2), my = Math.max(0, (h * (qZoom - 1)) / 2);
-  panX = Math.max(-mx, Math.min(mx, panX));
-  panY = Math.max(-my, Math.min(my, panY));
+  if (!gridEl) return;
+  const vw = window.innerWidth || document.documentElement.clientWidth || 0;
+  const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+  const w = gridEl.offsetWidth || 0, h = gridEl.offsetHeight || 0;
+  if (!vw || !vh || !w || !h) return;
+  const r = gridEl.getBoundingClientRect();
+  /* scale 은 transform-origin:center 기준이라 중심은 그대로 — 현재 중심에서 translate 를 빼면 원래(무변형) 중심 */
+  const cx = (r.left + r.width / 2) - panX, cy = (r.top + r.height / 2) - panY;
+  const hw = (w * sx) / 2, hh = (h * sy) / 2;
+  /* 화면 밖으로 완전히 사라지지 않도록: 각 축에 최소 min(56px, 변 전체 길이)은 화면 안쪽에 남도록 클램프
+     (작은 바는 통째로 화면 안에 남고, 큰 바는 최소 56px 이상은 항상 보임) */
+  const kx = Math.min(56, w * sx), ky = Math.min(56, h * sy);
+  const minX = kx - cx - hw, maxX = vw - kx - cx + hw;
+  const minY = ky - cy - hh, maxY = vh - ky - cy + hh;
+  if (minX <= maxX) panX = Math.max(minX, Math.min(maxX, panX));
+  if (minY <= maxY) panY = Math.max(minY, Math.min(maxY, panY));
  }
- function applyZoomUI(){
-  if (gridEl){
-   clampPan();
-   gridEl.style.setProperty("--pkq-zoom", String(qZoom));
-   gridEl.style.setProperty("--pkq-px", panX + "px");
-   gridEl.style.setProperty("--pkq-py", panY + "px");
-  }
+ function updateZoomLabel(){
   const zv = document.getElementById("quickZoomVal");
-  if (zv) zv.textContent = Math.round(qZoom * 100) + "%";
- }
- function setZoom(z, save){
-  qZoom = Math.max(ZMIN, Math.min(ZMAX, Math.round(z * 100) / 100));
-  if (qZoom <= 1.001){ panX = 0; panY = 0; }
-  applyZoomUI();
-  if (save !== false){ try { localStorage.setItem(ZOOM_KEY, String(qZoom)); } catch (e) {} }
- }
- applyZoomUI();
- function touchDist(t){ const a = t[0], b = t[1]; return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1; }
- ov.addEventListener("touchstart", (e) => {
-  if (!open) return;
-  if (e.touches && e.touches.length === 2){
-   panState = null;
-   pinch = { d: touchDist(e.touches), z: qZoom };
-   ov.classList.add("is-pinching");
-   if (e.cancelable) e.preventDefault();
-  } else if (e.touches && e.touches.length === 1 && qZoom > 1.001 && gridEl && gridEl.contains(e.target)){
-   panState = { id: e.touches[0].identifier, sx: e.touches[0].clientX, sy: e.touches[0].clientY, bx: panX, by: panY, moved: false };
+  if (!zv) return;
+  const px = Math.round(sx * 100), py = Math.round(sy * 100);
+  if (px === py){
+   zv.textContent = px + "%";
+   zv.classList.remove("is-split");
+   zv.title = "가로·세로 " + px + "% — 누르면 중앙 100%로 복귀";
+  } else {
+   zv.textContent = px + "×" + py + "%";
+   zv.classList.add("is-split");
+   zv.title = "가로 " + px + "% · 세로 " + py + "% — 누르면 중앙 100%로 복귀";
   }
- }, { passive: false });
- ov.addEventListener("touchmove", (e) => {
+ }
+ function applyTransformUI(clamp){
+  if (gridEl){
+   gridEl.style.setProperty("--pkq-x", panX + "px");
+   gridEl.style.setProperty("--pkq-y", panY + "px");
+   gridEl.style.setProperty("--pkq-sx", String(sx));
+   gridEl.style.setProperty("--pkq-sy", String(sy));
+   if (clamp !== false && open){
+    clampPan();
+    gridEl.style.setProperty("--pkq-x", panX + "px");
+    gridEl.style.setProperty("--pkq-y", panY + "px");
+   }
+  }
+  updateZoomLabel();
+ }
+ /* + 버튼 색 = 실제 팀 색(match.homeColor / match.awayColor, applyTeamColors 와 동일 규칙)
+    · 밝은 색(노랑·흰색 등) → 어두운 글자 / 어두운 색 → 흰 글자
+    · 바탕(#0b1220)과 비슷하거나 아주 어두운 색(검정·짙은 남색 등) → 선명한 밝은 테두리 + 바깥 하이라이트로 바탕에 묻히지 않게 */
+ function pkqRgb(hex){
+  const h = normalizeHexColor(hex, "#000000");
+  return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+ }
+ function pkqMix(hex, target, amt){
+  const a = pkqRgb(hex), b = pkqRgb(target);
+  return "#" + a.map((v, i) => Math.round(v + (b[i] - v) * amt).toString(16).padStart(2, "0")).join("");
+ }
+ function pkqLum(hex){ return (typeof hexLuminance === "function") ? hexLuminance(hex) : 0.2; }
+ function pkqContrast(hex, bg){
+  const la = pkqLum(hex), lb = pkqLum(bg);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+ }
+ function stylePlusButton(btn, hex){
+  if (!btn) return;
+  const base = normalizeHexColor(hex, "#000000");
+  const lum = pkqLum(base);
+  const lightBg = lum > 0.4;
+  const nearBg = !lightBg && (lum < 0.06 || pkqContrast(base, "#0b1220") < 2.2);
+  const top = pkqMix(base, "#ffffff", lightBg ? 0.16 : 0.26);
+  const bottom = pkqMix(base, "#000000", lightBg ? 0.16 : 0.26);
+  const text = (typeof contrastTextColor === "function") ? contrastTextColor(base) : (lightBg ? "#101720" : "#ffffff");
+  const border = lightBg ? pkqMix(base, "#000000", 0.42) : (nearBg ? "rgba(255,255,255,.78)" : pkqMix(base, "#ffffff", 0.42));
+  const rgb = pkqRgb(base);
+  const shadow = nearBg
+   ? "0 0 0 1.5px rgba(255,255,255,.34), 0 0 14px rgba(200,225,255,.45), 0 3px 12px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.28)"
+   : "0 3px 12px rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ",.38), inset 0 1px 0 rgba(255,255,255,.22)";
+  btn.style.background = "linear-gradient(180deg," + top + " 0%," + base + " 52%," + bottom + " 100%)";
+  btn.style.borderColor = border;
+  btn.style.color = text;
+  btn.style.boxShadow = shadow;
+  btn.dataset.teamColor = base;
+  btn.dataset.teamText = text;
+  btn.dataset.teamLum = String(Math.round(lum * 1000) / 1000);
+  btn.dataset.teamContrast = nearBg ? "bright-border" : (lightBg ? "dark-text" : "white-text");
+ }
+ function applyPlusColors(){
+  const hc = (typeof match !== "undefined" && match && match.homeColor) ? match.homeColor : "#f07f2a";
+  const ac = (typeof match !== "undefined" && match && match.awayColor) ? match.awayColor : "#1c7ed6";
+  stylePlusButton(m.homePlus, hc);
+  stylePlusButton(m.awayPlus, ac);
+ }
+ function syncPlusColors(force){
+  const hc = (typeof match !== "undefined" && match) ? String(match.homeColor || "") : "";
+  const ac = (typeof match !== "undefined" && match) ? String(match.awayColor || "") : "";
+  const key = hc + "|" + ac;
+  if (!force && key === plusColorKey) return;
+  plusColorKey = key;
+  applyPlusColors();
+ }
+ try {
+  new MutationObserver(() => syncPlusColors(true)).observe(document.body, { attributes: true, attributeFilter: ["data-home-color", "data-away-color"] });
+ } catch (e) {}
+ loadQuickState();
+ applyTransformUI(false);
+ syncPlusColors(true);
+
+ function pairDist(pts){
+  return { dx: Math.abs(pts[0].clientX - pts[1].clientX), dy: Math.abs(pts[0].clientY - pts[1].clientY) };
+ }
+ function beginPinch(){
+  const pts = [];
+  pointers.forEach(v => { if (pts.length < 2) pts.push(v); });
+  if (pts.length < 2){ pinch = null; return; }
+  const d = pairDist(pts);
+  /* 두 손가락의 각 축 간격이 AXIS_PX(16px) 이상인 축만 독립적으로 반응 */
+  pinch = { lastDx: d.dx, lastDy: d.dy, actX: d.dx >= AXIS_PX, actY: d.dy >= AXIS_PX };
+ }
+ ov.addEventListener("pointerdown", (e) => {
   if (!open) return;
-  if (pinch && e.touches && e.touches.length >= 2){
-   const d = touchDist(e.touches);
-   setZoom(pinch.z * (d / pinch.d), false);
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  pointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+  if (pointers.size === 2){
+   panState = null;
+   ov.classList.remove("is-panning");
+   beginPinch();
+   ov.classList.add("is-pinching");
+  } else if (pointers.size === 1){
+   pinch = null;
+   panState = { id: e.pointerId, startX: e.clientX, startY: e.clientY, baseX: panX, baseY: panY, moved: false };
+  }
+ }, { passive: true });
+ ov.addEventListener("pointermove", (e) => {
+  if (!open) return;
+  const p = pointers.get(e.pointerId);
+  if (!p) return;
+  p.clientX = e.clientX; p.clientY = e.clientY;
+  if (pointers.size >= 2){
+   if (!pinch) beginPinch();
+   if (!pinch) return;
+   const pts = [];
+   pointers.forEach(v => { if (pts.length < 2) pts.push(v); });
+   if (pts.length < 2) return;
+   const d = pairDist(pts);
+   let changed = false;
+   /* 가로 핀치: 두 손가락의 가로 간격(dx) 변화로 scaleX 만 */
+   if (!pinch.actX){
+    if (d.dx >= AXIS_PX) pinch.actX = true;
+    pinch.lastDx = d.dx;
+   } else if (d.dx >= 2 && pinch.lastDx >= 2){
+    const ratio = Math.min(10, Math.max(0.1, d.dx / pinch.lastDx));
+    const next = clampScale(sx * ratio);
+    if (next !== sx){ sx = next; changed = true; }
+    pinch.lastDx = d.dx;
+   } else {
+    pinch.lastDx = Math.max(2, d.dx);
+   }
+   /* 세로 핀치: 두 손가락의 세로 간격(dy) 변화로 scaleY 만 */
+   if (!pinch.actY){
+    if (d.dy >= AXIS_PX) pinch.actY = true;
+    pinch.lastDy = d.dy;
+   } else if (d.dy >= 2 && pinch.lastDy >= 2){
+    const ratio = Math.min(10, Math.max(0.1, d.dy / pinch.lastDy));
+    const next = clampScale(sy * ratio);
+    if (next !== sy){ sy = next; changed = true; }
+    pinch.lastDy = d.dy;
+   } else {
+    pinch.lastDy = Math.max(2, d.dy);
+   }
+   if (changed) applyTransformUI(true);
    if (e.cancelable) e.preventDefault();
    return;
   }
-  if (panState && e.touches && e.touches.length === 1 && !pinch){
-   const t = e.touches[0];
-   const dx = t.clientX - panState.sx, dy = t.clientY - panState.sy;
-   if (!panState.moved && Math.hypot(dx, dy) < 10) return;
-   panState.moved = true;
-   ov.classList.add("is-panning");
-   panX = panState.bx + dx; panY = panState.by + dy;
-   applyZoomUI();
+  if (panState && e.pointerId === panState.id && pointers.size === 1){
+   const dx = e.clientX - panState.startX, dy = e.clientY - panState.startY;
+   if (!panState.moved){
+    /* 6px 미만 짧은 탭은 드래그가 아닌 정상 버튼 클릭 — 6px 이상 끌 때만 이동 시작 */
+    if (Math.hypot(dx, dy) < DRAG_PX) return;
+    panState.moved = true;
+    ov.classList.add("is-panning");
+    try { ov.setPointerCapture(e.pointerId); } catch (err) {}
+   }
+   panX = panState.baseX + dx;
+   panY = panState.baseY + dy;
+   applyTransformUI(true);
    if (e.cancelable) e.preventDefault();
   }
  }, { passive: false });
- function endTouch(e){
-  if (pinch && (!e.touches || e.touches.length < 2)){
-   pinch = null;
-   ov.classList.remove("is-pinching");
-   try { localStorage.setItem(ZOOM_KEY, String(qZoom)); } catch (err) {}
+ function endPointer(e){
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (pinch){
+   if (pointers.size < 2){
+    pinch = null;
+    ov.classList.remove("is-pinching");
+    saveQuickState();
+    if (pointers.size === 1){
+     const rest = pointers.entries().next().value;
+     panState = { id: rest[0], startX: rest[1].clientX, startY: rest[1].clientY, baseX: panX, baseY: panY, moved: true };
+     ov.classList.add("is-panning");
+     suppressClickUntil = Date.now() + 350;
+    } else {
+     panState = null;
+    }
+   }
+   return;
   }
-  if (panState && (!e.touches || e.touches.length === 0 || e.touches.length > 1)){
-   if (panState.moved) suppressClickUntil = Date.now() + 350;
+  if (panState && e.pointerId === panState.id){
+   if (panState.moved){ suppressClickUntil = Date.now() + 350; saveQuickState(); }
    panState = null;
    ov.classList.remove("is-panning");
   }
  }
- ov.addEventListener("touchend", endTouch);
- ov.addEventListener("touchcancel", endTouch);
+ ov.addEventListener("pointerup", endPointer);
+ ov.addEventListener("pointercancel", endPointer);
  ov.addEventListener("click", (e) => {
   if (Date.now() < suppressClickUntil){ suppressClickUntil = 0; e.preventDefault(); e.stopPropagation(); }
  }, true);
  const zOutBtn = document.getElementById("quickZoomOut"), zInBtn = document.getElementById("quickZoomIn"), zValBtn = document.getElementById("quickZoomVal");
- if (zOutBtn) zOutBtn.addEventListener("click", () => setZoom(qZoom - 0.1, true));
- if (zInBtn) zInBtn.addEventListener("click", () => setZoom(qZoom + 0.1, true));
- if (zValBtn) zValBtn.addEventListener("click", () => { panX = 0; panY = 0; setZoom(1, true); });
+ function stepScale(delta){
+  sx = clampScale(sx + delta);
+  sy = clampScale(sy + delta);
+  applyTransformUI(true);
+  saveQuickState();
+ }
+ if (zOutBtn) zOutBtn.addEventListener("click", () => stepScale(-0.1));
+ if (zInBtn) zInBtn.addEventListener("click", () => stepScale(0.1));
+ if (zValBtn) zValBtn.addEventListener("click", () => {
+  /* 가운데 % 버튼: 가로·세로 100% + 중앙(x=0,y=0)으로 리셋 */
+  sx = 1; sy = 1; panX = 0; panY = 0;
+  applyTransformUI(true);
+  saveQuickState();
+ });
+ window.addEventListener("resize", () => { if (!open) return; applyTransformUI(true); });
 
  function openQuick(){
   if (isDisplayNow() || open) return;
@@ -10837,8 +11028,12 @@ function evSaveColors(bg, fg){
   document.body.classList.add("pkq-open");
   openBtn.setAttribute("aria-expanded", "true");
   if (toggleBtn){ toggleBtn.setAttribute("aria-expanded", "true"); toggleBtn.classList.add("is-open"); }
-  panX = 0; panY = 0; applyZoomUI();
+  /* v189: 저장된 위치·크기 {sx,sy,x,y} 그대로 복원 (열 때 초기화하지 않음) */
+  applyTransformUI(false);
   syncAll();
+  applyTransformUI(true);
+  syncPlusColors(true);
+  saveQuickState();
   setPhaseDrawer(false);
   if (tick) clearInterval(tick);
   tick = setInterval(syncAll, 250);
