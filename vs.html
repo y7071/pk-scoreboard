@@ -308,7 +308,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       <span class="sync-pill" id="syncPill">● 불러오는 중</span>
     </div>
     <div class="top-btns">
-      <a class="tbtn" href="remote.html?v=195" id="backRemote">← 리모컨</a>
+      <a class="tbtn" href="remote.html?v=196" id="backRemote">← 리모컨</a>
     </div>
   </div>
 
@@ -452,6 +452,41 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
 
   const bgImgs = {};
   let homeImg = null, awayImg = null;
+  /* 296·v196: 고화질 로고(localStorage·topics hd)가 비어 있을 때 리모컨 방 상태(match.homeLogo/awayLogo)를 자동으로 불러와 표시 — 고화질 로고가 있으면 항상 고화질 우선 */
+  let remoteHomeLogoSrc = "", remoteAwayLogoSrc = "";
+  const remoteLogoTok = { home: 0, away: 0 };
+  function setRemoteLogoStatus(side, img){
+    const el = document.getElementById(side === "home" ? "homeLogoStatus" : "awayLogoStatus");
+    if (!el) return;
+    if (!img) { el.className = "logo-status"; el.textContent = ""; return; }
+    el.className = "logo-status";
+    el.textContent = "리모컨 팀 로고 자동 연결됨";
+  }
+  async function applyRemoteLogoFallback(side, url){
+    const src = String(url || "").trim();
+    const curHQ = side === "home" ? state.homeLogoSrc : state.awayLogoSrc;
+    const curImg = side === "home" ? homeImg : awayImg;
+    const curRem = side === "home" ? remoteHomeLogoSrc : remoteAwayLogoSrc;
+    if (curHQ) return; /* 고화질 로고 우선 유지 */
+    if (!src){
+      if (curRem){
+        if (side === "home") remoteHomeLogoSrc = ""; else remoteAwayLogoSrc = "";
+        remoteLogoTok[side]++;
+        if (curImg){ if (side === "home") homeImg = null; else awayImg = null; setRemoteLogoStatus(side, null); render(); }
+      }
+      return;
+    }
+    if (curRem === src && curImg) return; /* 이미 같은 리모컨 로고 표시 중 */
+    if (side === "home") remoteHomeLogoSrc = src; else remoteAwayLogoSrc = src;
+    const tok = ++remoteLogoTok[side];
+    const im = await loadImg(src);
+    if (tok !== remoteLogoTok[side]) return;
+    if (side === "home" ? state.homeLogoSrc : state.awayLogoSrc) return; /* 그 사이 고화질 로고가 들어오면 고화질 유지 */
+    if (!im) return;
+    if (side === "home") homeImg = im; else awayImg = im;
+    setRemoteLogoStatus(side, im);
+    render();
+  }
   const canvas = document.getElementById("vsCanvas");
   const ctx = canvas.getContext("2d");
 
@@ -797,6 +832,9 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       if (typeof latest.match.homeBadge === "string" && latest.match.homeBadge !== state.homeBadgeManual) { state.homeBadgeManual = latest.match.homeBadge; changed = true; }
       if (typeof latest.match.awayBadge === "string" && latest.match.awayBadge !== state.awayBadgeManual) { state.awayBadgeManual = latest.match.awayBadge; changed = true; }
       if (typeof latest.match.title === "string" && latest.match.title !== state.title) { state.title = latest.match.title; changed = true; }
+      /* v196: 고화질 로고가 비어 있으면 방 상태의 팀 로고(match.homeLogo/awayLogo)를 자동으로 불러와 표시 */
+      applyRemoteLogoFallback("home", latest.match.homeLogo);
+      applyRemoteLogoFallback("away", latest.match.awayLogo);
     }
     if (latest.info && typeof latest.info.venueName === "string" && latest.info.venueName !== state.venue) {
       state.venue = latest.info.venueName;
@@ -1047,6 +1085,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     }
     const im = await loadImg(src);
     if (!im) return;
+    remoteLogoTok[side]++; /* v196: 고화질 로고가 들어오면 진행 중이던 리모컨 로고 폴백은 취소 (고화질 우선) */
     if (side === "home") { homeImg = im; state.homeLogoSrc = src; lsSet(HQ_KEY_H, src); updateLogoStatus("home", im, true, "고화질 자동 연동됨"); }
     else { awayImg = im; state.awayLogoSrc = src; lsSet(HQ_KEY_A, src); updateLogoStatus("away", im, true, "고화질 자동 연동됨"); }
     if (th) { th.src = src; th.classList.add("show"); }
@@ -1099,6 +1138,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     const pend = side === "home" ? pendingLogoHome : pendingLogoAway;
     if (!pend) return;
     const im = await loadImg(pend);
+    remoteLogoTok[side]++; /* v196: 고화질 로고 적용 → 리모컨 로고 폴백 취소 */
     if (side === "home") {
       homeImg = im; state.homeLogoSrc = pend; lsSet(HQ_KEY_H, pend); pendingLogoHome = null;
       updateLogoStatus("home", im, true);
