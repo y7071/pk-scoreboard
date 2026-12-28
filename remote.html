@@ -10089,6 +10089,23 @@ function evSaveColors(bg, fg){
     + '.pk-confirm-btns button{flex:1;height:48px;border-radius:13px;font-size:15px;font-weight:800;cursor:pointer;border:1.5px solid transparent;}'
     + '#pkConfirmCancelBtn{background:#1e293b;border-color:#475569;color:#e2e8f0;}'
     + '#pkConfirmOkBtn{background:linear-gradient(180deg,#0284c7 0%,#0369a1 100%);border-color:#7dd3fc;color:#fff;}';
+  /* === v191: 초간단바(body.pkq-open) 또는 낮은 창(max-height:260px)에서 확인창을 맨 위쪽 초슬림 2줄로 ===
+     - 백드롭 맨 위(flex-start, padding-top 4px) · 카드 ~52px 높이 · 취소/초기화 버튼이 팝업 위쪽 절반 안에 통째로
+     - 일반 큰 화면(초간단바 닫힘 + 높이 260px 초과)의 확인창은 기존 그대로 유지 */
+  function pkConfirmCompactCss(ovSels){
+    return ovSels.map(function(s){
+      return s + '{align-items:flex-start!important;padding:4px 6px!important;backdrop-filter:none!important;}'
+        + s + ' #pkConfirmModalCard{width:100%!important;max-width:420px!important;margin:0 auto!important;padding:3px 8px 4px!important;border-radius:12px!important;border-width:1.5px!important;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 0 1px rgba(56,189,248,.15) inset!important;text-align:left!important;box-sizing:border-box!important;}'
+        + s + ' #pkConfirmPreview{display:none!important;}'
+        + s + ' .pk-confirm-info{display:flex!important;align-items:baseline!important;gap:6px!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;line-height:1.15!important;}'
+        + s + ' #pkConfirmTitle{flex:0 0 auto!important;font-size:12px!important;line-height:1.15!important;margin:0!important;letter-spacing:-.2px!important;}'
+        + s + ' #pkConfirmBody{flex:0 1 auto!important;min-width:0!important;font-size:10.5px!important;line-height:1.15!important;margin:0!important;color:#cbd5e1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}'
+        + s + ' .pk-confirm-btns{margin-top:2px!important;gap:5px!important;}'
+        + s + ' .pk-confirm-btns button{height:26px!important;min-height:26px!important;font-size:12px!important;border-radius:8px!important;padding:0 8px!important;}';
+    }).join('');
+  }
+  css += pkConfirmCompactCss(['#pkConfirmModalOverlay.pk-compact', 'body.pkq-open #pkConfirmModalOverlay', 'html.pkq-open #pkConfirmModalOverlay']);
+  css += '@media (max-height:260px){' + pkConfirmCompactCss(['#pkConfirmModalOverlay']) + '}';
   var st = document.createElement("style");
   st.textContent = css;
   document.head.appendChild(st);
@@ -10097,8 +10114,10 @@ function evSaveColors(bg, fg){
   ov.id = "pkConfirmModalOverlay";
   ov.innerHTML = ''
     + '<div id="pkConfirmModalCard" role="dialog" aria-modal="true">'
-    + '  <div id="pkConfirmTitle">확인</div>'
-    + '  <div id="pkConfirmBody"></div>'
+    + '  <div class="pk-confirm-info">'
+    + '    <div id="pkConfirmTitle">확인</div>'
+    + '    <div id="pkConfirmBody"></div>'
+    + '  </div>'
     + '  <div class="pk-confirm-btns">'
     + '    <button type="button" id="pkConfirmCancelBtn">취소</button>'
     + '    <button type="button" id="pkConfirmOkBtn">확인</button>'
@@ -10121,6 +10140,12 @@ function evSaveColors(bg, fg){
     bodyEl.textContent = body || "";
     okBtn.textContent = okLabel || "확인";
     onConfirmFn = typeof onYes === "function" ? onYes : null;
+    /* v191: 초간단바가 열려 있거나 창이 낮으면 컴팩트 클래스 적용 */
+    var compact = false;
+    try {
+      compact = document.body.classList.contains("pkq-open") || document.documentElement.classList.contains("pkq-open") || window.innerHeight <= 280;
+    } catch (e) {}
+    ov.classList.toggle("pk-compact", compact);
     ov.classList.add("show");
   };
   cancelBtn.addEventListener("click", closeC);
@@ -10706,7 +10731,7 @@ function evSaveColors(bg, fg){
  if (m.resetClock) m.resetClock.addEventListener("click", () => {
   if (isDisplayNow()) return;
   if (typeof window.__pkAskConfirm === "function") {
-   window.__pkAskConfirm("⏱️ 타이머 초기화", "타이머를 00:00으로 초기화할까요?", function(){ resetMatchTimer(true); syncAll(); }, "초기화");
+   window.__pkAskConfirm("⏱️ 타이머 초기화", "00:00으로 초기화할까요?", function(){ resetMatchTimer(true); syncAll(); }, "초기화");
   } else if (window.confirm("타이머를 00:00으로 초기화할까요?")) {
    resetMatchTimer(true);
    syncAll();
@@ -10729,7 +10754,7 @@ function evSaveColors(bg, fg){
    }
   };
   if (typeof window.__pkAskConfirm === "function") {
-   window.__pkAskConfirm("🖥️ 화면 초기화", "전체보기로 돌아갈까요? (크기·위치는 그대로 기억됩니다)", doResetView, "초기화");
+   window.__pkAskConfirm("🖥️ 화면 초기화", "전체보기로 돌아갈까요?", doResetView, "초기화");
   } else if (window.confirm("전체보기로 돌아갈까요? (크기·위치는 그대로 기억됩니다)")) {
    doResetView();
   }
