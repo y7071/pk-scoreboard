@@ -3669,9 +3669,8 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
 </style>
 
 <style>
-/* === 283. ⚡ 간편(가로 전용 초간단 경기 조작바) + 잠금 상태 비활성 표시 === */
-body.mode-remote #quickMatchOpen{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:28px!important;min-height:28px!important;padding:0 7px!important;font-size:11px!important;font-weight:900!important;line-height:1!important;white-space:nowrap!important;flex:0 0 auto!important;box-sizing:border-box!important;margin:0!important;border-radius:8px!important;border:1.5px solid #fcd34d!important;background:linear-gradient(180deg,#fbbf24,#d97706)!important;color:#1f1300!important;cursor:pointer!important;box-shadow:0 1px 6px rgba(251,191,36,.35)!important}
-body.mode-remote #quickMatchOpen:active{transform:scale(.97)}
+/* === 283. ⚡ 간편(가로 전용 초간단 경기 조작바) + 잠금 상태 비활성 표시 ===
+   v194: 맨 윗줄 ⚡ 간편 버튼 삭제 — 아래 보기 줄의 노란 ⚡ 간편조작바(#quickDrawerToggle)가 유일한 열기 버튼 */
 html.pkq-open,body.pkq-open,html.pkq-open:has(body.mode-remote){overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}
 #quickMatchOverlay{position:fixed!important;inset:0!important;z-index:10030!important;display:block!important;background:#0b1220!important;color:#f8fafc!important;overflow:hidden!important;box-sizing:border-box!important;touch-action:manipulation!important}
 #quickMatchOverlay[hidden]{display:none!important}
@@ -3777,10 +3776,11 @@ body.mode-remote .w-undo-btn.is-locked:active{transform:none!important}
 </style>
 
 <style>
-/* === 283b. 상단 보기 버튼 줄 4버튼(전체보기·절반보기·간편모드·조작바) 동일 크기 — 조작바 버튼은 전체화면 초간단바를 연다 === */
+/* === 283b·v194. 상단 보기 버튼 줄 4버튼(전체보기·절반보기·간편모드·⚡ 간편조작바) 동일 폭·높이 — 노란 간편조작바가 전체화면 초간단바를 연다 === */
 body.mode-remote .vis-top-row > #vmBarTop{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-body.mode-remote #vmBarTop > #quickDrawerToggle{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;height:30px!important;min-height:30px!important;padding:0 3px!important;margin:0!important;border-radius:6px!important;border:1px solid #3b82f6!important;background:#14304a!important;color:#bfdbfe!important;font-size:11.5px!important;font-weight:800!important;line-height:1!important;white-space:nowrap!important;box-sizing:border-box!important;cursor:pointer!important}
-body.mode-remote #vmBarTop > #quickDrawerToggle.is-open{background:#0369a1!important;border-color:#7dd3fc!important;color:#fff!important}
+body.mode-remote #vmBarTop > #quickDrawerToggle{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;height:30px!important;min-height:30px!important;padding:0 2px!important;margin:0!important;border-radius:6px!important;border:1.5px solid #fcd34d!important;background:linear-gradient(180deg,#fbbf24,#d97706)!important;color:#1f1300!important;font-size:10.5px!important;font-weight:900!important;letter-spacing:-.03em!important;line-height:1!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;box-sizing:border-box!important;cursor:pointer!important;box-shadow:0 1px 6px rgba(251,191,36,.35)!important}
+body.mode-remote #vmBarTop > #quickDrawerToggle:active{transform:scale(.97)}
+body.mode-remote #vmBarTop > #quickDrawerToggle.is-open{background:linear-gradient(180deg,#f59e0b,#b45309)!important;border-color:#fde68a!important;color:#fff!important}
 </style>
 
 <style>
@@ -3799,6 +3799,75 @@ body.mode-remote #quickMatchOverlay .pkq-zval.is-split{width:auto!important;min-
  body.mode-remote #quickMatchOverlay .pkq-zval.is-split{width:auto!important;min-width:40px!important;font-size:8.5px!important}
 }
 </style>
+
+<style>
+/* === 285·v194. 간편조작바 팀 엠블럼(− 왼쪽 둥근 로고/기본 원형 배지) + 좌우·상하 밸런스 === */
+#quickMatchOverlay .pkq-emblem{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:clamp(24px,8.4vh,30px);height:clamp(24px,8.4vh,30px);border-radius:50%;border:2px solid var(--pkq-hc,#f07f2a);background:#fff;overflow:hidden;padding:2px;box-sizing:border-box;line-height:1;box-shadow:0 0 0 1px rgba(255,255,255,.55),0 1px 5px rgba(0,0,0,.45);align-self:center}
+#quickMatchOverlay .pkq-team.away .pkq-emblem{border-color:var(--pkq-ac,#1c7ed6)}
+#quickMatchOverlay .pkq-emblem img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%;background:#fff}
+#quickMatchOverlay .pkq-emblem-char{display:none;width:100%;height:100%;align-items:center;justify-content:center;font-weight:900;font-size:clamp(13px,4.4vh,17px);line-height:1;white-space:nowrap;color:#f8fafc;-webkit-text-stroke:.5px #f8fafc;paint-order:stroke fill;letter-spacing:0;text-align:center}
+#quickMatchOverlay .pkq-emblem.is-initial{padding:0;background:#0f2033;border-width:2.5px}
+#quickMatchOverlay .pkq-emblem.is-initial img{display:none}
+#quickMatchOverlay .pkq-emblem.is-initial .pkq-emblem-char{display:flex}
+#quickMatchOverlay .pkq-emblem.is-initial.is-2char .pkq-emblem-char{font-size:clamp(9px,3vh,12px);font-weight:700;-webkit-text-stroke:0;letter-spacing:-.05em}
+/* 세로 화면: 엠블럼이 들어갈 자리를 카드에 확보(자연폭 414px → 자동 맞춤이 가로폭에 딱 맞춤) */
+@media (orientation:portrait){
+ #quickMatchOverlay .pkq-grid{min-width:414px}
+ #quickMatchOverlay .pkq-emblem{width:24px;height:24px}
+ #quickMatchOverlay .pkq-emblem-char{font-size:13px}
+ #quickMatchOverlay .pkq-emblem.is-initial.is-2char .pkq-emblem-char{font-size:9px}
+ #quickMatchOverlay .pkq-score-row{gap:5px}
+}
+
+/* === 286·v194. 간편조작바 위로 뜨는 기존 골 자막 송출 창·타이머 꺼짐 알림 — 작은 팝업(높이 260px 이하)에서 위쪽 기준·컴팩트(잘림 0) === */
+body.pkq-open #pkEventModalOverlay,html.pkq-open #pkEventModalOverlay{z-index:100002!important}
+body.pkq-open #broadcastRemindOverlay,html.pkq-open #broadcastRemindOverlay{z-index:100001!important}
+@media (max-height:260px){
+ /* 골 자막 송출 창 (#pkEventModalOverlay) — 등번호 입력·버튼은 크게 유지, 위쪽 3px·잘림 0 */
+ #pkEventModalOverlay{align-items:flex-start!important;padding:3px 6px 4px!important;}
+ #pkEventModalCard{width:min(96vw,440px)!important;padding:4px 10px 5px!important;border-radius:11px!important;border-width:1.5px!important;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 14px rgba(74,222,128,.2)!important;}
+ #pkEvTitle{font-size:14.5px!important;line-height:1.15!important;margin:0 0 1px!important;}
+ #pkEvSub{font-size:10.5px!important;line-height:1.15!important;margin:0 0 3px!important;}
+ #pkEvPreview{min-height:0!important;padding:2px 8px!important;margin:0 auto 3px!important;gap:6px!important;border-width:1.5px!important;border-radius:8px!important;box-shadow:none!important;}
+ #pkEvPreview .pv-img{width:26px!important;height:26px!important;flex:0 0 26px!important;border-width:1.5px!important;}
+ #pkEvPreview .pv-img.pv-initial{font-size:13px!important;}
+ #pkEvPreview .pv-img.pv-initial.is-2char{font-size:9px!important;}
+ #pkEvPreview .pv-team{font-size:9.5px!important;line-height:1.1!important;margin-bottom:1px!important;}
+ #pkEvPreview .pv-main{font-size:12px!important;line-height:1.15!important;}
+ #pkEvInputs{margin:0 0 3px!important;gap:6px!important;}
+ #pkEvInputs input{height:36px!important;font-size:16px!important;border-radius:8px!important;border-width:1.5px!important;padding:0 6px!important;}
+ #pkEvInputs .pv-arrow{font-size:14px!important;}
+ #pkEvBtns{gap:6px!important;}
+ #pkEvCancel,#pkEvSend{height:38px!important;font-size:13.5px!important;border-radius:8px!important;}
+ /* 타이머 꺼짐 알림 (#broadcastRemindOverlay) */
+ #broadcastRemindOverlay{align-items:flex-start!important;padding:3px 6px 4px!important;}
+ #broadcastRemindCard{width:min(96vw,440px)!important;padding:4px 10px 5px!important;border-radius:11px!important;border-width:1.5px!important;animation:none!important;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 14px rgba(239,68,68,.45)!important;}
+ #broadcastRemindTitle{font-size:14.5px!important;line-height:1.15!important;margin:0 0 1px!important;}
+ #broadcastRemindSub{font-size:10.5px!important;line-height:1.15!important;margin:0 0 3px!important;}
+ #broadcastRemindClock{font-size:20px!important;min-width:96px!important;margin:0 auto 4px!important;padding:2px 12px!important;border-radius:8px!important;line-height:1.15!important;border-width:1.5px!important;}
+ #broadcastRemindBtns{gap:6px!important;}
+ #broadcastRemindAction,#broadcastRemindDismiss{height:36px!important;font-size:13.5px!important;border-radius:8px!important;}
+ #broadcastRemindDismiss{min-width:60px!important;padding:0 10px!important;}
+ #broadcastRemindNum{height:36px!important;font-size:16px!important;border-radius:8px!important;flex:0 0 58px!important;width:58px!important;}
+}
+@media (max-height:155px){
+ #pkEventModalCard{padding:3px 8px 4px!important;}
+ #pkEvTitle{font-size:12.5px!important;}
+ #pkEvSub{font-size:8.5px!important;}
+ #pkEvPreview{padding:1px 6px!important;margin-bottom:2px!important;}
+ #pkEvPreview .pv-img{width:20px!important;height:20px!important;flex-basis:20px!important;}
+ #pkEvPreview .pv-team{font-size:8px!important;}
+ #pkEvPreview .pv-main{font-size:10.5px!important;}
+ #pkEvInputs{margin-bottom:2px!important;}
+ #pkEvInputs input{height:31px!important;}
+ #pkEvCancel,#pkEvSend{height:32px!important;font-size:12px!important;}
+ #broadcastRemindCard{padding:3px 8px 4px!important;}
+ #broadcastRemindTitle{font-size:12.5px!important;}
+ #broadcastRemindSub{font-size:8.5px!important;margin-bottom:2px!important;}
+ #broadcastRemindClock{font-size:16px!important;min-width:80px!important;padding:1px 10px!important;margin-bottom:2px!important;}
+ #broadcastRemindAction,#broadcastRemindDismiss{height:30px!important;font-size:11.5px!important;}
+}
+</style>
 </head>
 <body class="mode-remote">
 <div class="wrap">
@@ -3806,7 +3875,6 @@ body.mode-remote #quickMatchOverlay .pkq-zval.is-split{width:auto!important;min-
   <div class="remotebar" id="remoteBar" aria-label="실시간 동기화">
    <span class="sync-badge" id="syncBadge" data-status="connecting" role="status" aria-live="polite"><span class="sync-dot" aria-hidden="true"></span><span id="syncBadgeLabel">동기화 중...</span></span>
    <div class="remotebar-actions">
-    <button type="button" class="quick-open-btn" id="quickMatchOpen" aria-expanded="false" title="가로 방송용 초간단 경기 조작바 열기" aria-label="간편 경기 조작바 열기">⚡ 간편</button>
     <button type="button" class="copy-url" id="copyDisplayUrl" title="CameraFi Live 웹 오버레이에 붙여넣을 전광판 주소를 복사합니다">주소 복사</button>
     <button type="button" class="next-match-btn" id="nextMatchResetBtn" aria-label="대회명·홈팀·위치·크기는 두고 다음 경기로 초기화">🔄 다음 경기</button>
     <button type="button" class="next-match-btn" id="hardReloadBtn" aria-label="최신 버전으로 새로고침" style="background:#0f766e;color:#f0fdfa;border:1px solid #5eead4;font-weight:800;padding:0 7px;min-height:24px;height:24px;font-size:11px;line-height:1;white-space:nowrap;flex:0 0 auto">↻ 새로고침</button>
@@ -4033,7 +4101,7 @@ body.mode-remote #quickMatchOverlay .pkq-zval.is-split{width:auto!important;min-
      <div class="ev-col home" role="group" aria-label="홈팀 등번호 자막">
       <div class="ev-col-head home"><span class="mini-team-logo" id="evHomeLogo">파</span><span id="evHomeHead">홈팀</span></div>
       <div class="ev-row ev-col-row">
-       <input class="numinput ev-num" id="evHomeNum" type="number" inputmode="numeric" min="0" max="99" placeholder="번호" aria-label="홈팀 선수 등번호">
+       <input class="numinput ev-num" id="evHomeNum" type="text" inputmode="numeric" maxlength="32" placeholder="번호" aria-label="홈팀 선수 등번호">
        <button type="button" class="ev-btn goal" data-ev-side="home" data-ev-kind="goal">⚽ 골</button>
       </div>
       <div class="ev-row ev-col-row">
@@ -4050,7 +4118,7 @@ body.mode-remote #quickMatchOverlay .pkq-zval.is-split{width:auto!important;min-
      <div class="ev-col away" role="group" aria-label="원정팀 등번호 자막">
       <div class="ev-col-head away"><span class="mini-team-logo" id="evAwayLogo">서</span><span id="evAwayHead">원정팀</span></div>
       <div class="ev-row ev-col-row">
-       <input class="numinput ev-num" id="evAwayNum" type="number" inputmode="numeric" min="0" max="99" placeholder="번호" aria-label="원정팀 선수 등번호">
+       <input class="numinput ev-num" id="evAwayNum" type="text" inputmode="numeric" maxlength="32" placeholder="번호" aria-label="원정팀 선수 등번호">
        <button type="button" class="ev-btn goal" data-ev-side="away" data-ev-kind="goal">⚽ 골</button>
       </div>
       <div class="ev-row ev-col-row">
@@ -9166,6 +9234,19 @@ function evSaveColors(bg, fg){
         hideAlert("timer");
       });
     }
+    /* v194: 간편조작바의 전반▾ 서랍에서 경기 상태를 골라도 같은 타이머 꺼짐 알림 연결 */
+    window.__pkNotifyPhasePicked = function(phase){
+      if (phase === "end"){
+        if (timerWaitId) { clearTimeout(timerWaitId); timerWaitId = null; }
+        hideAlert("timer");
+        return;
+      }
+      if (phase !== "first" && phase !== "second" && phase !== "extra1" && phase !== "extra2") return;
+      if (timerWaitId) clearTimeout(timerWaitId);
+      timerWaitId = setTimeout(function(){
+        if (!isTimerRunning()) showTimerAlert();
+      }, 3000);
+    };
 
     window.__pkNotifyGoalSent = function(side){
       var now = Date.now();
@@ -10615,6 +10696,7 @@ function evSaveColors(bg, fg){
     <div class="pkq-team-left">
      <div class="pkq-team-name" data-pkq="homeName">홈팀</div>
      <div class="pkq-score-row">
+      <span class="pkq-emblem is-initial" data-pkq="homeEmblem" aria-hidden="true"><img data-pkq="homeEmblemImg" alt=""><span class="pkq-emblem-char" data-pkq="homeEmblemChar"></span></span>
       <button type="button" class="pkq-step minus" data-pkq="homeMinus" aria-label="홈팀 점수 1 빼기">−</button>
       <span class="pkq-score" id="quickHomeScore" data-pkq="homeScore" aria-live="polite">0</span>
      </div>
@@ -10625,6 +10707,7 @@ function evSaveColors(bg, fg){
     <div class="pkq-team-left">
      <div class="pkq-team-name" data-pkq="awayName">원정팀</div>
      <div class="pkq-score-row">
+      <span class="pkq-emblem is-initial" data-pkq="awayEmblem" aria-hidden="true"><img data-pkq="awayEmblemImg" alt=""><span class="pkq-emblem-char" data-pkq="awayEmblemChar"></span></span>
       <button type="button" class="pkq-step minus" data-pkq="awayMinus" aria-label="원정팀 점수 1 빼기">−</button>
       <span class="pkq-score" id="quickAwayScore" data-pkq="awayScore" aria-live="polite">0</span>
      </div>
@@ -10665,8 +10748,8 @@ function evSaveColors(bg, fg){
 <script>
 (function(){
  const ov = document.getElementById("quickMatchOverlay");
- const openBtn = document.getElementById("quickMatchOpen");
- if (!ov || !openBtn) return;
+ const openBtn = document.getElementById("quickMatchOpen"); /* v194: 맨 윗줄 ⚡ 간편 삭제 — 보기 줄의 ⚡ 간편조작바(#quickDrawerToggle)가 열기 버튼 */
+ if (!ov) return;
  let open = false, tick = null, toggleBtn = null;
  function isDisplayNow(){ return typeof isDisplayMode !== "undefined" && isDisplayMode; }
  function setPressed(btn, on){ if (btn) btn.setAttribute("aria-pressed", on ? "true" : "false"); }
@@ -10683,8 +10766,37 @@ function evSaveColors(bg, fg){
   homePlus: pick("homePlus"), homeMinus: pick("homeMinus"),
   awayPlus: pick("awayPlus"), awayMinus: pick("awayMinus"),
   resetClock: pick("resetClock"),
+  homeEmblem: pick("homeEmblem"), awayEmblem: pick("awayEmblem"),
+  homeEmblemImg: pick("homeEmblemImg"), awayEmblemImg: pick("awayEmblemImg"),
+  homeEmblemChar: pick("homeEmblemChar"), awayEmblemChar: pick("awayEmblemChar"),
   phases: Array.from(ov.querySelectorAll('[data-pkq="phase"]'))
  };
+ /* v194: 팀 엠블럼 — 이미지 로고(match.homeLogo/awayLogo)가 있으면 둥근 img, 없으면 기본 원형 텍스트 배지(기존 __pkTeamInitial/v184 스타일) */
+ function syncEmblem(side){
+  const box = side === "away" ? m.awayEmblem : m.homeEmblem;
+  const img = side === "away" ? m.awayEmblemImg : m.homeEmblemImg;
+  const ch = side === "away" ? m.awayEmblemChar : m.homeEmblemChar;
+  if (!box || !img || !ch) return;
+  const logo = (typeof match !== "undefined" && match) ? String(side === "away" ? (match.awayLogo || "") : (match.homeLogo || "")) : "";
+  const nameEl = side === "away" ? m.awayName : m.homeName;
+  const nm = nameEl ? String(nameEl.textContent || "").trim() : "";
+  if (logo){ 
+   if (img.getAttribute("src") !== logo) img.setAttribute("src", logo);
+   box.classList.remove("is-initial", "is-2char");
+   box.classList.add("has-img");
+   ch.textContent = "";
+  } else {
+   if (img.hasAttribute("src")) img.removeAttribute("src");
+   box.classList.remove("has-img");
+   let txt = "";
+   try { txt = (typeof window.__pkTeamInitial === "function") ? window.__pkTeamInitial(nm, side) : ""; } catch (e) {}
+   if (!txt) txt = String(nm || "?").trim().slice(0, 1).toUpperCase() || "?";
+   const is2 = Array.from(String(txt)).length >= 2;
+   if (ch.textContent !== txt) ch.textContent = txt;
+   box.classList.add("is-initial");
+   box.classList.toggle("is-2char", is2);
+  }
+ }
  function setPhaseDrawer(nextOpen){
   if (!phaseToggle || !phaseDrawer) return;
   const on = !!nextOpen;
@@ -10713,15 +10825,26 @@ function evSaveColors(bg, fg){
   m.phases.forEach(btn => { setPressed(btn, btn.getAttribute("data-qphase") === ph); });
   if (m.phaseLabel) m.phaseLabel.textContent = QUICK_PHASE_LABEL[ph] || "전반";
   if (phaseToggle) phaseToggle.classList.toggle("is-end", ph === "end");
+  syncEmblem("home");
+  syncEmblem("away");
   syncPlusColors();
  }
- if (m.homePlus) m.homePlus.addEventListener("click", () => { changeMatchScore("home", 1); syncAll(); });
+ /* v194: 간편조작바 + = 기존 점수 +1 버튼(#matchHomePlus/#matchAwayPlus)을 눌러 점수 반영 + 기존 ⚽ 골 자막 송출 창(__pkOpenEventModal)까지 그대로 연결 */
+ function quickScorePlus(side){
+  const mainBtn = document.getElementById(side === "away" ? "matchAwayPlus" : "matchHomePlus");
+  if (mainBtn){ mainBtn.click(); return; }
+  changeMatchScore(side, 1);
+ }
+ if (m.homePlus) m.homePlus.addEventListener("click", () => { quickScorePlus("home"); syncAll(); });
  if (m.homeMinus) m.homeMinus.addEventListener("click", () => { changeMatchScore("home", -1); syncAll(); });
- if (m.awayPlus) m.awayPlus.addEventListener("click", () => { changeMatchScore("away", 1); syncAll(); });
+ if (m.awayPlus) m.awayPlus.addEventListener("click", () => { quickScorePlus("away"); syncAll(); });
  if (m.awayMinus) m.awayMinus.addEventListener("click", () => { changeMatchScore("away", -1); syncAll(); });
  m.phases.forEach(btn => btn.addEventListener("click", () => {
-  setMatchPhase(btn.getAttribute("data-qphase"));
+  const qp = btn.getAttribute("data-qphase");
+  setMatchPhase(qp);
   setPhaseDrawer(false);
+  /* v194: 간편조작바에서 전반/후반 등을 골라도 메인 리모컨과 똑같이 3초 뒤 타이머 꺼짐 알림 연결 */
+  if (typeof window.__pkNotifyPhasePicked === "function") window.__pkNotifyPhasePicked(qp);
   syncAll();
  }));
  if (phaseToggle && phaseDrawer) phaseToggle.addEventListener("click", () => { setPhaseDrawer(phaseDrawer.hidden); });
@@ -10774,9 +10897,9 @@ function evSaveColors(bg, fg){
   btn.className = "pkq-drawer-toggle";
   btn.setAttribute("aria-controls", "quickMatchOverlay");
   btn.setAttribute("aria-expanded", "false");
-  btn.setAttribute("aria-label", "초간단 경기 조작바 열기");
-  btn.title = "초간단 경기 조작바 열기";
-  btn.textContent = "조작바 ▼";
+  btn.setAttribute("aria-label", "간편조작바 열기");
+  btn.title = "가로 방송용 간편조작바 열기";
+  btn.textContent = "⚡ 간편조작바";
   btn.addEventListener("click", openQuick);
   topBar.appendChild(btn);
   toggleBtn = btn;
@@ -10953,6 +11076,10 @@ function evSaveColors(bg, fg){
   const ac = (typeof match !== "undefined" && match && match.awayColor) ? match.awayColor : "#1c7ed6";
   stylePlusButton(m.homePlus, hc);
   stylePlusButton(m.awayPlus, ac);
+  try {
+   ov.style.setProperty("--pkq-hc", normalizeHexColor(hc, "#f07f2a"));
+   ov.style.setProperty("--pkq-ac", normalizeHexColor(ac, "#1c7ed6"));
+  } catch (e) {}
  }
  function syncPlusColors(force){
   const hc = (typeof match !== "undefined" && match) ? String(match.homeColor || "") : "";
@@ -11116,7 +11243,7 @@ function evSaveColors(bg, fg){
   ov.classList.add("is-open");
   document.documentElement.classList.add("pkq-open");
   document.body.classList.add("pkq-open");
-  openBtn.setAttribute("aria-expanded", "true");
+  openBtn && openBtn.setAttribute("aria-expanded", "true");
   if (toggleBtn){ toggleBtn.setAttribute("aria-expanded", "true"); toggleBtn.classList.add("is-open"); }
   /* v193: 자동 맞춤 모드면 현재 창 가로폭에 딱 맞춰 위쪽·가로 중앙 배치, 수동 모드면 저장된 크기·위치 복원 */
   if (autoFit) computeAutoFit();
@@ -11137,13 +11264,14 @@ function evSaveColors(bg, fg){
   ov.classList.remove("is-open");
   document.documentElement.classList.remove("pkq-open");
   document.body.classList.remove("pkq-open");
-  openBtn.setAttribute("aria-expanded", "false");
+  openBtn && openBtn.setAttribute("aria-expanded", "false");
   setPhaseDrawer(false);
   if (toggleBtn){ toggleBtn.setAttribute("aria-expanded", "false"); toggleBtn.classList.remove("is-open"); }
   if (tick){ clearInterval(tick); tick = null; }
-  try { openBtn.focus({ preventScroll: true }); } catch (e) {}
+  const fb = toggleBtn || openBtn;
+  if (fb){ try { fb.focus({ preventScroll: true }); } catch (e) {} }
  }
- openBtn.addEventListener("click", openQuick);
+ if (openBtn) openBtn.addEventListener("click", openQuick);
  document.addEventListener("keydown", (e) => { if (open && (e.key === "Escape" || e.key === "Esc")) closeQuick(); });
 })();
 </script>
