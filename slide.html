@@ -1030,6 +1030,26 @@ body.mode-overlay::before { display: none; }
   flex: 0.9 1 0 !important;
 }
 
+/* === 274. 사진/빼기 · 전체/삭제 2줄 정중앙 + 고정 비활성 === */
+.photo-item .photo-actions > .photo-clear-btn,
+.photo-item .actions > .photo-clear-btn,
+.photo-item .photo-actions > .del,
+.photo-item .actions > .del {
+  height: 36px !important;
+  line-height: 1.15 !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: center !important;
+  text-align: center !important;
+  font-size: 11px !important;
+  padding: 2px 4px !important;
+}
+.photo-item .photo-actions > .photo-clear-btn:disabled,
+.photo-item .actions > .photo-clear-btn:disabled {
+  opacity: 0.35 !important;
+  cursor: default !important;
+}
+
 </style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
@@ -2769,23 +2789,24 @@ body.mode-overlay::before { display: none; }
       actions.appendChild(rpInp);
       actions.appendChild(rpBtn);
 
-      if (p.dataUrl) {
-        var clrPhBtn = document.createElement('button');
-        clrPhBtn.type = 'button';
-        clrPhBtn.className = 'icon-btn photo-clear-btn';
-        clrPhBtn.textContent = '사진 빼기';
-        clrPhBtn.title = '사진만 빼고 팀 로고로 표시';
-        on(clrPhBtn, 'click', function (ev) {
-          ev.stopPropagation();
-          p.dataUrl = '';
-          if (typeof p.rawDataUrl === 'string') p.rawDataUrl = '';
-          scheduleSave();
-          renderPhotoList();
-          if (typeof selectPlayerPreview === 'function') selectPlayerPreview(p.id);
-          else schedulePlayerLivePreview();
-        });
-        actions.appendChild(clrPhBtn);
-      }
+      var clrPhBtn = document.createElement('button');
+      clrPhBtn.type = 'button';
+      clrPhBtn.className = 'icon-btn photo-clear-btn';
+      clrPhBtn.innerHTML = '사진<br>빼기';
+      clrPhBtn.title = '사진만 빼고 팀 로고로 표시';
+      clrPhBtn.disabled = !p.dataUrl;
+      on(clrPhBtn, 'click', function (ev) {
+        ev.stopPropagation();
+        if (!p.dataUrl) return;
+        if (!confirm((p.num ? 'NO. ' + p.num + ' ' : '') + (p.name || '선수') + ' 사진을 빼고 팀 로고로 바꿀까요?')) return;
+        p.dataUrl = '';
+        if (typeof p.rawDataUrl === 'string') p.rawDataUrl = '';
+        scheduleSave();
+        renderPhotoList();
+        if (typeof selectPlayerPreview === 'function') selectPlayerPreview(p.id);
+        else schedulePlayerLivePreview();
+      });
+      actions.appendChild(clrPhBtn);
 
       var upBtn = document.createElement('button');
       upBtn.type = 'button';
@@ -2808,7 +2829,7 @@ body.mode-overlay::before { display: none; }
       var delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.className = 'icon-btn del';
-      delBtn.textContent = '전체 삭제';
+      delBtn.innerHTML = '전체<br>삭제';
       delBtn.setAttribute('aria-label', (idx + 1) + '번 선수 삭제');
       on(delBtn, 'click', function () { if (!confirm((p.num ? 'NO. ' + p.num + ' ' : '') + (p.name || '선수') + ' 사진을 정말 삭제할까요?')) return; removePhoto(p.id); });
 

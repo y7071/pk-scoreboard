@@ -280,6 +280,21 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
 /* === 272. VS 화면 로고 선택란 제거 (리모컨 팀·대회명 설정 한 곳으로 통일, 엠블럼 크기만 유지) === */
 .teams-grid .logo-row { display: none !important; }
 .teams-grid .team-head b { font-size: 13px; }
+
+/* === 274. VS 미리보기 상단 고정 + HOME/AWAY 엠블럼 크기 초슬림 1줄 === */
+body:not(.display-mode):not(.vs-ios-cast) .preview-card {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 25 !important;
+  background: #0b1220 !important;
+  padding: 4px 0 6px !important;
+  margin-bottom: 6px !important;
+}
+.teams-grid { gap: 6px !important; margin-top: 6px !important; }
+.teams-grid .team-card { padding: 7px 10px !important; }
+.teams-grid .team-head { margin-bottom: 2px !important; display: flex !important; align-items: center !important; justify-content: space-between !important; }
+.teams-grid .team-head b { font-size: 11.5px !important; }
+.teams-grid .logo-status { font-size: 10px !important; margin-top: 0 !important; }
 </style>
 </head>
 <body>
@@ -1689,15 +1704,15 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
     var card = anchor.closest(".team-card") || anchor.parentNode.parentNode;
     var row = document.createElement("div");
     row.id = rowId;
-    row.style.cssText = "display:block;width:100%;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);";
+    row.style.cssText = "display:block;width:100%;margin-top:4px;";
     var key = (side === "home") ? "pk_vs_hscale" : "pk_vs_ascale";
     var gkey = (side === "home") ? "__vsHomeScale" : "__vsAwayScale";
     row.innerHTML = ''
-      + '<div style="font-size:11px;font-weight:800;color:#cbd5e1;margin-bottom:6px;letter-spacing:.2px">엠블럼 크기</div>'
-      + '<div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;width:100%">'
-      + '  <button type="button" data-act="dn" style="background:#1e293b;border:1px solid #475569;color:#fff;font-weight:900;font-size:14px;border-radius:10px;padding:10px 0;min-height:42px;white-space:nowrap;cursor:pointer">− 작게</button>'
-      + '  <span data-lbl="1" style="font-size:14px;font-weight:900;color:#7ee2d1;min-width:52px;text-align:center;white-space:nowrap">100%</span>'
-      + '  <button type="button" data-act="up" style="background:#1e293b;border:1px solid #475569;color:#fff;font-weight:900;font-size:14px;border-radius:10px;padding:10px 0;min-height:42px;white-space:nowrap;cursor:pointer">+ 크게</button>'
+      + '<div style="display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;width:100%">'
+      + '  <span style="font-size:11px;font-weight:800;color:#cbd5e1;white-space:nowrap">크기</span>'
+      + '  <button type="button" data-act="dn" style="background:#1e293b;border:1px solid #475569;color:#fff;font-weight:900;font-size:13px;border-radius:8px;padding:5px 0;min-height:32px;white-space:nowrap;cursor:pointer">− 작게</button>'
+      + '  <span data-lbl="1" style="font-size:13px;font-weight:900;color:#7ee2d1;min-width:44px;text-align:center;white-space:nowrap">100%</span>'
+      + '  <button type="button" data-act="up" style="background:#1e293b;border:1px solid #475569;color:#fff;font-weight:900;font-size:13px;border-radius:8px;padding:5px 0;min-height:32px;white-space:nowrap;cursor:pointer">+ 크게</button>'
       + '</div>';
     card.appendChild(row);
     var lbl = row.querySelector('[data-lbl="1"]');
@@ -1768,5 +1783,39 @@ body.display-mode canvas { width:100vw!important; height:100vh!important; max-wi
   setTimeout(bootVs249, 450);
 })();
 </script>
+
+<script>
+/* === 274. 갤럭시 VS 화면 6초 간격 변경 감지 자동 업로드 (두 서버 동기화 보장) === */
+(function(){
+  var isDisp = new URLSearchParams(location.search).get("display") === "1";
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (isDisp || isIOS) return;
+  var lastSig = "";
+  function getSig(){
+    try {
+      var cv = document.getElementById("vsCanvas");
+      if (!cv) return "";
+      var t = document.createElement("canvas");
+      t.width = 48; t.height = 27;
+      var ctx = t.getContext("2d");
+      ctx.drawImage(cv, 0, 0, 48, 27);
+      return t.toDataURL("image/jpeg", 0.3);
+    } catch (_) { return ""; }
+  }
+  function tick(){
+    if (document.hidden) return;
+    if (typeof window.__vsUploadSnapshotNow !== "function") return;
+    var sig = getSig();
+    if (sig && sig !== lastSig) {
+      lastSig = sig;
+      try { window.__vsUploadSnapshotNow(); } catch (_) {}
+    }
+  }
+  setTimeout(tick, 1800);
+  setInterval(tick, 6000);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) setTimeout(tick, 600); });
+})();
+</script>
+
 </body>
 </html>
