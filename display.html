@@ -6774,7 +6774,7 @@ function parseMatchState(raw){
 }
 function parseInfoState(raw){
  const m = (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : null;
- if (!m) return { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0, evs: 1, scs: 1, evx: 0, evy: 0, scx: 0, scy: 0, evl: false, scl: false };
+ if (!m) return { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0, evs: 1, scs: 1, evx: 0, evy: 0, scx: 0, scy: 0, evl: false, scl: false, vsScale: 1, vsX: 0, vsY: 0 };
  const sloganText = typeof m.sg === "string" ? m.sg.replace(/\s+/g, " ").trim().slice(0, MAX_SLOGAN_CHARS) : DEFAULT_SLOGAN_TEXT;
  const celeText = typeof m.ct === "string" ? m.ct.replace(/\s+/g, " ").trim().slice(0, MAX_CELEBRATE_CHARS) : DEFAULT_CELEBRATE_TEXT;
  return {
@@ -6793,6 +6793,9 @@ function parseInfoState(raw){
   celePhotoPos: normalizeCelebratePhotoPos(m.cpos),
   ev: (m.ev && typeof m.ev === "object" && typeof m.ev.id === "string" && m.ev.id) ? { id: m.ev.id.slice(0, 60), kind: String(m.ev.kind || "").slice(0, 12), side: m.ev.side === "away" ? "away" : "home", num: String(m.ev.num || "").slice(0, 6), out: String(m.ev.out || "").slice(0, 6), inn: String(m.ev.inn || "").slice(0, 6), min: String(m.ev.min || "").slice(0, 12), team: String(m.ev.team || "").slice(0, 40), color: normalizeHexColor(m.ev.color, DEFAULT_HOME_COLOR), dur: Math.min(30, Math.max(1, Number(m.ev.dur) || 5)), ts: Number(m.ev.ts) || 0 } : null,
   sc: (m.sc === "half" || m.sc === "end") ? m.sc : "",
+  vsScale: Math.max(0.45, Math.min(1.6, Math.round((Number(m.vsScale) || 1) * 100) / 100)),
+  vsX: Math.max(-400, Math.min(400, Math.round(Number(m.vsX) || 0))),
+  vsY: Math.max(-300, Math.min(300, Math.round(Number(m.vsY) || 0))),
   hy: Math.max(0, Math.min(99, Math.floor(Number(m.hy) || 0))),
   hr: Math.max(0, Math.min(99, Math.floor(Number(m.hr) || 0))),
   ay: Math.max(0, Math.min(99, Math.floor(Number(m.ay) || 0))),
@@ -6842,7 +6845,7 @@ function parseSyncState(payload){
  rounds = Math.min(rounds, MAX_ROUNDS);
  const visRaw = (payload.vis && typeof payload.vis === "object" && !Array.isArray(payload.vis)) ? payload.vis : null;
  const visState = visRaw ? { pk: visRaw.pk === true, match: visRaw.match === true } : { pk: true, match: false };
- const infoState = (payload.info && typeof payload.info === "object" && !Array.isArray(payload.info)) ? parseInfoState(payload.info) : { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0, evs: 1, scs: 1, evx: 0, evy: 0, scx: 0, scy: 0, evl: false, scl: false };
+ const infoState = (payload.info && typeof payload.info === "object" && !Array.isArray(payload.info)) ? parseInfoState(payload.info) : { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0, evs: 1, scs: 1, evx: 0, evy: 0, scx: 0, scy: 0, evl: false, scl: false, vsScale: 1, vsX: 0, vsY: 0 };
  return {
   seq: Math.floor(seq),
   ts: Math.floor(ts),
