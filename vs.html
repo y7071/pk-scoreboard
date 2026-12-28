@@ -1468,7 +1468,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
 </script>
 <script>
 (function(){
-  var VS_IMG_TOPIC = "pk-sb-20261220-42c042-vs-img";
+  var VS_IMG_TOPIC = "pk-sb-20261228-vs-img-v2";
   var RELAYS = ["https://ntfy.hostux.net", "https://ntfy.adminforge.de"];
   var PRIMARY_RELAYS = ["https://ntfy.hostux.net", "https://ntfy.adminforge.de"];
   var isDisp = new URLSearchParams(location.search).get("display") === "1";
@@ -1636,7 +1636,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
           tc.imageSmoothingEnabled = true; tc.imageSmoothingQuality = "high";
           tc.drawImage(cv, 0, 0, 1280, 720);
           tmp.toBlob(function(blob){
-            if (!blob) { resolve(false); return; }
+            if (!blob || blob.size < 15000) { resolve(false); return; }
             var reqs = PRIMARY_RELAYS.map(function(base){
               return fetch(base + "/" + VS_IMG_TOPIC, {
                 method: "PUT",
