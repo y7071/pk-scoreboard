@@ -840,34 +840,47 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       } catch (_) {}
     });
   }
-  // Pull latest state from ntfy relays
+  // 275 hotfix: parallel fetch with 4.5s timeout so a slow relay never stalls Galaxy or iPhone
+  function fetchTimed(url, ms) {
+    const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    const tid = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, ms || 4500) : null;
+    return fetch(url, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+      .finally(() => { if (tid) clearTimeout(tid); });
+  }
+  async function pullOneRelay(base) {
+    try {
+      const res = await fetchTimed(`${base}/${TOPIC}/json?poll=1&since=24h&_=${Date.now()}`, 4500);
+      if (!res.ok) return null;
+      const txt = await res.text();
+      const lines = txt.trim().split("\n").filter(Boolean);
+      for (let i = lines.length - 1; i >= 0; i--) {
+        try {
+          const env = JSON.parse(lines[i]);
+          if (env.event !== "message" || !env.message) continue;
+          const d = JSON.parse(env.message);
+          if (d && (d.homeName || d.awayName || d.match)) {
+            return { d, ts: Number(d.ts || env.time * 1000 || 0) };
+          }
+        } catch (_) {}
+      }
+    } catch (_) {}
+    return null;
+  }
   async function pullFromRemote() {
     setPillState("", "● 연동 중...");
-    for (const base of RELAYS) {
-      try {
-        const res = await fetch(`${base}/${TOPIC}/json?poll=1&since=24h`, { cache: "no-store" });
-        if (!res.ok) continue;
-        const txt = await res.text();
-        const lines = txt.trim().split("\n").filter(Boolean);
-        let latest = null;
-        for (let i = lines.length - 1; i >= 0; i--) {
-          try {
-            const env = JSON.parse(lines[i]);
-            if (env.event !== "message" || !env.message) continue;
-            const d = JSON.parse(env.message);
-            if (d && (d.homeName || d.awayName || d.match)) {
-              latest = d;
-              break;
-            }
-          } catch (_) {}
-        }
-        if (latest) {
-          applyRemotePayload(latest);
-          setPillState("ok", "● 리모컨 연동됨");
-          startVsLiveStreams();
-          return;
-        }
-      } catch (_) {}
+    let results = [];
+    try {
+      results = await Promise.all(RELAYS.map(pullOneRelay));
+    } catch (_) {}
+    let best = null;
+    for (const r of results) {
+      if (r && (!best || r.ts > best.ts)) best = r;
+    }
+    if (best && best.d) {
+      applyRemotePayload(best.d);
+      setPillState("ok", "● 리모컨 연동됨");
+      startVsLiveStreams();
+      return;
     }
     setPillState("err", "● 연동 안됨 · 눌러서 재연결");
     startVsLiveStreams();
@@ -1462,22 +1475,34 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
   var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var latestSeenTime = 0;
 
-  function fetchRelayLatest(base){
-    return fetch(base + "/" + VS_IMG_TOPIC + "/json?poll=1&since=all&_=" + Date.now(), { cache: "no-store" })
-      .then(function(r){ return r.ok ? r.text() : ""; })
-      .then(function(t){
-        if (!t) return null;
-        var lines = t.trim().split("\n").filter(Boolean);
-        for (var k = lines.length - 1; k >= 0; k--) {
-          try {
-            var o = JSON.parse(lines[k]);
-            if (o.attachment && o.attachment.url) {
-              return { url: o.attachment.url + "?t=" + (o.time || Date.now()), time: Number(o.time || 0) };
-            }
-          } catch (_) {}
+  function parseLatestImg(t){
+    if (!t) return null;
+    var lines = t.trim().split("\n").filter(Boolean);
+    for (var k = lines.length - 1; k >= 0; k--) {
+      try {
+        var o = JSON.parse(lines[k]);
+        if (o.attachment && o.attachment.url) {
+          return { url: o.attachment.url + "?t=" + (o.time || Date.now()), time: Number(o.time || 0) };
         }
-        return null;
-      }).catch(function(){ return null; });
+      } catch (_) {}
+    }
+    return null;
+  }
+  function fetchRelaySince(base, since){
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var tid = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch (_) {} }, 4500) : null;
+    return fetch(base + "/" + VS_IMG_TOPIC + "/json?poll=1&since=" + since + "&_=" + Date.now(), {
+      cache: "no-store",
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(r){ return r.ok ? r.text() : ""; })
+      .then(parseLatestImg)
+      .catch(function(){ return null; })
+      .finally(function(){ if (tid) clearTimeout(tid); });
+  }
+  function fetchRelayLatest(base){
+    return fetchRelaySince(base, "24h").then(function(hit){
+      return hit || fetchRelaySince(base, "all");
+    });
   }
 
   window.__vsFetchLatestImg = function(cb){
@@ -1487,14 +1512,8 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
         var item = results[i];
         if (item && (!best || item.time > best.time)) best = item;
       }
-      if (best && best.url) {
-        cb(best.url, best.time);
-        return;
-      }
-      fetchRelayLatest(RELAYS[2]).then(function(fallback){
-        cb(fallback ? fallback.url : "", fallback ? fallback.time : 0);
-      });
-    });
+      cb(best ? best.url : "", best ? best.time : 0);
+    }).catch(function(){ cb("", 0); });
   };
 
   if (isDisp) {
