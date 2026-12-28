@@ -308,7 +308,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       <span class="sync-pill" id="syncPill">● 불러오는 중</span>
     </div>
     <div class="top-btns">
-      <a class="tbtn" href="remote.html?v=154" id="backRemote">← 리모컨</a>
+      <a class="tbtn" href="remote.html?v=183" id="backRemote">← 리모컨</a>
     </div>
   </div>
 
@@ -781,7 +781,6 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
   }
 
   // Apply remote state (ALL text/color/badge/title/venue live; NEVER pull low-res emblems!)
-  let vsEventSources = [];
   function setPillState(kind, text) {
     if (!syncPill) return;
     syncPill.className = "sync-pill" + (kind === "ok" ? " ok" : (kind === "err" ? " err" : ""));
@@ -790,16 +789,16 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
   function applyRemotePayload(latest) {
     if (!latest) return false;
     let changed = false;
-    if (latest.homeName) { state.homeName = latest.homeName; changed = true; }
-    if (latest.awayName) { state.awayName = latest.awayName; changed = true; }
+    if (latest.homeName && latest.homeName !== state.homeName) { state.homeName = latest.homeName; changed = true; }
+    if (latest.awayName && latest.awayName !== state.awayName) { state.awayName = latest.awayName; changed = true; }
     if (latest.match) {
-      if (latest.match.homeColor) { state.homeColor = latest.match.homeColor; changed = true; }
-      if (latest.match.awayColor) { state.awayColor = latest.match.awayColor; changed = true; }
-      if (typeof latest.match.homeBadge === "string") { state.homeBadgeManual = latest.match.homeBadge; changed = true; }
-      if (typeof latest.match.awayBadge === "string") { state.awayBadgeManual = latest.match.awayBadge; changed = true; }
-      if (typeof latest.match.title === "string") { state.title = latest.match.title; changed = true; }
+      if (latest.match.homeColor && latest.match.homeColor !== state.homeColor) { state.homeColor = latest.match.homeColor; changed = true; }
+      if (latest.match.awayColor && latest.match.awayColor !== state.awayColor) { state.awayColor = latest.match.awayColor; changed = true; }
+      if (typeof latest.match.homeBadge === "string" && latest.match.homeBadge !== state.homeBadgeManual) { state.homeBadgeManual = latest.match.homeBadge; changed = true; }
+      if (typeof latest.match.awayBadge === "string" && latest.match.awayBadge !== state.awayBadgeManual) { state.awayBadgeManual = latest.match.awayBadge; changed = true; }
+      if (typeof latest.match.title === "string" && latest.match.title !== state.title) { state.title = latest.match.title; changed = true; }
     }
-    if (latest.info && typeof latest.info.venueName === "string") {
+    if (latest.info && typeof latest.info.venueName === "string" && latest.info.venueName !== state.venue) {
       state.venue = latest.info.venueName;
       changed = true;
     }
@@ -817,38 +816,6 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       render();
     }
     return true;
-  }
-  function closeVsStreams() {
-    vsEventSources.forEach((es) => { try { es.close(); } catch (_) {} });
-    vsEventSources = [];
-  }
-  function startVsLiveStreams() {
-    closeVsStreams();
-    if (typeof EventSource === "undefined") return;
-    RELAYS.forEach((base) => {
-      try {
-        const es = new EventSource(dbRoomUrl(base));
-        es.onopen = () => window.__vsEverSynced = true; setPillState("ok", "● 리모컨 연동됨");
-        const onRoomEvent = (ev) => {
-          try {
-            const env = JSON.parse(ev.data);
-            if (env && typeof env.path === "string" && env.path !== "/") return;
-            const d = env && Object.prototype.hasOwnProperty.call(env, "data") ? env.data : env;
-            if (d && (d.homeName || d.awayName || d.match || d.info)) {
-              applyRemotePayload(d);
-              window.__vsEverSynced = true; setPillState("ok", "● 리모컨 연동됨");
-            }
-          } catch (_) {}
-        };
-        es.addEventListener("put", onRoomEvent);
-        es.addEventListener("patch", onRoomEvent);
-        es.onerror = () => {
-          const anyOpen = vsEventSources.some((x) => x.readyState === 1);
-          if (!anyOpen && !window.__vsEverSynced) setPillState("err", "● 연동 안됨 · 눌러서 재연결");
-        };
-        vsEventSources.push(es);
-      } catch (_) {}
-    });
   }
   // 275 hotfix: parallel fetch with 4.5s timeout so a slow relay never stalls Galaxy or iPhone
   function fetchTimed(url, ms) {
@@ -868,24 +835,29 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     } catch (_) {}
     return null;
   }
-  async function pullFromRemote() {
-    setPillState("", "● 연동 중...");
-    let results = [];
+  let pullingFromRemote = false;
+  async function pullFromRemote(quiet) {
+    if (pullingFromRemote) return;
+    pullingFromRemote = true;
     try {
-      results = await Promise.all(RELAYS.map(pullOneRelay));
-    } catch (_) {}
-    let best = null;
-    for (const r of results) {
-      if (r && (!best || r.ts > best.ts)) best = r;
+      if (!quiet) setPillState("", "● 연동 중...");
+      let results = [];
+      try {
+        results = await Promise.all(RELAYS.map(pullOneRelay));
+      } catch (_) {}
+      let best = null;
+      for (const r of results) {
+        if (r && (!best || r.ts > best.ts)) best = r;
+      }
+      if (best && best.d) {
+        applyRemotePayload(best.d);
+        setPillState("ok", "● 리모컨 연동됨");
+      } else {
+        setPillState("err", "● 연동 안됨 · 눌러서 재연결");
+      }
+    } finally {
+      pullingFromRemote = false;
     }
-    if (best && best.d) {
-      applyRemotePayload(best.d);
-      window.__vsEverSynced = true; setPillState("ok", "● 리모컨 연동됨");
-      startVsLiveStreams();
-      return;
-    }
-    setPillState("err", "● 연동 안됨 · 눌러서 재연결");
-    startVsLiveStreams();
   }
   if (syncPill) {
     syncPill.title = "눌러서 리모컨 다시 연동";
@@ -1071,7 +1043,6 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       if (th) { th.classList.remove("show"); th.removeAttribute("src"); }
       if (ts) lsSet(HQ_TS_KEY[side], String(ts));
       render();
-      if (typeof window.__vsUploadSnapshotNow === "function") try { window.__vsUploadSnapshotNow(); } catch (_) {}
       return;
     }
     const im = await loadImg(src);
@@ -1081,7 +1052,6 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     if (th) { th.src = src; th.classList.add("show"); }
     if (ts) lsSet(HQ_TS_KEY[side], String(ts));
     render();
-    if (typeof window.__vsUploadSnapshotNow === "function") try { window.__vsUploadSnapshotNow(); } catch (_) {}
   }
 
   async function pullHqLogosFromRelay() {
@@ -1182,7 +1152,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
   wireLogoFile("homeLogoInp", "homeLogoClr", "home");
   wireLogoFile("awayLogoInp", "awayLogoClr", "away");
 
-  document.getElementById("pullBtn")?.addEventListener("click", pullFromRemote);
+  document.getElementById("pullBtn")?.addEventListener("click", () => { pullFromRemote(false); });
 
   document.getElementById("fullBtn")?.addEventListener("click", () => {
     document.body.classList.add("is-full");
@@ -1215,10 +1185,17 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
   });
 
   const castStatus = document.getElementById("castStatus");
+  const IS_IOS_CAST = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   async function sendVsState(on) {
     if (castStatus) castStatus.textContent = on ? "송출 중..." : "숨기는 중...";
-    if (on && typeof window.__vsUploadSnapshotNow === "function") {
-      try { await window.__vsUploadSnapshotNow(); } catch (_) {}
+    /* 갤럭시(메인)만: [송출] 직전에 완성 이미지를 올리되, 업로드가 느려도 최대 4초만 기다리고 아래 송출/숨김 명령은 반드시 보낸다 */
+    if (on && !IS_IOS_CAST && typeof window.__vsUploadSnapshotNow === "function") {
+      try {
+        await Promise.race([
+          Promise.resolve().then(() => window.__vsUploadSnapshotNow()).catch(() => false),
+          new Promise((resolve) => setTimeout(() => resolve(false), 4000))
+        ]);
+      } catch (_) {}
     }
     const payload = JSON.stringify({
       t: "vs",
@@ -1240,13 +1217,21 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     let ok = false;
     for (const base of RELAYS) {
       try {
-        const res = await fetch(dbTopicUrl(VS_TOPIC, base), {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: payload,
-          cache: "no-store"
-        });
-        if (res.ok) ok = true;
+        const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+        const tid = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 6000) : null;
+        let res = null;
+        try {
+          res = await fetch(dbTopicUrl(VS_TOPIC, base), {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: payload,
+            cache: "no-store",
+            signal: ctrl ? ctrl.signal : undefined
+          });
+        } finally {
+          if (tid) clearTimeout(tid);
+        }
+        if (res && res.ok) ok = true;
       } catch (_) {}
     }
     if (castStatus) {
@@ -1348,7 +1333,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       let best = null;
       await Promise.all(LIVE_RELAYS.map(async (base) => {
         try {
-          const res = await fetch(dbTopicUrl(VS_TOPIC, base), { cache: "no-store" });
+          const res = await fetchTimed(dbTopicUrl(VS_TOPIC, base), 4500);
           if (!res.ok) return;
           const d = await res.json();
           if (d && d.t === "vs") {
@@ -1360,23 +1345,8 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       if (best) applyLiveMsg(Object.assign({}, best.d, { ts: best.ts }));
     }
     pollLiveUI();
-    setInterval(() => { if (!document.hidden) pollLiveUI(); }, 5000);
+    setInterval(() => { if (!document.hidden) pollLiveUI(); }, 2500);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) pollLiveUI(); });
-    LIVE_RELAYS.forEach((base) => {
-      try {
-        const esLive = new EventSource(dbTopicUrl(VS_TOPIC, base));
-        const onLiveDb = (ev) => {
-          try {
-            const env = JSON.parse(ev.data);
-            if (env && typeof env.path === "string" && env.path !== "/") return;
-            const d = env && Object.prototype.hasOwnProperty.call(env, "data") ? env.data : env;
-            if (d && d.t === "vs") applyLiveMsg(d);
-          } catch (_) {}
-        };
-        esLive.addEventListener("put", onLiveDb);
-        esLive.addEventListener("patch", onLiveDb);
-      } catch (_) {}
-    });
   }
 
   function applyVsPayload(d) {
@@ -1422,6 +1392,9 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     }));
     render();
     pullFromRemote();
+    /* 방(room) 상태도 4초마다 조용히 재조회 — 리모컨이 끊기면 알약이 '연동 안됨'으로 정직하게 바뀐다 */
+    setInterval(function(){ if (!document.hidden) pullFromRemote(true); }, 4000);
+    document.addEventListener("visibilitychange", function(){ if (!document.hidden) pullFromRemote(true); });
     if (IS_DISPLAY) {
       window.addEventListener("message", (ev) => {
         if (ev.data && ev.data.t === "vs") {
@@ -1559,24 +1532,8 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     }
     window.__vsRefreshBroadcastImg = pollLatest;
     pollLatest();
-    setInterval(pollLatest, 5000);
+    setInterval(pollLatest, 2500);
     document.addEventListener("visibilitychange", function(){ if (!document.hidden) pollLatest(); });
-    PRIMARY_RELAYS.forEach(function(base){
-      try {
-        var es = new EventSource(VS_IMG_TS_URL);
-        var onImgTs = function(ev){
-          try {
-            var env = JSON.parse(ev.data);
-            if (env && typeof env.path === "string" && env.path !== "/") return;
-            var v = env && Object.prototype.hasOwnProperty.call(env, "data") ? env.data : env;
-            var t = Number(v) || 0;
-            if (t) applyFromTs(t);
-          } catch (_) {}
-        };
-        es.addEventListener("put", onImgTs);
-        es.addEventListener("patch", onImgTs);
-      } catch (_) {}
-    });
     return;
   }
 
@@ -1621,32 +1578,17 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     }
     refreshPrev(false, true);
     if (prevBtn) prevBtn.addEventListener("click", function(){ lastPrevUrl = ""; lastPrevTs = 0; refreshPrev(false, true); });
-    setInterval(function(){ if (!document.hidden) refreshPrev(true, false); }, 5000);
+    setInterval(function(){ if (!document.hidden) refreshPrev(true, false); }, 2500);
     document.addEventListener("visibilitychange", function(){ if (!document.hidden) refreshPrev(true, false); });
-    PRIMARY_RELAYS.forEach(function(base){
-      try {
-        var esPrev = new EventSource(VS_IMG_TS_URL);
-        var onPrevTs = function(ev){
-          try {
-            var env = JSON.parse(ev.data);
-            if (env && typeof env.path === "string" && env.path !== "/") return;
-            var v = env && Object.prototype.hasOwnProperty.call(env, "data") ? env.data : env;
-            var t = Number(v) || 0;
-            if (!t) return;
-            if (imgMemo && t === imgMemoTs) { setPrevImg(imgMemo.url, imgMemo.time, false); return; }
-            fetchImgData(t).then(function(rec){ if (rec) setPrevImg(rec.url, rec.time, false); });
-          } catch (_) {}
-        };
-        esPrev.addEventListener("put", onPrevTs);
-        esPrev.addEventListener("patch", onPrevTs);
-      } catch (_) {}
-    });
   }
 
   // 갤럭시: 모든 변경과 [방송 송출] 직전에 고화질 1280x720 완성 이미지를 Firebase RTDB에 업로드
   if (!isIOS) {
+    var __uploadInFlight = null;
     function uploadSnapshot(){
-      return new Promise(function(resolve){
+      /* 이미 업로드가 진행 중이면 같은 약속을 돌려준다 — 느린 회선에서 200KB PUT 이 겹쳐 쌓이지 않게 */
+      if (__uploadInFlight) return __uploadInFlight;
+      var p = new Promise(function(resolve){
         var cv = document.getElementById("vsCanvas");
         if (!cv) { resolve(false); return; }
         try {
@@ -1689,6 +1631,11 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
           }, "image/jpeg", 0.88);
         } catch (_) { resolve(false); }
       });
+      __uploadInFlight = p;
+      var clearInFlight = function(){ if (__uploadInFlight === p) __uploadInFlight = null; };
+      p.then(clearInFlight, clearInFlight);
+      setTimeout(clearInFlight, 15000);
+      return p;
     }
     window.__vsUploadSnapshotNow = uploadSnapshot;
     var __upTimer = null;
@@ -1700,11 +1647,11 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       var el = e.target;
       if (!el || !el.closest) return;
       if (el.closest("button, .style-btn, #homeLogoApply, #awayLogoApply, #castConfirmOk, #castOnBtn")) {
+        window.__vsUserActed = true;
         scheduleUpload(550);
       }
     }, true);
-    document.addEventListener("change", function(){ scheduleUpload(650); }, true);
-    setTimeout(uploadSnapshot, 1200);
+    document.addEventListener("change", function(){ window.__vsUserActed = true; scheduleUpload(650); }, true);
   }
 })();
 </script>
@@ -1865,6 +1812,8 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
   function tick(){
     if (document.hidden) return;
     if (typeof window.__vsUploadSnapshotNow !== "function") return;
+    /* 페이지를 열기만 한 상태(사용자 조작 전)에는 자동 업로드하지 않는다 — 공용 이미지 덮어쓰기 방지 */
+    if (!window.__vsUserActed) return;
     var sig = getSig();
     if (sig && sig !== lastSig) {
       lastSig = sig;

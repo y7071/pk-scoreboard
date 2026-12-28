@@ -3690,7 +3690,7 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
    <button type="button" class="tab-btn tab-pk" id="tabPk" data-tab="pk" role="tab" aria-selected="false" aria-controls="controls"><span class="tab-main">승부차기</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-vs" id="tabVs" data-tab="vs" role="tab" aria-selected="false" aria-controls="vsControls"><span class="tab-main">VS/하프타임 화면</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-extra" id="tabExtra" data-tab="extra" role="tab" aria-selected="false" aria-controls="extraControls"><span class="tab-main">위치·테마</span><span class="tab-sub">열기</span></button>
-   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=81" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
+   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=83" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
   </div>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
  </div>
@@ -4361,9 +4361,9 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px">
    <span style="font-size:12px;font-weight:800;color:#7ee2d1">⚽ 경기 전 VS 화면 (리모컨 자동 연동)</span>
-   <a href="vs.html?v=27" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
+   <a href="vs.html?v=28" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
   </div>
-  <iframe id="vsFrame" data-src="vs.html?v=27" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
+  <iframe id="vsFrame" data-src="vs.html?v=28" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
  </section>
 
 </div>
@@ -4428,8 +4428,8 @@ const IMAGE_BUDGET_RESERVE = 80;
 const LOGO_HARD_MAX = 4000;
 const CLOCK_TICK_MS = 200;
 const KOR_DAYS = ["일", "월", "화", "수", "목", "금", "토"];
-/* ---- 실시간 리모컨 ↔ 전광판 연동(Firebase Realtime Database REST + SSE) 설정 ----
-   외부 SDK 없이 REST PUT/GET 과 EventSource(SSE) 로만 동기화한다.
+/* ---- 실시간 리모컨 ↔ 전광판 연동(Firebase Realtime Database REST 폴링) 설정 ----
+   외부 SDK 없이 REST PUT/GET 짧은 폴링(2.5초)만으로 동기화한다. (상시 점유 스트림 연결 없음)
    방 상태: /rooms/{방이름}.json · 개별 토픽: /topics/{토픽}.json (로그인·API 키 없음) */
 const SYNC_APP = "pk-scoreboard";
 const SYNC_VERSION = 2;
@@ -4437,7 +4437,6 @@ const SYNC_DEFAULT_ROOM = "pk-sb-20261220-42c042";
 const FIREBASE_DB_URL = "https://pk-scoreboard-default-rtdb.asia-southeast1.firebasedatabase.app";
 const DB_DEFAULT_BASES = [FIREBASE_DB_URL];
 const PUSH_MIN_INTERVAL = 120;
-const SSE_IDLE_TIMEOUT = 100000;
 const urlParams = new URLSearchParams(location.search);
 /* 이 파일은 '방송용 전광판' 전용 빌드입니다. 주소에 파라미터를 붙이지 않아도
    기본 모드가 display(전광판 전용)입니다. (?mode=remote 로 리모컨 모드 강제 가능) */
@@ -6265,7 +6264,7 @@ function setActiveTab(tab){
  if (tabVsBtn) tabVsBtn.setAttribute("aria-selected", String(activeTab === "vs"));
  if (tabSetupBtn) tabSetupBtn.setAttribute("aria-selected", String(activeTab === "setup"));
  if (activeTab === "setup"){ const _md = document.getElementById("matchDetails"); if (_md) _md.open = true; }
- if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=27"); }
+ if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=28"); }
  if (!isDisplayMode){
   if (matchHolderEl) matchHolderEl.classList.toggle("tab-off", activeTab !== "match");
   if (pkHolderEl) pkHolderEl.classList.toggle("tab-off", activeTab !== "pk");
@@ -6651,7 +6650,7 @@ let syncStatus = "connecting";
 let pushOk = false;
 let pollOk = false;
 let syncStarted = false;
-const streams = DB_BASES.map(base => ({ base: base, es: null, open: false, attempt: 0, timer: null, lastActivity: 0 }));
+const streams = []; /* 상시 점유 스트림 연결 없음 — 짧은 fetch 폴링만 사용 */
 let pushInFlight = false;
 let pushPending = false;
 let pushTimer = null;
@@ -6671,14 +6670,10 @@ function setSyncStatus(next){
  if (syncBadgeLabel) syncBadgeLabel.textContent = connected ? "실시간 연결됨" : "연결 안됨 · 눌러서 재연결";
 }
 function refreshSyncStatus(){
- const anyOpen = streams.some(s => s.open);
- setSyncStatus((anyOpen || pushOk || pollOk) ? "connected" : "connecting");
+ setSyncStatus((pushOk || pollOk) ? "connected" : "connecting");
 }
 function canUseFetch(){
  return typeof window.fetch === "function";
-}
-function canUseEventSource(){
- return typeof window.EventSource === "function";
 }
 function setupMode(){
  const display = isDisplayMode;
@@ -6871,21 +6866,6 @@ function extractStateFromPayload(obj){
  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
  return parseSyncState(obj);
 }
-function extractStateFromDbEnvelope(obj){
- if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
- /* Firebase SSE: { "path": "/", "data": {...} } — 루트 경로(전체 상태)만 받아들인다 */
- if (typeof obj.path === "string" && Object.prototype.hasOwnProperty.call(obj, "data")){
-  if (obj.path !== "/") return null;
-  return extractStateFromPayload(obj.data);
- }
- return extractStateFromPayload(obj);
-}
-function extractStateFromSseData(data){
- if (typeof data !== "string") return null;
- let obj;
- try { obj = JSON.parse(data); } catch (e) { return null; }
- return extractStateFromDbEnvelope(obj);
-}
 function buildSyncPayload(){
  const checked = document.querySelector('input[name="first"]:checked');
  const c = match.clock;
@@ -7069,12 +7049,17 @@ function sendPush(){
    return Promise.reject(new Error("firebase db write failed"));
   }
   const base = DB_BASES[hostIndex++];
+  const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  const tid = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 8000) : null;
+  const done = () => { if (tid) clearTimeout(tid); };
   return fetch(dbRoomUrl(base), {
    method: "PUT",
    headers: { "Content-Type": "application/json" },
    body: body,
-   cache: "no-store"
+   cache: "no-store",
+   signal: ctrl ? ctrl.signal : undefined
   }).then(res => {
+   done();
    if (!res || !res.ok){
     try {
      const ra = res && res.headers && typeof res.headers.get === "function" ? parseInt(res.headers.get("Retry-After"), 10) : NaN;
@@ -7083,7 +7068,7 @@ function sendPush(){
     return attemptNext();
    }
    return res;
-  }).catch(() => attemptNext());
+  }).catch(() => { done(); return attemptNext(); });
  };
  attemptNext().then(() => {
   pushFailCount = 0;
@@ -7108,7 +7093,9 @@ function pollLatest(){
  if (!canUseFetch() || polling) return;
  polling = true;
  let anyOk = false;
- const requests = DB_BASES.map(base => fetch(dbRoomUrl(base), { cache: "no-store" })
+ const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+ const tid = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 4500) : null;
+ const requests = DB_BASES.map(base => fetch(dbRoomUrl(base), { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
   .then(res => {
    if (!res || !res.ok) return null;
    anyOk = true;
@@ -7129,118 +7116,28 @@ function pollLatest(){
     schedulePush();
    }
   }
- }).catch(() => {}).then(() => { polling = false; });
-}
-function closeStream(stream){
- const old = stream.es;
- stream.es = null;
- if (old){
-  try {
-   old.onopen = null;
-   old.onmessage = null;
-   old.onerror = null;
-   old.close();
-  } catch (e) {}
- }
-}
-function scheduleStreamReconnect(stream){
- if (!syncStarted || stream.timer) return;
- stream.attempt += 1;
- const delay = Math.min(15000, 1500 * Math.pow(2, Math.min(stream.attempt - 1, 4)));
- stream.timer = setTimeout(() => {
-  stream.timer = null;
-  connectStreamFor(stream);
- }, delay);
-}
-function connectStreamFor(stream){
- if (!canUseEventSource() || !syncStarted) return;
- if (stream.timer){ clearTimeout(stream.timer); stream.timer = null; }
- closeStream(stream);
- let source;
- try {
-  source = new EventSource(dbRoomUrl(stream.base));
- } catch (e) {
-  stream.open = false;
+ }).catch(() => {
+  pollOk = false;
   refreshSyncStatus();
-  scheduleStreamReconnect(stream);
-  return;
- }
- stream.es = source;
- source.onopen = () => {
-  if (stream.es !== source) return;
-  stream.open = true;
-  stream.attempt = 0;
-  stream.lastActivity = Date.now();
-  refreshSyncStatus();
- };
- const onDbEvent = (ev) => {
-  if (stream.es !== source) return;
-  if (!stream.open){
-   stream.open = true;
-   stream.attempt = 0;
-   refreshSyncStatus();
-  }
-  stream.lastActivity = Date.now();
-  const s = extractStateFromSseData(ev && ev.data);
-  if (s) considerIncoming(s);
- };
- try {
-  if (typeof source.addEventListener === "function"){
-   /* Firebase SSE 는 onmessage 가 아니라 event: put / patch / keep-alive 로 보낸다 */
-   source.addEventListener("put", onDbEvent);
-   source.addEventListener("patch", onDbEvent);
-   source.addEventListener("keep-alive", () => {
-    if (stream.es === source) stream.lastActivity = Date.now();
-   });
-   source.addEventListener("keepalive", () => {
-    if (stream.es === source) stream.lastActivity = Date.now();
-   });
-  }
- } catch (e) {}
- source.onerror = () => {
-  if (stream.es !== source) return;
-  stream.open = false;
-  pushOk = false;
-  refreshSyncStatus();
-  closeStream(stream);
-  scheduleStreamReconnect(stream);
- };
+ }).finally(() => {
+  if (tid) clearTimeout(tid);
+  polling = false;
+ });
 }
 function connectStreams(){
- streams.forEach(connectStreamFor);
+ /* 상시 점유 스트림 연결 없음 — startWatchdog 의 2.5초 fetch 폴링이 전담한다 */
 }
 function startWatchdog(){
  if (watchdogTimer) clearInterval(watchdogTimer);
  watchdogTimer = setInterval(() => {
   if (!syncStarted) return;
-  const now = Date.now();
-  let anyOpen = false;
-  streams.forEach(stream => {
-   if (stream.open) anyOpen = true;
-   if (stream.es && now - stream.lastActivity > SSE_IDLE_TIMEOUT){
-    stream.open = false;
-    refreshSyncStatus();
-    closeStream(stream);
-    scheduleStreamReconnect(stream);
-   }
-  });
-  if (!anyOpen) {
-   pollLatest();
-   streams.forEach(stream => {
-    if (!stream.es && !stream.timer) connectStreamFor(stream);
-   });
-  }
- }, 15000);
+  if (document.hidden) return;
+  pollLatest();
+ }, 2500);
 }
 function forceReconnectSync(){
  syncStarted = true;
  pushOk = false;
- streams.forEach(stream => {
-  if (stream.timer){ clearTimeout(stream.timer); stream.timer = null; }
-  stream.attempt = 0;
-  stream.open = false;
-  closeStream(stream);
- });
  if (syncBadgeLabel) syncBadgeLabel.textContent = "재연결 중…";
  refreshSyncStatus();
  pollLatest();
@@ -7271,10 +7168,6 @@ if (syncBadge) {
 }
 window.addEventListener("pagehide", () => {
  syncStarted = false;
- streams.forEach(stream => {
-  if (stream.timer){ clearTimeout(stream.timer); stream.timer = null; }
-  closeStream(stream);
- });
  if (pushTimer){ clearTimeout(pushTimer); pushTimer = null; }
  if (watchdogTimer){ clearInterval(watchdogTimer); watchdogTimer = null; }
 });
@@ -8138,7 +8031,7 @@ renderScorecard();
 
  setTimeout(function(){ lastSnap = snapObj(); updateBtns(); }, 800);
 })();
-document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=81&t="+Date.now();}},true);
+document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=83&t="+Date.now();}},true);
 
 /* === 21. 등번호 자막(.event-toast) 전용 자동 대비 + 바탕색/팀이름색 설정 === */
 function evHexToRgb(hex){
@@ -10140,7 +10033,7 @@ function evSaveColors(bg, fg){
   var fr = document.getElementById("pkVsDisplayFrame");
   if (!ov || !fr) return;
   var VS_TOPIC = "pk-sb-20261220-42c042-vs";
-  var VS_TOPIC_URL = FIREBASE_DB_URL + "/topics/" + VS_TOPIC + ".json";
+  var VS_TOPIC_URL = DB_BASES[0] + "/topics/" + VS_TOPIC + ".json";
   var lastTs = 0;
 
   function applyMsg(d){
@@ -10155,7 +10048,7 @@ function evSaveColors(bg, fg){
    ov.hidden = false;
    ov.style.display = "block";
    if (!fr.getAttribute("src")) {
-    fr.setAttribute("src", "vs.html?v=27&display=1");
+    fr.setAttribute("src", "vs.html?v=28&display=1");
     fr.addEventListener("load", function(){
      try { fr.contentWindow.postMessage(d, "*"); } catch (_) {}
     }, { once: true });
@@ -10164,27 +10057,20 @@ function evSaveColors(bg, fg){
    }
   }
 
+  var vsPolling = false;
   function pollLatest(){
-   fetch(VS_TOPIC_URL, { cache: "no-store" })
+   if (vsPolling) return;
+   vsPolling = true;
+   var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+   var tid = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch (_) {} }, 4500) : null;
+   fetch(VS_TOPIC_URL, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(d){ if (d && d.t === "vs") applyMsg(d); })
-    .catch(function(){});
+    .catch(function(){})
+    .finally(function(){ if (tid) clearTimeout(tid); vsPolling = false; });
   }
   pollLatest();
-  try {
-   var es = new EventSource(VS_TOPIC_URL);
-   var onVsDbEvent = function(e){
-    try {
-     var env = JSON.parse(e.data);
-     if (env && typeof env.path === "string" && env.path !== "/") return;
-     var d = env && Object.prototype.hasOwnProperty.call(env, "data") ? env.data : env;
-     if (d && d.t === "vs") applyMsg(d);
-    } catch (_) {}
-   };
-   es.addEventListener("put", onVsDbEvent);
-   es.addEventListener("patch", onVsDbEvent);
-  } catch (_) {}
-  setInterval(pollLatest, 5000);
+  setInterval(pollLatest, 2000);
  }
  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initVs238);
  else initVs238();
