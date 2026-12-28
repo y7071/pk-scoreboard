@@ -866,6 +866,7 @@ body.mode-display .ev-box{display:none!important}
 /* sub bar uses team color via inline style */
 .evt-icon{flex:none;display:flex;align-items:center;justify-content:center;font-size:22px;padding:8px 8px 8px 10px;line-height:1}
 .evt-icon.is-ring{width:46px;height:46px;margin:6px 8px 6px 10px;padding:0;align-self:center;border-radius:50%;background:#0f2033;border:3px solid var(--evt-logo-ring,#4b9e90);box-sizing:border-box;font-size:23px;font-weight:900;color:#f8fafc;-webkit-text-stroke:.7px #f8fafc;paint-order:stroke fill;line-height:1}
+.evt-icon.is-ring.is-2char{font-size:17px;letter-spacing:-.04em}
 .evt-icon[hidden]{display:none!important}
 .next-match-btn{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;height:30px;margin:4px 0 0;padding:0 10px;border-radius:8px;border:1px solid #8a3540;background:#261418;color:#fda4af;font-size:12px;font-weight:700;cursor:pointer;line-height:1}
 .next-match-btn:hover,.next-match-btn:active{background:#3a1b22;border-color:#c94c5b;color:#ffe4e6}
@@ -3126,6 +3127,8 @@ body.mode-match #pkEventModalOverlay {
 }
 #pkEvPreview .pv-img.is-out { border-color: #f87171; }
 #pkEvPreview .pv-img.is-in  { border-color: #4ade80; }
+#pkEvPreview .pv-img.pv-initial { display: flex; align-items: center; justify-content: center; background: #0f2033; color: #f8fafc; font-weight: 900; font-size: 17px; line-height: 1; padding: 0; box-sizing: border-box; white-space: nowrap; -webkit-text-stroke: .5px #f8fafc; paint-order: stroke fill; }
+#pkEvPreview .pv-img.pv-initial.is-2char { font-size: 12px; letter-spacing: -.05em; }
 #pkEvPreview .pv-txt {
   display: flex;
   flex-direction: column;
@@ -7451,7 +7454,7 @@ function maybeShowEventToast(ev){
  const _subInP = (ev.kind === "sub" && ev.side !== "away" && ev.inn && window.__pkLookupRoster) ? window.__pkLookupRoster(ev.inn) : null;
  const _subHasPhoto = !!((_subOutP && _subOutP.photo) || (_subInP && _subInP.photo));
  const _subTeamLogo = ev.side === "away" ? (match.awayLogo || "") : (match.homeLogo || "");
- if (ev.kind === "sub" && (_subHasPhoto || !_subTeamLogo)) {
+ if (ev.kind === "sub" && _subHasPhoto) {
   if (evtLogoEl) evtLogoEl.hidden = true;
   if (evtIconEl) { evtIconEl.classList.remove("is-ring"); evtIconEl.hidden = true; }
  } else if (ev.kind === "sub" && _subTeamLogo && evtLogoEl && evtLogoImgEl) {
@@ -7469,6 +7472,7 @@ function maybeShowEventToast(ev){
   if (evtIconEl) {
    evtIconEl.textContent = teamFallbackChar;
    evtIconEl.classList.toggle("is-ring", isLogoRing);
+   evtIconEl.classList.toggle("is-2char", Array.from(String(teamFallbackChar || "")).length >= 2);
    if (isLogoRing) evtIconEl.style.setProperty("--evt-logo-ring", teamColor);
    evtIconEl.hidden = false;
   }
@@ -9677,6 +9681,16 @@ function evSaveColors(bg, fg){
       if (side === "away" || !num || !window.__pkLookupRoster) return null;
       return window.__pkLookupRoster(num) || null;
     }
+    function makePvTeamBadge(side, teamNameText){
+      var ch = "";
+      try { ch = window.__pkTeamInitial ? window.__pkTeamInitial(teamNameText, side) : ""; } catch(e){}
+      if (!ch) ch = String(teamNameText || "").trim().slice(0, 1).toUpperCase() || "?";
+      var b = document.createElement("span");
+      b.className = "pv-img pv-initial" + (Array.from(String(ch)).length >= 2 ? " is-2char" : "");
+      b.textContent = ch;
+      b.setAttribute("aria-hidden", "true");
+      return b;
+    }
 
     function renderPv(){
       if (!stateM) return;
@@ -9693,9 +9707,13 @@ function evSaveColors(bg, fg){
         if (op && op.photo) {
           var oi = document.createElement("img"); oi.src = op.photo; oi.className = "pv-img is-out"; oi.alt = "";
           pvEl.appendChild(oi);
-        } else if (!(ip && ip.photo) && _pvSubLogo) {
-          var sl = document.createElement("img"); sl.src = _pvSubLogo; sl.className = "pv-img"; sl.alt = "";
-          pvEl.appendChild(sl);
+        } else if (!(ip && ip.photo)) {
+          if (_pvSubLogo) {
+            var sl = document.createElement("img"); sl.src = _pvSubLogo; sl.className = "pv-img"; sl.alt = "";
+            pvEl.appendChild(sl);
+          } else {
+            pvEl.appendChild(makePvTeamBadge(side, tName));
+          }
         }
         var tw = document.createElement("div"); tw.className = "pv-txt";
         var tt = document.createElement("div"); tt.className = "pv-team"; tt.textContent = tName;
@@ -9726,6 +9744,8 @@ function evSaveColors(bg, fg){
         } else if (_pvLogo) {
           var pl = document.createElement("img"); pl.src = _pvLogo; pl.className = "pv-img"; pl.alt = "";
           pvEl.appendChild(pl);
+        } else {
+          pvEl.appendChild(makePvTeamBadge(side, tName));
         }
         var tw2 = document.createElement("div"); tw2.className = "pv-txt";
         var tt2 = document.createElement("div"); tt2.className = "pv-team"; tt2.textContent = tName;
