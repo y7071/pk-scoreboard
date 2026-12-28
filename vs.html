@@ -820,7 +820,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     RELAYS.forEach((base) => {
       try {
         const es = new EventSource(`${base}/${TOPIC}/sse`);
-        es.onopen = () => setPillState("ok", "● 리모컨 연동됨");
+        es.onopen = () => window.__vsEverSynced = true; setPillState("ok", "● 리모컨 연동됨");
         es.onmessage = (ev) => {
           try {
             const env = JSON.parse(ev.data);
@@ -828,13 +828,13 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
             const d = JSON.parse(raw);
             if (d && (d.homeName || d.awayName || d.match || d.info)) {
               applyRemotePayload(d);
-              setPillState("ok", "● 리모컨 연동됨");
+              window.__vsEverSynced = true; setPillState("ok", "● 리모컨 연동됨");
             }
           } catch (_) {}
         };
         es.onerror = () => {
           const anyOpen = vsEventSources.some((x) => x.readyState === 1);
-          if (!anyOpen) setPillState("err", "● 연동 안됨 · 눌러서 재연결");
+          if (!anyOpen && !window.__vsEverSynced) setPillState("err", "● 연동 안됨 · 눌러서 재연결");
         };
         vsEventSources.push(es);
       } catch (_) {}
@@ -878,7 +878,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     }
     if (best && best.d) {
       applyRemotePayload(best.d);
-      setPillState("ok", "● 리모컨 연동됨");
+      window.__vsEverSynced = true; setPillState("ok", "● 리모컨 연동됨");
       startVsLiveStreams();
       return;
     }

@@ -1050,6 +1050,29 @@ body.mode-overlay::before { display: none; }
   cursor: default !important;
 }
 
+/* === 275. 사진 선택/사진 빼기/전체 삭제 좌우 정렬 + 글자 10px === */
+.photo-item .photo-actions > .photo-clear-btn,
+.photo-item .actions > .photo-clear-btn,
+.photo-item .photo-actions > .del,
+.photo-item .actions > .del {
+  font-size: 10px !important;
+  line-height: 1.1 !important;
+  padding: 2px 6px !important;
+  min-width: 44px !important;
+  height: 34px !important;
+}
+.photo-item .photo-actions > .photo-replace-btn,
+.photo-item .actions > .photo-replace-btn {
+  margin-left: auto !important;
+  height: 34px !important;
+  padding: 0 10px !important;
+}
+.photo-item .photo-actions,
+.photo-item .actions {
+  gap: 5px !important;
+  padding-right: 0 !important;
+}
+
 </style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
