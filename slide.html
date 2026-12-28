@@ -1194,6 +1194,16 @@ body.mode-overlay::before { display: none; }
 }
 #btnRosterRestore:disabled { opacity: .45; }
 
+/* === v86 (291차): 원본 화질 백업 파일 저장 · 불러오기 2버튼 바 === */
+.backup-file-bar { display: flex; gap: 8px; align-items: stretch; margin: 0 0 10px; }
+.backup-file-bar .btn { flex: 1 1 0; min-width: 0; min-height: 0; padding: 8px 6px; font-size: 12px; font-weight: 800; line-height: 1.15; letter-spacing: -.2px; }
+.backup-file-bar .btn:disabled { opacity: .45; }
+#btnBackupExport { border: 1px solid rgba(101, 201, 184, .55); background: rgba(101, 201, 184, .14); color: #c9f3ec; }
+#btnBackupImport { border: 1px solid rgba(147, 197, 253, .5); background: rgba(59, 130, 246, .16); color: #dbeafe; }
+@media (max-width: 380px) {
+  .backup-file-bar .btn { font-size: 11px; padding: 8px 4px; }
+}
+
 </style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
@@ -1369,6 +1379,11 @@ body.mode-overlay::before { display: none; }
         <button type="button" id="btnRosterPull" class="btn secondary" style="flex:1;min-width:130px;padding:9px 10px;font-size:12.5px;font-weight:800;">📥 선수단 받아오기</button>
         <button type="button" id="btnRosterRestore" class="btn secondary" hidden style="flex:0 0 auto;min-width:0;margin-left:auto;min-height:0;padding:7px 10px;font-size:11.5px;font-weight:800;line-height:1.15;">♻️ 복구 불러오기</button>
         <span id="rosterSyncStatus" style="width:100%;font-size:12px;color:#94a3b8;font-weight:700;min-height:16px;"></span>
+      </div>
+      <div class="backup-file-bar" id="backupFileBar" role="group" aria-label="백업 파일 저장 · 불러오기">
+        <button type="button" id="btnBackupExport" class="btn secondary">💾 백업 파일 저장</button>
+        <button type="button" id="btnBackupImport" class="btn secondary">📂 백업 파일 불러오기</button>
+        <input type="file" id="backupFileInput" accept=".json,application/json" hidden>
       </div>
       <div class="add-row">
         <label class="btn btn-primary" for="photoInputMulti">📷 사진 여러 장 추가</label>
@@ -1922,12 +1937,15 @@ body.mode-overlay::before { display: none; }
       theme: state.theme,
       photoFit: state.photoFit,
       photoScale: state.photoScale,
+      cardScale: (typeof state.cardScale === 'number' && isFinite(state.cardScale)) ? state.cardScale : 100,
+      cardOffsetY: (typeof state.cardOffsetY === 'number' && isFinite(state.cardOffsetY)) ? state.cardOffsetY : 0,
       emblemDataUrl: state.emblemDataUrl || '',
       emblem2DataUrl: state.emblem2DataUrl || '',
       staffLeftMode: state.staffLeftMode || 'emblem1',
       staffTopLogosMode: state.staffTopLogosMode || 'both',
       staffLeftCustomDataUrl: state.staffLeftCustomDataUrl || '',
       showStaff: state.showStaff !== false,
+      staffHidden: !!state.staffHidden,
       staff: Array.isArray(state.staff) ? state.staff.map(function (st) {
         return {
           id: st.id || uid(),
@@ -2056,6 +2074,9 @@ body.mode-overlay::before { display: none; }
       if (THEMES.indexOf(main.theme) >= 0) state.theme = main.theme;
       if (PHOTO_FITS.indexOf(main.photoFit) >= 0) state.photoFit = main.photoFit;
       if (main.photoScale != null && isFinite(Number(main.photoScale))) state.photoScale = clampPhotoScale(main.photoScale);
+      if (main.cardScale != null && isFinite(Number(main.cardScale))) state.cardScale = Math.max(70, Math.min(115, Math.round(Number(main.cardScale))));
+      if (main.cardOffsetY != null && isFinite(Number(main.cardOffsetY))) state.cardOffsetY = Math.max(-60, Math.min(60, Math.round(Number(main.cardOffsetY))));
+      if (typeof main.staffHidden === 'boolean') state.staffHidden = main.staffHidden;
       if (typeof main.emblemDataUrl === 'string' && (!main.emblemDataUrl || main.emblemDataUrl.indexOf('data:image') === 0)) state.emblemDataUrl = main.emblemDataUrl;
       if (typeof main.emblem2DataUrl === 'string' && (!main.emblem2DataUrl || main.emblem2DataUrl.indexOf('data:image') === 0)) state.emblem2DataUrl = main.emblem2DataUrl;
       if (['emblem1','emblem2','custom','none'].indexOf(main.staffLeftMode) >= 0) state.staffLeftMode = main.staffLeftMode;
@@ -2084,7 +2105,7 @@ body.mode-overlay::before { display: none; }
         state.photos = [];
         main.photos.slice(0, MAX_PHOTOS_SOFT).forEach(function (p) {
           if (!p || (p.dataUrl && (typeof p.dataUrl !== 'string' || p.dataUrl.indexOf('data:image') !== 0))) return;
-          state.photos.push({ id: String(p.id || uid()), num: sanitizeNum(p.num), name: sanitizeName(p.name), pos: sanitizeShort(p.pos, 16), grade: sanitizeShort(p.grade, 12), foot: sanitizeShort(p.foot, 10), prevTeam: sanitizeShort(p.prevTeam, 24), prevLogo: (p.prevLogo || ''), height: sanitizeShort(p.height, 12), motto: sanitizeShort(p.motto, 36), photoY: (typeof p.photoY === 'number' ? p.photoY : 18), photoX: (typeof p.photoX === 'number' && isFinite(p.photoX) ? p.photoX : null), photoScale: (typeof p.photoScale === 'number' && isFinite(p.photoScale) ? p.photoScale : null), photoFit: (p.photoFit === 'cover' || p.photoFit === 'contain' ? p.photoFit : ''), dataUrl: p.dataUrl });
+          state.photos.push({ id: String(p.id || uid()), num: sanitizeNum(p.num), name: sanitizeName(p.name), pos: sanitizeShort(p.pos, 16), posMode: (typeof p.posMode === 'string' ? p.posMode : ''), posCustom: sanitizeShort(p.posCustom, 16), grade: sanitizeShort(p.grade, 12), gradeMode: (typeof p.gradeMode === 'string' ? p.gradeMode : ''), gradeCustom: sanitizeShort(p.gradeCustom, 16), foot: sanitizeShort(p.foot, 10), footMode: (typeof p.footMode === 'string' ? p.footMode : ''), footCustom: sanitizeShort(p.footCustom, 16), prevTeam: sanitizeShort(p.prevTeam, 24), prevLogo: (typeof p.prevLogo === 'string' ? p.prevLogo : ''), height: sanitizeShort(p.height, 12), hideHeight: !!p.hideHeight, isCaptain: !!p.isCaptain, motto: sanitizeShort(p.motto, 36), photoY: (typeof p.photoY === 'number' ? p.photoY : 18), photoX: (typeof p.photoX === 'number' && isFinite(p.photoX) ? p.photoX : null), photoScale: (typeof p.photoScale === 'number' && isFinite(p.photoScale) ? p.photoScale : null), photoFit: (p.photoFit === 'cover' || p.photoFit === 'contain' ? p.photoFit : ''), dataUrl: p.dataUrl || '' });
         });
       }
     }
@@ -7757,6 +7778,318 @@ body.mode-overlay::before { display: none; }
     if (typeof drawMainPreview === 'function') { try { drawMainPreview(); } catch (e) {} }
     scheduleSave();
   };
+
+  /* ============================================================
+     v86 (291차): 원본 화질 백업 파일 저장 · 불러오기 (로컬 JSON)
+     - 선수 사진(원본 dataURL 그대로, 재압축 0) · 코칭스태프 · 앰블럼 · 모든 설정값
+     - 음악: IndexedDB musicList(ArrayBuffer)를 base64 dataURL로 변환해 포함
+       (단일 파일 25MB 초과 또는 합계 35MB 초과 시 그 곡은 제외하고 토스트 안내)
+     - Firebase 접속/쓰기 없음 — 완전 로컬 동작
+     ============================================================ */
+  var BACKUP_APP = 'pk-slide-backup';
+  var BACKUP_VERSION = 1;
+  var BACKUP_AUDIO_MAX_FILE = 25 * 1024 * 1024;
+  var BACKUP_AUDIO_MAX_TOTAL = 35 * 1024 * 1024;
+  var backupBusy = false;
+
+  function backupToast(msg, isError) {
+    var t = document.getElementById('pkToast');
+    if (!t) return;
+    t.textContent = msg || '';
+    t.classList.toggle('is-error', !!isError);
+    t.classList.add('show');
+    clearTimeout(t.__timer);
+    t.__timer = setTimeout(function () { t.classList.remove('show'); }, 3400);
+  }
+  function backupToday() {
+    var d = new Date();
+    return String(d.getFullYear()) + pad2(d.getMonth() + 1) + pad2(d.getDate());
+  }
+  function readFileAsText(file) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(String(fr.result || '')); };
+      fr.onerror = function () { reject(fr.error || new Error('read-error')); };
+      fr.readAsText(file);
+    });
+  }
+  function arrayBufferToDataUrl(buf, type) {
+    return new Promise(function (resolve, reject) {
+      try {
+        var blob = new Blob([buf], { type: type || 'audio/mpeg' });
+        var fr = new FileReader();
+        fr.onload = function () { resolve(String(fr.result || '')); };
+        fr.onerror = function () { reject(fr.error || new Error('read-error')); };
+        fr.readAsDataURL(blob);
+      } catch (e) { reject(e); }
+    });
+  }
+  function dataUrlToArrayBuffer(dataUrl) {
+    var s = String(dataUrl || '');
+    var idx = s.indexOf(',');
+    if (idx < 0) throw new Error('bad-dataurl');
+    var bin = atob(s.slice(idx + 1));
+    var len = bin.length;
+    var bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i) & 255;
+    return bytes.buffer;
+  }
+  function readLocalCaps() {
+    try {
+      var v = JSON.parse(localStorage.getItem('pk_slide_caps_v1') || '{}');
+      if (v && typeof v === 'object' && !Array.isArray(v)) return v;
+    } catch (e) {}
+    return {};
+  }
+  function readLocalLocks() {
+    try {
+      var v = JSON.parse(localStorage.getItem('pk_slide_locks_v1') || '{}');
+      if (v && typeof v === 'object' && !Array.isArray(v)) return v;
+    } catch (e) {}
+    return {};
+  }
+  function buildBackupPayload() {
+    var main = snapshotMain();
+    var total = state.musicList.length;
+    var musicOut = [];
+    var skipped = 0;
+    var budget = BACKUP_AUDIO_MAX_TOTAL;
+    var chain = Promise.resolve();
+    var sourceList = state.musicList.slice();
+    sourceList.forEach(function (m) {
+      chain = chain.then(function () {
+        if (!m || !m.id) { skipped++; return; }
+        var buf = normalizeBuffer(m.buffer);
+        var size = buf ? buf.byteLength : 0;
+        if (!buf || !size || size > BACKUP_AUDIO_MAX_FILE || size > budget) { skipped++; return; }
+        var type = m.type || guessAudioType(m.name) || 'audio/mpeg';
+        return arrayBufferToDataUrl(buf, type).then(function (dataUrl) {
+          if (!dataUrl || dataUrl.indexOf('data:') !== 0) { skipped++; return; }
+          budget -= size;
+          musicOut.push({
+            id: m.id, name: m.name || '음악', type: type, size: size,
+            duration: Number(m.duration) || 0, dataUrl: dataUrl
+          });
+        }).catch(function () { skipped++; });
+      });
+    });
+    return chain.then(function () {
+      return {
+        app: BACKUP_APP,
+        version: BACKUP_VERSION,
+        exportedAt: Date.now(),
+        exporter: 'slide.html v86',
+        info: {
+          players: (main.photos || []).length,
+          staff: (main.staff || []).length,
+          musicTotal: total,
+          musicIncluded: musicOut.length,
+          musicSkipped: skipped
+        },
+        main: main,
+        musicList: musicOut,
+        caps: readLocalCaps(),
+        locks: readLocalLocks()
+      };
+    });
+  }
+  function validateBackup(obj) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return { ok: false, reason: '백업 파일 형식이 아니에요' };
+    if (obj.app !== BACKUP_APP) return { ok: false, reason: '백절불굴 영상편집 백업 파일이 아니에요' };
+    if (Number(obj.version) !== BACKUP_VERSION) return { ok: false, reason: '지원하지 않는 백업 버전이에요' };
+    var main = obj.main;
+    if (!main || typeof main !== 'object' || Array.isArray(main)) return { ok: false, reason: '백업 데이터가 비어 있어요' };
+    if (!Array.isArray(main.photos)) return { ok: false, reason: '선수 데이터가 손상되었어요' };
+    if (!Array.isArray(main.staff)) return { ok: false, reason: '코칭스태프 데이터가 손상되었어요' };
+    var photos = main.photos;
+    for (var i = 0; i < photos.length; i++) {
+      var p = photos[i];
+      if (!p || typeof p !== 'object' || Array.isArray(p)) return { ok: false, reason: '선수 데이터가 손상되었어요' };
+      if (p.dataUrl && (typeof p.dataUrl !== 'string' || p.dataUrl.indexOf('data:image') !== 0)) return { ok: false, reason: '선수 사진 데이터가 손상되었어요' };
+      if (p.prevLogo && (typeof p.prevLogo !== 'string' || p.prevLogo.indexOf('data:image') !== 0)) return { ok: false, reason: '선수 로고 데이터가 손상되었어요' };
+    }
+    var staff = main.staff;
+    for (var j = 0; j < staff.length; j++) {
+      var st = staff[j];
+      if (!st || typeof st !== 'object' || Array.isArray(st)) return { ok: false, reason: '코칭스태프 데이터가 손상되었어요' };
+      if (st.dataUrl && (typeof st.dataUrl !== 'string' || st.dataUrl.indexOf('data:image') !== 0)) return { ok: false, reason: '코칭스태프 사진 데이터가 손상되었어요' };
+    }
+    var imgKeys = ['emblemDataUrl', 'emblem2DataUrl', 'staffLeftCustomDataUrl'];
+    for (var k = 0; k < imgKeys.length; k++) {
+      var iv = main[imgKeys[k]];
+      if (iv && (typeof iv !== 'string' || iv.indexOf('data:image') !== 0)) return { ok: false, reason: '앰블럼 데이터가 손상되었어요' };
+    }
+    if (obj.musicList != null && !Array.isArray(obj.musicList)) return { ok: false, reason: '음악 데이터가 손상되었어요' };
+    if (obj.caps != null && (typeof obj.caps !== 'object' || Array.isArray(obj.caps))) return { ok: false, reason: '주장 설정 데이터가 손상되었어요' };
+    if (obj.locks != null && (typeof obj.locks !== 'object' || Array.isArray(obj.locks))) return { ok: false, reason: '잠금 설정 데이터가 손상되었어요' };
+    var ml = Array.isArray(obj.musicList) ? obj.musicList : [];
+    for (var mi = 0; mi < ml.length; mi++) {
+      var mm = ml[mi];
+      if (!mm || typeof mm !== 'object' || Array.isArray(mm)) return { ok: false, reason: '음악 데이터가 손상되었어요' };
+      if (typeof mm.dataUrl !== 'string' || mm.dataUrl.indexOf('data:') !== 0 || mm.dataUrl.indexOf(',') < 0) return { ok: false, reason: '음악 데이터가 손상되었어요' };
+    }
+    return { ok: true, photosCount: photos.length, staffCount: staff.length, musicCount: ml.length };
+  }
+  function convertBackupMusic(list) {
+    var out = [];
+    var chain = Promise.resolve();
+    (list || []).forEach(function (m) {
+      chain = chain.then(function () {
+        if (!m || typeof m !== 'object') return;
+        try {
+          var buf = dataUrlToArrayBuffer(m.dataUrl);
+          if (!buf || !buf.byteLength) return;
+          out.push({
+            id: String(m.id || musicUid()),
+            name: String(m.name || '음악').slice(0, 120),
+            type: String(m.type || guessAudioType(m.name) || 'audio/mpeg'),
+            size: Number(m.size) || buf.byteLength,
+            buffer: buf,
+            duration: Number(m.duration) > 0 ? Number(m.duration) : 0
+          });
+        } catch (e) {}
+      });
+    });
+    return chain.then(function () { return out; });
+  }
+  function applyBackupObject(obj) {
+    var main = obj.main;
+    var wantSelected = Object.prototype.hasOwnProperty.call(main, 'selectedMusicId') ? main.selectedMusicId : null;
+    return convertBackupMusic(obj.musicList).then(function (musicRecs) {
+      // 재생/미리듣기 중인 이전 음악 정리
+      try { if (preview.id) stopPreview(true); } catch (e) {}
+      try { el.audio.pause(); el.audio.removeAttribute('src'); if (el.audio.load) el.audio.load(); } catch (e) {}
+      state.musicList.forEach(function (m) { releaseMusicSrc(m); });
+
+      // 기존 복원 로직 재사용 (사진·스태프·앰블럼·설정 전부)
+      applySaved(main, musicRecs, null);
+
+      // 선택한 곡이 백업에서 빠졌으면(용량 초과 등) 첫 곡으로 자동 선택하지 않고 원래 의도(무음) 유지
+      if (!state.musicList.length) state.selectedMusicId = null;
+      else if (wantSelected && findMusic(wantSelected)) state.selectedMusicId = wantSelected;
+      else state.selectedMusicId = null;
+
+      // 주장 © 표시(localStorage)도 함께 복원
+      if (obj.caps && typeof obj.caps === 'object' && !Array.isArray(obj.caps)) {
+        try { localStorage.setItem('pk_slide_caps_v1', JSON.stringify(obj.caps)); } catch (e) {}
+        state.photos.forEach(function (p) {
+          var ck = String(p.num || '').trim() + '|' + String(p.name || '').trim();
+          if (ck !== '|' && Object.prototype.hasOwnProperty.call(obj.caps, ck)) p.isCaptain = !!obj.caps[ck];
+        });
+      }
+
+      // 글자 크기·음량 슬라이더 고정(잠금) 상태도 함께 복원
+      if (obj.locks && typeof obj.locks === 'object' && !Array.isArray(obj.locks)) {
+        var wantIntroLock = !!obj.locks.introSize, wantVolLock = !!obj.locks.volume;
+        try {
+          var ib = document.getElementById('introSizeLockBtn');
+          var vb = document.getElementById('volumeLockBtn');
+          if (ib && ib.classList.contains('is-locked') !== wantIntroLock) ib.click();
+          if (vb && vb.classList.contains('is-locked') !== wantVolLock) vb.click();
+        } catch (e) {}
+        try { localStorage.setItem('pk_slide_locks_v1', JSON.stringify(obj.locks)); } catch (e) {}
+      }
+
+      // UI 즉시 갱신
+      if (el.introText.value !== state.introText) el.introText.value = state.introText;
+      syncSettings();
+      if (typeof renderStaffList === 'function') renderStaffList();
+      renderPhotoList();
+      renderMusicList();
+      var csr = $('cardScaleRange'), csl = $('cardScaleLabel'), cor = $('cardOffsetYRange'), col = $('cardOffsetYLabel');
+      if (csr) { csr.value = String(state.cardScale || 100); if (csl) csl.textContent = (state.cardScale || 100) + '%'; }
+      if (cor) { cor.value = String(state.cardOffsetY || 0); if (col) col.textContent = String(state.cardOffsetY || 0); }
+      try { if (typeof syncStaffLogoCfgUi === 'function') syncStaffLogoCfgUi(); } catch (e) {}
+      if (typeof syncPreview === 'function') { try { syncPreview(); } catch (e) {} }
+      if (typeof updatePreview === 'function') { try { updatePreview(); } catch (e) {} }
+
+      // IndexedDB 영구 저장 (main + musicList) + 예전 단일 'music' 키 정리
+      scheduleSave();
+      var savedMain = saveNow();
+      var savedMusic = saveMusicListNow();
+      idbDel('music').catch(function () {});
+      state.musicList.forEach(function (m) { if (!m.duration) probeDuration(m); });
+      return Promise.all([savedMain, savedMusic]).then(function () { return true; });
+    });
+  }
+  function onBackupExport() {
+    if (backupBusy) return;
+    backupBusy = true;
+    var btn = $('btnBackupExport');
+    if (btn) btn.disabled = true;
+    buildBackupPayload().then(function (payload) {
+      var json = JSON.stringify(payload);
+      var blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+      var fname = '백절불굴-영상편집-백업-' + backupToday() + '.json';
+      downloadBlob(blob, fname);
+      var n = (payload.main.photos || []).length;
+      var m = (payload.main.staff || []).length;
+      var msg = '✅ 백업 파일 저장 완료! (선수 ' + n + '명 · 코칭 ' + m + '명)';
+      if (payload.info.musicSkipped > 0) msg += ' · ⚠️ 음악 ' + payload.info.musicSkipped + '곡은 용량 때문에 제외됨 — 필요 시 다시 선택';
+      backupToast(msg, false);
+    }).catch(function () {
+      backupToast('⚠️ 백업 파일 저장 실패 — 잠시 후 다시 시도해 주세요', true);
+    }).then(function () {
+      backupBusy = false;
+      if (btn) btn.disabled = false;
+    });
+  }
+  function onBackupImportFile(file) {
+    if (!file || backupBusy) return;
+    backupBusy = true;
+    var btn = $('btnBackupImport');
+    if (btn) btn.disabled = true;
+    readFileAsText(file).then(function (text) {
+      var obj;
+      try { obj = JSON.parse(text); } catch (e) { throw new Error('JSON 형식이 아니에요'); }
+      var v = validateBackup(obj);
+      if (!v.ok) throw new Error(v.reason || '백업 파일을 확인할 수 없어요');
+      var n = v.photosCount, m = v.staffCount;
+      var ok = window.confirm('이 백업 파일로 복원할까요?\n선수 ' + n + '명 · 코칭 ' + m + '명 (원본 화질)\n현재 화면 데이터가 바뀝니다.');
+      if (!ok) return null;
+      return applyBackupObject(obj).then(function () {
+        var msg = '✅ 백업 파일 복원 완료! (선수 ' + n + '명 · 코칭 ' + m + '명)';
+        var info = obj.info || {};
+        if (Number(info.musicSkipped) > 0) {
+          msg += ' · ⚠️ 음악 ' + Number(info.musicSkipped) + '곡은 용량 때문에 백업에서 제외됨 — 필요 시 다시 선택';
+        } else if (v.musicCount === 0 && Number(info.musicTotal) > 0) {
+          msg += ' · ⚠️ 이 백업에는 음악 파일이 없어요 — 필요 시 다시 선택';
+        }
+        backupToast(msg, false);
+      });
+    }).catch(function (err) {
+      backupToast('⚠️ 백업 파일 불러오기 실패: ' + (err && err.message ? err.message : '잘못된 파일') + ' — 기존 데이터는 그대로예요', true);
+    }).then(function () {
+      backupBusy = false;
+      if (btn) btn.disabled = false;
+      var inp = $('backupFileInput');
+      if (inp) { try { inp.value = ''; } catch (e) {} }
+    });
+  }
+  (function bindBackupUi() {
+    var expBtn = $('btnBackupExport');
+    var impBtn = $('btnBackupImport');
+    var fileInp = $('backupFileInput');
+    if (expBtn && !expBtn.__bkBound) {
+      expBtn.__bkBound = true;
+      expBtn.addEventListener('click', onBackupExport);
+    }
+    if (impBtn && !impBtn.__bkBound) {
+      impBtn.__bkBound = true;
+      impBtn.addEventListener('click', function () {
+        if (backupBusy) return;
+        if (fileInp) fileInp.click();
+      });
+    }
+    if (fileInp && !fileInp.__bkBound) {
+      fileInp.__bkBound = true;
+      fileInp.addEventListener('change', function () {
+        var f = fileInp.files && fileInp.files[0];
+        if (!f) { try { fileInp.value = ''; } catch (e) {} return; }
+        onBackupImportFile(f);
+      });
+    }
+  })();
 })();
 
 /* === 글자 크기 · 음량 슬라이더 실수 방지 고정 버튼 (localStorage 유지) === */
