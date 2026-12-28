@@ -1065,7 +1065,7 @@ const LOGO_SIZES = [64, 56, 48, 40, 32, 28, 24, 20, 18, 16];
 const LOGO_QUALS = [0.78, 0.66, 0.55, 0.45, 0.35, 0.28, 0.2, 0.16];
 const PHOTO_SIZES = [112, 96, 80, 64, 56, 48, 40, 32, 28, 24, 20, 16];
 const PHOTO_QUALS = [0.8, 0.7, 0.6, 0.5, 0.42, 0.35, 0.28, 0.2, 0.16];
-/* ntfy 공개 서버는 메시지가 약 4096바이트를 넘으면 JSON 을 attachment 로 바꿔 버린다(2026-12-21 실측: 4080 OK / 4100 attachment).
+/* 동기화 JSON 은 4000바이트 이하로 유지한다(기존 공용 릴레이의 4096바이트 메시지 한도에 맞춘 예산; 2026-12-21 실측 4080 OK / 4100 attachment).
    그래서 로고 2개 + 축하 배너 사진까지 모두 등록된 최악의 경우에도 전체 동기화 JSON 을 4000바이트(문자) 이하로 유지한다.
    이미지마다 상한(로고 1000자·사진 1100자)을 두고, 새 이미지를 고를 때는 이미 등록된 다른 이미지까지 포함한 페이로드 크기를 재서
    남은 예산(SYNC_SAFE_CHARS - 기존 크기 - 여유분) 안으로 압축 한도를 동적으로 맞춘다. */
@@ -1076,20 +1076,15 @@ const IMAGE_BUDGET_RESERVE = 80;
 const LOGO_HARD_MAX = 4000;
 const CLOCK_TICK_MS = 200;
 const KOR_DAYS = ["일", "월", "화", "수", "목", "금", "토"];
-/* ---- 실시간 리모컨 ↔ 전광판 연동(ntfy 프로토콜) 설정 ----
-   ntfy.sh 는 2026-12-16 부터 다른 웹페이지에서의 publish 를 차단(HTTP 403)하므로,
-   동일한 ntfy 프로토콜을 제공하는 공개 커뮤니티 ntfy 서버 3곳으로 자동 페일오버한다.
-   (로그인·API 키 없음. ?ntfy=호스트 로 수동 지정 가능) */
+/* ---- 실시간 리모컨 ↔ 전광판 연동(Firebase Realtime Database REST 폴링) 설정 ----
+   외부 SDK 없이 REST PUT/GET 짧은 폴링(2.5초)만으로 동기화한다. (상시 점유 스트림 연결 없음)
+   방 상태: /rooms/{방이름}.json · 개별 토픽: /topics/{토픽}.json (로그인·API 키 없음) */
 const SYNC_APP = "pk-scoreboard";
 const SYNC_VERSION = 2;
 const SYNC_DEFAULT_ROOM = "pk-sb-20261220-42c042";
-const NTFY_DEFAULT_BASES = [
- "https://ntfy.hostux.net",
- "https://ntfy.adminforge.de",
- "https://ntfy.envs.net"
-];
+const FIREBASE_DB_URL = "https://pk-scoreboard-default-rtdb.asia-southeast1.firebasedatabase.app";
+const DB_DEFAULT_BASES = [FIREBASE_DB_URL];
 const PUSH_MIN_INTERVAL = 120;
-const SSE_IDLE_TIMEOUT = 100000;
 const urlParams = new URLSearchParams(location.search);
 /* 이 파일은 '방송용 전광판' 전용 빌드입니다. 주소에 파라미터를 붙이지 않아도
    기본 모드가 display(전광판 전용)입니다. (?mode=remote 로 리모컨 모드 강제 가능) */
@@ -1100,7 +1095,7 @@ const isDisplayMode = modeParam === "display" || viewParam === "1" || viewParam 
 function sanitizeRoom(raw){
  return String(raw || "").trim().replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
 }
-function normalizeNtfyBase(raw){
+function normalizeDbBase(raw){
  let s = String(raw || "").trim();
  if (!s) return "";
  if (s.indexOf("://") === -1) s = "https://" + s;
@@ -1109,11 +1104,10 @@ function normalizeNtfyBase(raw){
  return s;
 }
 const currentRoom = sanitizeRoom(urlParams.get("room")) || SYNC_DEFAULT_ROOM;
-const ntfyOverride = normalizeNtfyBase(urlParams.get("ntfy"));
-const NTFY_BASES = ntfyOverride ? [ntfyOverride] : NTFY_DEFAULT_BASES.slice();
-function ntfyTopicUrl(base){ return base + "/" + currentRoom; }
-function ntfyPollUrl(base){ return base + "/" + currentRoom + "/json?poll=1&since=all"; }
-function ntfySseUrl(base){ return base + "/" + currentRoom + "/sse?since=all"; }
+const dbOverride = normalizeDbBase(urlParams.get("db"));
+const DB_BASES = dbOverride ? [dbOverride] : DB_DEFAULT_BASES.slice();
+function dbRoomUrl(base){ return base + "/rooms/" + encodeURIComponent(currentRoom) + ".json"; }
+function dbTopicUrl(topic){ return DB_BASES[0] + "/topics/" + encodeURIComponent(topic) + ".json"; }
 
 const state = {
  home: Array(DEFAULT_COUNT).fill(""),
@@ -1269,7 +1263,7 @@ function loadSavedState(){
   return null;
  }
 }
-/* UTF-8 바이트 길이: ntfy 한도는 4096바이트라 한글·이모지가 섞인 페이로드가 4000'자'보다 커지지 않도록
+/* UTF-8 바이트 길이: 한글·이모지가 섞인 페이로드가 4000'자'보다 커지지 않도록
    문자열 길이와 바이트 길이 중 큰 쪽으로 잰다. */
 function utf8Size(str){
  const s = String(str == null ? "" : str);
@@ -2020,7 +2014,7 @@ function drawLogoOnCanvas(img, size, type, quality){
  return canvas.toDataURL(type, quality);
 }
 /* 브라우저 canvas.toDataURL 이끌어 주는 ICC 색상 프로필(ICCP/APP2, 약 600자)을 떼어 낸다.
-   화면은 sRGB 기본으로 그리므로 그림에는 영향이 없고, 같은 ntfy 예산에 더 큰 해상도를 담을 수 있다. */
+   화면은 sRGB 기본으로 그리므로 그림에는 영향이 없고, 같은 동기화 예산에 더 큰 해상도를 담을 수 있다. */
 function stripColorProfile(dataUrl){
  try {
   const m = /^data:image\/(webp|jpeg);base64,(.+)$/.exec(dataUrl);
@@ -3046,15 +3040,16 @@ themeButtons.forEach(btn => {
  });
 });
 
-/* ---- 실시간 리모컨 ↔ 전광판 동기화 (ntfy 프로토콜 · 공개 서버 3곳 자동 페일오버) ---- */
+/* ---- 실시간 리모컨 ↔ 전광판 동기화 (Firebase Realtime Database REST 폴링 · 최신 상태만 PUT 덮어쓰기) ---- */
 const remoteBar = document.getElementById("remoteBar");
 const syncBadge = document.getElementById("syncBadge");
 const syncBadgeLabel = document.getElementById("syncBadgeLabel");
 const copyUrlBtn = document.getElementById("copyDisplayUrl");
 let syncStatus = "connecting";
 let pushOk = false;
+let pollOk = false;
 let syncStarted = false;
-const streams = NTFY_BASES.map(base => ({ base: base, es: null, open: false, attempt: 0, timer: null, lastActivity: 0 }));
+const streams = []; /* 상시 점유 스트림 연결 없음 — 짧은 fetch 폴링만 사용 */
 let pushInFlight = false;
 let pushPending = false;
 let pushTimer = null;
@@ -3074,14 +3069,10 @@ function setSyncStatus(next){
  if (syncBadgeLabel) syncBadgeLabel.textContent = connected ? "실시간 연결됨" : "동기화 중...";
 }
 function refreshSyncStatus(){
- const anyOpen = streams.some(s => s.open);
- setSyncStatus((anyOpen || pushOk) ? "connected" : "connecting");
+ setSyncStatus((pushOk || pollOk) ? "connected" : "connecting");
 }
 function canUseFetch(){
  return typeof window.fetch === "function";
-}
-function canUseEventSource(){
- return typeof window.EventSource === "function";
 }
 function setupMode(){
  const display = isDisplayMode;
@@ -3098,7 +3089,7 @@ function setupMode(){
 function getDisplayUrl(){
  const base = location.href.split("#")[0].split("?")[0];
  let url = base + "?mode=display&room=" + encodeURIComponent(currentRoom);
- if (ntfyOverride) url += "&ntfy=" + encodeURIComponent(ntfyOverride);
+ if (dbOverride) url += "&db=" + encodeURIComponent(dbOverride);
  return url;
 }
 function copyTextFallback(text){
@@ -3254,20 +3245,9 @@ function isNewerState(a, b){
  if (a.ts !== b.ts) return a.ts > b.ts;
  return a.seq > b.seq;
 }
-function extractStateFromNtfy(obj){
+function extractStateFromPayload(obj){
  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
- if (obj.event && obj.event !== "message") return null;
- let payload = obj.message !== undefined ? obj.message : obj;
- if (typeof payload === "string"){
-  try { payload = JSON.parse(payload); } catch (e) { return null; }
- }
- return parseSyncState(payload);
-}
-function extractStateFromSseData(data){
- if (typeof data !== "string") return null;
- let obj;
- try { obj = JSON.parse(data); } catch (e) { return null; }
- return extractStateFromNtfy(obj);
+ return parseSyncState(obj);
 }
 function buildSyncPayload(){
  const checked = document.querySelector('input[name="first"]:checked');
@@ -3398,7 +3378,7 @@ function sendPush(){
  lastPushAt = Date.now();
  let body = JSON.stringify(buildSyncPayload());
  if (syncSizeOf(body) > SYNC_SAFE_CHARS){
-  /* 안전장치: ntfy 메시지 한도(약 4096바이트)를 넘으면 서버가 attachment 로 바꾸므로
+  /* 안전장치: 동기화 JSON 이 4000바이트(SYNC_SAFE_CHARS)를 넘으면
      축하 사진 → 로고 2개 순서로 잠시 빼고 보낸다 */
   try {
    const slim = buildSyncPayload();
@@ -3413,16 +3393,21 @@ function sendPush(){
  let retryAfterMs = 0;
  let hostIndex = 0;
  const attemptNext = () => {
-  if (hostIndex >= NTFY_BASES.length){
-   return Promise.reject(new Error("all ntfy hosts failed"));
+  if (hostIndex >= DB_BASES.length){
+   return Promise.reject(new Error("firebase db write failed"));
   }
-  const base = NTFY_BASES[hostIndex++];
-  return fetch(ntfyTopicUrl(base), {
-   method: "POST",
-   headers: { "Content-Type": "text/plain;charset=UTF-8" },
+  const base = DB_BASES[hostIndex++];
+  const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  const tid = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 8000) : null;
+  const done = () => { if (tid) clearTimeout(tid); };
+  return fetch(dbRoomUrl(base), {
+   method: "PUT",
+   headers: { "Content-Type": "application/json" },
    body: body,
-   cache: "no-store"
+   cache: "no-store",
+   signal: ctrl ? ctrl.signal : undefined
   }).then(res => {
+   done();
    if (!res || !res.ok){
     try {
      const ra = res && res.headers && typeof res.headers.get === "function" ? parseInt(res.headers.get("Retry-After"), 10) : NaN;
@@ -3431,7 +3416,7 @@ function sendPush(){
     return attemptNext();
    }
    return res;
-  }).catch(() => attemptNext());
+  }).catch(() => { done(); return attemptNext(); });
  };
  attemptNext().then(() => {
   pushFailCount = 0;
@@ -3455,21 +3440,23 @@ function sendPush(){
 function pollLatest(){
  if (!canUseFetch() || polling) return;
  polling = true;
- const requests = NTFY_BASES.map(base => fetch(ntfyPollUrl(base), { cache: "no-store" })
-  .then(res => (res && res.ok) ? res.text() : "")
-  .catch(() => ""));
- Promise.all(requests).then(texts => {
+ let anyOk = false;
+ const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+ const tid = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 4500) : null;
+ const requests = DB_BASES.map(base => fetch(dbRoomUrl(base), { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+  .then(res => {
+   if (!res || !res.ok) return null;
+   anyOk = true;
+   return res.json();
+  })
+  .catch(() => null));
+ Promise.all(requests).then(objs => {
+  pollOk = anyOk;
+  refreshSyncStatus();
   let best = null;
-  texts.forEach(text => {
-   if (!text) return;
-   String(text).split(/\r?\n/).forEach(line => {
-    const t = line.trim();
-    if (!t) return;
-    let obj;
-    try { obj = JSON.parse(t); } catch (e) { return; }
-    const s = extractStateFromNtfy(obj);
-    if (s && isNewerState(s, best)) best = s;
-   });
+  objs.forEach(obj => {
+   const s = extractStateFromPayload(obj);
+   if (s && isNewerState(s, best)) best = s;
   });
   if (best){
    const applied = considerIncoming(best);
@@ -3477,94 +3464,33 @@ function pollLatest(){
     schedulePush();
    }
   }
- }).catch(() => {}).then(() => { polling = false; });
-}
-function closeStream(stream){
- const old = stream.es;
- stream.es = null;
- if (old){
-  try {
-   old.onopen = null;
-   old.onmessage = null;
-   old.onerror = null;
-   old.close();
-  } catch (e) {}
- }
-}
-function scheduleStreamReconnect(stream){
- if (!syncStarted || stream.timer) return;
- stream.attempt += 1;
- const delay = Math.min(15000, 1500 * Math.pow(2, Math.min(stream.attempt - 1, 4)));
- stream.timer = setTimeout(() => {
-  stream.timer = null;
-  connectStreamFor(stream);
- }, delay);
-}
-function connectStreamFor(stream){
- if (!canUseEventSource() || !syncStarted) return;
- if (stream.timer){ clearTimeout(stream.timer); stream.timer = null; }
- closeStream(stream);
- let source;
- try {
-  source = new EventSource(ntfySseUrl(stream.base));
- } catch (e) {
-  stream.open = false;
+ }).catch(() => {
+  pollOk = false;
   refreshSyncStatus();
-  scheduleStreamReconnect(stream);
-  return;
- }
- stream.es = source;
- source.onopen = () => {
-  if (stream.es !== source) return;
-  stream.open = true;
-  stream.attempt = 0;
-  stream.lastActivity = Date.now();
-  refreshSyncStatus();
- };
- source.onmessage = (ev) => {
-  if (stream.es !== source) return;
-  if (!stream.open){
-   stream.open = true;
-   stream.attempt = 0;
-   refreshSyncStatus();
-  }
-  stream.lastActivity = Date.now();
-  const s = extractStateFromSseData(ev && ev.data);
-  if (s) considerIncoming(s);
- };
- try {
-  if (typeof source.addEventListener === "function"){
-   source.addEventListener("keepalive", () => {
-    if (stream.es === source) stream.lastActivity = Date.now();
-   });
-  }
- } catch (e) {}
- source.onerror = () => {
-  if (stream.es !== source) return;
-  stream.open = false;
-  pushOk = false;
-  refreshSyncStatus();
-  closeStream(stream);
-  scheduleStreamReconnect(stream);
- };
+ }).finally(() => {
+  if (tid) clearTimeout(tid);
+  polling = false;
+ });
 }
 function connectStreams(){
- streams.forEach(connectStreamFor);
+ /* 상시 점유 스트림 연결 없음 — startWatchdog 의 2.5초 fetch 폴링이 전담한다 */
 }
 function startWatchdog(){
  if (watchdogTimer) clearInterval(watchdogTimer);
  watchdogTimer = setInterval(() => {
   if (!syncStarted) return;
-  const now = Date.now();
-  streams.forEach(stream => {
-   if (stream.es && now - stream.lastActivity > SSE_IDLE_TIMEOUT){
-    stream.open = false;
-    refreshSyncStatus();
-    closeStream(stream);
-    scheduleStreamReconnect(stream);
-   }
-  });
- }, 30000);
+  if (document.hidden) return;
+  pollLatest();
+ }, 2500);
+}
+function forceReconnectSync(){
+ syncStarted = true;
+ pushOk = false;
+ if (syncBadgeLabel) syncBadgeLabel.textContent = "재연결 중…";
+ refreshSyncStatus();
+ pollLatest();
+ connectStreams();
+ startWatchdog();
 }
 function initSync(){
  if (syncStarted) return;
@@ -3574,12 +3500,22 @@ function initSync(){
  connectStreams();
  startWatchdog();
 }
+window.addEventListener("pageshow", () => { forceReconnectSync(); });
+window.addEventListener("online", () => { forceReconnectSync(); });
+document.addEventListener("visibilitychange", () => {
+ if (document.visibilityState === "visible") forceReconnectSync();
+});
+if (syncBadge) {
+ syncBadge.setAttribute("role", "button");
+ syncBadge.setAttribute("tabindex", "0");
+ syncBadge.title = "누르면 실시간 연결을 다시 붙입니다";
+ syncBadge.addEventListener("click", () => forceReconnectSync());
+ syncBadge.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); forceReconnectSync(); }
+ });
+}
 window.addEventListener("pagehide", () => {
  syncStarted = false;
- streams.forEach(stream => {
-  if (stream.timer){ clearTimeout(stream.timer); stream.timer = null; }
-  closeStream(stream);
- });
  if (pushTimer){ clearTimeout(pushTimer); pushTimer = null; }
  if (watchdogTimer){ clearInterval(watchdogTimer); watchdogTimer = null; }
 });
