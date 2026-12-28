@@ -4361,9 +4361,9 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px">
    <span style="font-size:12px;font-weight:800;color:#7ee2d1">⚽ 경기 전 VS 화면 (리모컨 자동 연동)</span>
-   <a href="vs.html?v=26" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
+   <a href="vs.html?v=27" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
   </div>
-  <iframe id="vsFrame" data-src="vs.html?v=26" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
+  <iframe id="vsFrame" data-src="vs.html?v=27" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
  </section>
 
 </div>
@@ -4417,7 +4417,7 @@ const LOGO_SIZES = [64, 56, 48, 40, 32, 28, 24, 20, 18, 16];
 const LOGO_QUALS = [0.78, 0.66, 0.55, 0.45, 0.35, 0.28, 0.2, 0.16];
 const PHOTO_SIZES = [112, 96, 80, 64, 56, 48, 40, 32, 28, 24, 20, 16];
 const PHOTO_QUALS = [0.8, 0.7, 0.6, 0.5, 0.42, 0.35, 0.28, 0.2, 0.16];
-/* ntfy 공개 서버는 메시지가 약 4096바이트를 넘으면 JSON 을 attachment 로 바꿔 버린다(2026-12-21 실측: 4080 OK / 4100 attachment).
+/* 동기화 JSON 은 4000바이트 이하로 유지한다(기존 공용 릴레이의 4096바이트 메시지 한도에 맞춘 예산; 2026-12-21 실측 4080 OK / 4100 attachment).
    그래서 로고 2개 + 축하 배너 사진까지 모두 등록된 최악의 경우에도 전체 동기화 JSON 을 4000바이트(문자) 이하로 유지한다.
    이미지마다 상한(로고 1000자·사진 1100자)을 두고, 새 이미지를 고를 때는 이미 등록된 다른 이미지까지 포함한 페이로드 크기를 재서
    남은 예산(SYNC_SAFE_CHARS - 기존 크기 - 여유분) 안으로 압축 한도를 동적으로 맞춘다. */
@@ -4428,18 +4428,14 @@ const IMAGE_BUDGET_RESERVE = 80;
 const LOGO_HARD_MAX = 4000;
 const CLOCK_TICK_MS = 200;
 const KOR_DAYS = ["일", "월", "화", "수", "목", "금", "토"];
-/* ---- 실시간 리모컨 ↔ 전광판 연동(ntfy 프로토콜) 설정 ----
-   ntfy.sh 는 2026-12-16 부터 다른 웹페이지에서의 publish 를 차단(HTTP 403)하므로,
-   동일한 ntfy 프로토콜을 제공하는 공개 커뮤니티 ntfy 서버 3곳으로 자동 페일오버한다.
-   (로그인·API 키 없음. ?ntfy=호스트 로 수동 지정 가능) */
+/* ---- 실시간 리모컨 ↔ 전광판 연동(Firebase Realtime Database REST + SSE) 설정 ----
+   외부 SDK 없이 REST PUT/GET 과 EventSource(SSE) 로만 동기화한다.
+   방 상태: /rooms/{방이름}.json · 개별 토픽: /topics/{토픽}.json (로그인·API 키 없음) */
 const SYNC_APP = "pk-scoreboard";
 const SYNC_VERSION = 2;
 const SYNC_DEFAULT_ROOM = "pk-sb-20261220-42c042";
-const NTFY_DEFAULT_BASES = [
- "https://ntfy.hostux.net",
- "https://ntfy.adminforge.de",
- "https://ntfy.envs.net"
-];
+const FIREBASE_DB_URL = "https://pk-scoreboard-default-rtdb.asia-southeast1.firebasedatabase.app";
+const DB_DEFAULT_BASES = [FIREBASE_DB_URL];
 const PUSH_MIN_INTERVAL = 120;
 const SSE_IDLE_TIMEOUT = 100000;
 const urlParams = new URLSearchParams(location.search);
@@ -4455,7 +4451,7 @@ if (isDisplayMode && validOnly) document.documentElement.dataset.only = validOnl
 function sanitizeRoom(raw){
  return String(raw || "").trim().replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
 }
-function normalizeNtfyBase(raw){
+function normalizeDbBase(raw){
  let s = String(raw || "").trim();
  if (!s) return "";
  if (s.indexOf("://") === -1) s = "https://" + s;
@@ -4464,11 +4460,10 @@ function normalizeNtfyBase(raw){
  return s;
 }
 const currentRoom = sanitizeRoom(urlParams.get("room")) || SYNC_DEFAULT_ROOM;
-const ntfyOverride = normalizeNtfyBase(urlParams.get("ntfy"));
-const NTFY_BASES = ntfyOverride ? [ntfyOverride] : NTFY_DEFAULT_BASES.slice();
-function ntfyTopicUrl(base){ return base + "/" + currentRoom; }
-function ntfyPollUrl(base){ return base + "/" + currentRoom + "/json?poll=1&since=all"; }
-function ntfySseUrl(base){ return base + "/" + currentRoom + "/sse?since=all"; }
+const dbOverride = normalizeDbBase(urlParams.get("db"));
+const DB_BASES = dbOverride ? [dbOverride] : DB_DEFAULT_BASES.slice();
+function dbRoomUrl(base){ return base + "/rooms/" + encodeURIComponent(currentRoom) + ".json"; }
+function dbTopicUrl(topic){ return DB_BASES[0] + "/topics/" + encodeURIComponent(topic) + ".json"; }
 
 const state = {
  home: Array(DEFAULT_COUNT).fill(""),
@@ -4626,7 +4621,7 @@ function loadSavedState(){
   return null;
  }
 }
-/* UTF-8 바이트 길이: ntfy 한도는 4096바이트라 한글·이모지가 섞인 페이로드가 4000'자'보다 커지지 않도록
+/* UTF-8 바이트 길이: 한글·이모지가 섞인 페이로드가 4000'자'보다 커지지 않도록
    문자열 길이와 바이트 길이 중 큰 쪽으로 잰다. */
 function utf8Size(str){
  const s = String(str == null ? "" : str);
@@ -5495,7 +5490,7 @@ function drawLogoOnCanvas(img, size, type, quality){
  return canvas.toDataURL(type, quality);
 }
 /* 브라우저 canvas.toDataURL 이끌어 주는 ICC 색상 프로필(ICCP/APP2, 약 600자)을 떼어 낸다.
-   화면은 sRGB 기본으로 그리므로 그림에는 영향이 없고, 같은 ntfy 예산에 더 큰 해상도를 담을 수 있다. */
+   화면은 sRGB 기본으로 그리므로 그림에는 영향이 없고, 같은 동기화 예산에 더 큰 해상도를 담을 수 있다. */
 function stripColorProfile(dataUrl){
  try {
   const m = /^data:image\/(webp|jpeg);base64,(.+)$/.exec(dataUrl);
@@ -5636,7 +5631,6 @@ async function handleLogoFile(team, input){
 }
 
 /* === 267. 리모컨 ↔ VS 고화질 엠블럼 양방향 자동 연동 === */
-const PK_HQ_LOGO_RELAYS = ["https://ntfy.adminforge.de", "https://ntfy.hostux.net"];
 const PK_HQ_LOGO_TOPICS = { home: "pk-sb-20261220-42c042-vs-hlogo", away: "pk-sb-20261220-42c042-vs-alogo" };
 const pendingLogoFiles = { home: null, away: null };
 function pkBuildHqLogoBlob(file, maxSide){
@@ -5685,14 +5679,14 @@ async function pkPushHqLogoToVs(team, file){
  try { localStorage.setItem(team === "away" ? "pk_vs_hq_away_logo" : "pk_vs_hq_home_logo", built.dataUrl); } catch (_) {}
  try { localStorage.setItem(team === "away" ? "pk_vs_hq_a_ts" : "pk_vs_hq_h_ts", String(ts)); } catch (_) {}
  pkNotifyVsFrame({ t: "pk_hq_logo", side: team, dataUrl: built.dataUrl, ts: ts });
- const topic = PK_HQ_LOGO_TOPICS[team === "away" ? "away" : "home"];
- PK_HQ_LOGO_RELAYS.forEach((base) => {
-  fetch(base + "/" + topic, {
-   method: "PUT",
-   body: built.blob,
-   headers: { "Filename": (team === "away" ? "away-hq.jpg" : "home-hq.jpg") }
-  }).catch(() => {});
- });
+ const side = team === "away" ? "away" : "home";
+ const topic = PK_HQ_LOGO_TOPICS[side];
+ fetch(dbTopicUrl(topic), {
+  method: "PUT",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ t: "hqlogo", side: side, ts: ts, dataUrl: built.dataUrl }),
+  cache: "no-store"
+ }).catch(() => {});
 }
 function pkPushHqLogoClearToVs(team){
  if (isDisplayMode) return;
@@ -5700,10 +5694,14 @@ function pkPushHqLogoClearToVs(team){
  try { localStorage.removeItem(team === "away" ? "pk_vs_hq_away_logo" : "pk_vs_hq_home_logo"); } catch (_) {}
  try { localStorage.setItem(team === "away" ? "pk_vs_hq_a_ts" : "pk_vs_hq_h_ts", String(ts)); } catch (_) {}
  pkNotifyVsFrame({ t: "pk_hq_logo_clear", side: team, ts: ts });
- const topic = PK_HQ_LOGO_TOPICS[team === "away" ? "away" : "home"];
- PK_HQ_LOGO_RELAYS.forEach((base) => {
-  fetch(base + "/" + topic, { method: "POST", body: "CLEAR" }).catch(() => {});
- });
+ const side = team === "away" ? "away" : "home";
+ const topic = PK_HQ_LOGO_TOPICS[side];
+ fetch(dbTopicUrl(topic), {
+  method: "PUT",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ t: "hqlogo", side: side, ts: ts, dataUrl: "" }),
+  cache: "no-store"
+ }).catch(() => {});
 }
 if (!isDisplayMode) {
  window.addEventListener("message", (ev) => {
@@ -6267,7 +6265,7 @@ function setActiveTab(tab){
  if (tabVsBtn) tabVsBtn.setAttribute("aria-selected", String(activeTab === "vs"));
  if (tabSetupBtn) tabSetupBtn.setAttribute("aria-selected", String(activeTab === "setup"));
  if (activeTab === "setup"){ const _md = document.getElementById("matchDetails"); if (_md) _md.open = true; }
- if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=26"); }
+ if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=27"); }
  if (!isDisplayMode){
   if (matchHolderEl) matchHolderEl.classList.toggle("tab-off", activeTab !== "match");
   if (pkHolderEl) pkHolderEl.classList.toggle("tab-off", activeTab !== "pk");
@@ -6644,15 +6642,16 @@ themeButtons.forEach(btn => {
  });
 });
 
-/* ---- 실시간 리모컨 ↔ 전광판 동기화 (ntfy 프로토콜 · 공개 서버 3곳 자동 페일오버) ---- */
+/* ---- 실시간 리모컨 ↔ 전광판 동기화 (Firebase Realtime Database REST + SSE · 최신 상태만 PUT 덮어쓰기) ---- */
 const remoteBar = document.getElementById("remoteBar");
 const syncBadge = document.getElementById("syncBadge");
 const syncBadgeLabel = document.getElementById("syncBadgeLabel");
 const copyUrlBtn = document.getElementById("copyDisplayUrl");
 let syncStatus = "connecting";
 let pushOk = false;
+let pollOk = false;
 let syncStarted = false;
-const streams = NTFY_BASES.map(base => ({ base: base, es: null, open: false, attempt: 0, timer: null, lastActivity: 0 }));
+const streams = DB_BASES.map(base => ({ base: base, es: null, open: false, attempt: 0, timer: null, lastActivity: 0 }));
 let pushInFlight = false;
 let pushPending = false;
 let pushTimer = null;
@@ -6673,7 +6672,7 @@ function setSyncStatus(next){
 }
 function refreshSyncStatus(){
  const anyOpen = streams.some(s => s.open);
- setSyncStatus((anyOpen || pushOk) ? "connected" : "connecting");
+ setSyncStatus((anyOpen || pushOk || pollOk) ? "connected" : "connecting");
 }
 function canUseFetch(){
  return typeof window.fetch === "function";
@@ -6696,7 +6695,7 @@ function setupMode(){
 function getDisplayUrl(){
  const base = location.href.split("#")[0].split("?")[0];
  let url = base + "?mode=display&room=" + encodeURIComponent(currentRoom);
- if (ntfyOverride) url += "&ntfy=" + encodeURIComponent(ntfyOverride);
+ if (dbOverride) url += "&db=" + encodeURIComponent(dbOverride);
  return url;
 }
 function copyTextFallback(text){
@@ -6868,20 +6867,24 @@ function isNewerState(a, b){
  if (a.ts !== b.ts) return a.ts > b.ts;
  return a.seq > b.seq;
 }
-function extractStateFromNtfy(obj){
+function extractStateFromPayload(obj){
  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
- if (obj.event && obj.event !== "message") return null;
- let payload = obj.message !== undefined ? obj.message : obj;
- if (typeof payload === "string"){
-  try { payload = JSON.parse(payload); } catch (e) { return null; }
+ return parseSyncState(obj);
+}
+function extractStateFromDbEnvelope(obj){
+ if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
+ /* Firebase SSE: { "path": "/", "data": {...} } — 루트 경로(전체 상태)만 받아들인다 */
+ if (typeof obj.path === "string" && Object.prototype.hasOwnProperty.call(obj, "data")){
+  if (obj.path !== "/") return null;
+  return extractStateFromPayload(obj.data);
  }
- return parseSyncState(payload);
+ return extractStateFromPayload(obj);
 }
 function extractStateFromSseData(data){
  if (typeof data !== "string") return null;
  let obj;
  try { obj = JSON.parse(data); } catch (e) { return null; }
- return extractStateFromNtfy(obj);
+ return extractStateFromDbEnvelope(obj);
 }
 function buildSyncPayload(){
  const checked = document.querySelector('input[name="first"]:checked');
@@ -7047,7 +7050,7 @@ function sendPush(){
  lastPushAt = Date.now();
  let body = JSON.stringify(buildSyncPayload());
  if (syncSizeOf(body) > SYNC_SAFE_CHARS){
-  /* 안전장치: ntfy 메시지 한도(약 4096바이트)를 넘으면 서버가 attachment 로 바꾸므로
+  /* 안전장치: 동기화 JSON 이 4000바이트(SYNC_SAFE_CHARS)를 넘으면
      축하 사진 → 로고 2개 순서로 잠시 빼고 보낸다 */
   try {
    const slim = buildSyncPayload();
@@ -7062,13 +7065,13 @@ function sendPush(){
  let retryAfterMs = 0;
  let hostIndex = 0;
  const attemptNext = () => {
-  if (hostIndex >= NTFY_BASES.length){
-   return Promise.reject(new Error("all ntfy hosts failed"));
+  if (hostIndex >= DB_BASES.length){
+   return Promise.reject(new Error("firebase db write failed"));
   }
-  const base = NTFY_BASES[hostIndex++];
-  return fetch(ntfyTopicUrl(base), {
-   method: "POST",
-   headers: { "Content-Type": "text/plain;charset=UTF-8" },
+  const base = DB_BASES[hostIndex++];
+  return fetch(dbRoomUrl(base), {
+   method: "PUT",
+   headers: { "Content-Type": "application/json" },
    body: body,
    cache: "no-store"
   }).then(res => {
@@ -7104,21 +7107,21 @@ function sendPush(){
 function pollLatest(){
  if (!canUseFetch() || polling) return;
  polling = true;
- const requests = NTFY_BASES.map(base => fetch(ntfyPollUrl(base), { cache: "no-store" })
-  .then(res => (res && res.ok) ? res.text() : "")
-  .catch(() => ""));
- Promise.all(requests).then(texts => {
+ let anyOk = false;
+ const requests = DB_BASES.map(base => fetch(dbRoomUrl(base), { cache: "no-store" })
+  .then(res => {
+   if (!res || !res.ok) return null;
+   anyOk = true;
+   return res.json();
+  })
+  .catch(() => null));
+ Promise.all(requests).then(objs => {
+  pollOk = anyOk;
+  refreshSyncStatus();
   let best = null;
-  texts.forEach(text => {
-   if (!text) return;
-   String(text).split(/\r?\n/).forEach(line => {
-    const t = line.trim();
-    if (!t) return;
-    let obj;
-    try { obj = JSON.parse(t); } catch (e) { return; }
-    const s = extractStateFromNtfy(obj);
-    if (s && isNewerState(s, best)) best = s;
-   });
+  objs.forEach(obj => {
+   const s = extractStateFromPayload(obj);
+   if (s && isNewerState(s, best)) best = s;
   });
   if (best){
    const applied = considerIncoming(best);
@@ -7155,7 +7158,7 @@ function connectStreamFor(stream){
  closeStream(stream);
  let source;
  try {
-  source = new EventSource(ntfySseUrl(stream.base));
+  source = new EventSource(dbRoomUrl(stream.base));
  } catch (e) {
   stream.open = false;
   refreshSyncStatus();
@@ -7170,7 +7173,7 @@ function connectStreamFor(stream){
   stream.lastActivity = Date.now();
   refreshSyncStatus();
  };
- source.onmessage = (ev) => {
+ const onDbEvent = (ev) => {
   if (stream.es !== source) return;
   if (!stream.open){
    stream.open = true;
@@ -7183,6 +7186,12 @@ function connectStreamFor(stream){
  };
  try {
   if (typeof source.addEventListener === "function"){
+   /* Firebase SSE 는 onmessage 가 아니라 event: put / patch / keep-alive 로 보낸다 */
+   source.addEventListener("put", onDbEvent);
+   source.addEventListener("patch", onDbEvent);
+   source.addEventListener("keep-alive", () => {
+    if (stream.es === source) stream.lastActivity = Date.now();
+   });
    source.addEventListener("keepalive", () => {
     if (stream.es === source) stream.lastActivity = Date.now();
    });
@@ -9471,10 +9480,10 @@ function evSaveColors(bg, fg){
 </script>
 
 <script>
-/* === 215차: 선수단(번호·이름·104px 사진) 자동 수신 + localStorage 영구 보관 === */
+/* === 215차: 선수단(번호·이름·104px 사진) 자동 수신 + localStorage 영구 보관 (Firebase RTDB) === */
 (function(){
   var ROSTER_TOPIC = "pk-sb-20261220-42c042-roster";
-  var ROSTER_BASES = ["https://ntfy.hostux.net", "https://ntfy.adminforge.de", "https://ntfy.envs.net"];
+  var ROSTER_URL = FIREBASE_DB_URL + "/topics/" + ROSTER_TOPIC + ".json";
   var ROSTER_LS_KEY = "pk_synced_roster_v1";
   var rosterMap = {};
   var rosterVer = 0;
@@ -9499,43 +9508,42 @@ function evSaveColors(bg, fg){
     return null;
   };
 
-  function poll() {
-    var i = 0;
-    function tryNext() {
-      if (i >= ROSTER_BASES.length) return;
-      var url = ROSTER_BASES[i++] + "/" + ROSTER_TOPIC + "/json?poll=1&since=all";
-      fetch(url, { cache: "no-store" }).then(function(r){
-        if (!r.ok) throw new Error("http-" + r.status);
-        return r.text();
-      }).then(function(txt){
-        var lines = txt.split(/\r?\n/).filter(Boolean);
-        var byVer = {}, latestVer = 0;
-        for (var j = 0; j < lines.length; j++) {
-          try {
-            var ev = JSON.parse(lines[j]);
-            if (!ev || ev.event !== "message" || !ev.message) continue;
-            var obj = JSON.parse(ev.message);
-            if (!obj || obj.app !== "pk-roster" || !obj.ver) continue;
-            var v = Number(obj.ver) || 0;
-            if (!byVer[v]) byVer[v] = [];
-            if (obj.t === "p") {
-              byVer[v].push(obj);
-              if (v > latestVer) latestVer = v;
-            }
-          } catch (e) {}
-        }
-        if (latestVer && byVer[latestVer] && byVer[latestVer].length && latestVer >= rosterVer) {
-          var newMap = {};
-          byVer[latestVer].forEach(function(p){
-            if (p.num) newMap[String(p.num).trim()] = { name: p.name || "", photo: p.photo || "", pos: p.pos || "" };
-          });
-          rosterMap = newMap;
-          rosterVer = latestVer;
-          try { localStorage.setItem(ROSTER_LS_KEY, JSON.stringify({ ver: latestVer, map: newMap, list: byVer[latestVer] })); } catch (e) {}
-        }
-      }).catch(tryNext);
+  function applyRoster(obj) {
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return;
+    var v = Number(obj.ver) || 0;
+    if (v && v < rosterVer) return;
+    if (obj.map && typeof obj.map === "object" && !Array.isArray(obj.map)) {
+      var map = {};
+      Object.keys(obj.map).forEach(function(k){
+        var p = obj.map[k] || {};
+        map[String(k).trim()] = { name: p.name || "", photo: p.photo || "", pos: p.pos || "" };
+      });
+      if (!Object.keys(map).length) return;
+      rosterMap = map;
+      if (v) rosterVer = v;
+      try { localStorage.setItem(ROSTER_LS_KEY, JSON.stringify({ ver: rosterVer, map: map, list: Array.isArray(obj.list) ? obj.list : [] })); } catch (e) {}
+      return;
     }
-    tryNext();
+    var list = Array.isArray(obj.players) ? obj.players : (Array.isArray(obj.list) ? obj.list : null);
+    if (!list && obj.app === "pk-roster" && obj.t === "p" && obj.num) list = [obj];
+    if (!list || !list.length) return;
+    var newMap = {};
+    list.forEach(function(p){
+      if (p && p.num) newMap[String(p.num).trim()] = { name: p.name || "", photo: p.photo || "", pos: p.pos || "" };
+    });
+    if (!Object.keys(newMap).length) return;
+    rosterMap = newMap;
+    if (v) rosterVer = v;
+    try { localStorage.setItem(ROSTER_LS_KEY, JSON.stringify({ ver: rosterVer, map: newMap, list: list })); } catch (e) {}
+  }
+
+  function poll() {
+    fetch(ROSTER_URL, { cache: "no-store" }).then(function(r){
+      if (!r.ok) throw new Error("http-" + r.status);
+      return r.json();
+    }).then(function(obj){
+      applyRoster(obj);
+    }).catch(function(){});
   }
   setTimeout(poll, 1200);
   setInterval(poll, 120000);
@@ -10062,7 +10070,7 @@ function evSaveColors(bg, fg){
 <script>
 (function(){
  function initVs238(){
-  // 1) 배지 글자 [배지 적용] 버튼 + 전 화면·ntfy 실시간 연동
+  // 1) 배지 글자 [배지 적용] 버튼 + 전 화면·실시간 연동
   var hi = document.getElementById("pkHomeBadgeInp");
   var ai = document.getElementById("pkAwayBadgeInp");
   var abBtn = document.getElementById("pkBadgeApplyBtn");
@@ -10132,7 +10140,7 @@ function evSaveColors(bg, fg){
   var fr = document.getElementById("pkVsDisplayFrame");
   if (!ov || !fr) return;
   var VS_TOPIC = "pk-sb-20261220-42c042-vs";
-  var RELAYS = ["https://ntfy.adminforge.de","https://ntfy.hostux.net","https://ntfy.envs.net"];
+  var VS_TOPIC_URL = FIREBASE_DB_URL + "/topics/" + VS_TOPIC + ".json";
   var lastTs = 0;
 
   function applyMsg(d){
@@ -10147,7 +10155,7 @@ function evSaveColors(bg, fg){
    ov.hidden = false;
    ov.style.display = "block";
    if (!fr.getAttribute("src")) {
-    fr.setAttribute("src", "vs.html?v=26&display=1");
+    fr.setAttribute("src", "vs.html?v=27&display=1");
     fr.addEventListener("load", function(){
      try { fr.contentWindow.postMessage(d, "*"); } catch (_) {}
     }, { once: true });
@@ -10157,33 +10165,24 @@ function evSaveColors(bg, fg){
   }
 
   function pollLatest(){
-   RELAYS.forEach(function(base){
-    fetch(base + "/" + VS_TOPIC + "/json?poll=1&since=6h", { cache: "no-store" })
-     .then(function(r){ return r.ok ? r.text() : ""; })
-     .then(function(txt){
-      if (!txt) return;
-      var lines = txt.trim().split("\n").filter(Boolean);
-      for (var i = lines.length - 1; i >= 0; i--){
-       try {
-        var env = JSON.parse(lines[i]);
-        if (env.event === "message" && env.message) {
-         var d = JSON.parse(env.message);
-         if (d && d.t === "vs") { applyMsg(d); break; }
-        }
-       } catch (_) {}
-      }
-     }).catch(function(){});
-   });
+   fetch(VS_TOPIC_URL, { cache: "no-store" })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){ if (d && d.t === "vs") applyMsg(d); })
+    .catch(function(){});
   }
   pollLatest();
   try {
-   var es = new EventSource(RELAYS[0] + "/" + VS_TOPIC + "/sse");
-   es.onmessage = function(e){
+   var es = new EventSource(VS_TOPIC_URL);
+   var onVsDbEvent = function(e){
     try {
      var env = JSON.parse(e.data);
-     if (env && env.event === "message" && env.message) applyMsg(JSON.parse(env.message));
+     if (env && typeof env.path === "string" && env.path !== "/") return;
+     var d = env && Object.prototype.hasOwnProperty.call(env, "data") ? env.data : env;
+     if (d && d.t === "vs") applyMsg(d);
     } catch (_) {}
    };
+   es.addEventListener("put", onVsDbEvent);
+   es.addEventListener("patch", onVsDbEvent);
   } catch (_) {}
   setInterval(pollLatest, 5000);
  }
@@ -10230,7 +10229,7 @@ function evSaveColors(bg, fg){
    }
   }
 
-  // 2) VS화면 크기·위치 조절 (ntfy extra.vsScale/vsX/vsY 동기화)
+  // 2) VS화면 크기·위치 조절 (extra.vsScale/vsX/vsY 동기화)
   function applyVsTransform(){
    var ov = document.getElementById("pkVsOverlay");
    var sc = (typeof extra === "object" && extra && isFinite(extra.vsScale)) ? extra.vsScale : 1;

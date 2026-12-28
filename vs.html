@@ -308,7 +308,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       <span class="sync-pill" id="syncPill">● 불러오는 중</span>
     </div>
     <div class="top-btns">
-      <a class="tbtn" href="remote.html?v=153" id="backRemote">← 리모컨</a>
+      <a class="tbtn" href="remote.html?v=154" id="backRemote">← 리모컨</a>
     </div>
   </div>
 
@@ -407,10 +407,18 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
   const HQ_KEY_A = "pk_vs_hq_away_logo";
   const IS_DISPLAY = new URLSearchParams(location.search).get("display") === "1";
   if (IS_DISPLAY) document.body.classList.add("display-mode");
-  const RELAYS = [
-    "https://ntfy.hostux.net",
-    "https://ntfy.adminforge.de"
-  ];
+  /* Firebase Realtime Database (REST + SSE, 외부 SDK 없음) */
+  const FIREBASE_DB_URL = "https://pk-scoreboard-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const DB_BASE = (function(){
+    try {
+      const raw = String(new URLSearchParams(location.search).get("db") || "").trim().replace(/\/+$/, "");
+      if (raw && /^https?:\/\/[A-Za-z0-9.-]+(:\d+)?$/i.test(raw)) return raw;
+    } catch (_) {}
+    return FIREBASE_DB_URL;
+  })();
+  function dbRoomUrl(base){ return (base || DB_BASE) + "/rooms/" + encodeURIComponent(TOPIC) + ".json"; }
+  function dbTopicUrl(topic, base){ return (base || DB_BASE) + "/topics/" + encodeURIComponent(topic) + ".json"; }
+  const RELAYS = [DB_BASE];
   const PRESET_COLORS = [
     "#f97316", "#2563eb", "#dc2626", "#16a34a",
     "#1e3a8a", "#eab308", "#7c3aed", "#111827", "#f8fafc"
@@ -819,19 +827,21 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     if (typeof EventSource === "undefined") return;
     RELAYS.forEach((base) => {
       try {
-        const es = new EventSource(`${base}/${TOPIC}/sse`);
+        const es = new EventSource(dbRoomUrl(base));
         es.onopen = () => window.__vsEverSynced = true; setPillState("ok", "● 리모컨 연동됨");
-        es.onmessage = (ev) => {
+        const onRoomEvent = (ev) => {
           try {
             const env = JSON.parse(ev.data);
-            const raw = env && env.message ? env.message : ev.data;
-            const d = JSON.parse(raw);
+            if (env && typeof env.path === "string" && env.path !== "/") return;
+            const d = env && Object.prototype.hasOwnProperty.call(env, "data") ? env.data : env;
             if (d && (d.homeName || d.awayName || d.match || d.info)) {
               applyRemotePayload(d);
               window.__vsEverSynced = true; setPillState("ok", "● 리모컨 연동됨");
             }
           } catch (_) {}
         };
+        es.addEventListener("put", onRoomEvent);
+        es.addEventListener("patch", onRoomEvent);
         es.onerror = () => {
           const anyOpen = vsEventSources.some((x) => x.readyState === 1);
           if (!anyOpen && !window.__vsEverSynced) setPillState("err", "● 연동 안됨 · 눌러서 재연결");
@@ -849,19 +859,11 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
   }
   async function pullOneRelay(base) {
     try {
-      const res = await fetchTimed(`${base}/${TOPIC}/json?poll=1&since=24h&_=${Date.now()}`, 4500);
+      const res = await fetchTimed(dbRoomUrl(base), 4500);
       if (!res.ok) return null;
-      const txt = await res.text();
-      const lines = txt.trim().split("\n").filter(Boolean);
-      for (let i = lines.length - 1; i >= 0; i--) {
-        try {
-          const env = JSON.parse(lines[i]);
-          if (env.event !== "message" || !env.message) continue;
-          const d = JSON.parse(env.message);
-          if (d && (d.homeName || d.awayName || d.match)) {
-            return { d, ts: Number(d.ts || env.time * 1000 || 0) };
-          }
-        } catch (_) {}
+      const d = await res.json();
+      if (d && (d.homeName || d.awayName || d.match)) {
+        return { d, ts: Number(d.ts || 0) };
       }
     } catch (_) {}
     return null;
@@ -980,7 +982,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
   let pendingLogoAway = null;
 
   const HQ_LOGO_TOPICS = { home: "pk-sb-20261220-42c042-vs-hlogo", away: "pk-sb-20261220-42c042-vs-alogo" };
-  const HQ_LOGO_RELAYS = ["https://ntfy.adminforge.de", "https://ntfy.hostux.net"];
+  const HQ_LOGO_RELAYS = [DB_BASE];
   const HQ_TS_KEY = { home: "pk_vs_hq_h_ts", away: "pk_vs_hq_a_ts" };
 
   function makeCompactLogo(dataUrl, maxChars) {
@@ -1032,25 +1034,31 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       ctx.drawImage(im, 0, 0, tw, th);
       const ts = Date.now();
       lsSet(HQ_TS_KEY[side], String(ts));
-      cv.toBlob((blob) => {
-        if (!blob) return;
-        HQ_LOGO_RELAYS.forEach((base) => {
-          fetch(base + "/" + HQ_LOGO_TOPICS[side], {
-            method: "PUT",
-            body: blob,
-            headers: { "Filename": side + "-hq.jpg" }
-          }).catch(() => {});
-        });
-      }, "image/jpeg", 0.9);
+      const hqDataUrl = cv.toDataURL("image/jpeg", 0.9);
+      if (!hqDataUrl) return;
+      HQ_LOGO_RELAYS.forEach((base) => {
+        fetch(dbTopicUrl(HQ_LOGO_TOPICS[side], base), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ t: "hqlogo", side: side, ts: ts, dataUrl: hqDataUrl }),
+          cache: "no-store"
+        }).catch(() => {});
+      });
     };
     im.src = dataUrl;
   }
 
   function pushHqClearFromVs(side) {
     if (IS_DISPLAY) return;
-    lsSet(HQ_TS_KEY[side], String(Date.now()));
+    const ts = Date.now();
+    lsSet(HQ_TS_KEY[side], String(ts));
     HQ_LOGO_RELAYS.forEach((base) => {
-      fetch(base + "/" + HQ_LOGO_TOPICS[side], { method: "POST", body: "CLEAR" }).catch(() => {});
+      fetch(dbTopicUrl(HQ_LOGO_TOPICS[side], base), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ t: "hqlogo", side: side, ts: ts, dataUrl: "" }),
+        cache: "no-store"
+      }).catch(() => {});
     });
     try { window.parent?.postMessage({ t: "pk_vs_logo_clear", side }, "*"); } catch (_) {}
   }
@@ -1082,22 +1090,15 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       let best = null;
       await Promise.all(HQ_LOGO_RELAYS.map(async (base) => {
         try {
-          const r = await fetch(base + "/" + HQ_LOGO_TOPICS[side] + "/json?poll=1&since=all&_=" + Date.now(), { cache: "no-store" });
+          const r = await fetch(dbTopicUrl(HQ_LOGO_TOPICS[side], base), { cache: "no-store" });
           if (!r.ok) return;
-          const txt = await r.text();
-          const lines = txt.trim().split("\n").filter(Boolean);
-          for (let i = lines.length - 1; i >= 0; i--) {
-            try {
-              const o = JSON.parse(lines[i]);
-              const t = Number(o.time || 0) * 1000;
-              if (o.attachment && o.attachment.url) {
-                if (!best || t > best.ts) best = { url: o.attachment.url + "?t=" + (o.time || Date.now()), clear: false, ts: t };
-                break;
-              } else if (o.event === "message" && String(o.message || "").trim() === "CLEAR") {
-                if (!best || t > best.ts) best = { url: "", clear: true, ts: t };
-                break;
-              }
-            } catch (_) {}
+          const o = await r.json();
+          if (!o || typeof o !== "object" || typeof o.dataUrl !== "string") return;
+          const t = Number(o.ts || 0);
+          if (o.dataUrl) {
+            if (!best || t > best.ts) best = { url: o.dataUrl, clear: false, ts: t };
+          } else {
+            if (!best || t > best.ts) best = { url: "", clear: true, ts: t };
           }
         } catch (_) {}
       }));
@@ -1239,7 +1240,12 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     let ok = false;
     for (const base of RELAYS) {
       try {
-        const res = await fetch(`${base}/${VS_TOPIC}`, { method: "POST", body: payload });
+        const res = await fetch(dbTopicUrl(VS_TOPIC, base), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: payload,
+          cache: "no-store"
+        });
         if (res.ok) ok = true;
       } catch (_) {}
     }
@@ -1337,27 +1343,17 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       if (ts) lastLiveTs = ts;
       setCastLiveUI(!!d.on);
     }
-    const LIVE_RELAYS = RELAYS.slice(0, 2); // adminforge.de, hostux.net
+    const LIVE_RELAYS = RELAYS.slice(0, 2);
     async function pollLiveUI() {
       let best = null;
       await Promise.all(LIVE_RELAYS.map(async (base) => {
         try {
-          const res = await fetch(`${base}/${VS_TOPIC}/json?poll=1&since=12h&_=${Date.now()}`, { cache: "no-store" });
+          const res = await fetch(dbTopicUrl(VS_TOPIC, base), { cache: "no-store" });
           if (!res.ok) return;
-          const txt = await res.text();
-          const lines = txt.trim().split("\n").filter(Boolean);
-          for (let i = lines.length - 1; i >= 0; i--) {
-            try {
-              const env = JSON.parse(lines[i]);
-              if (env.event === "message" && env.message) {
-                const d = JSON.parse(env.message);
-                if (d && d.t === "vs") {
-                  const ts = Number(d.ts || env.time || 0);
-                  if (!best || ts > best.ts) best = { d, ts };
-                  return;
-                }
-              }
-            } catch (_) {}
+          const d = await res.json();
+          if (d && d.t === "vs") {
+            const ts = Number(d.ts || 0);
+            if (!best || ts > best.ts) best = { d, ts };
           }
         } catch (_) {}
       }));
@@ -1368,16 +1364,17 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     document.addEventListener("visibilitychange", () => { if (!document.hidden) pollLiveUI(); });
     LIVE_RELAYS.forEach((base) => {
       try {
-        const esLive = new EventSource(`${base}/${VS_TOPIC}/sse`);
-        esLive.onmessage = (ev) => {
+        const esLive = new EventSource(dbTopicUrl(VS_TOPIC, base));
+        const onLiveDb = (ev) => {
           try {
             const env = JSON.parse(ev.data);
-            if (env && env.event === "message" && env.message) {
-              const d = JSON.parse(env.message);
-              applyLiveMsg(Object.assign({}, d, { ts: Number(d.ts || env.time || 0) }));
-            }
+            if (env && typeof env.path === "string" && env.path !== "/") return;
+            const d = env && Object.prototype.hasOwnProperty.call(env, "data") ? env.data : env;
+            if (d && d.t === "vs") applyLiveMsg(d);
           } catch (_) {}
         };
+        esLive.addEventListener("put", onLiveDb);
+        esLive.addEventListener("patch", onLiveDb);
       } catch (_) {}
     });
   }
@@ -1469,50 +1466,61 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
 <script>
 (function(){
   var VS_IMG_TOPIC = "pk-sb-20261228-vs-img-v2";
-  var RELAYS = ["https://ntfy.hostux.net", "https://ntfy.adminforge.de"];
-  var PRIMARY_RELAYS = ["https://ntfy.hostux.net", "https://ntfy.adminforge.de"];
+  /* Firebase Realtime Database — 외부 SDK 없이 REST + SSE 만 사용.
+     vs-img 는 용량이 큰 data URL 이라 5초마다 통째로 받지 않도록
+     /topics/{topic}/ts.json(작은 숫자)만 자주 확인하고 ts 가 바뀔 때만
+     /topics/{topic}/dataUrl.json(이미지 data URL)을 내려받는다. */
+  var DB_URL = (function(){
+    try {
+      var raw = String(new URLSearchParams(location.search).get("db") || "").trim().replace(/\/+$/, "");
+      if (raw && /^https?:\/\/[A-Za-z0-9.-]+(:\d+)?$/i.test(raw)) return raw;
+    } catch (_) {}
+    return "https://pk-scoreboard-default-rtdb.asia-southeast1.firebasedatabase.app";
+  })();
+  var VS_IMG_BASE_URL = DB_URL + "/topics/" + VS_IMG_TOPIC;
+  var VS_IMG_TS_URL = VS_IMG_BASE_URL + "/ts.json";
+  var VS_IMG_DATA_URL = VS_IMG_BASE_URL + "/dataUrl.json";
+  var RELAYS = [DB_URL];
+  var PRIMARY_RELAYS = [DB_URL];
   var isDisp = new URLSearchParams(location.search).get("display") === "1";
   var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var latestSeenTime = 0;
+  var imgMemoTs = 0;
+  var imgMemo = null;
 
-  function parseLatestImg(t){
-    if (!t) return null;
-    var lines = t.trim().split("\n").filter(Boolean);
-    for (var k = lines.length - 1; k >= 0; k--) {
-      try {
-        var o = JSON.parse(lines[k]);
-        if (o.attachment && o.attachment.url) {
-          return { url: o.attachment.url + "?t=" + (o.time || Date.now()), time: Number(o.time || 0) };
-        }
-      } catch (_) {}
-    }
-    return null;
-  }
-  function fetchRelaySince(base, since){
+  function fetchWithTimeout(url, ms){
     var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-    var tid = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch (_) {} }, 4500) : null;
-    return fetch(base + "/" + VS_IMG_TOPIC + "/json?poll=1&since=" + since + "&_=" + Date.now(), {
-      cache: "no-store",
-      signal: ctrl ? ctrl.signal : undefined
-    }).then(function(r){ return r.ok ? r.text() : ""; })
-      .then(parseLatestImg)
-      .catch(function(){ return null; })
+    var tid = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch (_) {} }, ms || 4500) : null;
+    return fetch(url, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
       .finally(function(){ if (tid) clearTimeout(tid); });
   }
-  function fetchRelayLatest(base){
-    return fetchRelaySince(base, "24h").then(function(hit){
-      return hit || fetchRelaySince(base, "all");
-    });
+  function fetchImgData(ts){
+    return fetchWithTimeout(VS_IMG_DATA_URL, 4500).then(function(r){
+      if (!r.ok) return null;
+      return r.json();
+    }).then(function(v){
+      var u = (typeof v === "string") ? v : ((v && typeof v.dataUrl === "string") ? v.dataUrl : "");
+      if (!u) return null;
+      imgMemoTs = ts;
+      imgMemo = { url: u, time: ts };
+      return imgMemo;
+    }).catch(function(){ return null; });
+  }
+  function refreshImg(){
+    return fetchWithTimeout(VS_IMG_TS_URL, 4500).then(function(r){
+      if (!r.ok) return null;
+      return r.json();
+    }).then(function(v){
+      var ts = Number(v) || 0;
+      if (!ts) return null;
+      if (imgMemo && ts === imgMemoTs) return imgMemo;
+      return fetchImgData(ts);
+    }).catch(function(){ return null; });
   }
 
   window.__vsFetchLatestImg = function(cb){
-    Promise.all(PRIMARY_RELAYS.map(fetchRelayLatest)).then(function(results){
-      var best = null;
-      for (var i = 0; i < results.length; i++) {
-        var item = results[i];
-        if (item && (!best || item.time > best.time)) best = item;
-      }
-      cb(best ? best.url : "", best ? best.time : 0);
+    refreshImg().then(function(rec){
+      cb(rec ? rec.url : "", rec ? rec.time : 0);
     }).catch(function(){ cb("", 0); });
   };
 
@@ -1538,6 +1546,12 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       var cached = localStorage.getItem("pk_vs_exact_img");
       if (cached) applyExact(cached, 0);
     } catch (_) {}
+    function applyFromTs(ts){
+      var t = Number(ts) || 0;
+      if (!t) return;
+      if (imgMemo && t === imgMemoTs) { applyExact(imgMemo.url, imgMemo.time); return; }
+      fetchImgData(t).then(function(rec){ if (rec) applyExact(rec.url, rec.time); });
+    }
     function pollLatest(){
       window.__vsFetchLatestImg(function(url, ts){
         if (url) applyExact(url, ts);
@@ -1549,16 +1563,18 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     document.addEventListener("visibilitychange", function(){ if (!document.hidden) pollLatest(); });
     PRIMARY_RELAYS.forEach(function(base){
       try {
-        var es = new EventSource(base + "/" + VS_IMG_TOPIC + "/sse");
-        es.onmessage = function(ev){
+        var es = new EventSource(VS_IMG_TS_URL);
+        var onImgTs = function(ev){
           try {
-            var o = JSON.parse(ev.data);
-            if (o.attachment && o.attachment.url) {
-              var ts = Number(o.time || 0);
-              applyExact(o.attachment.url + "?t=" + (ts || Date.now()), ts);
-            }
+            var env = JSON.parse(ev.data);
+            if (env && typeof env.path === "string" && env.path !== "/") return;
+            var v = env && Object.prototype.hasOwnProperty.call(env, "data") ? env.data : env;
+            var t = Number(v) || 0;
+            if (t) applyFromTs(t);
           } catch (_) {}
         };
+        es.addEventListener("put", onImgTs);
+        es.addEventListener("patch", onImgTs);
       } catch (_) {}
     });
     return;
@@ -1609,21 +1625,25 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     document.addEventListener("visibilitychange", function(){ if (!document.hidden) refreshPrev(true, false); });
     PRIMARY_RELAYS.forEach(function(base){
       try {
-        var esPrev = new EventSource(base + "/" + VS_IMG_TOPIC + "/sse");
-        esPrev.onmessage = function(ev){
+        var esPrev = new EventSource(VS_IMG_TS_URL);
+        var onPrevTs = function(ev){
           try {
-            var o = JSON.parse(ev.data);
-            if (o.attachment && o.attachment.url) {
-              var ts = Number(o.time || 0);
-              setPrevImg(o.attachment.url + "?t=" + (ts || Date.now()), ts, false);
-            }
+            var env = JSON.parse(ev.data);
+            if (env && typeof env.path === "string" && env.path !== "/") return;
+            var v = env && Object.prototype.hasOwnProperty.call(env, "data") ? env.data : env;
+            var t = Number(v) || 0;
+            if (!t) return;
+            if (imgMemo && t === imgMemoTs) { setPrevImg(imgMemo.url, imgMemo.time, false); return; }
+            fetchImgData(t).then(function(rec){ if (rec) setPrevImg(rec.url, rec.time, false); });
           } catch (_) {}
         };
+        esPrev.addEventListener("put", onPrevTs);
+        esPrev.addEventListener("patch", onPrevTs);
       } catch (_) {}
     });
   }
 
-  // 갤럭시: 모든 변경과 [방송 송출] 직전에 고화질 1280x720 완성 이미지를 ntfy에 업로드
+  // 갤럭시: 모든 변경과 [방송 송출] 직전에 고화질 1280x720 완성 이미지를 Firebase RTDB에 업로드
   if (!isIOS) {
     function uploadSnapshot(){
       return new Promise(function(resolve){
@@ -1637,14 +1657,35 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
           tc.drawImage(cv, 0, 0, 1280, 720);
           tmp.toBlob(function(blob){
             if (!blob || blob.size < 15000) { resolve(false); return; }
-            var reqs = PRIMARY_RELAYS.map(function(base){
-              return fetch(base + "/" + VS_IMG_TOPIC, {
-                method: "PUT",
-                body: blob,
-                headers: { "Filename": "vs-broadcast.jpg" }
-              }).then(function(r){ return r.ok; }).catch(function(){ return false; });
-            });
-            Promise.all(reqs).then(function(res){ resolve(res.some(Boolean)); });
+            var fr = new FileReader();
+            fr.onload = function(){
+              var dataUrl = String(fr.result || "");
+              if (!dataUrl || dataUrl.indexOf("data:image/") !== 0) { resolve(false); return; }
+              var ts = Date.now();
+              var reqs = PRIMARY_RELAYS.map(function(base){
+                return fetch(VS_IMG_DATA_URL, {
+                  method: "PUT",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(dataUrl),
+                  cache: "no-store"
+                }).then(function(r){
+                  if (!r.ok) return false;
+                  return fetch(VS_IMG_TS_URL, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(ts),
+                    cache: "no-store"
+                  }).then(function(r2){ return r2.ok; });
+                }).catch(function(){ return false; });
+              });
+              Promise.all(reqs).then(function(res){
+                var ok = res.some(Boolean);
+                if (ok) { imgMemoTs = ts; imgMemo = { url: dataUrl, time: ts }; }
+                resolve(ok);
+              });
+            };
+            fr.onerror = function(){ resolve(false); };
+            fr.readAsDataURL(blob);
           }, "image/jpeg", 0.88);
         } catch (_) { resolve(false); }
       });
