@@ -1,7 +1,7 @@
 {
-  "name": "PK 리모컨",
-  "short_name": "PK리모컨",
-  "start_url": "./remote.html?v=191",
+  "name": "백절불굴 리모컨",
+  "short_name": "백절불굴",
+  "start_url": "./remote.html?v=192",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0b1220",

@@ -1162,6 +1162,38 @@ body.mode-overlay::before { display: none; }
   line-height: 1.15 !important;
 }
 
+/* === v85 (283차): 갤럭시 [복구 불러오기] 토스트 + 버튼 === */
+.pk-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%) translateY(14px);
+  z-index: 1200;
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #15803d;
+  color: #f0fdf4;
+  border: 1px solid rgba(255, 255, 255, .22);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  word-break: keep-all;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.pk-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.pk-toast.is-error { background: #b91c1c; color: #fff; }
+#btnRosterRestore {
+  border: 1px solid rgba(101, 201, 184, .55);
+  background: rgba(101, 201, 184, .14);
+  color: #c9f3ec;
+}
+#btnRosterRestore:disabled { opacity: .45; }
+
 </style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
@@ -1335,6 +1367,7 @@ body.mode-overlay::before { display: none; }
       <div class="roster-sync-bar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 10px;">
         <button type="button" id="btnRosterPush" class="btn secondary" style="flex:1;min-width:130px;padding:9px 10px;font-size:12.5px;font-weight:800;">📡 리모컨에 선수단 올리기</button>
         <button type="button" id="btnRosterPull" class="btn secondary" style="flex:1;min-width:130px;padding:9px 10px;font-size:12.5px;font-weight:800;">📥 선수단 받아오기</button>
+        <button type="button" id="btnRosterRestore" class="btn secondary" hidden style="flex:0 0 auto;min-width:0;margin-left:auto;min-height:0;padding:7px 10px;font-size:11.5px;font-weight:800;line-height:1.15;">♻️ 복구 불러오기</button>
         <span id="rosterSyncStatus" style="width:100%;font-size:12px;color:#94a3b8;font-weight:700;min-height:16px;"></span>
       </div>
       <div class="add-row">
@@ -1570,6 +1603,7 @@ body.mode-overlay::before { display: none; }
 
 <audio id="musicAudio" class="hidden-audio" loop preload="auto"></audio>
 <audio id="musicPreviewAudio" class="hidden-audio" preload="auto"></audio>
+<div id="pkToast" class="pk-toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:16px;color:#fff;background:#0b1220">이 페이지는 자바스크립트가 필요해요. 크롬 브라우저에서 열어 주세요.</p></noscript>
 <script>
 /**
@@ -7966,6 +8000,17 @@ body.mode-overlay::before { display: none; }
   function bindRosterButtons() {
     var pushBtn = document.getElementById('btnRosterPush');
     var pullBtn = document.getElementById('btnRosterPull');
+    var restoreBtn = document.getElementById('btnRosterRestore');
+
+    function showToast(msg, isError) {
+      var t = document.getElementById('pkToast');
+      if (!t) return;
+      t.textContent = msg || '';
+      t.classList.toggle('is-error', !!isError);
+      t.classList.add('show');
+      clearTimeout(t.__timer);
+      t.__timer = setTimeout(function () { t.classList.remove('show'); }, 2800);
+    }
 
     // 기기별 버튼 분리: 갤럭시(메인)=올리기만, 아이폰(서브)=받아오기만
     function checkPullStatusIOS() {
@@ -7994,6 +8039,7 @@ body.mode-overlay::before { display: none; }
 
     if (isIOS) {
       if (pushBtn) pushBtn.style.display = 'none';
+      if (restoreBtn) restoreBtn.style.display = 'none';
       if (pullBtn) { pullBtn.style.display = ''; pullBtn.style.flex = '1 1 100%'; }
       setStatus('아이폰 전용: 서버 변경사항 확인 중…', '#94a3b8');
       checkPullStatusIOS();
@@ -8006,6 +8052,7 @@ body.mode-overlay::before { display: none; }
     } else {
       if (pullBtn) pullBtn.style.display = 'none';
       if (pushBtn) { pushBtn.style.display = ''; pushBtn.style.flex = '1 1 100%'; }
+      if (restoreBtn) { restoreBtn.hidden = false; restoreBtn.style.display = ''; }
       setStatus('갤럭시(메인) 전용: [올리기]로 아이폰 리모컨·영상편집에 반영해요.', '#94a3b8');
       window.__pkCalcRosterFp = function () {
         var st = window.__pkGetSlideState ? window.__pkGetSlideState() : null;
@@ -8193,6 +8240,52 @@ body.mode-overlay::before { display: none; }
           setStatus('⚠️ 불러오기 실패 — 잠시 후 다시 눌러 주세요.', '#f87171');
         }).finally(function () {
           pullBtn.disabled = false;
+        });
+      });
+    }
+    if (restoreBtn && !restoreBtn.__rBound) {
+      restoreBtn.__rBound = true;
+      restoreBtn.addEventListener('click', function () {
+        if (!window.confirm('Firebase 백업 명단·사진을 불러올까요?\n현재 이 기기의 명단·사진이 백업본으로 바뀝니다.')) {
+          return;
+        }
+        restoreBtn.disabled = true;
+        setStatus('⏳ Firebase 백업 명단·사진 불러오는 중…', '#93c5fd');
+        pollRosterFromFirebase().then(function (res) {
+          var items = res.players || [];
+          var emblem1 = res.emblem1 || '';
+          var emblem2 = res.emblem2 || '';
+          if (!items.length) {
+            setStatus('⚠️ 불러올 백업 명단이 없어요. 기존 명단은 그대로예요.', '#fbbf24');
+            showToast('⚠️ 불러올 백업 명단이 없어요', true);
+            return;
+          }
+          if (!window.__pkApplyPulledRoster) throw new Error('no-apply-fn');
+          window.__pkApplyPulledRoster(items, { emblem1: emblem1, emblem2: emblem2 });
+          var map = {};
+          items.forEach(function (x) { if (x.num) map[x.num] = { name: x.name, photo: x.photo, pos: x.pos }; });
+          var savedVer = Number(res.ver) || Date.now();
+          try {
+            localStorage.setItem(ROSTER_LS_KEY, JSON.stringify({
+              ver: savedVer, map: map, list: items, emblem1: emblem1, emblem2: emblem2
+            }));
+            localStorage.setItem('pk_roster_last_pull_ver', String(savedVer));
+            if (window.__pkCalcRosterFp) localStorage.setItem('pk_roster_last_push_fp', window.__pkCalcRosterFp());
+          } catch (e) {}
+          if (pushBtn) {
+            pushBtn.classList.remove('is-dirty');
+            pushBtn.classList.add('is-synced');
+            pushBtn.textContent = '✅ 최신 상태 업로드됨 (다시 올리기)';
+          }
+          var eCnt = (emblem1 ? 1 : 0) + (emblem2 ? 1 : 0);
+          var okMsg = '✅ 백업 복구 완료! ' + items.length + '명' + (eCnt ? ' + 엠블럼 ' + eCnt + '개' : '');
+          setStatus(okMsg, '#4ade80');
+          showToast(okMsg);
+        }).catch(function () {
+          setStatus('⚠️ 복구 불러오기 실패 — 잠시 후 다시 눌러 주세요.', '#f87171');
+          showToast('⚠️ 복구 불러오기 실패 — 잠시 후 다시 시도해 주세요', true);
+        }).finally(function () {
+          restoreBtn.disabled = false;
         });
       });
     }
