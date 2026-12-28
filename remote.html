@@ -3868,6 +3868,70 @@ body.pkq-open #broadcastRemindOverlay,html.pkq-open #broadcastRemindOverlay{z-in
  #broadcastRemindAction,#broadcastRemindDismiss{height:30px!important;font-size:11.5px!important;}
 }
 </style>
+<style>
+/* === 296·v195. 매우 낮은 팝업(높이 260px 이하 · 실제 보이는 높이 ~115px)용 초슬림 2줄 가로 배치 —
+   골 자막 송출 창: 1줄 [사진/엠블럼 홈팀 · NO.11 윤여현 득점! ⚽] / 2줄 [등번호 입력][숨김][⚽ 송출]
+   타이머 꺼짐 알림: 1줄 [⏱️ 타이머가 꺼져 있어요! [00:00]] / 2줄 [▶ 타이머 시작][숨김] */
+@media (max-height:260px){
+ #pkEventModalOverlay{align-items:flex-start!important;padding:4px 6px 4px!important;overflow:hidden!important;}
+ #pkEventModalCard{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;grid-template-areas:"preview preview preview" "inputs cancel send"!important;gap:5px 6px!important;align-items:center!important;width:calc(100vw - 12px)!important;max-width:720px!important;margin:0 auto!important;padding:4px 8px 5px!important;border-radius:11px!important;border-width:1.5px!important;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 14px rgba(74,222,128,.2)!important;text-align:left!important;box-sizing:border-box!important;}
+ #pkEvTitle{display:none!important;}
+ #pkEvSub{display:none!important;}
+ #pkEvPreview{grid-area:preview;min-height:0!important;height:39px!important;padding:3px 8px!important;margin:0!important;gap:6px!important;border-width:1.5px!important;border-radius:8px!important;box-shadow:none!important;box-sizing:border-box!important;overflow:hidden!important;justify-content:center!important;}
+ #pkEvPreview .pv-img{width:30px!important;height:30px!important;flex:0 0 30px!important;border-width:1.5px!important;}
+ #pkEvPreview .pv-img.pv-initial{font-size:14px!important;}
+ #pkEvPreview .pv-img.pv-initial.is-2char{font-size:10px!important;}
+ #pkEvPreview .pv-txt{flex-direction:row!important;align-items:center!important;gap:4px!important;min-width:0!important;max-width:100%!important;}
+ #pkEvPreview .pv-team{font-size:11.5px!important;line-height:1.1!important;margin:0!important;flex:0 1 auto!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
+ #pkEvPreview .pv-team::after{content:" ·";color:#94a3b8!important;font-weight:700!important;}
+ #pkEvPreview .pv-main{font-size:14.5px!important;line-height:1.15!important;flex:0 0 auto!important;white-space:nowrap!important;}
+ #pkEvInputs{grid-area:inputs;display:flex!important;align-items:center!important;gap:6px!important;margin:0!important;min-width:0!important;}
+ #pkEvInputs input{height:40px!important;min-height:38px!important;font-size:18px!important;border-radius:8px!important;border-width:1.5px!important;padding:0 8px!important;}
+ #pkEvInputs .pv-arrow{font-size:15px!important;}
+ #pkEvBtns{display:contents!important;}
+ #pkEvCancel,#pkEvSend{height:40px!important;min-height:38px!important;font-size:14.5px!important;border-radius:8px!important;box-sizing:border-box!important;}
+ #pkEvCancel{grid-area:cancel;min-width:66px!important;padding:0 12px!important;}
+ #pkEvSend{grid-area:send;min-width:104px!important;padding:0 14px!important;}
+ #pkEventModalCard.is-ok #pkEvTitle{display:block!important;grid-area:preview;height:39px!important;line-height:39px!important;margin:0!important;font-size:15.5px!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
+ #pkEventModalCard.is-ok #pkEvPreview{display:none!important;}
+ /* 타이머 꺼짐 알림 (#broadcastRemindOverlay) — 1줄 제목+[00:00] / 2줄 [▶ 타이머 시작][숨김] */
+ #broadcastRemindOverlay{align-items:flex-start!important;padding:4px 6px 4px!important;overflow:hidden!important;}
+ #broadcastRemindCard{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"title clock" "btns btns"!important;gap:5px 8px!important;align-items:center!important;width:calc(100vw - 12px)!important;max-width:720px!important;margin:0 auto!important;padding:4px 10px 5px!important;border-radius:11px!important;border-width:1.5px!important;animation:none!important;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 14px rgba(239,68,68,.45)!important;text-align:left!important;box-sizing:border-box!important;}
+ #broadcastRemindTitle{grid-area:title;font-size:15.5px!important;line-height:1.2!important;margin:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-align:left!important;}
+ #broadcastRemindSub{display:none!important;}
+ #broadcastRemindClock{grid-area:clock;margin:0!important;padding:2px 10px!important;min-width:0!important;width:auto!important;height:32px!important;font-size:20px!important;line-height:1.1!important;border-radius:8px!important;border-width:1.5px!important;box-sizing:border-box!important;}
+ #broadcastRemindBtns{grid-area:btns;display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(0,.62fr)!important;gap:6px!important;width:100%!important;}
+ #broadcastRemindAction,#broadcastRemindDismiss{height:40px!important;min-height:38px!important;font-size:14.5px!important;border-radius:8px!important;padding:0 10px!important;box-sizing:border-box!important;}
+ #broadcastRemindDismiss{min-width:0!important;width:100%!important;}
+ #broadcastRemindNum{height:40px!important;font-size:16px!important;border-radius:8px!important;width:64px!important;flex:0 0 64px!important;}
+}
+@media (max-height:260px) and (max-width:420px){
+ #pkEvPreview .pv-team{display:none!important;}
+ #pkEvPreview .pv-team::after{display:none!important;}
+ #pkEvCancel{min-width:54px!important;padding:0 8px!important;}
+ #pkEvSend{min-width:84px!important;padding:0 8px!important;}
+ #pkEvInputs input{font-size:16px!important;padding:0 4px!important;}
+}
+</style>
+<style>
+/* === 295·v195. 골 득점 3.5초 반짝반짝 확대 효과 — 0.875초 × 4번(3.5초), transform·filter·box-shadow/outline만 사용해 레이아웃 밀림 0 === */
+.pk-goal-score{position:relative;z-index:4;transform-origin:center center;animation:pkGoalScorePop .875s cubic-bezier(.22,.9,.3,1) 4 both}
+.pk-goal-card{outline-style:solid;outline-width:0;outline-color:rgba(255,224,102,0);outline-offset:1px;animation:pkGoalCardGlow .875s ease-in-out 4 both}
+@keyframes pkGoalScorePop{
+ 0%,25%,50%,75%,100%{transform:scale(1);filter:brightness(1);box-shadow:0 0 0 0 rgba(255,215,94,0)}
+ 12.5%{transform:scale(1.42);filter:brightness(1.95) drop-shadow(0 0 10px rgba(255,224,102,.95));box-shadow:0 0 0 3px rgba(255,240,160,.95),0 0 26px 9px rgba(255,193,40,.92),inset 0 0 16px rgba(255,250,220,.8)}
+ 37.5%{transform:scale(1.38);filter:brightness(1.8) drop-shadow(0 0 9px rgba(255,224,102,.9));box-shadow:0 0 0 3px rgba(255,240,160,.9),0 0 22px 8px rgba(255,193,40,.86),inset 0 0 14px rgba(255,250,220,.72)}
+ 62.5%{transform:scale(1.34);filter:brightness(1.68) drop-shadow(0 0 8px rgba(255,224,102,.85));box-shadow:0 0 0 2.5px rgba(255,240,160,.86),0 0 19px 7px rgba(255,193,40,.8),inset 0 0 12px rgba(255,250,220,.66)}
+ 87.5%{transform:scale(1.3);filter:brightness(1.56) drop-shadow(0 0 7px rgba(255,224,102,.8));box-shadow:0 0 0 2px rgba(255,240,160,.82),0 0 16px 6px rgba(255,193,40,.74),inset 0 0 10px rgba(255,250,220,.6)}
+}
+@keyframes pkGoalCardGlow{
+ 0%,25%,50%,75%,100%{filter:brightness(1);outline-width:0;outline-color:rgba(255,224,102,0);box-shadow:0 0 0 0 rgba(255,215,94,0)}
+ 12.5%{filter:brightness(1.34);outline-width:2.5px;outline-color:rgba(255,230,120,.95);box-shadow:0 0 0 2px rgba(255,215,94,.75),0 0 20px 5px rgba(255,190,40,.72)}
+ 37.5%{filter:brightness(1.27);outline-width:2.5px;outline-color:rgba(255,230,120,.85);box-shadow:0 0 0 2px rgba(255,215,94,.65),0 0 17px 4px rgba(255,190,40,.62)}
+ 62.5%{filter:brightness(1.2);outline-width:2px;outline-color:rgba(255,230,120,.75);box-shadow:0 0 0 1.5px rgba(255,215,94,.55),0 0 14px 3px rgba(255,190,40,.52)}
+ 87.5%{filter:brightness(1.14);outline-width:2px;outline-color:rgba(255,230,120,.65);box-shadow:0 0 0 1px rgba(255,215,94,.45),0 0 11px 2px rgba(255,190,40,.42)}
+}
+</style>
 </head>
 <body class="mode-remote">
 <div class="wrap">
@@ -5524,6 +5588,7 @@ function changeMatchScore(team, delta){
  renderMatch();
  updateMatchControls();
  commitLocalChange();
+ if (next > cur && window.__pkGoalFlash) window.__pkGoalFlash.fire(team); /* v195: 골(+1)일 때만 반짝반짝 확대 */
 }
 function clearMatchScore(team){
  if (isDisplayMode) return;
@@ -6870,6 +6935,7 @@ let pushFailCount = 0;
 let copyBtnTimer = null;
 let watchdogTimer = null;
 let polling = false;
+let __pkSyncHydrated = false; /* v195: 첫 상태 수신(로드·새로고침)에는 골 반짝 효과를 내지 않기 위한 플래그 */
 
 function setSyncStatus(next){
  const connected = next === "connected";
@@ -7128,6 +7194,8 @@ function applyViewFromSync(target, incoming){
  target.locked = incoming.locked === true;
 }
 function applySyncedState(s){
+ const __pkPrevHome = Number(match.homeScore) || 0;
+ const __pkPrevAway = Number(match.awayScore) || 0;
  syncSeq = s.seq;
  syncTs = s.ts;
  currentTheme = s.theme;
@@ -7218,6 +7286,11 @@ function applySyncedState(s){
  renderCardCounts();
  applyOverlayScales();
  updateMatchControls();
+ /* v195: 점수가 직전보다 커졌을 때만(골!) 득점 팀 반짝반짝 확대 — 첫 상태 수신(로드·새로고침)에는 발동하지 않음 */
+ if (__pkSyncHydrated && window.__pkGoalFlash){
+  if ((Number(match.homeScore) || 0) > __pkPrevHome) window.__pkGoalFlash.fire("home");
+  if ((Number(match.awayScore) || 0) > __pkPrevAway) window.__pkGoalFlash.fire("away");
+ }
  saveState();
 }
 function considerIncoming(s){
@@ -7330,6 +7403,7 @@ function pollLatest(){
     schedulePush();
    }
   }
+  if (anyOk) __pkSyncHydrated = true;
  }).catch(() => {
   pollOk = false;
   refreshSyncStatus();
@@ -7485,6 +7559,52 @@ function restoreSavedState(){
  syncSeq = (isFinite(seq) && seq >= 0) ? Math.floor(seq) : 0;
  syncTs = (isFinite(ts) && ts > 0) ? Math.floor(ts) : 0;
 }
+
+/* === 295·v195. 골 득점 반짝반짝 확대 효과 — 점수가 직전보다 커졌을 때만(골!) 0.875s×4=3.5초 발동, 3.65초 뒤 클래스 자동 제거 === */
+window.__pkGoalFlash = (function(){
+ const HOLD_MS = 3650;
+ const timers = new WeakMap();
+ function bindEnd(el){
+  if (!el || el.__pkGoalEndBound) return;
+  el.__pkGoalEndBound = true;
+  el.addEventListener("animationend", function(e){
+   if (e.target !== el) return;
+   if (e.animationName === "pkGoalScorePop" || e.animationName === "pkGoalCardGlow"){
+    el.classList.remove("pk-goal-score", "pk-goal-card");
+    const t = timers.get(el);
+    if (t){ clearTimeout(t); timers.delete(el); }
+   }
+  });
+ }
+ function restart(el, cls){
+  if (!el) return;
+  bindEnd(el);
+  el.classList.remove("pk-goal-score", "pk-goal-card");
+  void el.offsetWidth; /* 연속 득점 시 애니메이션 즉시 처음부터 재시작 */
+  el.classList.add(cls);
+  const prev = timers.get(el);
+  if (prev) clearTimeout(prev);
+  const t = setTimeout(function(){
+   timers.delete(el);
+   el.classList.remove("pk-goal-score", "pk-goal-card");
+  }, HOLD_MS);
+  timers.set(el, t);
+ }
+ function fire(side){
+  const away = side === "away";
+  const q = function(sel){ return document.querySelector(sel); };
+  /* 간편조작바 — 득점 팀 점수 숫자 박스 + 팀 카드 */
+  restart(q(away ? "#quickAwayScore" : "#quickHomeScore"), "pk-goal-score");
+  restart(q(away ? "#quickMatchOverlay .pkq-team.away" : "#quickMatchOverlay .pkq-team.home"), "pk-goal-card");
+  /* 상단 미리보기·방송 화면 스코어보드 — 득점 팀 점수 칸 + 팀명 박스 */
+  restart(q(away ? "#matchAwayScore" : "#matchHomeScore"), "pk-goal-score");
+  restart(q(away ? "#matchAwayName" : "#matchHomeName"), "pk-goal-card");
+  /* 메인 리모컨 점수판(일반·큰 점수판) — 득점 팀 점수 칸 + 팀 카드 */
+  restart(q(away ? "#matchAwayScoreCtl" : "#matchHomeScoreCtl"), "pk-goal-score");
+  restart(q(away ? "#matchControls .qm-side.away" : "#matchControls .qm-side.home"), "pk-goal-card");
+ }
+ return { fire: fire };
+})();
 
 setupMode();
 restoreSavedState();
@@ -10019,7 +10139,10 @@ function evSaveColors(bg, fg){
       card.className = "k-" + kind;
       titleEl.textContent = m.icon + " " + (side === "away" ? "원정팀" : "홈팀") + " " + m.label + " 자막 송출";
       subEl.textContent = customSub || "아래 미리보기를 확인한 뒤 송출을 눌러 주세요";
-      sendBtn.textContent = m.btn;
+      /* v195: 매우 낮은 팝업(높이 260px 이하)에서는 가로 한 줄에 다 들어가도록 버튼 문구를 '⚽ 송출'로 짧게 */
+      var __pkCompactModal = false;
+      try { __pkCompactModal = (window.innerHeight <= 260); } catch(e){}
+      sendBtn.textContent = __pkCompactModal ? (m.icon + " 송출") : m.btn;
       sendBtn.disabled = false;
       inpWrap.innerHTML = "";
       numEl = null; outEl = null; inEl = null;
