@@ -1121,12 +1121,13 @@ body.mode-overlay::before { display: none; }
   cursor: default !important;
 }
 
-/* === 279. 하단 버튼 칼정렬: 사진 선택 = 주장 지정, 사진 빼기+전체 삭제 = 상세 열기 ===
+/* === 279. 하단 버튼 칼정렬: 사진 선택 = 주장 지정, 사진 빼기·전체 삭제 = 상세 열기 ===
    윗줄은 .fields(시작 72+10=82px) 안에서 flex 두 칸(간격 6px)인데,
    주장 버튼 패딩이 8px, 상세 버튼 패딩이 6px이라 주장 버튼이 (W-88)/2 + 2 = (W-84)/2 폭이 된다.
-   그래서 아랫줄 트랙: 72px | 10px | (100%-84px)/2 [사진 선택] | 6px | 나머지 [사진 빼기] | 6px | 44px [전체 삭제] */
+   그래서 아랫줄 트랙: 72px | 10px | (100%-84px)/2 [사진 선택] | 6px | 1fr [사진 빼기] | 6px | 1fr [전체 삭제]
+   → 사진 빼기·전체 삭제는 1:1 동일 폭, 둘을 합친 폭(칸2+6px간격)이 바로 위 상세 열기와 정확히 일치. */
 .photo-card .card-actions {
-  grid-template-columns: 72px 10px calc((100% - 84px) / 2) 6px minmax(0, 1fr) 6px 44px !important;
+  grid-template-columns: 72px 10px calc((100% - 84px) / 2) 6px minmax(0, 1fr) 6px minmax(0, 1fr) !important;
   column-gap: 0 !important;
   row-gap: 0 !important;
 }
@@ -1147,8 +1148,18 @@ body.mode-overlay::before { display: none; }
 }
 .photo-card .card-actions > .del {
   grid-column: 7 !important;
-  width: 44px !important;
-  min-width: 44px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+/* === 279c. 사진 빼기·전체 삭제 글씨를 네모 칸 가로·세로 정중앙에 === */
+.photo-card .card-actions > .photo-clear-btn,
+.photo-card .card-actions > .del {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  padding: 0 !important;
+  line-height: 1.15 !important;
 }
 
 </style>
