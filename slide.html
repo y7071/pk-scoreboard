@@ -1250,6 +1250,17 @@ body.mode-overlay::before { display: none; }
         </div>
       </div>
       <p class="hint">영상 맨 앞에 나오는 설명이에요. 줄바꿈도 그대로 표시돼요. <strong>비워 두면 건너뛰고 바로 첫 번째 선수 사진으로 시작해요.</strong> (인트로도 설정한 간격만큼 보여요)</p>
+      <!-- v197: 팀 로고 단독 컷 — 인트로 다음, 코칭스태프 전 · 1장 통짜 화면 -->
+      <div class="setting-row" id="logoCutRow">
+        <div class="setting-label"><strong>팀 로고 단독 컷</strong><small id="logoCutStateText">켜짐 — 인트로 다음·코칭스태프 전에 팀 엠블럼 1을 1장 통짜로 3초 보여줘요</small></div>
+        <div class="setting-control">
+          <button id="logoCutToggle" class="toggle-switch" type="button" role="switch" aria-checked="true" aria-label="팀 로고 단독 컷 켜기/끄기"><span class="toggle-knob"></span></button>
+          <label class="custom-sec" for="logoCutSecInput">시간
+            <input id="logoCutSecInput" type="number" inputmode="numeric" min="1" max="20" step="1" value="3" aria-label="팀 로고 단독 컷 시간(초)">
+            <span>초</span>
+          </label>
+        </div>
+      </div>
     </section>
 
     <!-- 통합 실시간 미리보기 (선수 + 코칭스태프 공용) -->
@@ -1614,6 +1625,8 @@ body.mode-overlay::before { display: none; }
     introColor: '',      // 시작 설명 글자 색깔 ('' = 테마 기본, 또는 #rrggbb)
     bgColor: '',         // 슬라이드 바탕 화면 색 ('' = 테마 기본, 또는 #rrggbb)
     duration: 3,
+    logoCut: true,       // v197: 팀 로고 단독 컷 (인트로 다음 · 1장 통짜) — 기본 켜짐
+    logoCutSec: 3,       // v197: 팀 로고 단독 컷 시간(초) — 기본 3초
     loop: true,
     theme: 'dark',
     photoFit: 'cover', // 'contain' = 안 잘리게 전체, 'cover' = 칸에 꽉 채우기
@@ -1808,6 +1821,12 @@ body.mode-overlay::before { display: none; }
     if (!isFinite(n)) n = 3;
     return Math.min(30, Math.max(1, n));
   }
+  var LOGO_CUT_DEF = 3, LOGO_CUT_MIN = 1, LOGO_CUT_MAX = 20;
+  function clampLogoSec(v) {
+    var n = Math.round(Number(v));
+    if (!isFinite(n)) n = LOGO_CUT_DEF;
+    return Math.min(LOGO_CUT_MAX, Math.max(LOGO_CUT_MIN, n));
+  }
   function formatBytes(n) {
     n = Number(n) || 0;
     if (n < 1024) return n + ' B';
@@ -1884,6 +1903,8 @@ body.mode-overlay::before { display: none; }
       introColor: state.introColor,
       bgColor: state.bgColor,
       duration: state.duration,
+      logoCut: state.logoCut !== false,
+      logoCutSec: clampLogoSec(state.logoCutSec),
       loop: state.loop,
       theme: state.theme,
       photoFit: state.photoFit,
@@ -2021,6 +2042,8 @@ body.mode-overlay::before { display: none; }
       if (typeof main.introColor === 'string') state.introColor = normalizeIntroColor(main.introColor);
       if (typeof main.bgColor === 'string') state.bgColor = normalizeBgColor(main.bgColor);
       if (main.duration != null && isFinite(Number(main.duration))) state.duration = clampSec(main.duration);
+      if (typeof main.logoCut === 'boolean') state.logoCut = main.logoCut;
+      if (main.logoCutSec != null && isFinite(Number(main.logoCutSec))) state.logoCutSec = clampLogoSec(main.logoCutSec);
       if (typeof main.loop === 'boolean') state.loop = main.loop;
       if (THEMES.indexOf(main.theme) >= 0) state.theme = main.theme;
       if (PHOTO_FITS.indexOf(main.photoFit) >= 0) state.photoFit = main.photoFit;
@@ -2141,6 +2164,9 @@ body.mode-overlay::before { display: none; }
     el.photoCount = $('photoCount');
     el.durationChips = $('durationChips');
     el.durationInput = $('durationInput');
+    el.logoCutToggle = $('logoCutToggle');
+    el.logoCutStateText = $('logoCutStateText');
+    el.logoCutSecInput = $('logoCutSecInput');
     el.loopToggle = $('loopToggle');
     el.loopStateText = $('loopStateText');
     el.themeChips = $('themeChips');
@@ -2228,6 +2254,18 @@ body.mode-overlay::before { display: none; }
       chips[i].setAttribute('aria-pressed', onChip ? 'true' : 'false');
     }
     if (!opts.keepInput) el.durationInput.value = String(state.duration);
+
+    // v197: 팀 로고 단독 컷 ON/OFF + 시간(초)
+    if (el.logoCutToggle) {
+      el.logoCutToggle.setAttribute('aria-checked', state.logoCut ? 'true' : 'false');
+      el.logoCutToggle.classList.toggle('is-on', !!state.logoCut);
+    }
+    if (el.logoCutStateText) {
+      if (state.logoCut === false) el.logoCutStateText.textContent = '꺼짐 — 팀 로고 컷 없이 바로 코칭스태프로 넘어가요';
+      else if (!state.emblemDataUrl) el.logoCutStateText.textContent = '켜짐 — 팀 엠블럼 1을 등록하면 인트로 다음에 크게 나와요 (없으면 자동 건너뛰기)';
+      else el.logoCutStateText.textContent = '켜짐 — 인트로 다음·코칭스태프 전에 팀 엠블럼 1을 1장 통짜로 ' + clampLogoSec(state.logoCutSec) + '초 보여줘요';
+    }
+    if (el.logoCutSecInput && !opts.keepLogoInput) el.logoCutSecInput.value = String(clampLogoSec(state.logoCutSec));
 
     el.loopToggle.setAttribute('aria-checked', state.loop ? 'true' : 'false');
     el.loopToggle.classList.toggle('is-on', state.loop);
@@ -3638,6 +3676,7 @@ body.mode-overlay::before { display: none; }
       if (d > 0.2) return Math.round(d * 1000);
       return Math.max(3000, state.duration * 1000);
     }
+    if (s && s.kind === 'teamlogo') return clampLogoSec(state.logoCutSec) * 1000;
     return state.duration * 1000;
   }
   function renderVideoClipsUi() {
@@ -4300,6 +4339,8 @@ body.mode-overlay::before { display: none; }
     for (var ma = 0; ma < mids.length; ma++) {
       if (mids[ma].insertPos === 'after-intro') plan.push({ kind: 'video', clip: mids[ma] });
     }
+    // 3-1) v197: 팀 로고 단독 컷 — 시작 설명(인트로) 다음, 코칭스태프 전 · 1장 통짜 · 팀 엠블럼 1이 있을 때만
+    if (state.logoCut !== false && state.emblemDataUrl) plan.push({ kind: 'teamlogo' });
     // 4) 코칭스태프 슬라이드 + 중간 영상('after-staff')
     if (state.showStaff && Array.isArray(state.staff)) {
       var visibleStaff = state.staff.filter(function (st) {
@@ -4384,6 +4425,21 @@ body.mode-overlay::before { display: none; }
           getPreviewImg(st.dataUrl, function (im) { if (im) iMap[st.id] = im; if (--pend === 0) paintStaffEl(); });
         });
       }
+      return node;
+    }
+    if (slide.kind === 'teamlogo') {
+      var lcv = document.createElement('canvas');
+      lcv.width = 1280; lcv.height = 720;
+      lcv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
+      node.appendChild(lcv);
+      var lCtx = lcv.getContext('2d');
+      getPreviewImg(state.emblemDataUrl, function (lemb) {
+        if (!lCtx) return;
+        var thL = paletteForBg(state.theme);
+        lCtx.clearRect(0, 0, 1280, 720);
+        drawSlideBg(lCtx, thL);
+        drawTeamLogoSlide(lCtx, thL, lemb || null);
+      });
       return node;
     }
     if (slide.kind === 'intro') {
@@ -4635,7 +4691,7 @@ body.mode-overlay::before { display: none; }
     if (!last) {
       goToSlide(show.index + 1);
       var ns = show.slides[show.index];
-      scheduleAdvance(ns && ns.kind === 'video' ? (slideDurationMs(ns) + 1500) : state.duration * 1000);
+      scheduleAdvance(ns && ns.kind === 'video' ? (slideDurationMs(ns) + 1500) : slideDurationMs(ns));
       return;
     }
     if (state.loop) {
@@ -4646,7 +4702,7 @@ body.mode-overlay::before { display: none; }
           if (el.audio.ended || el.audio.paused) startMusic(false);
         } catch (e) {}
       }
-      scheduleAdvance(state.duration * 1000);
+      scheduleAdvance(slideDurationMs(show.slides[0]));
     } else {
       finishShow();
     }
@@ -4677,7 +4733,7 @@ body.mode-overlay::before { display: none; }
         if (fpp2 && fpp2.catch) fpp2.catch(function () {});
         scheduleAdvance(slideDurationMs(firstS) + 1500);
       } else {
-        scheduleAdvance(state.duration * 1000);
+        scheduleAdvance(slideDurationMs(firstS));
       }
     }
   }
@@ -4711,7 +4767,7 @@ body.mode-overlay::before { display: none; }
       scheduleAdvance(Math.max(300, show.remaining || (slideDurationMs(curS) + 1500)));
     } else {
       if (getSelectedMusic()) { startMusic(false); }
-      scheduleAdvance(Math.max(100, show.remaining || state.duration * 1000));
+      scheduleAdvance(Math.max(100, show.remaining || slideDurationMs(curS)));
     }
   }
   function togglePlayPause() {
@@ -4746,7 +4802,7 @@ body.mode-overlay::before { display: none; }
     }
     if (show.playing) {
       var curNs = show.slides[show.index];
-      scheduleAdvance(curNs && curNs.kind === 'video' ? (slideDurationMs(curNs) + 1500) : state.duration * 1000);
+      scheduleAdvance(curNs && curNs.kind === 'video' ? (slideDurationMs(curNs) + 1500) : slideDurationMs(curNs));
     }
   }
   // ⏮ 이전: 이전 슬라이드로 돌아간다 (인트로 포함, 0번에서 누르면 마지막 슬라이드로 순환)
@@ -4756,14 +4812,14 @@ body.mode-overlay::before { display: none; }
       show.ended = false;
       el.ended.hidden = true;
       el.overlay.dataset.state = 'paused';
-      show.remaining = state.duration * 1000;
+      show.remaining = slideDurationMs(show.slides[show.index]);
       setPlayPauseIcon();
     }
     if (show.index <= 0) goToSlide(show.slides.length - 1);
     else goToSlide(show.index - 1);
     if (show.playing) {
       var curNs = show.slides[show.index];
-      scheduleAdvance(curNs && curNs.kind === 'video' ? (slideDurationMs(curNs) + 1500) : state.duration * 1000);
+      scheduleAdvance(curNs && curNs.kind === 'video' ? (slideDurationMs(curNs) + 1500) : slideDurationMs(curNs));
     }
   }
 
@@ -6249,6 +6305,101 @@ body.mode-overlay::before { display: none; }
     setLetterSpacing(ctx, '0px');
   }
 
+  function drawTeamLogoSlide(ctx, th, emblemImg) {
+    // === 297·v197. 팀 로고 단독 컷 — 1장 통짜 화면 정중앙에 팀 엠블럼 1 크게 + 은은한 후광 + 아래 팀명·슬로건 ===
+    var light = state.bgColor ? isLightColor(state.bgColor) : (state.theme === 'white');
+    var CX = 640, CY = 282;
+    // 1) 은은한 후광
+    ctx.save();
+    var halo = ctx.createRadialGradient(CX, CY, 30, CX, CY, 355);
+    if (light) {
+      halo.addColorStop(0, 'rgba(249,115,22,0.20)');
+      halo.addColorStop(0.5, 'rgba(249,115,22,0.08)');
+      halo.addColorStop(1, 'rgba(249,115,22,0)');
+    } else {
+      halo.addColorStop(0, 'rgba(250,204,21,0.28)');
+      halo.addColorStop(0.5, 'rgba(249,115,22,0.11)');
+      halo.addColorStop(1, 'rgba(250,204,21,0)');
+    }
+    ctx.fillStyle = halo;
+    ctx.fillRect(CX - 360, CY - 360, 720, 720);
+    ctx.restore();
+    // 2) 바깥 장식 원 2겹 + 4방향 점
+    ctx.save();
+    ctx.strokeStyle = light ? 'rgba(249,115,22,0.22)' : 'rgba(250,204,21,0.22)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(CX, CY, 214, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = light ? 'rgba(249,115,22,0.6)' : 'rgba(250,204,21,0.6)';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(CX, CY, 186, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = light ? 'rgba(249,115,22,0.9)' : 'rgba(250,204,21,0.9)';
+    for (var qa = 0; qa < 4; qa++) {
+      var ang = -Math.PI / 2 + qa * Math.PI / 2;
+      ctx.beginPath(); ctx.arc(CX + Math.cos(ang) * 214, CY + Math.sin(ang) * 214, 5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    // 3) 흰 원형 바탕 + 엠블럼 1 (큼직하고 선명하게)
+    var R = 158;
+    ctx.save();
+    ctx.shadowColor = light ? 'rgba(249,115,22,0.35)' : 'rgba(250,204,21,0.42)';
+    ctx.shadowBlur = 44;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(CX, CY, R, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    if (emblemImg) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(CX, CY, R - 2, 0, Math.PI * 2); ctx.clip();
+      var lpad = 26;
+      drawContainOrBox(ctx, emblemImg, CX - R + lpad, CY - R + lpad, (R - lpad) * 2, (R - lpad) * 2);
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.fillStyle = light ? 'rgba(248,250,252,0.9)' : 'rgba(15,23,42,0.55)';
+      ctx.beginPath(); ctx.arc(CX, CY, R - 2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    // 4) 아래 팀명 (2줄)
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = light ? '#c2410c' : '#facc15';
+    ctx.font = '900 46px ' + FONT_STACK;
+    setLetterSpacing(ctx, '4px');
+    ctx.fillText('PAJU HK', CX + 2, 540);
+    ctx.fillStyle = light ? '#9a3412' : '#fde68a';
+    ctx.font = '800 22px ' + FONT_STACK;
+    setLetterSpacing(ctx, '8px');
+    ctx.fillText('FOOTBALL CENTER', CX + 4, 582);
+    setLetterSpacing(ctx, '0px');
+    ctx.restore();
+    // 5) 구분선
+    var divG = ctx.createLinearGradient(CX - 150, 0, CX + 150, 0);
+    divG.addColorStop(0, light ? 'rgba(249,115,22,0)' : 'rgba(250,204,21,0)');
+    divG.addColorStop(0.5, light ? 'rgba(249,115,22,0.8)' : 'rgba(250,204,21,0.8)');
+    divG.addColorStop(1, light ? 'rgba(249,115,22,0)' : 'rgba(250,204,21,0)');
+    ctx.fillStyle = divG;
+    ctx.fillRect(CX - 150, 612, 300, 2.5);
+    // 6) 슬로건 알약
+    var slog = 'ONE TEAM ONE DREAM';
+    ctx.save();
+    ctx.font = '900 21px ' + FONT_STACK;
+    setLetterSpacing(ctx, '4px');
+    var sw = Math.min(560, ctx.measureText(slog).width + 64);
+    var sh = 48, sy2 = 636;
+    rrect(ctx, CX - sw / 2, sy2, sw, sh, 24);
+    ctx.fillStyle = light ? 'rgba(249,115,22,0.10)' : 'rgba(250,204,21,0.12)';
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = light ? 'rgba(249,115,22,0.55)' : 'rgba(250,204,21,0.55)';
+    ctx.stroke();
+    ctx.fillStyle = light ? '#7c2d12' : '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(slog, CX + 2, sy2 + sh / 2 + 1);
+    setLetterSpacing(ctx, '0px');
+    ctx.restore();
+  }
+
   function drawSlideCanvas(ctx, slide, images, themeName, alpha) {
     var th = paletteForBg(themeName);
     ctx.save();
@@ -6256,6 +6407,7 @@ body.mode-overlay::before { display: none; }
     drawSlideBg(ctx, th);
     if (slide.kind === 'video') { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 1280, 720); }
     else if (slide.kind === 'intro') drawIntroSlide(ctx, slide, th);
+    else if (slide.kind === 'teamlogo') drawTeamLogoSlide(ctx, th, images.__emblem || null);
     else if (slide.kind === 'staff') drawStaffSlide(ctx, slide.staffList || [], th, images, [images.__emblem || null, images.__emblem2 || null], images.__staffLeft || null);
     else if (slide.photo) drawPlayerSlide(ctx, slide, th, images[slide.photo.id] || null, [images.__emblem || null, images.__emblem2 || null]);
     ctx.restore();
@@ -6478,11 +6630,20 @@ body.mode-overlay::before { display: none; }
     }
   }
 
-  function tryExportWebCodecs(canvas, ctx, slides, slideMs, fadeMs, totalMs, images, exportMusic) {
+  function tryExportWebCodecs(canvas, ctx, slides, slideMsOrDurs, fadeMs, totalMs, images, exportMusic) {
     if (typeof Mp4Muxer === 'undefined' || typeof VideoEncoder !== 'function' || typeof VideoFrame !== 'function') {
       return Promise.resolve(null);
     }
     var fps = 30;
+    /* v197: 숫자 하나(모든 장면 같은 시간) 또는 장면별 시간 배열 둘 다 지원 */
+    var wcDurs = Array.isArray(slideMsOrDurs) ? slideMsOrDurs : slides.map(function () { return slideMsOrDurs; });
+    var wcStarts = [];
+    var wcAcc = 0;
+    for (var wci = 0; wci < slides.length; wci++) { wcStarts.push(wcAcc); wcAcc += wcDurs[wci]; }
+    function wcIdxAt(ms) {
+      for (var wck = slides.length - 1; wck >= 0; wck--) { if (ms >= wcStarts[wck]) return wck; }
+      return 0;
+    }
     var candidates = [
       { codec: 'avc1.640028', hw: 'no-preference', w: 1920, h: 1080, br: 14000000 },
       { codec: 'avc1.4D4028', hw: 'no-preference', w: 1920, h: 1080, br: 14000000 },
@@ -6633,14 +6794,14 @@ body.mode-overlay::before { display: none; }
             for (var f = i; f < batchEnd; f++) {
               var elapsedMs = (f / fps) * 1000;
               var capped = Math.min(elapsedMs, totalMs - 1);
-              var idx = Math.min(slides.length - 1, Math.floor(capped / slideMs));
-              var within = capped - idx * slideMs;
+              var idx = Math.min(slides.length - 1, wcIdxAt(capped));
+              var within = capped - wcStarts[idx];
               drawExportFrame(encCtx, slides, idx, within, fadeMs, images, state.theme);
               var vf = new VideoFrame(encCanvas, { timestamp: f * frameDurUs, duration: frameDurUs });
               videoEncoder.encode(vf, { keyFrame: true });
               vf.close();
             }
-            var lastIdx = Math.min(slides.length - 1, Math.floor(Math.min(((batchEnd - 1) / fps) * 1000, totalMs - 1) / slideMs));
+            var lastIdx = Math.min(slides.length - 1, wcIdxAt(Math.min(((batchEnd - 1) / fps) * 1000, totalMs - 1)));
             var pct = Math.min(92, Math.floor((batchEnd / totalFrames) * 92));
             updateExportProgress(pct, '표준 H.264 MP4 인코딩 중…', 'MP4 · ' + Math.round(totalMs / 1000) + '초 · ' + outW + '×' + outH + ' · 장면 ' + (lastIdx + 1) + '/' + slides.length + ' · ' + encTag);
             return nextTick(0).then(function () { return encodeFrames(batchEnd); });
@@ -6800,6 +6961,14 @@ body.mode-overlay::before { display: none; }
     var slideMs = state.duration * 1000;
     var fadeMs = Math.min(500, Math.max(150, slideMs * 0.22));
     var slideDurs = slides.map(function (s) { return slideDurationMs(s); });
+    /* v197: 슬라이드마다 재생 시간이 달라도(팀 로고 컷 등) 정확히 그 장면을 그리도록 시작 시각 표 */
+    var expStarts = [];
+    var expAcc = 0;
+    for (var esi = 0; esi < slideDurs.length; esi++) { expStarts.push(expAcc); expAcc += slideDurs[esi]; }
+    function expIdxAt(ms) {
+      for (var ek = expStarts.length - 1; ek >= 0; ek--) { if (ms >= expStarts[ek]) return ek; }
+      return 0;
+    }
     var totalMs = slideDurs.reduce(function (a, b) { return a + b; }, 0);
 
     exp.running = true;
@@ -6850,7 +7019,7 @@ body.mode-overlay::before { display: none; }
           if (slides.some(function (s) { return s.kind === 'video'; })) {
             return tryExportWebCodecsWithClips(canvas, ctx, slides, slideDurs, fadeMs, totalMs, images, exportMusic);
           }
-          return tryExportWebCodecs(canvas, ctx, slides, slideMs, fadeMs, totalMs, images, exportMusic);
+          return tryExportWebCodecs(canvas, ctx, slides, slideDurs, fadeMs, totalMs, images, exportMusic);
         })
         .then(function (wcResult) {
           if (wcResult && wcResult.blob) {
@@ -6970,8 +7139,8 @@ body.mode-overlay::before { display: none; }
                 }
                 var elapsed = performance.now() - t0;
                 var capped = Math.min(elapsed, totalMs - 1);
-                var idx = Math.min(slides.length - 1, Math.floor(capped / slideMs));
-                var within = capped - idx * slideMs;
+                var idx = Math.min(slides.length - 1, expIdxAt(capped));
+                var within = capped - expStarts[idx];
                 drawExportFrame(ctx, slides, idx, within, fadeMs, images, state.theme);
                 var pct = Math.min(99, Math.floor((elapsed / totalMs) * 100));
                 updateExportProgress(pct, '영상 인코딩 중…', chosenLabel + ' · ' + Math.round(totalMs / 1000) + '초 · 1280×720 · 장면 ' + (idx + 1) + '/' + slides.length);
@@ -7150,6 +7319,30 @@ body.mode-overlay::before { display: none; }
       if (!isFinite(v)) v = 3;
       state.duration = clampSec(v);
       el.durationInput.value = String(state.duration);
+      syncSettings();
+      scheduleSave();
+    });
+
+    // v197: 팀 로고 단독 컷 ON/OFF + 시간(초)
+    on(el.logoCutToggle, 'click', function () {
+      state.logoCut = !(state.logoCut !== false);
+      syncSettings();
+      scheduleSave();
+    });
+    on(el.logoCutSecInput, 'input', function () {
+      var raw = String(el.logoCutSecInput.value || '').trim();
+      var v = parseInt(raw, 10);
+      if (isFinite(v) && v >= LOGO_CUT_MIN && v <= LOGO_CUT_MAX) {
+        state.logoCutSec = v;
+        syncSettings({ keepLogoInput: true });
+        scheduleSave();
+      }
+    });
+    on(el.logoCutSecInput, 'change', function () {
+      var v = parseInt(String(el.logoCutSecInput.value || '').trim(), 10);
+      if (!isFinite(v)) v = LOGO_CUT_DEF;
+      state.logoCutSec = clampLogoSec(v);
+      el.logoCutSecInput.value = String(state.logoCutSec);
       syncSettings();
       scheduleSave();
     });
