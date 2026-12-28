@@ -3679,9 +3679,9 @@ html.pkq-open,body.pkq-open,html.pkq-open:has(body.mode-remote){overflow:hidden!
 #quickMatchOverlay button{font-family:inherit!important;cursor:pointer!important;-webkit-appearance:none!important;appearance:none!important;margin:0!important;touch-action:manipulation!important}
 /* v189: 딱 2줄 — 1줄 홈|원정 카드(2줄 컨트롤의 자연스러운 폭에 좌우 끝선 칼정렬), 2줄 하단 컨트롤 바 (별도 상단 헤더 없음)
    카드: 왼쪽 칸(팀명 / − · 점수 둥근 박스) + 오른쪽 칸(+ 카드 높이 꽉 찬 세로 버튼 · 팀 색 자동 연동) */
-#quickMatchOverlay .pkq-shell{width:100%;max-width:560px;height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:4px 6px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom));padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right))}
+#quickMatchOverlay .pkq-shell{width:100%;max-width:none;height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:4px;padding:4px 6px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom));padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right))}
 /* v189 정렬: 그리드 폭 = 2줄(컨트롤)의 자연 max-content 폭. 카드는 contain:inline-size 로 고유 폭 기여 0 → 2줄을 늘리지 않고 1줄 카드가 그 폭에 딱 맞음 */
-#quickMatchOverlay .pkq-grid{flex:0 0 auto;min-height:0;align-self:center;width:max-content;max-width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:"home away" "controls controls";align-content:center;align-items:stretch;gap:4px}
+#quickMatchOverlay .pkq-grid{flex:0 0 auto;min-height:0;align-self:center;width:max-content;max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:"home away" "controls controls";align-content:flex-start;align-items:stretch;gap:4px}
 #quickMatchOverlay .pkq-center{display:contents}
 #quickMatchOverlay .pkq-team{min-width:0;min-height:0;contain:inline-size;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"left plus";align-items:stretch;column-gap:4px;border-radius:9px;border:1px solid rgba(148,163,184,.3);background:rgba(15,23,42,.72);padding:2px 4px 2px 6px}
 #quickMatchOverlay .pkq-team.home{grid-area:home;border-color:rgba(240,127,42,.55);background:linear-gradient(180deg,rgba(240,127,42,.18),rgba(15,23,42,.8))}
@@ -3714,11 +3714,12 @@ html.pkq-open,body.pkq-open,html.pkq-open:has(body.mode-remote){overflow:hidden!
 #quickMatchOverlay .pkq-phase[aria-pressed="true"]{background:linear-gradient(180deg,#7adccd,#4bb3a3);border-color:#9fe6d9;color:#052622;box-shadow:0 0 0 1px rgba(159,230,217,.55)}
 #quickMatchOverlay .pkq-phase.end[aria-pressed="true"]{background:linear-gradient(180deg,#f87171,#dc2626);border-color:#fecaca;color:#2a0606}
 #quickMatchOverlay .pkq-phase:active{transform:scale(.97)}
-#quickMatchOverlay .pkq-clockwrap{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:2px;min-width:0}
-#quickMatchOverlay .pkq-clock{font-size:clamp(17px,5vh,24px);font-weight:900;line-height:1.15;letter-spacing:.01em;font-variant-numeric:tabular-nums;color:#f8fafc;text-shadow:0 2px 8px rgba(0,0,0,.55)}
+#quickMatchOverlay .pkq-clockwrap{position:relative;flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:2px;min-width:0;height:clamp(30px,10vh,38px);padding:0 clamp(10px,2.2vw,14px);border-radius:8px;border:1.5px solid rgba(148,163,184,.5);background:rgba(15,23,42,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 8px rgba(0,0,0,.3)}
+#quickMatchOverlay .pkq-clock{display:block;font-size:clamp(15px,4.4vh,21px);font-weight:900;line-height:1.15;letter-spacing:.01em;font-variant-numeric:tabular-nums;color:#f8fafc;text-shadow:0 1px 3px rgba(0,0,0,.55);white-space:nowrap}
+#quickMatchOverlay .pkq-clockwrap.is-running{border-color:rgba(134,239,172,.65);background:rgba(20,83,45,.42)}
 #quickMatchOverlay .pkq-clockwrap.is-running .pkq-clock{color:#86efac}
-#quickMatchOverlay .pkq-run-dot{display:none;width:5px;height:5px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25),0 0 10px rgba(34,197,94,.8)}
-#quickMatchOverlay .pkq-clockwrap.is-running .pkq-run-dot{display:inline-block;animation:pkqPulse 1s infinite}
+#quickMatchOverlay .pkq-run-dot{display:none;position:absolute;left:4px;top:50%;margin-top:-2.5px;width:5px;height:5px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.25),0 0 8px rgba(34,197,94,.8)}
+#quickMatchOverlay .pkq-clockwrap.is-running .pkq-run-dot{display:block;animation:pkqPulse 1s infinite}
 @keyframes pkqPulse{0%,100%{opacity:1}50%{opacity:.35}}
 #quickMatchOverlay .pkq-timer-btns{flex:0 0 auto;display:flex;align-items:center;gap:clamp(3px,1.2vw,6px);min-width:0}
 #quickMatchOverlay .pkq-tbtn{height:clamp(30px,10vh,38px);border-radius:8px;font-size:clamp(11px,3vh,13.5px);font-weight:900;line-height:1;white-space:nowrap;display:flex;align-items:center;justify-content:center;padding:0 clamp(6px,1.8vw,11px);color:#f8fafc}
@@ -3735,7 +3736,7 @@ html.pkq-open,body.pkq-open,html.pkq-open:has(body.mode-remote){overflow:hidden!
 #quickMatchOverlay .pkq-resetview:active{background:#075985}
 
 @media (orientation:portrait){
- #quickMatchOverlay .pkq-shell{max-width:400px;gap:5px}
+ #quickMatchOverlay .pkq-shell{max-width:none;gap:5px}
  #quickMatchOverlay .pkq-grid{gap:6px}
  #quickMatchOverlay .pkq-team{padding:3px 5px 3px 8px;column-gap:5px}
  #quickMatchOverlay .pkq-team-left{gap:6px}
@@ -3745,6 +3746,7 @@ html.pkq-open,body.pkq-open,html.pkq-open:has(body.mode-remote){overflow:hidden!
  #quickMatchOverlay .pkq-score{font-size:28px;height:38px;min-width:1.7em;padding:0 6px;border-radius:10px}
  #quickMatchOverlay .pkq-controls{gap:3px;min-height:40px}
  #quickMatchOverlay .pkq-phase-toggle{height:38px;font-size:12px;padding:0 6px}
+ #quickMatchOverlay .pkq-clockwrap{height:38px;padding:0 12px}
  #quickMatchOverlay .pkq-clock{font-size:20px}
  #quickMatchOverlay .pkq-tbtn{height:38px;font-size:12px;padding:0 6px}
  #quickMatchOverlay .pkq-tbtn.toggle{height:42px;font-size:13px}
@@ -3757,6 +3759,7 @@ html.pkq-open,body.pkq-open,html.pkq-open:has(body.mode-remote){overflow:hidden!
  #quickMatchOverlay .pkq-step.plus{min-height:56px;width:48px;font-size:26px}
  #quickMatchOverlay .pkq-team-name{font-size:11px}
  #quickMatchOverlay .pkq-score{font-size:24px;height:32px}
+ #quickMatchOverlay .pkq-clockwrap{height:32px;padding:0 10px}
  #quickMatchOverlay .pkq-clock{font-size:18px}
  #quickMatchOverlay .pkq-phase-toggle{height:32px;font-size:11px}
  #quickMatchOverlay .pkq-tbtn{height:32px;font-size:11px}
@@ -3781,10 +3784,11 @@ body.mode-remote #vmBarTop > #quickDrawerToggle.is-open{background:#0369a1!impor
 </style>
 
 <style>
-/* === 284. 초간단바 가로·세로 독립 핀치(scaleX/scaleY 0.30~1.60) + 한 손가락 드래그 이동 + 가로 [ − | 100 | + ] 버튼 === */
+/* === 284·v193. 초간단바 가로·세로 독립 핀치(0.30~2.40) + 한 손가락 드래그 이동 + 가로 [ − | % | + ] 버튼(탭=자동 맞춤 복귀) === */
 #quickMatchOverlay{touch-action:none!important}
 #quickMatchOverlay button{touch-action:none!important}
-#quickMatchOverlay .pkq-grid{transform:translate(var(--pkq-x,0px),var(--pkq-y,0px)) scale(var(--pkq-sx,1),var(--pkq-sy,1));transform-origin:center center;will-change:transform;transition:transform .12s ease-out}
+#quickMatchOverlay .pkq-grid{transform:translate(var(--pkq-x,0px),var(--pkq-y,0px)) scale(var(--pkq-sx,1),var(--pkq-sy,1));transform-origin:center top;will-change:transform;transition:transform .12s ease-out}
+#quickMatchOverlay .pkq-grid.is-measuring{transform:none!important;transition:none!important}
 #quickMatchOverlay.is-pinching .pkq-grid,#quickMatchOverlay.is-panning .pkq-grid{transition:none}
 body.mode-remote #quickMatchOverlay .pkq-zbtn{width:clamp(27px,7vw,34px)!important;height:clamp(30px,10vh,38px)!important;font-size:clamp(14px,4vh,17px)!important}
 body.mode-remote #quickMatchOverlay .pkq-zval{width:clamp(38px,10vw,46px)!important;height:clamp(30px,10vh,38px)!important;font-size:clamp(9.5px,2.6vh,11.5px)!important}
@@ -10649,7 +10653,7 @@ function evSaveColors(bg, fg){
      </div>
      <div class="pkq-zoomctl" role="group" aria-label="초간단바 크기 조절">
       <button type="button" class="pkq-zbtn" id="quickZoomOut" aria-label="초간단바 축소">−</button>
-      <button type="button" class="pkq-zval" id="quickZoomVal" aria-label="초간단바 크기 100%로 되돌리기" title="누르면 100%로 복귀">100%</button>
+      <button type="button" class="pkq-zval" id="quickZoomVal" aria-label="초간단바를 현재 창에 딱 맞게 자동 맞춤" title="누르면 현재 창 자동 맞춤으로 복귀">100%</button>
       <button type="button" class="pkq-zbtn" id="quickZoomIn" aria-label="초간단바 확대">+</button>
      </div>
      <button type="button" class="pkq-resetview" id="quickScreenReset" aria-label="화면 초기화 — 전체보기 화면으로 전환 (크기·위치는 그대로 기억됩니다)"><span>화면</span><span>초기화</span></button>
@@ -10781,13 +10785,16 @@ function evSaveColors(bg, fg){
  let attachTries = 0;
  (function tryAttach(){ if (attachToggle()) return; if (attachTries++ < 60) setTimeout(tryAttach, 100); })();
 
- /* v189: 가로·세로 독립 핀치(scaleX/scaleY 0.30~1.60) + 한 손가락 포인터/터치 드래그 + 위치·크기 자동 기억(pk_quickbar_state_v2) */
+ /* v193: 자동 맞춤(바깥 팝업 가로폭에 딱 맞춤·위쪽 밀착·가로 중앙) + 가로·세로 독립 핀치 · 한 손가락 드래그 · 수동 크기 조절(pk_quickbar_state_v2) */
  const STATE_KEY = "pk_quickbar_state_v2", LEGACY_ZOOM_KEY = "pk_quickbar_zoom_v1";
- const S_MIN = 0.3, S_MAX = 1.6, DRAG_PX = 6, AXIS_PX = 16;
+ const S_MIN = 0.3, S_MAX = 2.4, FIT_MAX = 2.4, DRAG_PX = 6, AXIS_PX = 16;
  let sx = 1, sy = 1, panX = 0, panY = 0;
+ let autoFit = true; /* v193: true = 현재 창(바깥 테두리) 가로폭에 딱 맞는 자동 맞춤, false = 사용자가 −·+·핀치·드래그로 직접 조절 */
+ let fitRaf = 0;
  let pointers = new Map(), pinch = null, panState = null, suppressClickUntil = 0;
  let plusColorKey = "";
  const gridEl = ov.querySelector(".pkq-grid");
+ const shellEl = ov.querySelector(".pkq-shell");
  function round3(v){ return Math.round(v * 1000) / 1000; }
  function round1(v){ return Math.round(v * 10) / 10; }
  function clampScale(v){ return round3(Math.max(S_MIN, Math.min(S_MAX, isFinite(Number(v)) ? Number(v) : 1))); }
@@ -10800,15 +10807,18 @@ function evSaveColors(bg, fg){
     if (isFinite(Number(o.sy))) sy = clampScale(o.sy);
     if (isFinite(Number(o.x))) panX = round1(Number(o.x));
     if (isFinite(Number(o.y))) panY = round1(Number(o.y));
+    if (typeof o.auto === "boolean") autoFit = o.auto;
+    else if (isFinite(Number(o.auto))) autoFit = !!Number(o.auto);
+    else autoFit = (Math.abs(sx - 1) < 0.001 && Math.abs(sy - 1) < 0.001 && Math.abs(panX) < 0.01 && Math.abs(panY) < 0.01);
     return;
    }
    /* v188 이하 호환: pk_quickbar_zoom_v1(양 축 동일 배율) 읽기 */
    const lv = parseFloat(localStorage.getItem(LEGACY_ZOOM_KEY));
-   if (isFinite(lv)){ const z = clampScale(Math.round(lv * 100) / 100); sx = z; sy = z; }
+   if (isFinite(lv)){ const z = clampScale(Math.round(lv * 100) / 100); sx = z; sy = z; autoFit = false; }
   } catch (e) {}
  }
  function saveQuickState(){
-  try { localStorage.setItem(STATE_KEY, JSON.stringify({ sx: round3(sx), sy: round3(sy), x: round1(panX), y: round1(panY) })); } catch (e) {}
+  try { localStorage.setItem(STATE_KEY, JSON.stringify({ sx: round3(sx), sy: round3(sy), x: round1(panX), y: round1(panY), auto: !!autoFit })); } catch (e) {}
  }
  function clampPan(){
   if (!gridEl) return;
@@ -10817,29 +10827,72 @@ function evSaveColors(bg, fg){
   const w = gridEl.offsetWidth || 0, h = gridEl.offsetHeight || 0;
   if (!vw || !vh || !w || !h) return;
   const r = gridEl.getBoundingClientRect();
-  /* scale 은 transform-origin:center 기준이라 중심은 그대로 — 현재 중심에서 translate 를 빼면 원래(무변형) 중심 */
-  const cx = (r.left + r.width / 2) - panX, cy = (r.top + r.height / 2) - panY;
-  const hw = (w * sx) / 2, hh = (h * sy) / 2;
+  /* v193: transform-origin:center top — 가로는 중심 고정, 세로는 위쪽 변 고정이라 현재 사각형에서 pan 을 빼면 무변형 기준 위치 */
+  const cx = r.left + (w * sx) / 2 - panX;
+  const top = r.top - panY;
+  const hw = (w * sx) / 2, hh = h * sy;
   /* 화면 밖으로 완전히 사라지지 않도록: 각 축에 최소 min(56px, 변 전체 길이)은 화면 안쪽에 남도록 클램프
      (작은 바는 통째로 화면 안에 남고, 큰 바는 최소 56px 이상은 항상 보임) */
-  const kx = Math.min(56, w * sx), ky = Math.min(56, h * sy);
+  const kx = Math.min(56, w * sx), ky = Math.min(56, hh);
   const minX = kx - cx - hw, maxX = vw - kx - cx + hw;
-  const minY = ky - cy - hh, maxY = vh - ky - cy + hh;
+  const minY = ky - top - hh, maxY = vh - ky - top;
   if (minX <= maxX) panX = Math.max(minX, Math.min(maxX, panX));
   if (minY <= maxY) panY = Math.max(minY, Math.min(maxY, panY));
+ }
+ /* v193: 자동 맞춤 — 바깥 테두리(#quickMatchOverlay) 가로폭에 좌우 여백 최소로 딱 맞게 스케일.
+    세로 높이는 넘칠 때만 제한해 잘림을 막고, 평소에는 가로폭 기준만 사용한다(과도한 세로 축소 방지).
+    위쪽 밀착·가로 중앙 정렬은 CSS(.pkq-shell justify-content:flex-start, transform-origin:center top)가 유지 */
+ function computeAutoFit(){
+  if (!gridEl) return false;
+  const box = shellEl || ov;
+  const cs = getComputedStyle(box);
+  const padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0;
+  const padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
+  const availW = box.clientWidth - padL - padR;
+  const availH = box.clientHeight - padT - padB;
+  if (!(availW > 0) || !(availH > 0)) return false;
+  /* 분할 라벨(예: 162×115%)은 % 버튼 폭이 넓어지므로 자동 맞춤 측정 전에 기본 폭으로 되돌림 */
+  const zvEl = document.getElementById("quickZoomVal");
+  if (zvEl) zvEl.classList.remove("is-split");
+  gridEl.classList.add("is-measuring");
+  const r = gridEl.getBoundingClientRect();
+  const nw = r.width, nh = r.height;
+  gridEl.classList.remove("is-measuring");
+  if (!(nw > 0) || !(nh > 0)) return false;
+  const fitW = availW / nw;
+  const fitH = availH / nh;
+  let fit = Math.min(fitW, fitH);
+  fit = Math.max(S_MIN, Math.min(FIT_MAX, fit));
+  const fs = round3(fit);
+  sx = fs; sy = fs; panX = 0; panY = 0;
+  return true;
+ }
+ function applyFit(clamp){
+  if (autoFit) computeAutoFit();
+  applyTransformUI(clamp);
+ }
+ function scheduleAutoFit(){
+  if (fitRaf) return;
+  fitRaf = requestAnimationFrame(() => {
+   fitRaf = 0;
+   if (!open) return;
+   if (autoFit){ applyFit(true); saveQuickState(); }
+   else applyTransformUI(true);
+  });
  }
  function updateZoomLabel(){
   const zv = document.getElementById("quickZoomVal");
   if (!zv) return;
   const px = Math.round(sx * 100), py = Math.round(sy * 100);
+  zv.classList.toggle("is-auto", !!autoFit);
   if (px === py){
    zv.textContent = px + "%";
    zv.classList.remove("is-split");
-   zv.title = "가로·세로 " + px + "% — 누르면 중앙 100%로 복귀";
+   zv.title = autoFit ? ("자동 맞춤 " + px + "% — 현재 창 가로폭에 딱 맞춤 (누르면 자동 맞춤)") : ("가로·세로 " + px + "% — 누르면 현재 창 자동 맞춤으로 복귀");
   } else {
    zv.textContent = px + "×" + py + "%";
    zv.classList.add("is-split");
-   zv.title = "가로 " + px + "% · 세로 " + py + "% — 누르면 중앙 100%로 복귀";
+   zv.title = "가로 " + px + "% · 세로 " + py + "% — 누르면 현재 창 자동 맞춤으로 복귀";
   }
  }
  function applyTransformUI(clamp){
@@ -10913,7 +10966,7 @@ function evSaveColors(bg, fg){
   new MutationObserver(() => syncPlusColors(true)).observe(document.body, { attributes: true, attributeFilter: ["data-home-color", "data-away-color"] });
  } catch (e) {}
  loadQuickState();
- applyTransformUI(false);
+ applyFit(false);
  syncPlusColors(true);
 
  function pairDist(pts){
@@ -10961,7 +11014,7 @@ function evSaveColors(bg, fg){
    } else if (d.dx >= 2 && pinch.lastDx >= 2){
     const ratio = Math.min(10, Math.max(0.1, d.dx / pinch.lastDx));
     const next = clampScale(sx * ratio);
-    if (next !== sx){ sx = next; changed = true; }
+    if (next !== sx){ sx = next; changed = true; autoFit = false; }
     pinch.lastDx = d.dx;
    } else {
     pinch.lastDx = Math.max(2, d.dx);
@@ -10973,7 +11026,7 @@ function evSaveColors(bg, fg){
    } else if (d.dy >= 2 && pinch.lastDy >= 2){
     const ratio = Math.min(10, Math.max(0.1, d.dy / pinch.lastDy));
     const next = clampScale(sy * ratio);
-    if (next !== sy){ sy = next; changed = true; }
+    if (next !== sy){ sy = next; changed = true; autoFit = false; }
     pinch.lastDy = d.dy;
    } else {
     pinch.lastDy = Math.max(2, d.dy);
@@ -10988,6 +11041,7 @@ function evSaveColors(bg, fg){
     /* 6px 미만 짧은 탭은 드래그가 아닌 정상 버튼 클릭 — 6px 이상 끌 때만 이동 시작 */
     if (Math.hypot(dx, dy) < DRAG_PX) return;
     panState.moved = true;
+    autoFit = false; /* v193: 한 손가락 드래그로 직접 위치를 옮기면 수동 모드로 */
     ov.classList.add("is-panning");
     try { ov.setPointerCapture(e.pointerId); } catch (err) {}
    }
@@ -11029,6 +11083,7 @@ function evSaveColors(bg, fg){
  }, true);
  const zOutBtn = document.getElementById("quickZoomOut"), zInBtn = document.getElementById("quickZoomIn"), zValBtn = document.getElementById("quickZoomVal");
  function stepScale(delta){
+  autoFit = false; /* v193: −·+ 수동 크기 조절은 자동 맞춤에서 빠져나와 현재 배율 기준으로 */
   sx = clampScale(sx + delta);
   sy = clampScale(sy + delta);
   applyTransformUI(true);
@@ -11037,12 +11092,22 @@ function evSaveColors(bg, fg){
  if (zOutBtn) zOutBtn.addEventListener("click", () => stepScale(-0.1));
  if (zInBtn) zInBtn.addEventListener("click", () => stepScale(0.1));
  if (zValBtn) zValBtn.addEventListener("click", () => {
-  /* 가운데 % 버튼: 가로·세로 100% + 중앙(x=0,y=0)으로 리셋 */
-  sx = 1; sy = 1; panX = 0; panY = 0;
+  /* v193: 가운데 % 버튼 한 번 탭 = 현재 창에 딱 맞는 자동 맞춤(auto-fit)으로 복귀 (가로 중앙·위쪽 밀착, x=y=0) */
+  autoFit = true; panX = 0; panY = 0;
+  if (!computeAutoFit()){ sx = 1; sy = 1; }
   applyTransformUI(true);
   saveQuickState();
  });
- window.addEventListener("resize", () => { if (!open) return; applyTransformUI(true); });
+ /* v193: 창(팝업) 크기가 바뀔 때마다 즉시 반영 — 자동 맞춤 모드면 가로폭에 딱 맞게 재피팅, 수동 모드면 보이기 범위만 클램프 */
+ window.addEventListener("resize", () => { if (!open) return; scheduleAutoFit(); });
+ window.addEventListener("orientationchange", () => { if (!open) return; scheduleAutoFit(); });
+ try {
+  if (typeof ResizeObserver === "function"){
+   const ro = new ResizeObserver(() => { if (open) scheduleAutoFit(); });
+   ro.observe(ov);
+   if (shellEl) ro.observe(shellEl);
+  }
+ } catch (e) {}
 
  function openQuick(){
   if (isDisplayNow() || open) return;
@@ -11053,7 +11118,8 @@ function evSaveColors(bg, fg){
   document.body.classList.add("pkq-open");
   openBtn.setAttribute("aria-expanded", "true");
   if (toggleBtn){ toggleBtn.setAttribute("aria-expanded", "true"); toggleBtn.classList.add("is-open"); }
-  /* v189: 저장된 위치·크기 {sx,sy,x,y} 그대로 복원 (열 때 초기화하지 않음) */
+  /* v193: 자동 맞춤 모드면 현재 창 가로폭에 딱 맞춰 위쪽·가로 중앙 배치, 수동 모드면 저장된 크기·위치 복원 */
+  if (autoFit) computeAutoFit();
   applyTransformUI(false);
   syncAll();
   applyTransformUI(true);
@@ -11062,6 +11128,7 @@ function evSaveColors(bg, fg){
   setPhaseDrawer(false);
   if (tick) clearInterval(tick);
   tick = setInterval(syncAll, 250);
+  scheduleAutoFit();
  }
  function closeQuick(){
   if (!open) return;
