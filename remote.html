@@ -3677,31 +3677,29 @@ html.pkq-open,body.pkq-open,html.pkq-open:has(body.mode-remote){overflow:hidden!
 #quickMatchOverlay[hidden]{display:none!important}
 #quickMatchOverlay *{box-sizing:border-box!important;-webkit-tap-highlight-color:transparent}
 #quickMatchOverlay button{font-family:inherit!important;cursor:pointer!important;-webkit-appearance:none!important;appearance:none!important;margin:0!important;touch-action:manipulation!important}
-/* 슬림 본체: 가로 최대 380px 중앙 정렬 — + 버튼만 도드라지고 카드·숫자는 아담하게 */
-#quickMatchOverlay .pkq-shell{width:100%;max-width:380px;height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;padding:4px 6px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom));padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right))}
-#quickMatchOverlay .pkq-head{flex:0 0 auto;display:flex;align-items:center;gap:2px;min-height:0;min-width:0}
-#quickMatchOverlay .pkq-title{font-size:11px;font-weight:900;color:#fde68a;white-space:nowrap;letter-spacing:-.01em;flex:0 0 auto}
-#quickMatchOverlay .pkq-zoomctl{margin-left:auto;display:flex;align-items:center;gap:2px;flex:0 0 auto}
-#quickMatchOverlay .pkq-resetview{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 7px;border-radius:7px;border:1.5px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-size:10.5px;font-weight:900;white-space:nowrap;line-height:1}
-#quickMatchOverlay .pkq-resetview:active{background:#075985}
-#quickMatchOverlay .pkq-grid{flex:0 0 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:"home away" "controls controls";align-content:start;align-items:center;gap:3px}
+/* v188: 딱 2줄 — 1줄 홈|원정 카드, 2줄 하단 컨트롤 바 (별도 상단 헤더 없음)
+   카드: 왼쪽 칸(팀명 / − · 점수) + 오른쪽 칸(+ 카드 높이 꽉 찬 세로 버튼) */
+#quickMatchOverlay .pkq-shell{width:100%;max-width:560px;height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:4px 6px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom));padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right))}
+#quickMatchOverlay .pkq-grid{flex:0 0 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:"home away" "controls controls";align-content:center;align-items:stretch;gap:4px}
 #quickMatchOverlay .pkq-center{display:contents}
-#quickMatchOverlay .pkq-team{min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"plus" "name" "row";justify-items:center;align-content:start;row-gap:1px;border-radius:8px;border:1px solid rgba(148,163,184,.3);background:rgba(15,23,42,.72);padding:2px 5px 3px}
+#quickMatchOverlay .pkq-team{min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"left plus";align-items:stretch;column-gap:3px;border-radius:9px;border:1px solid rgba(148,163,184,.3);background:rgba(15,23,42,.72);padding:3px 4px 3px 6px}
 #quickMatchOverlay .pkq-team.home{grid-area:home;border-color:rgba(240,127,42,.55);background:linear-gradient(180deg,rgba(240,127,42,.18),rgba(15,23,42,.8))}
 #quickMatchOverlay .pkq-team.away{grid-area:away;border-color:rgba(28,126,214,.58);background:linear-gradient(180deg,rgba(28,126,214,.2),rgba(15,23,42,.8))}
-#quickMatchOverlay .pkq-team-name{grid-area:name;width:100%;max-width:100%;text-align:center;font-size:clamp(9.5px,2.4vh,11px);font-weight:900;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.12}
-#quickMatchOverlay .pkq-score-row{grid-area:row;display:flex;align-items:center;justify-content:center;gap:2px;width:auto;max-width:100%;min-width:0}
+#quickMatchOverlay .pkq-team-left{grid-area:left;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#quickMatchOverlay .pkq-team-name{width:100%;max-width:100%;text-align:center;font-size:clamp(10px,2.9vh,12px);font-weight:900;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.12}
+#quickMatchOverlay .pkq-score-row{display:flex;align-items:center;justify-content:center;gap:4px;max-width:100%;min-width:0}
 #quickMatchOverlay .pkq-step{flex:0 0 auto;border-radius:8px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;user-select:none;padding:0}
-/* 점수 올리는 + 버튼: 가장 크고 누르기 쉽게 (녹색=홈 / 파랑=원정) */
-#quickMatchOverlay .pkq-step.plus{grid-area:plus;justify-self:center;width:clamp(42px,11vw,56px);height:clamp(44px,17vh,56px);font-size:clamp(21px,7.6vh,28px);border-radius:10px;color:#fff;border:2px solid #4ade80;background:linear-gradient(180deg,#22c55e,#15803d);box-shadow:0 3px 12px rgba(34,197,94,.34)}
+/* 점수 올리는 + 버튼: 카드 위~아래 꽉 차는 큰 세로 버튼 (녹색=홈 / 파랑=원정) */
+#quickMatchOverlay .pkq-step.plus{grid-area:plus;align-self:stretch;justify-self:end;min-height:clamp(54px,21vh,84px);width:clamp(46px,12vw,62px);font-size:clamp(24px,8.5vh,34px);border-radius:10px;color:#fff;border:2px solid #4ade80;background:linear-gradient(180deg,#22c55e,#15803d);box-shadow:0 3px 12px rgba(34,197,94,.34)}
 #quickMatchOverlay .pkq-team.away .pkq-step.plus{border-color:#60a5fa;background:linear-gradient(180deg,#3b82f6,#1d4ed8);box-shadow:0 3px 12px rgba(59,130,246,.34)}
 /* 가끔 쓰는 − 버튼: 아담하게 */
-#quickMatchOverlay .pkq-step.minus{width:clamp(20px,4.5vw,24px);height:clamp(20px,6.5vh,24px);font-size:clamp(11px,3.2vh,13px);border-radius:6px;color:#cbd5e1;background:#1e293b;border:1px solid #475569}
+#quickMatchOverlay .pkq-step.minus{width:clamp(30px,7.6vw,38px);height:clamp(24px,8.4vh,30px);font-size:clamp(13px,4vh,16px);border-radius:6px;color:#cbd5e1;background:#1e293b;border:1px solid #475569}
 #quickMatchOverlay .pkq-step:active{filter:brightness(1.2);transform:scale(.96)}
-#quickMatchOverlay .pkq-score{flex:0 0 auto;min-width:0;text-align:center;font-size:clamp(17px,5.2vh,22px);font-weight:900;line-height:1.05;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px rgba(0,0,0,.5)}
-#quickMatchOverlay .pkq-controls{grid-area:controls;position:relative;display:flex;align-items:center;justify-content:center;gap:3px;width:100%;min-width:0}
+#quickMatchOverlay .pkq-score{flex:0 0 auto;min-width:1.05em;text-align:center;font-size:clamp(18px,5.6vh,24px);font-weight:900;line-height:1.15;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+/* 2줄: 하단 컨트롤 바 — 왼쪽 끝을 홈 카드 왼쪽 끝에 맞춰 시작 */
+#quickMatchOverlay .pkq-controls{grid-area:controls;position:relative;display:flex;align-items:center;justify-content:flex-start;gap:clamp(3px,1.4vw,8px);width:100%;min-width:0;min-height:clamp(32px,10.5vh,42px)}
 #quickMatchOverlay .pkq-phasebar{flex:0 0 auto;display:flex;align-items:center;min-width:0}
-#quickMatchOverlay .pkq-phase-toggle{display:inline-flex;align-items:center;justify-content:center;gap:1px;height:clamp(23px,6.6vh,28px);padding:0 7px;border-radius:7px;border:1.5px solid #4bb3a3;background:#12332f;color:#9fe6d9;font-size:clamp(10px,2.7vh,11.5px);font-weight:900;line-height:1;white-space:nowrap;letter-spacing:-.02em}
+#quickMatchOverlay .pkq-phase-toggle{display:inline-flex;align-items:center;justify-content:center;gap:1px;height:clamp(30px,10vh,38px);padding:0 clamp(6px,1.6vw,10px);border-radius:8px;border:1.5px solid #4bb3a3;background:#12332f;color:#9fe6d9;font-size:clamp(11px,3vh,13.5px);font-weight:900;line-height:1;white-space:nowrap;letter-spacing:-.02em}
 #quickMatchOverlay .pkq-phase-toggle[aria-expanded="true"]{background:#1d5b52;border-color:#9fe6d9;color:#fff}
 #quickMatchOverlay .pkq-phase-toggle.is-end{border-color:#f87171;background:#3a1414;color:#fecaca}
 #quickMatchOverlay .pkq-phase-toggle:active{transform:scale(.97)}
@@ -3710,52 +3708,54 @@ html.pkq-open,body.pkq-open,html.pkq-open:has(body.mode-remote){overflow:hidden!
 /* 전반 ▾ 서랍: 가로 한 줄 바 — 컨트롤 줄 자리에 펼쳐져 점수 카드를 가리지 않고, 스크롤/높이 변화 0 */
 #quickMatchOverlay .pkq-phase-drawer{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:6;display:flex;gap:2px;padding:3px;background:#0f1e33;border:1.5px solid #4b7ba8;border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,.65)}
 #quickMatchOverlay .pkq-phase-drawer[hidden]{display:none!important}
-#quickMatchOverlay .pkq-phase{flex:1 1 0;min-width:0;height:clamp(26px,7.5vh,32px);padding:0 2px;border-radius:6px;border:1.5px solid #475569;background:#17253a;color:#cbd5e1;font-size:clamp(10px,2.8vh,12px);font-weight:900;line-height:1;white-space:nowrap;display:flex;align-items:center;justify-content:center;letter-spacing:-.02em}
+#quickMatchOverlay .pkq-phase{flex:1 1 0;min-width:0;height:clamp(26px,8.4vh,34px);padding:0 2px;border-radius:6px;border:1.5px solid #475569;background:#17253a;color:#cbd5e1;font-size:clamp(10px,2.8vh,12.5px);font-weight:900;line-height:1;white-space:nowrap;display:flex;align-items:center;justify-content:center;letter-spacing:-.02em}
 #quickMatchOverlay .pkq-phase[aria-pressed="true"]{background:linear-gradient(180deg,#7adccd,#4bb3a3);border-color:#9fe6d9;color:#052622;box-shadow:0 0 0 1px rgba(159,230,217,.55)}
 #quickMatchOverlay .pkq-phase.end[aria-pressed="true"]{background:linear-gradient(180deg,#f87171,#dc2626);border-color:#fecaca;color:#2a0606}
 #quickMatchOverlay .pkq-phase:active{transform:scale(.97)}
-#quickMatchOverlay .pkq-timer-row{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;max-width:290px}
-#quickMatchOverlay .pkq-clockwrap{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:3px;min-width:0}
-#quickMatchOverlay .pkq-clock{font-size:clamp(15.5px,4.7vh,20px);font-weight:900;line-height:1.1;letter-spacing:.01em;font-variant-numeric:tabular-nums;color:#f8fafc;text-shadow:0 2px 8px rgba(0,0,0,.55)}
+#quickMatchOverlay .pkq-clockwrap{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:2px;min-width:0}
+#quickMatchOverlay .pkq-clock{font-size:clamp(17px,5vh,24px);font-weight:900;line-height:1.15;letter-spacing:.01em;font-variant-numeric:tabular-nums;color:#f8fafc;text-shadow:0 2px 8px rgba(0,0,0,.55)}
 #quickMatchOverlay .pkq-clockwrap.is-running .pkq-clock{color:#86efac}
-#quickMatchOverlay .pkq-run-dot{display:none;width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25),0 0 10px rgba(34,197,94,.8)}
+#quickMatchOverlay .pkq-run-dot{display:none;width:5px;height:5px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25),0 0 10px rgba(34,197,94,.8)}
 #quickMatchOverlay .pkq-clockwrap.is-running .pkq-run-dot{display:inline-block;animation:pkqPulse 1s infinite}
 @keyframes pkqPulse{0%,100%{opacity:1}50%{opacity:.35}}
-#quickMatchOverlay .pkq-timer-btns{flex:1 1 auto;display:flex;align-items:center;gap:3px;min-width:0}
-#quickMatchOverlay .pkq-tbtn{flex:1 1 0;min-width:0;height:clamp(24px,7.5vh,28px);border-radius:7px;font-size:clamp(10px,2.8vh,11.5px);font-weight:900;line-height:1;white-space:nowrap;display:flex;align-items:center;justify-content:center;padding:0 4px;color:#f8fafc}
-#quickMatchOverlay .pkq-tbtn.toggle{flex:1.45 1 0;height:clamp(30px,9.5vh,38px);font-size:clamp(11.5px,3.6vh,14.5px);background:linear-gradient(180deg,#16a34a,#15803d);border:1.5px solid #4ade80;color:#fff;box-shadow:0 2px 10px rgba(34,197,94,.3)}
+#quickMatchOverlay .pkq-timer-btns{flex:0 0 auto;display:flex;align-items:center;gap:clamp(3px,1.2vw,6px);min-width:0}
+#quickMatchOverlay .pkq-tbtn{height:clamp(30px,10vh,38px);border-radius:8px;font-size:clamp(11px,3vh,13.5px);font-weight:900;line-height:1;white-space:nowrap;display:flex;align-items:center;justify-content:center;padding:0 clamp(6px,1.8vw,11px);color:#f8fafc}
+#quickMatchOverlay .pkq-tbtn.toggle{height:clamp(34px,11.5vh,44px);font-size:clamp(12.5px,3.5vh,15.5px);background:linear-gradient(180deg,#16a34a,#15803d);border:1.5px solid #4ade80;color:#fff;box-shadow:0 2px 10px rgba(34,197,94,.3)}
 #quickMatchOverlay .pkq-tbtn.toggle.is-running{background:linear-gradient(180deg,#dc2626,#b91c1c);border-color:#fca5a5;box-shadow:0 2px 10px rgba(220,38,38,.3)}
-#quickMatchOverlay .pkq-tbtn.reset{flex:1 1 0;background:#3a2a12;border:1.5px solid #d97706;color:#fde68a}
+#quickMatchOverlay .pkq-tbtn.reset{background:#3a2a12;border:1.5px solid #d97706;color:#fde68a}
 #quickMatchOverlay .pkq-tbtn:active{filter:brightness(1.2);transform:scale(.97)}
+#quickMatchOverlay .pkq-zoomctl{flex:0 0 auto;display:flex;flex-direction:row;align-items:stretch;gap:2px}
+#quickMatchOverlay .pkq-zbtn{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:clamp(27px,7vw,34px);height:clamp(30px,10vh,38px);padding:0;border-radius:6px;border:1.5px solid #64748b;background:#1e293b;color:#f1f5f9;font-size:clamp(14px,4vh,17px);font-weight:900;line-height:1}
+#quickMatchOverlay .pkq-zbtn:active{background:#334155}
+#quickMatchOverlay .pkq-zval{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:clamp(38px,10vw,46px);height:clamp(30px,10vh,38px);padding:0 2px;border-radius:6px;border:1.5px solid #3b82f6;background:#14304a;color:#bfdbfe;font-size:clamp(9.5px,2.6vh,11.5px);font-weight:900;line-height:1;white-space:nowrap}
+#quickMatchOverlay .pkq-resetview{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:clamp(32px,10.5vh,42px);width:clamp(38px,9.5vw,48px);padding:0 2px;border-radius:7px;border:1.5px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-size:clamp(8.5px,2.4vh,10.5px);font-weight:900;white-space:nowrap;line-height:1.05}
+#quickMatchOverlay .pkq-resetview span{display:block}
+#quickMatchOverlay .pkq-resetview:active{background:#075985}
 @media (orientation:portrait){
- #quickMatchOverlay .pkq-shell{max-width:360px;gap:3px;padding:4px 6px}
- #quickMatchOverlay .pkq-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;grid-template-areas:"home" "center" "away";gap:6px}
- #quickMatchOverlay .pkq-center{display:flex;grid-area:center;min-width:0;min-height:0;flex-direction:column;align-items:stretch;justify-content:center;gap:4px}
- #quickMatchOverlay .pkq-controls{flex-direction:column;gap:4px}
- #quickMatchOverlay .pkq-timer-row{max-width:none;width:100%}
- #quickMatchOverlay .pkq-team{justify-items:center;align-content:center;gap:2px;padding:4px 7px}
- #quickMatchOverlay .pkq-team-name{font-size:13px}
- #quickMatchOverlay .pkq-score-row{gap:3px}
- #quickMatchOverlay .pkq-step.plus{width:56px;height:56px;font-size:28px;border-radius:11px}
- #quickMatchOverlay .pkq-step.minus{width:30px;height:30px;font-size:15px;border-radius:9px}
- #quickMatchOverlay .pkq-score{min-width:30px;flex:0 0 auto;font-size:30px}
- #quickMatchOverlay .pkq-phase{height:32px;font-size:12px;border-radius:8px}
- #quickMatchOverlay .pkq-phase-toggle{height:30px;font-size:12px;padding:0 9px}
- #quickMatchOverlay .pkq-clock{font-size:28px}
- #quickMatchOverlay .pkq-timer-btns{max-width:none}
- #quickMatchOverlay .pkq-tbtn{height:34px;font-size:12px;border-radius:8px}
- #quickMatchOverlay .pkq-tbtn.toggle{height:38px;font-size:13.5px}
+ #quickMatchOverlay .pkq-shell{max-width:380px;gap:5px}
+ #quickMatchOverlay .pkq-grid{gap:6px}
+ #quickMatchOverlay .pkq-team{padding:4px 5px 4px 8px;column-gap:4px}
+ #quickMatchOverlay .pkq-team-name{font-size:11.5px}
+ #quickMatchOverlay .pkq-step.plus{min-height:88px;width:54px;font-size:32px;border-radius:11px}
+ #quickMatchOverlay .pkq-step.minus{width:38px;height:32px;font-size:16px;border-radius:9px}
+ #quickMatchOverlay .pkq-score{font-size:28px}
+ #quickMatchOverlay .pkq-controls{gap:4px;min-height:40px}
+ #quickMatchOverlay .pkq-phase-toggle{height:38px;font-size:12px;padding:0 6px}
+ #quickMatchOverlay .pkq-clock{font-size:20px}
+ #quickMatchOverlay .pkq-tbtn{height:38px;font-size:12px;padding:0 6px}
+ #quickMatchOverlay .pkq-tbtn.toggle{height:42px;font-size:13px}
+ #quickMatchOverlay .pkq-zbtn{width:28px;height:38px;font-size:16px}
+ #quickMatchOverlay .pkq-zval{width:40px;height:38px;font-size:10.5px}
+ #quickMatchOverlay .pkq-resetview{width:40px;height:40px;font-size:9px}
+ #quickMatchOverlay .pkq-phase{height:36px;font-size:11.5px}
 }
 @media (orientation:portrait) and (max-height:560px){
- #quickMatchOverlay .pkq-clock{font-size:24px}
- #quickMatchOverlay .pkq-step.plus{width:48px;height:48px;font-size:25px}
- #quickMatchOverlay .pkq-step.minus{width:26px;height:26px;font-size:13px}
- #quickMatchOverlay .pkq-score{font-size:26px;min-width:26px}
- #quickMatchOverlay .pkq-team-name{font-size:12px}
- #quickMatchOverlay .pkq-phase{height:28px;font-size:11px}
- #quickMatchOverlay .pkq-phase-toggle{height:28px;font-size:11px}
- #quickMatchOverlay .pkq-tbtn{height:30px;font-size:10.5px}
- #quickMatchOverlay .pkq-tbtn.toggle{height:34px;font-size:12px}
+ #quickMatchOverlay .pkq-step.plus{min-height:64px;width:48px;font-size:26px}
+ #quickMatchOverlay .pkq-team-name{font-size:11px}
+ #quickMatchOverlay .pkq-clock{font-size:18px}
+ #quickMatchOverlay .pkq-phase-toggle{height:32px;font-size:11px}
+ #quickMatchOverlay .pkq-tbtn{height:32px;font-size:11px}
+ #quickMatchOverlay .pkq-tbtn.toggle{height:36px;font-size:12px}
 }
 /* 잠금 상태의 패널 크기·이동·초기화·되돌리기 버튼 비활성 표시 */
 body.mode-remote .wzoomcol button.is-locked,
@@ -3776,15 +3776,15 @@ body.mode-remote #vmBarTop > #quickDrawerToggle.is-open{background:#0369a1!impor
 </style>
 
 <style>
-/* === 283c. 초간단바 손가락 핀치 크기 조절(0.30~1.6) + −/%/+ 버튼 === */
+/* === 283c. 초간단바 손가락 핀치 크기 조절(0.30~1.6) + 가로 [ − | 100 | + ] 버튼 === */
 #quickMatchOverlay{touch-action:none!important}
 #quickMatchOverlay .pkq-grid{transform:translate(var(--pkq-px,0px),var(--pkq-py,0px)) scale(var(--pkq-zoom,1));transform-origin:center center;will-change:transform;transition:transform .12s ease-out}
 #quickMatchOverlay.is-pinching .pkq-grid,#quickMatchOverlay.is-panning .pkq-grid{transition:none}
-body.mode-remote #quickMatchOverlay .pkq-zbtn{display:flex!important;align-items:center!important;justify-content:center!important;width:26px!important;height:24px!important;min-height:24px!important;padding:0!important;border-radius:6px!important;border:1.5px solid #64748b!important;background:#1e293b!important;color:#f1f5f9!important;font-size:15px!important;font-weight:900!important;line-height:1!important}
-body.mode-remote #quickMatchOverlay .pkq-zbtn:active{background:#334155!important}
-body.mode-remote #quickMatchOverlay .pkq-zval{display:flex!important;align-items:center!important;justify-content:center!important;min-width:40px!important;height:24px!important;min-height:24px!important;padding:0 4px!important;border-radius:6px!important;border:1.5px solid #3b82f6!important;background:#14304a!important;color:#bfdbfe!important;font-size:10px!important;font-weight:900!important;line-height:1!important;white-space:nowrap!important}
-@media (max-width:600px){
- #quickMatchOverlay .pkq-title{display:none}
+body.mode-remote #quickMatchOverlay .pkq-zbtn{width:clamp(27px,7vw,34px)!important;height:clamp(30px,10vh,38px)!important;font-size:clamp(14px,4vh,17px)!important}
+body.mode-remote #quickMatchOverlay .pkq-zval{width:clamp(38px,10vw,46px)!important;height:clamp(30px,10vh,38px)!important;font-size:clamp(9.5px,2.6vh,11.5px)!important}
+@media (orientation:portrait){
+ body.mode-remote #quickMatchOverlay .pkq-zbtn{width:28px!important;height:38px!important;font-size:16px!important}
+ body.mode-remote #quickMatchOverlay .pkq-zval{width:40px!important;height:38px!important;font-size:10.5px!important}
 }
 </style>
 </head>
@@ -10573,23 +10573,26 @@ function evSaveColors(bg, fg){
 <!-- === 283. ⚡ 간편(전체 화면 초간단 조작바 · 완전 불투명) — 기존 점수·전후반·타이머/함수/sendPush 재사용 === -->
 <div class="pkq-overlay" id="quickMatchOverlay" role="dialog" aria-modal="true" aria-label="간편 경기 조작바" hidden>
  <div class="pkq-shell">
-  <div class="pkq-head">
-   <span class="pkq-title">⚡ 간편 경기 조작</span>
-   <div class="pkq-zoomctl" role="group" aria-label="초간단바 크기 조절">
-    <button type="button" class="pkq-zbtn" id="quickZoomOut" aria-label="초간단바 축소">−</button>
-    <button type="button" class="pkq-zval" id="quickZoomVal" aria-label="초간단바 크기 100%로 되돌리기" title="누르면 100%로 복귀">100%</button>
-    <button type="button" class="pkq-zbtn" id="quickZoomIn" aria-label="초간단바 확대">+</button>
-   </div>
-   <button type="button" class="pkq-resetview" id="quickScreenReset" aria-label="화면 초기화 — 전체보기 화면으로 전환 (크기는 기억됩니다)">화면 초기화</button>
-  </div>
   <div class="pkq-grid">
    <section class="pkq-team home" aria-label="홈팀 점수">
-    <div class="pkq-team-name" data-pkq="homeName">홈팀</div>
-    <div class="pkq-score-row">
-     <button type="button" class="pkq-step minus" data-pkq="homeMinus" aria-label="홈팀 점수 1 빼기">−</button>
-     <span class="pkq-score" data-pkq="homeScore" aria-live="polite">0</span>
+    <div class="pkq-team-left">
+     <div class="pkq-team-name" data-pkq="homeName">홈팀</div>
+     <div class="pkq-score-row">
+      <button type="button" class="pkq-step minus" data-pkq="homeMinus" aria-label="홈팀 점수 1 빼기">−</button>
+      <span class="pkq-score" data-pkq="homeScore" aria-live="polite">0</span>
+     </div>
     </div>
     <button type="button" class="pkq-step plus" data-pkq="homePlus" aria-label="홈팀 점수 1 더하기">+</button>
+   </section>
+   <section class="pkq-team away" aria-label="원정팀 점수">
+    <div class="pkq-team-left">
+     <div class="pkq-team-name" data-pkq="awayName">원정팀</div>
+     <div class="pkq-score-row">
+      <button type="button" class="pkq-step minus" data-pkq="awayMinus" aria-label="원정팀 점수 1 빼기">−</button>
+      <span class="pkq-score" data-pkq="awayScore" aria-live="polite">0</span>
+     </div>
+    </div>
+    <button type="button" class="pkq-step plus" data-pkq="awayPlus" aria-label="원정팀 점수 1 더하기">+</button>
    </section>
    <section class="pkq-center" aria-label="경기 상태와 타이머">
     <div class="pkq-controls">
@@ -10603,25 +10606,21 @@ function evSaveColors(bg, fg){
       <button type="button" class="pkq-phase" data-pkq="phase" data-qphase="extra2" aria-pressed="false">연장 후반</button>
       <button type="button" class="pkq-phase end" data-pkq="phase" data-qphase="end" aria-pressed="false">종료</button>
      </div>
-     <div class="pkq-timer-row">
      <div class="pkq-clockwrap" data-pkq="clockWrap">
       <span class="pkq-clock" data-pkq="clock" aria-live="off">00:00</span>
       <span class="pkq-run-dot" aria-hidden="true"></span>
      </div>
      <div class="pkq-timer-btns" role="group" aria-label="타이머 조작">
       <button type="button" class="pkq-tbtn toggle" data-pkq="timerToggle" aria-pressed="false">▶ 시작</button>
-      <button type="button" class="pkq-tbtn reset" data-pkq="resetClock" aria-label="타이머를 00:00으로 초기화">↺ 초기화</button>
+      <button type="button" class="pkq-tbtn reset" data-pkq="resetClock" aria-label="타이머를 00:00으로 초기화">초기화</button>
      </div>
+     <div class="pkq-zoomctl" role="group" aria-label="초간단바 크기 조절">
+      <button type="button" class="pkq-zbtn" id="quickZoomOut" aria-label="초간단바 축소">−</button>
+      <button type="button" class="pkq-zval" id="quickZoomVal" aria-label="초간단바 크기 100%로 되돌리기" title="누르면 100%로 복귀">100%</button>
+      <button type="button" class="pkq-zbtn" id="quickZoomIn" aria-label="초간단바 확대">+</button>
+     </div>
+     <button type="button" class="pkq-resetview" id="quickScreenReset" aria-label="화면 초기화 — 전체보기 화면으로 전환 (크기는 기억됩니다)"><span>화면</span><span>초기화</span></button>
     </div>
-    </div>
-   </section>
-   <section class="pkq-team away" aria-label="원정팀 점수">
-    <div class="pkq-team-name" data-pkq="awayName">원정팀</div>
-    <div class="pkq-score-row">
-     <button type="button" class="pkq-step minus" data-pkq="awayMinus" aria-label="원정팀 점수 1 빼기">−</button>
-     <span class="pkq-score" data-pkq="awayScore" aria-live="polite">0</span>
-    </div>
-    <button type="button" class="pkq-step plus" data-pkq="awayPlus" aria-label="원정팀 점수 1 더하기">+</button>
    </section>
   </div>
  </div>
