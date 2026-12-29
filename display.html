@@ -3685,19 +3685,19 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
  87.5%{transform:scale(1.15);filter:brightness(1.34) drop-shadow(0 0 9px rgba(255,224,102,.8));box-shadow:0 0 0 2px rgba(255,244,180,.84),0 0 18px 7px rgba(255,193,40,.76),inset 0 0 9px rgba(255,250,220,.36)}
 }
 /* === 314차 4번: ⚽ 골 자막 배너 — 글자 길이에 맞는 아담한 fit-content + 우측 360°(1바퀴) 회전 상승(0~0.65s) → 중앙 멈춤(0.65~1.25s) → 3.0초 천천히 하강하며 0.30초×10회 빠른 깜빡임(1.25~4.25s) → 티커 위 6px 안착(4.25~5.8s) → 0.45초 퇴장
-   transform·opacity·box-shadow·filter만 사용해 레이아웃 밀림 0 · 중앙 확대 배율은 기존 그대로(--ev-gs 2.35 / 리모컨 1.55·1.16 / ≤560px 1.05) · 골(goal) 이벤트만 적용 === */
-.event-toast.is-goal-sparkle{--ev-gs:2.35;animation:pkGoalToastFly 5.8s linear backwards,pkGoalToastSparkle 5.8s linear backwards;transform-origin:center center!important}
-@media (max-width:560px){.event-toast.is-goal-sparkle{--ev-gs:1.05}}
+   transform·opacity·box-shadow·filter만 사용해 레이아웃 밀림 0 · 316차 중앙 확대 배율 상향(--ev-gs 가로 방송 2.65 / 가로 리모컨 2.0 / ≤560px 방송·리모컨 1.55) + 화면 폭 안전 상한(--ev-gcap, 넘칠 때만 min()으로 제한) · 골(goal) 이벤트만 적용 === */
+.event-toast.is-goal-sparkle{--ev-gs:2.65;animation:pkGoalToastFly 5.8s linear backwards,pkGoalToastSparkle 5.8s linear backwards;transform-origin:center center!important}
+@media (max-width:560px){.event-toast.is-goal-sparkle{--ev-gs:1.55}}
 /* 리모컨 작은 미리보기 창에서도 골 자막이 화면 안에 들어오도록 배율 제한 */
-@media (min-width:561px){body.mode-remote .event-toast.is-goal-sparkle{--ev-gs:1.55;transform-origin:center center!important}}
-@media (max-width:560px){body.mode-remote .event-toast.is-goal-sparkle{--ev-gs:1.16;transform-origin:center center!important}}
+@media (min-width:561px){body.mode-remote .event-toast.is-goal-sparkle{--ev-gs:2.0;transform-origin:center center!important}}
+@media (max-width:560px){body.mode-remote .event-toast.is-goal-sparkle{--ev-gs:1.55;transform-origin:center center!important}}
 /* 애니메이션 종료(5.8s) 뒤에도 center-center 스케일에서도 바닥 기준선(티커 위 6px)이 그대로 유지되도록 하강 착지와 같은 보정 translate 사용 */
 body .event-toast.is-goal-sparkle{transform:translate(var(--ev-tx0,calc(-50% + var(--ev-x,0px))),calc(var(--ev-ty0,var(--ev-y,0px)) + 50% * (1 - var(--ev-s0,1)))) scale(var(--ev-s0,1)) rotate(360deg)}
 @keyframes pkGoalToastFly{
  0%{transform:translate(-50%,0px) scale(calc(var(--ev-s0,1) * .55)) rotate(0deg);opacity:0;animation-timing-function:cubic-bezier(.22,.86,.28,1)}
  3.5%{opacity:1}
- 11.21%{transform:translate(-50%,calc(-50vh + var(--ev-br,20px) + 50%)) scale(calc(var(--ev-s0,1) * var(--ev-gs,2.35))) rotate(360deg);opacity:1;animation-timing-function:linear}
- 21.55%{transform:translate(-50%,calc(-50vh + var(--ev-br,20px) + 50%)) scale(calc(var(--ev-s0,1) * var(--ev-gs,2.35))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.32,.08,.4,1)}
+ 11.21%{transform:translate(-50%,calc(-50vh + var(--ev-br,20px) + 50%)) scale(calc(var(--ev-s0,1) * min(var(--ev-gs,2.65), var(--ev-gcap,99)))) rotate(360deg);opacity:1;animation-timing-function:linear}
+ 21.55%{transform:translate(-50%,calc(-50vh + var(--ev-br,20px) + 50%)) scale(calc(var(--ev-s0,1) * min(var(--ev-gs,2.65), var(--ev-gcap,99)))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.32,.08,.4,1)}
  73.28%{transform:translate(var(--ev-tx0,calc(-50% + var(--ev-x,0px))),calc(var(--ev-ty0,var(--ev-y,0px)) + 50% * (1 - var(--ev-s0,1)))) scale(var(--ev-s0,1)) rotate(360deg);opacity:1;animation-timing-function:linear}
  100%{transform:translate(var(--ev-tx0,calc(-50% + var(--ev-x,0px))),calc(var(--ev-ty0,var(--ev-y,0px)) + 50% * (1 - var(--ev-s0,1)))) scale(var(--ev-s0,1)) rotate(360deg);opacity:1}
 }
@@ -8640,6 +8640,20 @@ function maybeShowEventToast(ev){
  }
  eventToastEl.classList.remove("is-hiding");
  eventToastEl.hidden = false;
+ /* 316차: 긴 선수 이름도 좌우로 잘리지 않도록 화면 폭 기준 중앙 확대 배율 상한(--ev-gcap) 계산 — 상한에 걸리지 않는 화면(1280×720 등)에서는 --ev-gs 그대로 */
+ if (isGoalEv) {
+  eventToastEl.style.removeProperty("--ev-gcap");
+  const _evScaleNow = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ev-scale")) || 1;
+  const _evS0Now = _evScaleNow * (document.body.classList.contains("mode-remote") ? 0.88 : 1);
+  const _evGsNow = parseFloat(getComputedStyle(eventToastEl).getPropertyValue("--ev-gs")) || 2.65;
+  const _evBaseW = eventToastEl.offsetWidth;
+  if (_evBaseW > 0 && _evS0Now > 0) {
+   const _evCap = Math.max(0.55, (window.innerWidth - 24) / (_evBaseW * _evS0Now));
+   if (_evCap < _evGsNow) eventToastEl.style.setProperty("--ev-gcap", String(Math.round(_evCap * 1000) / 1000));
+  }
+ } else {
+  eventToastEl.style.removeProperty("--ev-gcap");
+ }
  clearTimeout(evToastTimer);
  const durMs = Math.min(30, Math.max(1, Number(ev.dur) || 5)) * 1000;
  /* v198: 골 자막은 정중앙→하단 5.8초 연출이 끊기지 않도록 최소 6초는 유지한다 (경고·퇴장·교체는 기존 그대로) */
