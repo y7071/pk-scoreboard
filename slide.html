@@ -465,6 +465,8 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 .photo-card .opt-select-box select, .photo-card .opt-select-box input { background: rgba(7,12,22,.85); color: #f8fafc; border: 1px solid rgba(148,163,184,.35); border-radius: 8px; padding: 6px 7px; font-size: 13px; width: 100%; box-sizing: border-box; }
 .photo-card .height-wrap { display: flex; gap: 4px; align-items: center; }
 .photo-card .height-wrap input { flex: 1 1 100%; width: 100%; min-width: 0; }
+/* === 313차 3번: '키' 입력칸의 '미선택(숨김)' 안내 글자를 학년·포지션·주발 select(#f8fafc)와 같은 선명한 흰색으로 (다른 입력칸 placeholder 는 그대로) === */
+.photo-card .opt-select-box .height-wrap input::placeholder { color: #f8fafc; opacity: 1; }
 .photo-card .hide-toggle-btn { flex: none; padding: 6px 7px; border-radius: 7px; border: 1px solid rgba(148,163,184,.35); background: rgba(30,41,59,.85); color: #cbd5e1; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
 .photo-card .hide-toggle-btn.is-hidden { border-color: rgba(248,113,113,.55); background: rgba(239,68,68,.2); color: #fecaca; }
 .photo-card .cap-toggle-btn { grid-column: 1 / -1; justify-self: start; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(148,163,184,.35); background: rgba(30,41,59,.85); color: #cbd5e1; font-size: 12px; font-weight: 800; cursor: pointer; }

@@ -3834,7 +3834,7 @@ body.mode-remote #quickMatchOverlay .pkq-zval.is-split{width:auto!important;min-
 
 <style>
 /* === 285·v194. 간편조작바 팀 엠블럼(− 왼쪽 둥근 로고/기본 원형 배지) + 좌우·상하 밸런스 === */
-#quickMatchOverlay .pkq-emblem{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:clamp(24px,8.4vh,30px);height:clamp(24px,8.4vh,30px);border-radius:50%;border:2px solid var(--pkq-hc,#f07f2a);background:#fff;overflow:hidden;padding:2px;box-sizing:border-box;line-height:1;box-shadow:0 0 0 1px rgba(255,255,255,.55),0 1px 5px rgba(0,0,0,.45);align-self:center}
+#quickMatchOverlay .pkq-emblem{--pkq-em:min(clamp(28px,10.6vh,43px),max(calc(16vh - 16.2px),28px));flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:var(--pkq-em);height:var(--pkq-em);border-radius:50%;border:2px solid var(--pkq-hc,#f07f2a);background:#fff;overflow:hidden;padding:2px;box-sizing:border-box;line-height:1;box-shadow:0 0 0 1px rgba(255,255,255,.55),0 1px 5px rgba(0,0,0,.45);align-self:center}
 #quickMatchOverlay .pkq-team.away .pkq-emblem{border-color:var(--pkq-ac,#1c7ed6)}
 #quickMatchOverlay .pkq-emblem img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%;background:#fff}
 #quickMatchOverlay .pkq-emblem-char{display:none;width:100%;height:100%;align-items:center;justify-content:center;font-weight:900;font-size:clamp(13px,4.4vh,17px);line-height:1;white-space:nowrap;color:#f8fafc;-webkit-text-stroke:.5px #f8fafc;paint-order:stroke fill;letter-spacing:0;text-align:center}
@@ -3845,10 +3845,10 @@ body.mode-remote #quickMatchOverlay .pkq-zval.is-split{width:auto!important;min-
 /* 세로 화면: 엠블럼이 들어갈 자리를 카드에 확보(자연폭 414px → 자동 맞춤이 가로폭에 딱 맞춤) */
 @media (orientation:portrait){
  #quickMatchOverlay .pkq-grid{min-width:414px}
- #quickMatchOverlay .pkq-emblem{width:24px;height:24px}
- #quickMatchOverlay .pkq-emblem-char{font-size:13px}
- #quickMatchOverlay .pkq-emblem.is-initial.is-2char .pkq-emblem-char{font-size:9px}
- #quickMatchOverlay .pkq-score-row{gap:5px}
+ #quickMatchOverlay .pkq-emblem{--pkq-em:34px;width:34px;height:34px}
+ #quickMatchOverlay .pkq-emblem-char{font-size:calc(var(--pkq-em,34px) * .4375)}
+ #quickMatchOverlay .pkq-emblem.is-initial.is-2char .pkq-emblem-char{font-size:calc(var(--pkq-em,34px) * .354)}
+ #quickMatchOverlay .pkq-score-row{gap:4px}
 }
 
 /* === 286·v194. 간편조작바 위로 뜨는 기존 골 자막 송출 창·타이머 꺼짐 알림 — 작은 팝업(높이 260px 이하)에서 위쪽 기준·컴팩트(잘림 0) === */
@@ -4182,12 +4182,13 @@ body.mode-remote .qm-score-split.v58-big-open .qm-side-head .mini-team-logo.is-i
 /* D. #quickMatchOverlay (⚡ 간편조작바) 팀 헤더 .pkq-emblem */
 #quickMatchOverlay .pkq-emblem.is-initial{position:relative!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important;box-shadow:none!important}
 #quickMatchOverlay .pkq-emblem.is-initial img{display:none!important}
-#quickMatchOverlay .pkq-emblem.is-initial .pkq-emblem-char{position:relative;z-index:1;width:auto;height:auto;padding-top:1px;font-weight:900;line-height:1;color:#fff;-webkit-text-stroke:.4px rgba(4,8,14,.62);paint-order:stroke fill;letter-spacing:-0.07em;white-space:nowrap!important;font-size:10.5px}
-#quickMatchOverlay .pkq-emblem.is-initial.is-2char .pkq-emblem-char{font-size:10.5px}
-#quickMatchOverlay .pkq-emblem.is-initial.is-3char .pkq-emblem-char{font-size:8px}
+#quickMatchOverlay .pkq-emblem.is-initial .pkq-emblem-char{position:relative;z-index:1;width:auto;height:auto;padding-top:1px;font-weight:900;line-height:1;color:#fff;-webkit-text-stroke:.4px rgba(4,8,14,.62);paint-order:stroke fill;letter-spacing:-0.07em;white-space:nowrap!important;font-size:calc(var(--pkq-em,30px) * .35)}
+#quickMatchOverlay .pkq-emblem.is-initial.is-2char .pkq-emblem-char{font-size:calc(var(--pkq-em,30px) * .35)}
+#quickMatchOverlay .pkq-emblem.is-initial.is-3char .pkq-emblem-char{font-size:calc(var(--pkq-em,30px) * .267)}
 @media (orientation:portrait){
- #quickMatchOverlay .pkq-emblem.is-initial.is-2char .pkq-emblem-char{font-size:8.5px}
- #quickMatchOverlay .pkq-emblem.is-initial.is-3char .pkq-emblem-char{font-size:6.5px}
+ #quickMatchOverlay .pkq-emblem.is-initial .pkq-emblem-char{font-size:calc(var(--pkq-em,34px) * .4375)}
+ #quickMatchOverlay .pkq-emblem.is-initial.is-2char .pkq-emblem-char{font-size:calc(var(--pkq-em,34px) * .354)}
+ #quickMatchOverlay .pkq-emblem.is-initial.is-3char .pkq-emblem-char{font-size:calc(var(--pkq-em,34px) * .271)}
 }
 /* E. #pkEvPreview (경고·퇴장 자막 미리보기) .pv-img */
 #pkEvPreview .pv-img.pv-initial{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important;box-shadow:none!important}
@@ -4250,7 +4251,7 @@ body.mode-remote .qm-score-split.v58-big-open .qm-side-head .mini-team-logo.is-i
    <button type="button" class="tab-btn tab-pk" id="tabPk" data-tab="pk" role="tab" aria-selected="false" aria-controls="controls"><span class="tab-main">승부차기</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-vs" id="tabVs" data-tab="vs" role="tab" aria-selected="false" aria-controls="vsControls"><span class="tab-main">VS/하프타임 화면</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-extra" id="tabExtra" data-tab="extra" role="tab" aria-selected="false" aria-controls="extraControls"><span class="tab-main">위치·테마</span><span class="tab-sub">열기</span></button>
-   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=90" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
+   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=91" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
   </div>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
  </div>
@@ -9624,7 +9625,7 @@ renderScorecard();
 
  setTimeout(function(){ lastSnap = snapObj(); updateBtns(); }, 800);
 })();
-document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=90&t="+Date.now();}},true);
+document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=91&t="+Date.now();}},true);
 
 /* === 21. 등번호 자막(.event-toast) 전용 자동 대비 + 바탕색/팀이름색 설정 === */
 function evHexToRgb(hex){
@@ -11878,6 +11879,19 @@ function evSaveColors(bg, fg){
   }
   css += pkConfirmCompactCss(['#pkConfirmModalOverlay.pk-compact', 'body.pkq-open #pkConfirmModalOverlay', 'html.pkq-open #pkConfirmModalOverlay']);
   css += '@media (max-height:260px){' + pkConfirmCompactCss(['#pkConfirmModalOverlay']) + '}';
+  /* === 313차 1번: 하프타임·경기종료 확인창 미리보기 — 점수 아래 2열(홈/원정) 경기 기록 요약(골·경고·퇴장·교체) === */
+  css += '#pkConfirmPreview .pkc-evsum{margin-top:8px;padding-top:7px;border-top:1px solid rgba(75,158,144,.42);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px 10px;text-align:left;max-height:130px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}'
+    + '#pkConfirmPreview .pkc-evsum[hidden]{display:none!important}'
+    + '#pkConfirmPreview .pkc-evcol{display:flex;flex-direction:column;gap:3px;min-width:0}'
+    + '#pkConfirmPreview .pkc-evcol.away{align-items:flex-end;text-align:right}'
+    + '#pkConfirmPreview .pkc-evrow{display:inline-flex;align-items:center;gap:4px;max-width:100%;font-size:11px;font-weight:700;color:#e6eef5;line-height:1.2;white-space:nowrap}'
+    + '#pkConfirmPreview .pkc-evcol.away .pkc-evrow{flex-direction:row-reverse}'
+    + '#pkConfirmPreview .pkc-evic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;overflow:hidden;background:#102532;border:1.5px solid var(--hc,#f07f2a);font-size:9px;line-height:1;box-sizing:border-box}'
+    + '#pkConfirmPreview .pkc-evic.away{border-color:var(--ac,#1c7ed6)}'
+    + '#pkConfirmPreview .pkc-evic img{display:block;width:100%;height:100%;object-fit:cover}'
+    + '#pkConfirmPreview .pkc-evkind{flex:none;font-size:10px;line-height:1}'
+    + '#pkConfirmPreview .pkc-evtxt{min-width:0;overflow:hidden;text-overflow:ellipsis}';
+  css += '@media (max-height:520px){#pkConfirmPreview{padding:8px 8px!important;margin:6px 0 8px!important;}#pkConfirmPreview .pkc-evsum{max-height:76px;}}';
   var st = document.createElement("style");
   st.textContent = css;
   document.head.appendChild(st);
@@ -12208,6 +12222,53 @@ function evSaveColors(bg, fg){
         var _bd = _isLight ? "rgba(15,23,42,0.35)" : "rgba(255,255,255,0.6)";
         return '<div style="width:44px;height:44px;border-radius:50%;background:'+esc(col)+';color:'+_fg2+';font-weight:900;font-size:'+(Array.from(String(ch||"")).length>=2?"14px":"19px")+';margin:0 auto 5px;display:flex;align-items:center;justify-content:center;border:2px solid '+_bd+';white-space:nowrap">'+esc(ch || "?")+'</div>';
       }
+      /* 313차 1번: 하프타임·경기종료 확인창 미리보기 — 점수 아래에 방송 카드와 같은 2열(홈/원정) 경기 기록 요약(골·경고·퇴장·교체). 0건이면 hidden */
+      function evSummaryHtml(){
+        var ICON = { goal: "\u26bd", yellow: "\ud83d\udfe8", red: "\ud83d\udfe5", sub: "\ud83d\udd04" };
+        var log = (window.__pkEvLog && Array.isArray(window.__pkEvLog.list)) ? window.__pkEvLog.list : [];
+        var colHome = "", colAway = "", total = 0;
+        log.forEach(function(item){
+          if (!item || typeof item !== "object") return;
+          var kind = String(item.k || "");
+          if (!ICON[kind]) return;
+          var side = item.s === "away" ? "away" : "home";
+          var lookup = function(numRaw){
+            if (side === "away" || !numRaw || typeof window.__pkLookupRoster !== "function") return null;
+            var first = String(numRaw).split(/[,\s]+/)[0];
+            if (!first) return null;
+            try { return window.__pkLookupRoster(first); } catch (_) { return null; }
+          };
+          var photo = "", pO = null, pI = null, pl = null;
+          if (kind === "sub"){
+            pO = lookup(item.o); pI = lookup(item.i);
+            photo = (pI && pI.photo) || (pO && pO.photo) || "";
+          } else {
+            pl = lookup(item.n);
+            photo = (pl && pl.photo) || "";
+          }
+          var min = String(item.m || "").trim();
+          var txt = "";
+          if (kind === "sub"){
+            var o = String(item.o || "").trim(), inn = String(item.i || "").trim();
+            txt = (min ? min + " " : "") + "OUT " + (o ? o + (pO && pO.name ? " " + pO.name : "") : "?") + " \u2192 IN " + (inn ? inn + (pI && pI.name ? " " + pI.name : "") : "?");
+          } else {
+            var n = String(item.n || "").trim();
+            var nm = (pl && pl.name) || String(item.nm || "").trim();
+            txt = (min ? min + " " : "") + (n ? "NO." + n + (nm ? " " + nm : "") : (nm || "기록"));
+          }
+          var row = '<div class="pkc-evrow">'
+            + (photo
+              ? '<span class="pkc-evic ' + side + '"><img src="' + esc(photo) + '" alt=""></span><span class="pkc-evkind">' + ICON[kind] + '</span>'
+              : '<span class="pkc-evic ' + side + '">' + ICON[kind] + '</span>')
+            + '<span class="pkc-evtxt">' + esc(txt) + '</span></div>';
+          if (side === "away") colAway += row; else colHome += row;
+          total++;
+        });
+        return '<div class="pkc-evsum" id="pkConfirmEvSummary" role="group" aria-label="경기 기록 요약"' + (total ? '' : ' hidden') + '>'
+          + '<div class="pkc-evcol home">' + colHome + '</div>'
+          + '<div class="pkc-evcol away">' + colAway + '</div>'
+          + '</div>';
+      }
       /* v196: 방송 화면 스코어카드와 100% 통일 — 대회명(1줄) / 친선경기 stage(2줄), 팀 컬럼 상단 정렬(엠블럼 높이 일치) */
       return ''
         + '<div style="display:inline-block;background:'+badgeCol+';color:#0b1220;font-weight:900;font-size:10px;padding:2px 10px;border-radius:999px;margin-bottom:4px;letter-spacing:.3px">'+badge+'</div>'
@@ -12217,7 +12278,8 @@ function evSaveColors(bg, fg){
         + '  <div style="min-width:0">'+logoHtml(hLogo,hName,hCol,"home")+'<div style="font-size:11px;font-weight:800;color:#fff;line-height:1.25;word-break:keep-all">'+esc(hName)+'</div></div>'
         + '  <div style="align-self:center;font-size:26px;font-weight:900;color:#fff;letter-spacing:1px;padding:0 6px;line-height:1">'+esc(hSc)+' <span style="color:#64748b">:</span> '+esc(aSc)+'</div>'
         + '  <div style="min-width:0">'+logoHtml(aLogo,aName,aCol,"away")+'<div style="font-size:11px;font-weight:800;color:#fff;line-height:1.25;word-break:keep-all">'+esc(aName)+'</div></div>'
-        + '</div>';
+        + '</div>'
+        + evSummaryHtml();
     } catch (_) { return ""; }
   }
   window.__pkBuildScorecardPreview = buildScPreview;
