@@ -3675,8 +3675,8 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
  62.5%{transform:scale(1.18);filter:brightness(1.4) drop-shadow(0 0 10px rgba(255,224,102,.85));box-shadow:0 0 0 2px rgba(255,244,180,.88),0 0 21px 8px rgba(255,193,40,.82),inset 0 0 10px rgba(255,250,220,.42)}
  87.5%{transform:scale(1.15);filter:brightness(1.34) drop-shadow(0 0 9px rgba(255,224,102,.8));box-shadow:0 0 0 2px rgba(255,244,180,.84),0 0 18px 7px rgba(255,193,40,.76),inset 0 0 9px rgba(255,250,220,.36)}
 }
-/* === 314차 4번: ⚽ 골 자막 배너 — 글자 길이에 맞는 아담한 fit-content + 우측 360°(1바퀴) 회전 상승(0~0.65s) → 중앙 호흡 펄스(×1.07, 0.65~1.25s) → 3.0초 천천히 하강하며 0.1875초×16회 초고속 두근거림 펄스(밝은 금빛 ×1.12 ↔ 어두운 박자 ×0.93, 같은 0.1875초 박자 깜빡임과 1:1 동기) → 티커 위 6px 안착(4.25s) → 4.6s 1.0× 정착(4.25~5.8s) → 0.45초 퇴장
-   transform·opacity·box-shadow·filter만 사용해 레이아웃 밀림 0 · 316차 중앙 확대 배율(--ev-gs 가로 방송 2.65 / 가로 리모컨 2.0 / ≤560px 방송·리모컨 1.55) + 화면 폭 안전 상한(--ev-gcap, 상한에 걸릴 때는 최대 펄스 ×1.12까지 좌우 12px 여백 확보) · 골(goal) 이벤트만 적용 === */
+/* === 314차 4번: ⚽ 골 자막 배너 — 글자 길이에 맞는 아담한 fit-content + 우측 360°(1바퀴) 회전 상승(0~0.65s) → 중앙 멈춤(0.65~1.25s) → 3.0초 매끄러운 축소 하강(1.25~4.25s) + 0.1875초×16회 빠른 금빛 깜빡임 → 티커 위 6px 안착(4.25~5.8s) → 0.45초 퇴장   [319차: 317차 3D 두근거림 펄스·호흡 펄스 제거 → 316차 매끄러운 하강 복원, 0.1875초×16 깜빡임은 유지]
+   transform·opacity·box-shadow·filter만 사용해 레이아웃 밀림 0 · 316차 중앙 확대 배율(--ev-gs 가로 방송 2.65 / 가로 리모컨 2.0 / ≤560px 방송·리모컨 1.55) + 화면 폭 안전 상한(--ev-gcap, 319차 펄스 제거로 /1.12 여유 제거 — 316차와 동일) · 골(goal) 이벤트만 적용 === */
 .event-toast.is-goal-sparkle{--ev-gs:2.65;animation:pkGoalToastFly 5.8s linear backwards,pkGoalToastSparkle 5.8s linear backwards;transform-origin:center center!important}
 @media (max-width:560px){.event-toast.is-goal-sparkle{--ev-gs:1.55}}
 /* 리모컨 작은 미리보기 창에서도 골 자막이 화면 안에 들어오도록 배율 제한 */
@@ -3687,42 +3687,9 @@ body .event-toast.is-goal-sparkle{transform:translate(var(--ev-tx0,calc(-50% + v
 @keyframes pkGoalToastFly{
  0%{transform:translate(-50%,0px) scale(calc(var(--ev-s0,1) * .55)) rotate(0deg);opacity:0;animation-timing-function:cubic-bezier(.22,.86,.28,1)}
  3.5%{opacity:1}
- 11.2069%{transform:translate(-50%,calc(-50vh + var(--ev-br,20px) + 50%)) scale(calc(var(--ev-s0,1) * min(var(--ev-gs,2.65), var(--ev-gcap,99)))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.37,0,.63,1)}
- 16.3793%{transform:translate(-50%,calc(-50vh + var(--ev-br,20px) + 50%)) scale(calc(var(--ev-s0,1) * min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.07)) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.37,0,.63,1)}
- 21.5517%{transform:translate(-50%,calc(-50vh + var(--ev-br,20px) + 50%)) scale(calc(var(--ev-s0,1) * min(var(--ev-gs,2.65), var(--ev-gcap,99)))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 23.1681%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.03125),calc(-50vh * 0.96875 + var(--ev-br,20px) * 0.96875 + var(--ev-ty0,var(--ev-y,0px)) * 0.03125 + 50% * (1 - var(--ev-s0,1) * 0.03125))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.9009375 + 0.0290625, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 24.7845%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.0625),calc(-50vh * 0.9375 + var(--ev-br,20px) * 0.9375 + var(--ev-ty0,var(--ev-y,0px)) * 0.0625 + 50% * (1 - var(--ev-s0,1) * 0.0625))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.05 + 0.07, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 26.4009%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.09375),calc(-50vh * 0.90625 + var(--ev-br,20px) * 0.90625 + var(--ev-ty0,var(--ev-y,0px)) * 0.09375 + 50% * (1 - var(--ev-s0,1) * 0.09375))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.8428125 + 0.0871875, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 28.0172%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.125),calc(-50vh * 0.875 + var(--ev-br,20px) * 0.875 + var(--ev-ty0,var(--ev-y,0px)) * 0.125 + 50% * (1 - var(--ev-s0,1) * 0.125))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.98 + 0.14, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 29.6336%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.15625),calc(-50vh * 0.84375 + var(--ev-br,20px) * 0.84375 + var(--ev-ty0,var(--ev-y,0px)) * 0.15625 + 50% * (1 - var(--ev-s0,1) * 0.15625))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.7846875 + 0.1453125, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 31.25%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.1875),calc(-50vh * 0.8125 + var(--ev-br,20px) * 0.8125 + var(--ev-ty0,var(--ev-y,0px)) * 0.1875 + 50% * (1 - var(--ev-s0,1) * 0.1875))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.91 + 0.21, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 32.8664%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.21875),calc(-50vh * 0.78125 + var(--ev-br,20px) * 0.78125 + var(--ev-ty0,var(--ev-y,0px)) * 0.21875 + 50% * (1 - var(--ev-s0,1) * 0.21875))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.7265625 + 0.2034375, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 34.4828%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.25),calc(-50vh * 0.75 + var(--ev-br,20px) * 0.75 + var(--ev-ty0,var(--ev-y,0px)) * 0.25 + 50% * (1 - var(--ev-s0,1) * 0.25))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.84 + 0.28, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 36.0991%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.28125),calc(-50vh * 0.71875 + var(--ev-br,20px) * 0.71875 + var(--ev-ty0,var(--ev-y,0px)) * 0.28125 + 50% * (1 - var(--ev-s0,1) * 0.28125))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.6684375 + 0.2615625, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 37.7155%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.3125),calc(-50vh * 0.6875 + var(--ev-br,20px) * 0.6875 + var(--ev-ty0,var(--ev-y,0px)) * 0.3125 + 50% * (1 - var(--ev-s0,1) * 0.3125))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.77 + 0.35, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 39.3319%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.34375),calc(-50vh * 0.65625 + var(--ev-br,20px) * 0.65625 + var(--ev-ty0,var(--ev-y,0px)) * 0.34375 + 50% * (1 - var(--ev-s0,1) * 0.34375))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.6103125 + 0.3196875, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 40.9483%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.375),calc(-50vh * 0.625 + var(--ev-br,20px) * 0.625 + var(--ev-ty0,var(--ev-y,0px)) * 0.375 + 50% * (1 - var(--ev-s0,1) * 0.375))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.7 + 0.42, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 42.5647%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.40625),calc(-50vh * 0.59375 + var(--ev-br,20px) * 0.59375 + var(--ev-ty0,var(--ev-y,0px)) * 0.40625 + 50% * (1 - var(--ev-s0,1) * 0.40625))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.5521875 + 0.3778125, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 44.181%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.4375),calc(-50vh * 0.5625 + var(--ev-br,20px) * 0.5625 + var(--ev-ty0,var(--ev-y,0px)) * 0.4375 + 50% * (1 - var(--ev-s0,1) * 0.4375))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.63 + 0.49, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 45.7974%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.46875),calc(-50vh * 0.53125 + var(--ev-br,20px) * 0.53125 + var(--ev-ty0,var(--ev-y,0px)) * 0.46875 + 50% * (1 - var(--ev-s0,1) * 0.46875))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.4940625 + 0.4359375, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 47.4138%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.5),calc(-50vh * 0.5 + var(--ev-br,20px) * 0.5 + var(--ev-ty0,var(--ev-y,0px)) * 0.5 + 50% * (1 - var(--ev-s0,1) * 0.5))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.56 + 0.56, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 49.0302%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.53125),calc(-50vh * 0.46875 + var(--ev-br,20px) * 0.46875 + var(--ev-ty0,var(--ev-y,0px)) * 0.53125 + 50% * (1 - var(--ev-s0,1) * 0.53125))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.4359375 + 0.4940625, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 50.6466%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.5625),calc(-50vh * 0.4375 + var(--ev-br,20px) * 0.4375 + var(--ev-ty0,var(--ev-y,0px)) * 0.5625 + 50% * (1 - var(--ev-s0,1) * 0.5625))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.49 + 0.63, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 52.2629%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.59375),calc(-50vh * 0.40625 + var(--ev-br,20px) * 0.40625 + var(--ev-ty0,var(--ev-y,0px)) * 0.59375 + 50% * (1 - var(--ev-s0,1) * 0.59375))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.3778125 + 0.5521875, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 53.8793%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.625),calc(-50vh * 0.375 + var(--ev-br,20px) * 0.375 + var(--ev-ty0,var(--ev-y,0px)) * 0.625 + 50% * (1 - var(--ev-s0,1) * 0.625))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.42 + 0.7, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 55.4957%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.65625),calc(-50vh * 0.34375 + var(--ev-br,20px) * 0.34375 + var(--ev-ty0,var(--ev-y,0px)) * 0.65625 + 50% * (1 - var(--ev-s0,1) * 0.65625))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.3196875 + 0.6103125, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 57.1121%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.6875),calc(-50vh * 0.3125 + var(--ev-br,20px) * 0.3125 + var(--ev-ty0,var(--ev-y,0px)) * 0.6875 + 50% * (1 - var(--ev-s0,1) * 0.6875))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.35 + 0.77, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 58.7284%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.71875),calc(-50vh * 0.28125 + var(--ev-br,20px) * 0.28125 + var(--ev-ty0,var(--ev-y,0px)) * 0.71875 + 50% * (1 - var(--ev-s0,1) * 0.71875))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.2615625 + 0.6684375, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 60.3448%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.75),calc(-50vh * 0.25 + var(--ev-br,20px) * 0.25 + var(--ev-ty0,var(--ev-y,0px)) * 0.75 + 50% * (1 - var(--ev-s0,1) * 0.75))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.28 + 0.84, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 61.9612%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.78125),calc(-50vh * 0.21875 + var(--ev-br,20px) * 0.21875 + var(--ev-ty0,var(--ev-y,0px)) * 0.78125 + 50% * (1 - var(--ev-s0,1) * 0.78125))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.2034375 + 0.7265625, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 63.5776%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.8125),calc(-50vh * 0.1875 + var(--ev-br,20px) * 0.1875 + var(--ev-ty0,var(--ev-y,0px)) * 0.8125 + 50% * (1 - var(--ev-s0,1) * 0.8125))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.21 + 0.91, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 65.194%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.84375),calc(-50vh * 0.15625 + var(--ev-br,20px) * 0.15625 + var(--ev-ty0,var(--ev-y,0px)) * 0.84375 + 50% * (1 - var(--ev-s0,1) * 0.84375))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.1453125 + 0.7846875, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 66.8103%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.875),calc(-50vh * 0.125 + var(--ev-br,20px) * 0.125 + var(--ev-ty0,var(--ev-y,0px)) * 0.875 + 50% * (1 - var(--ev-s0,1) * 0.875))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.14 + 0.98, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 68.4267%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.90625),calc(-50vh * 0.09375 + var(--ev-br,20px) * 0.09375 + var(--ev-ty0,var(--ev-y,0px)) * 0.90625 + 50% * (1 - var(--ev-s0,1) * 0.90625))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.0871875 + 0.8428125, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 70.0431%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.9375),calc(-50vh * 0.0625 + var(--ev-br,20px) * 0.0625 + var(--ev-ty0,var(--ev-y,0px)) * 0.9375 + 50% * (1 - var(--ev-s0,1) * 0.9375))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.07 + 1.05, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 71.6595%{transform:translate(calc(-50% + var(--ev-x,0px) * 0.96875),calc(-50vh * 0.03125 + var(--ev-br,20px) * 0.03125 + var(--ev-ty0,var(--ev-y,0px)) * 0.96875 + 50% * (1 - var(--ev-s0,1) * 0.96875))) scale(calc(var(--ev-s0,1) * min(min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 0.0290625 + 0.9009375, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 73.2759%{transform:translate(var(--ev-tx0,calc(-50% + var(--ev-x,0px))),calc(var(--ev-ty0,var(--ev-y,0px)) + 50% * (1 - var(--ev-s0,1) * min(1.12, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12)))) scale(calc(var(--ev-s0,1) * min(1.12, min(var(--ev-gs,2.65), var(--ev-gcap,99)) * 1.12))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.32,.08,.4,1)}
- 79.3103%{transform:translate(var(--ev-tx0,calc(-50% + var(--ev-x,0px))),calc(var(--ev-ty0,var(--ev-y,0px)) + 50% * (1 - var(--ev-s0,1)))) scale(var(--ev-s0,1)) rotate(360deg);opacity:1;animation-timing-function:linear}
+ 11.2069%{transform:translate(-50%,calc(-50vh + var(--ev-br,20px) + 50%)) scale(calc(var(--ev-s0,1) * min(var(--ev-gs,2.65), var(--ev-gcap,99)))) rotate(360deg);opacity:1;animation-timing-function:linear}
+ 21.5517%{transform:translate(-50%,calc(-50vh + var(--ev-br,20px) + 50%)) scale(calc(var(--ev-s0,1) * min(var(--ev-gs,2.65), var(--ev-gcap,99)))) rotate(360deg);opacity:1;animation-timing-function:cubic-bezier(.32,.08,.4,1)}
+ 73.2759%{transform:translate(var(--ev-tx0,calc(-50% + var(--ev-x,0px))),calc(var(--ev-ty0,var(--ev-y,0px)) + 50% * (1 - var(--ev-s0,1)))) scale(var(--ev-s0,1)) rotate(360deg);opacity:1;animation-timing-function:linear}
  100%{transform:translate(var(--ev-tx0,calc(-50% + var(--ev-x,0px))),calc(var(--ev-ty0,var(--ev-y,0px)) + 50% * (1 - var(--ev-s0,1)))) scale(var(--ev-s0,1)) rotate(360deg);opacity:1}
 }
 @keyframes pkGoalToastSparkle{
@@ -3841,9 +3808,9 @@ body.mode-remote .ytctl,body.mode-remote .tkctl{padding:4px 6px;margin:3px 0;bor
 .mpanel .m-logo.is-initial{position:relative!important;border:0!important;border-radius:0!important;padding:0!important;background:transparent!important;overflow:visible!important;box-shadow:none!important;width:36px!important;height:36px!important;display:flex!important;align-items:center!important;justify-content:center!important}
 .mpanel .m-logo.is-initial img{display:none!important}
 .mpanel .m-logo.is-initial .m-logo-shield{display:block;position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
-.mpanel .m-logo.is-initial .m-logo-char{position:relative;z-index:1;display:flex;width:auto;height:auto;align-items:center;justify-content:center;padding-top:1px;font-size:15px;font-weight:900;line-height:1;letter-spacing:-0.02em;color:#fff;-webkit-text-stroke:.5px rgba(4,8,14,.6);paint-order:stroke fill;text-align:center;white-space:nowrap!important}
-.mpanel .m-logo.is-initial.is-2char .m-logo-char{font-size:11.5px!important;font-weight:900!important;letter-spacing:-0.06em!important;-webkit-text-stroke:.4px rgba(4,8,14,.62)!important}
-.mpanel .m-logo.is-initial.is-3char .m-logo-char{font-size:9.5px!important;font-weight:900!important;letter-spacing:-0.07em!important;-webkit-text-stroke:.35px rgba(4,8,14,.62)!important}
+.mpanel .m-logo.is-initial .m-logo-char{position:relative;z-index:1;display:flex;width:auto;height:auto;align-items:center;justify-content:center;padding-top:1px;font-size:11.7px;font-weight:900;line-height:1;letter-spacing:-0.02em;color:#fff;-webkit-text-stroke:.4px rgba(4,8,14,.6);paint-order:stroke fill;text-align:center;white-space:nowrap!important}
+.mpanel .m-logo.is-initial.is-2char .m-logo-char{font-size:9px!important;font-weight:900!important;letter-spacing:-0.06em!important;-webkit-text-stroke:.4px rgba(4,8,14,.62)!important}
+.mpanel .m-logo.is-initial.is-3char .m-logo-char{font-size:7.4px!important;font-weight:900!important;letter-spacing:-0.07em!important;-webkit-text-stroke:.35px rgba(4,8,14,.62)!important}
 /* 308차 6번. 하프타임·경기종료 줄 4칸 [하프타임 | 경기종료 | 기록 초기화 | 닫기] — 좁은 폰에서도 줄바꿈·넘침 0 */
 body.mode-remote .vs-sc-bar{grid-template-columns:1.14fr 1.14fr 1.24fr 0.58fr!important;gap:5px!important;padding:5px!important}
 body.mode-remote .vs-sc-bar .ev-btn{font-size:12px!important;padding:0 4px!important;min-width:0!important;overflow:hidden!important;text-overflow:clip!important;line-height:1!important}
@@ -3864,40 +3831,40 @@ body.mode-remote .vs-sc-bar #scRecClearBtn.is-has-rec:active{background:#7f1d1d!
 /* A. .mini-team-logo — 승부차기 현황판 · 점수 조작 헤더 · 등번호 자막 헤더 · 간편 점수 · 슬로건 로고 */
 .mini-team-logo.is-initial{position:relative!important;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;overflow:visible!important;box-shadow:none!important}
 .mini-team-logo.is-initial img{display:none!important}
-.mini-team-logo.is-initial .mini-char{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:auto;height:auto;padding-top:1px;font-size:6.5px;font-weight:900;line-height:1;letter-spacing:-0.07em;color:#fff;-webkit-text-stroke:.3px rgba(4,8,14,.62);paint-order:stroke fill;white-space:nowrap!important;text-align:center}
-.mini-team-logo.is-initial.is-3char .mini-char{font-size:5.0px!important;letter-spacing:-0.09em!important}
-.ev-col-head .mini-team-logo.is-initial .mini-char{font-size:6.1px}
-#pkPanel .pk-team-logo.is-initial .mini-char{font-size:5.8px}
-.br-stack .br-team-logo.is-initial .mini-char{font-size:5.8px}
+.mini-team-logo.is-initial .mini-char{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:auto;height:auto;padding-top:1px;font-size:5.1px;font-weight:900;line-height:1;letter-spacing:-0.07em;color:#fff;-webkit-text-stroke:.25px rgba(4,8,14,.62);paint-order:stroke fill;white-space:nowrap!important;text-align:center}
+.mini-team-logo.is-initial.is-3char .mini-char{font-size:3.9px!important;letter-spacing:-0.09em!important}
+.ev-col-head .mini-team-logo.is-initial .mini-char{font-size:4.8px}
+#pkPanel .pk-team-logo.is-initial .mini-char{font-size:4.5px}
+.br-stack .br-team-logo.is-initial .mini-char{font-size:4.5px}
 body.mode-remote .qm-score-split.v58-big-open .qm-side-head .mini-team-logo.is-initial{background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;overflow:visible!important;box-shadow:none!important}
-body.mode-remote .qm-score-split.v58-big-open .qm-side-head .mini-team-logo.is-initial .mini-char{font-size:14px}
+body.mode-remote .qm-score-split.v58-big-open .qm-side-head .mini-team-logo.is-initial .mini-char{font-size:10.9px}
 /* B. #scorecardOverlay (하프타임·경기종료 카드) .sc-logo */
 .sc-logo.is-initial{position:relative!important;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;overflow:visible!important;box-shadow:none!important}
 .sc-logo.is-initial img{display:none!important}
-.sc-logo.is-initial .sc-logo-char{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:auto;height:auto;padding-top:2px;font-weight:900;line-height:1;color:#fff;-webkit-text-stroke:.5px rgba(4,8,14,.62);paint-order:stroke fill;white-space:nowrap!important;font-size:18px!important;letter-spacing:-0.07em!important}
-.sc-logo.is-initial.is-3char .sc-logo-char{font-size:13px!important}
+.sc-logo.is-initial .sc-logo-char{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:auto;height:auto;padding-top:2px;font-weight:900;line-height:1;color:#fff;-webkit-text-stroke:.5px rgba(4,8,14,.62);paint-order:stroke fill;white-space:nowrap!important;font-size:14px!important;letter-spacing:-0.07em!important}
+.sc-logo.is-initial.is-3char .sc-logo-char{font-size:10.1px!important}
 /* C. #eventToast .evt-icon (골·경고·퇴장 자막 토스트) */
 .evt-icon.is-ring.is-initial{position:relative!important;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;overflow:visible!important;box-shadow:none!important}
-.evt-icon.is-initial .evt-icon-char{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;padding-top:1px;font-weight:900;line-height:1;color:#fff;-webkit-text-stroke:.45px rgba(4,8,14,.62);paint-order:stroke fill;white-space:nowrap!important;font-size:15px;letter-spacing:-0.07em}
-.evt-icon.is-initial.is-3char .evt-icon-char{font-size:11px}
+.evt-icon.is-initial .evt-icon-char{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;padding-top:2px;font-weight:900;line-height:1;color:#fff;-webkit-text-stroke:.45px rgba(4,8,14,.62);paint-order:stroke fill;white-space:nowrap!important;font-size:11.7px;letter-spacing:-0.07em}
+.evt-icon.is-initial.is-3char .evt-icon-char{font-size:8.6px}
 /* D. #quickMatchOverlay (⚡ 간편조작바) 팀 헤더 .pkq-emblem */
 #quickMatchOverlay .pkq-emblem.is-initial{position:relative!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important;box-shadow:none!important}
 #quickMatchOverlay .pkq-emblem.is-initial img{display:none!important}
-#quickMatchOverlay .pkq-emblem.is-initial .pkq-emblem-char{position:relative;z-index:1;width:auto;height:auto;padding-top:1px;font-weight:900;line-height:1;color:#fff;-webkit-text-stroke:.4px rgba(4,8,14,.62);paint-order:stroke fill;letter-spacing:-0.07em;white-space:nowrap!important;font-size:10.5px}
-#quickMatchOverlay .pkq-emblem.is-initial.is-2char .pkq-emblem-char{font-size:10.5px}
-#quickMatchOverlay .pkq-emblem.is-initial.is-3char .pkq-emblem-char{font-size:8px}
+#quickMatchOverlay .pkq-emblem.is-initial .pkq-emblem-char{position:relative;z-index:1;width:auto;height:auto;padding-top:1px;font-weight:900;line-height:1;color:#fff;-webkit-text-stroke:.4px rgba(4,8,14,.62);paint-order:stroke fill;letter-spacing:-0.07em;white-space:nowrap!important;font-size:8.2px}
+#quickMatchOverlay .pkq-emblem.is-initial.is-2char .pkq-emblem-char{font-size:8.2px}
+#quickMatchOverlay .pkq-emblem.is-initial.is-3char .pkq-emblem-char{font-size:6.2px}
 @media (orientation:portrait){
- #quickMatchOverlay .pkq-emblem.is-initial.is-2char .pkq-emblem-char{font-size:8.5px}
- #quickMatchOverlay .pkq-emblem.is-initial.is-3char .pkq-emblem-char{font-size:6.5px}
+ #quickMatchOverlay .pkq-emblem.is-initial.is-2char .pkq-emblem-char{font-size:6.6px}
+ #quickMatchOverlay .pkq-emblem.is-initial.is-3char .pkq-emblem-char{font-size:5.1px}
 }
 /* E. #pkEvPreview (경고·퇴장 자막 미리보기) .pv-img */
 #pkEvPreview .pv-img.pv-initial{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important;box-shadow:none!important}
-#pkEvPreview .pv-img.pv-initial .pv-char{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;padding-top:1px;font-weight:900;line-height:1;color:#fff;-webkit-text-stroke:.4px rgba(4,8,14,.62);paint-order:stroke fill;letter-spacing:-0.07em;white-space:nowrap!important;font-size:12px}
+#pkEvPreview .pv-img.pv-initial .pv-char{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;padding-top:1px;font-weight:900;line-height:1;color:#fff;-webkit-text-stroke:.4px rgba(4,8,14,.62);paint-order:stroke fill;letter-spacing:-0.07em;white-space:nowrap!important;font-size:9.4px}
 @media (max-height:260px){
- #pkEvPreview .pv-img.pv-initial .pv-char{font-size:10px}
+ #pkEvPreview .pv-img.pv-initial .pv-char{font-size:7.8px}
 }
 @media (max-height:155px){
- #pkEvPreview .pv-img.pv-initial .pv-char{font-size:9px}
+ #pkEvPreview .pv-img.pv-initial .pv-char{font-size:7px}
 }
 </style>
 </head>
@@ -5465,7 +5432,7 @@ function applyMiniShield(box, side){
  const sg = "mlsh_" + (side === "away" ? "a" : "h");
  if (!svg){
   box.insertAdjacentHTML("afterbegin",
-   '<svg class="m-logo-shield" viewBox="0 0 40 44" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">'
+   '<svg class="m-logo-shield" viewBox="2.15 4.15 35.7 39.2" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">'
    + '<defs>'
    + '<linearGradient id="' + sg + '_base" x1="0" y1="0" x2="0.35" y2="1">'
    + '<stop class="ms-b0" offset="0"/><stop class="ms-b1" offset="0.48"/><stop class="ms-b2" offset="1"/></linearGradient>'
@@ -5478,7 +5445,6 @@ function applyMiniShield(box, side){
    + '<path d="' + PK_SHIELD_D + '" fill="url(#' + sg + '_base)" stroke="url(#' + sg + '_rim)" stroke-width="2.7" stroke-linejoin="round"/>'
    + '<path d="' + PK_SHIELD_D + '" fill="none" stroke="url(#' + sg + '_in)" stroke-width="0.75" stroke-linejoin="round" transform="translate(20 24) scale(0.83 0.85) translate(-20 -24)" opacity="0.9"/>'
    + '<path d="M6.8 10.2Q13.6 7.5 19.4 7.4L19.4 19.8Q13.4 18.9 7.2 16.6Z" fill="rgba(255,255,255,0.20)"/>'
-   + '<path d="M20 2.4L20.85 4.45L23.05 4.6L21.35 6.05L21.85 8.2L20 7.02L18.15 8.2L18.65 6.05L16.95 4.6L19.15 4.45Z" fill="#ffe27a" stroke="rgba(90,60,6,0.85)" stroke-width="0.35" stroke-linejoin="round"/>'
    + '</svg>');
   svg = box.querySelector(".m-logo-shield");
  }
@@ -5512,7 +5478,7 @@ function pkShieldColorsForSide(side){
 window.__pkMiniShieldSvg = function(uid, st){
  var veryDark = st.lum < 0.10;
  var rc = veryDark ? ["#fffbe6","#ffe07a","#c9951f","#ffec9a","#8f6a12"] : ["#fff3c4","#e9c25a","#b08219","#f4d982","#7c5c11"];
- return '<svg class="pk-mshield" data-uid="' + uid + '" viewBox="0 0 40 44" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">'
+ return '<svg class="pk-mshield" data-uid="' + uid + '" viewBox="2.15 4.15 35.7 39.2" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">'
   + '<defs>'
   + '<linearGradient id="' + uid + '_base" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="' + st.light + '"/><stop offset="0.48" stop-color="' + st.base + '"/><stop offset="1" stop-color="' + st.dark + '"/></linearGradient>'
   + '<linearGradient id="' + uid + '_rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + rc[0] + '"/><stop offset="0.26" stop-color="' + rc[1] + '"/><stop offset="0.52" stop-color="' + rc[2] + '"/><stop offset="0.78" stop-color="' + rc[3] + '"/><stop offset="1" stop-color="' + rc[4] + '"/></linearGradient>'
@@ -5522,7 +5488,6 @@ window.__pkMiniShieldSvg = function(uid, st){
   + '<path d="' + PK_SHIELD_D + '" fill="url(#' + uid + '_base)" stroke="url(#' + uid + '_rim)" stroke-width="2.7" stroke-linejoin="round"/>'
   + '<path d="' + PK_SHIELD_D + '" fill="none" stroke="url(#' + uid + '_in)" stroke-width="0.75" stroke-linejoin="round" transform="translate(20 24) scale(0.83 0.85) translate(-20 -24)" opacity="0.9"/>'
   + '<path d="M6.8 10.2Q13.6 7.5 19.4 7.4L19.4 19.8Q13.4 18.9 7.2 16.6Z" fill="rgba(255,255,255,0.20)"/>'
-  + '<path d="M20 2.4L20.85 4.45L23.05 4.6L21.35 6.05L21.85 8.2L20 7.02L18.15 8.2L18.65 6.05L16.95 4.6L19.15 4.45Z" fill="#ffe27a" stroke="rgba(90,60,6,0.85)" stroke-width="0.35" stroke-linejoin="round"/>'
   + '</svg>';
 };
 window.__pkApplyMiniShield = function(box, side, charEl){
@@ -8719,17 +8684,16 @@ function maybeShowEventToast(ev){
  }
  eventToastEl.classList.remove("is-hiding");
  eventToastEl.hidden = false;
- /* 317차: 긴 선수 이름도 좌우로 잘리지 않도록 화면 폭 기준 중앙 확대 배율 상한(--ev-gcap) 계산 — 317차 초고속 두근거림 펄스의 최대 확대(×1.12)까지 화면 안(좌우 12px 여백)에 들어오도록 상한에 /1.12 여유를 둠. 상한에 걸리지 않는 화면(1280×720 등)에서는 --ev-gs 그대로 */
+ /* 319차: 긴 선수 이름도 좌우로 잘리지 않도록 화면 폭 기준 중앙 확대 배율 상한(--ev-gcap) 계산 — 317차 두근거림 펄스 제거로 316차와 동일(상한에 걸리지 않는 화면(1280×720 등)에서는 --ev-gs 그대로, 688×385·412×915도 풀 배율) */
  if (isGoalEv) {
   eventToastEl.style.removeProperty("--ev-gcap");
   const _evScaleNow = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ev-scale")) || 1;
   const _evS0Now = _evScaleNow * (document.body.classList.contains("mode-remote") ? 0.88 : 1);
   const _evGsNow = parseFloat(getComputedStyle(eventToastEl).getPropertyValue("--ev-gs")) || 2.65;
   const _evBaseW = eventToastEl.offsetWidth;
-  const _evPulseMax = 1.12; /* 317차 Phase C 밝은 박자 최대 펄스 배율 */
   if (_evBaseW > 0 && _evS0Now > 0) {
-   const _evCap = (window.innerWidth - 24) / (_evBaseW * _evS0Now);
-   if (_evCap < _evGsNow * _evPulseMax) eventToastEl.style.setProperty("--ev-gcap", String(Math.round(Math.max(0.55, _evCap / _evPulseMax) * 1000) / 1000));
+   const _evCap = Math.max(0.55, (window.innerWidth - 24) / (_evBaseW * _evS0Now));
+   if (_evCap < _evGsNow) eventToastEl.style.setProperty("--ev-gcap", String(Math.round(_evCap * 1000) / 1000));
   }
  } else {
   eventToastEl.style.removeProperty("--ev-gcap");
