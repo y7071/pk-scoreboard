@@ -464,7 +464,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 .photo-card .opt-select-box > span { font-size: 11px; color: #93a4c0; font-weight: 700; }
 .photo-card .opt-select-box select, .photo-card .opt-select-box input { background: rgba(7,12,22,.85); color: #f8fafc; border: 1px solid rgba(148,163,184,.35); border-radius: 8px; padding: 6px 7px; font-size: 13px; width: 100%; box-sizing: border-box; }
 .photo-card .height-wrap { display: flex; gap: 4px; align-items: center; }
-.photo-card .height-wrap input { flex: 1 1 auto; min-width: 0; }
+.photo-card .height-wrap input { flex: 1 1 100%; width: 100%; min-width: 0; }
 .photo-card .hide-toggle-btn { flex: none; padding: 6px 7px; border-radius: 7px; border: 1px solid rgba(148,163,184,.35); background: rgba(30,41,59,.85); color: #cbd5e1; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
 .photo-card .hide-toggle-btn.is-hidden { border-color: rgba(248,113,113,.55); background: rgba(239,68,68,.2); color: #fecaca; }
 .photo-card .cap-toggle-btn { grid-column: 1 / -1; justify-self: start; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(148,163,184,.35); background: rgba(30,41,59,.85); color: #cbd5e1; font-size: 12px; font-weight: 800; cursor: pointer; }
@@ -1163,8 +1163,37 @@ body.mode-overlay::before { display: none; }
 }
 
 </style>
+<style>
+/* === v90: 아이폰(iOS) 전용 깔끔 다이어트 — ← 리모컨으로 · [받아오기] · 선수 등록 명단만 표시 (갤럭시는 1픽셀도 변경 없음) === */
+body.is-ios-lite #secIntro,
+body.is-ios-lite #secUnifiedPreview,
+body.is-ios-lite #secStaff,
+body.is-ios-lite #secVideos,
+body.is-ios-lite #secPlay,
+body.is-ios-lite #secMusic,
+body.is-ios-lite #secExport,
+body.is-ios-lite #actionBar,
+body.is-ios-lite #floatingPreviewDock,
+body.is-ios-lite #secPhotos .add-row,
+body.is-ios-lite #secPhotos #photoBottomActions,
+body.is-ios-lite #secPhotos #btnRosterPush,
+body.is-ios-lite #secPhotos .staff-pinned-card { display: none !important; }
+body.is-ios-lite .editor { padding-bottom: 24px !important; }
+body.is-ios-lite #secPhotos { margin-top: 8px; }
+body.is-ios-lite #secPhotos .roster-sync-bar { margin: 6px 0 10px !important; }
+body.is-ios-lite #secPhotos .panel-head { position: static !important; }
+</style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
+<script>
+/* v90: 아이폰(iPhone/iPad/iPod)으로 열렸을 때만 is-ios-lite 클래스를 즉시 붙여 다른 편집 UI를 숨긴다. 갤럭시(비-iOS)는 아무것도 하지 않음 */
+(function(){
+  try {
+    var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios) { document.documentElement.classList.add('is-ios-lite'); document.body.classList.add('is-ios-lite'); }
+  } catch (e) {}
+})();
+</script>
 <div id="floatingPreviewDock" class="float-preview-dock" hidden>
   <div class="float-preview-head">
     <span id="floatingPreviewTitle" class="float-preview-title">미리보기</span>
@@ -2681,28 +2710,17 @@ body.mode-overlay::before { display: none; }
       var htInp = document.createElement('input');
       htInp.type = 'text';
       htInp.maxLength = 12;
-      htInp.placeholder = '178cm';
+      /* v90: 학년·포지션·주발과 똑같이 '미선택(숨김)' — 비워 두면 영상에서도 자동 숨김, 중복 [숨김] 버튼 제거 */
+      htInp.placeholder = '미선택(숨김)';
       htInp.value = p.height || '';
-      var htHide = document.createElement('button');
-      htHide.type = 'button';
-      htHide.className = 'hide-toggle-btn' + (p.hideHeight ? ' is-hidden' : '');
-      htHide.textContent = p.hideHeight ? '숨김중' : '숨김';
       on(htInp, 'input', function () {
         p.height = sanitizeShort(htInp.value, 12);
-        scheduleSave();
-        activePreviewStaffId = null;
-        schedulePlayerLivePreview(p.id);
-      });
-      on(htHide, 'click', function () {
-        p.hideHeight = !p.hideHeight;
-        htHide.className = 'hide-toggle-btn' + (p.hideHeight ? ' is-hidden' : '');
-        htHide.textContent = p.hideHeight ? '숨김중' : '숨김';
+        p.hideHeight = false;
         scheduleSave();
         activePreviewStaffId = null;
         schedulePlayerLivePreview(p.id);
       });
       htWrap.appendChild(htInp);
-      htWrap.appendChild(htHide);
       htBox.appendChild(htSp);
       htBox.appendChild(htWrap);
       selGrid.appendChild(htBox);
@@ -4982,6 +5000,22 @@ body.mode-overlay::before { display: none; }
   function setLetterSpacing(ctx, v) {
     try { if ('letterSpacing' in ctx) ctx.letterSpacing = v; } catch (e) {}
   }
+  /* v90: 둥근 알약 배지 안 글자 상하·좌우 0.0px 정중앙 — 실제 글자 잉크 경계(actualBoundingBox) 기준 보정.
+     textAlign=center + textBaseline=alphabetic 로 두고, 가로는 (Left-Right)/2, 세로는 (Ascent-Descent)/2 만큼 보정한다. */
+  function fillCenteredInPill(ctx, text, cx, cy) {
+    var t = String(text == null ? '' : text);
+    /* 계측 전에 정렬·기준선을 반드시 통일 — actualBoundingBox 는 현재 textAlign/textBaseline 기준으로 측정된다 */
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    var m = ctx.measureText(t);
+    var hasVD = (typeof m.actualBoundingBoxAscent === 'number' && typeof m.actualBoundingBoxDescent === 'number');
+    var hasLR = (typeof m.actualBoundingBoxLeft === 'number' && typeof m.actualBoundingBoxRight === 'number');
+    var dx = hasLR ? (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2 : 0;
+    var drawY = hasVD ? (cy + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2) : (cy + 4);
+    ctx.fillText(t, cx + dx, drawY);
+    return { x: cx + dx, y: drawY, l: cx - (hasLR ? m.actualBoundingBoxLeft : m.width / 2), r: cx + (hasLR ? m.actualBoundingBoxRight : m.width / 2),
+             t: drawY - (hasVD ? m.actualBoundingBoxAscent : 4), b: drawY + (hasVD ? m.actualBoundingBoxDescent : 0) };
+  }
   function wrapTextLines(ctx, text, maxW) {
     var paragraphs = String(text).split('\n');
     var out = [];
@@ -5327,14 +5361,7 @@ body.mode-overlay::before { display: none; }
       ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
       ctx.stroke();
       ctx.fillStyle = '#f8fafc';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'alphabetic';
-      var amM = ctx.measureText(mTxt);
-      var amY = (typeof amM.actualBoundingBoxAscent === 'number' && typeof amM.actualBoundingBoxDescent === 'number')
-        ? (ey + mh / 2 + (amM.actualBoundingBoxAscent - amM.actualBoundingBoxDescent) / 2)
-        : (ey + mh / 2 + 6);
-      ctx.fillText(mTxt, CX, amY);
-      ctx.textBaseline = 'middle';
+      fillCenteredInPill(ctx, mTxt, CX, ey + mh / 2);
 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
@@ -5420,9 +5447,7 @@ body.mode-overlay::before { display: none; }
           ctx.fill();
           ctx.fillStyle = '#111827';
           ctx.font = '900 12.5px ' + FONT_STACK;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('C 주장', cBx + 28, cBy + 11.2);
+          fillCenteredInPill(ctx, 'C 주장', cBx + 28, cBy + 12);
         } else {
           ctx.textAlign = 'center';
           ctx.fillText(name, CX, sy);
@@ -5509,9 +5534,7 @@ body.mode-overlay::before { display: none; }
         ctx.fill();
         ctx.fillStyle = '#111827';
         ctx.font = '900 12.5px ' + FONT_STACK;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('C 주장', cxB + 28, cyB + 11.2);
+        fillCenteredInPill(ctx, 'C 주장', cxB + 28, cyB + 12);
       }
       y += Math.round(nf * 1.15) + 8;
     }
@@ -5544,14 +5567,7 @@ body.mode-overlay::before { display: none; }
         ctx.fill();
         if (b.bd) { ctx.lineWidth = 1; ctx.strokeStyle = b.bd; ctx.stroke(); }
         ctx.fillStyle = b.fg;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'alphabetic';
-        var bm = ctx.measureText(b.text);
-        var bTextY = (typeof bm.actualBoundingBoxAscent === 'number' && typeof bm.actualBoundingBoxDescent === 'number')
-          ? (y + 12.5 + (bm.actualBoundingBoxAscent - bm.actualBoundingBoxDescent) / 2)
-          : (y + 17);
-        ctx.fillText(b.text, bx + bw / 2, bTextY);
-        ctx.textBaseline = 'middle';
+        fillCenteredInPill(ctx, b.text, bx + bw / 2, y + 12.5);
         bx += bw + bGap;
       }
       y += 35;
@@ -5627,19 +5643,12 @@ body.mode-overlay::before { display: none; }
         rrect(ctx, mBoxX, my, mBoxW, mh, 10);
         ctx.stroke();
         ctx.fillStyle = '#fde68a';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'alphabetic';
         var mCenterX = mBoxX + mBoxW / 2;
         var mBlockMid = my + mh / 2;
         for (var li = 0; li < lines.length; li++) {
           var lineMidY = mBlockMid + (li - (lines.length - 1) / 2) * 19;
-          var mm = ctx.measureText(lines[li]);
-          var mDrawY = (typeof mm.actualBoundingBoxAscent === 'number' && typeof mm.actualBoundingBoxDescent === 'number')
-            ? (lineMidY + (mm.actualBoundingBoxAscent - mm.actualBoundingBoxDescent) / 2)
-            : (lineMidY + 5);
-          ctx.fillText(lines[li], mCenterX, mDrawY);
+          fillCenteredInPill(ctx, lines[li], mCenterX, lineMidY);
         }
-        ctx.textBaseline = 'middle';
       }
     }
 
@@ -5858,13 +5867,7 @@ body.mode-overlay::before { display: none; }
         ctx.fillStyle = '#f97316';
         ctx.fill();
         ctx.fillStyle = '#fff';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'alphabetic';
-        var rM = ctx.measureText(role);
-        var rY = (rM.actualBoundingBoxAscent !== undefined && rM.actualBoundingBoxDescent !== undefined)
-          ? midY + (rM.actualBoundingBoxAscent - rM.actualBoundingBoxDescent) / 2
-          : midY + 4.5;
-        ctx.fillText(role, tx + rw / 2, rY);
+        fillCenteredInPill(ctx, role, tx + rw / 2, midY);
         tx += rw + 10;
       }
 
@@ -6256,9 +6259,7 @@ body.mode-overlay::before { display: none; }
     ctx.fillStyle = pg;
     ctx.fill();
     ctx.fillStyle = th.pillInk;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(label, 640 + 3, py + ph / 2 + 1);
+    fillCenteredInPill(ctx, label, 640, py + ph / 2);
     setLetterSpacing(ctx, '0px');
 
     // 글자 크기 자동 맞춤 (기본 크기를 고른 뒤 사용자가 고른 글자 크기 배율을 곱한다)
@@ -6393,9 +6394,7 @@ body.mode-overlay::before { display: none; }
     ctx.strokeStyle = light ? 'rgba(249,115,22,0.55)' : 'rgba(250,204,21,0.55)';
     ctx.stroke();
     ctx.fillStyle = light ? '#7c2d12' : '#f8fafc';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(slog, CX + 2, sy2 + sh / 2 + 1);
+    fillCenteredInPill(ctx, slog, CX, sy2 + sh / 2);
     setLetterSpacing(ctx, '0px');
     ctx.restore();
   }

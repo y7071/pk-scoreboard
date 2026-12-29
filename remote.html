@@ -4064,6 +4064,46 @@ html[data-only] .tk-holder{display:none!important}
 .tkctl #tkTextInput{flex:1 1 150px;min-width:0}
 body.mode-remote .ytctl,body.mode-remote .tkctl{padding:4px 6px;margin:3px 0;border-radius:8px}
 </style>
+<style>
+/* === 301·v200. 간편조작바 4줄 — 1줄 홈|원정 / 2~3줄 [컨트롤]+[추가시간] + 세로 2칸 [화면 초기화] / 4줄 홈·원정 경고·퇴장 + 작은 − 버튼 === */
+#quickMatchOverlay .pkq-grid{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:3px!important;width:max-content!important}
+#quickMatchOverlay .pkq-row{display:flex;min-width:0;width:100%}
+#quickMatchOverlay .pkq-row-top,#quickMatchOverlay .pkq-row-ev{gap:4px;contain:inline-size}
+#quickMatchOverlay .pkq-row-top .pkq-team{flex:1 1 0;min-width:0}
+#quickMatchOverlay .pkq-row-mid{align-items:stretch;gap:4px}
+#quickMatchOverlay .pkq-mid-left{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:3px}
+#quickMatchOverlay .pkq-mid-left > .pkq-controls{width:100%}
+#quickMatchOverlay .pkq-mid-left > .pkq-extra{width:100%}
+/* 세로 2칸 통합 화면 초기화 — 2·3줄 높이를 합친 큼직한 단일 버튼 (기존 확인 창 그대로) */
+#quickMatchOverlay .pkq-row-mid > .pkq-resetview{flex:0 0 auto;align-self:stretch;height:auto!important;width:clamp(46px,11vw,60px);min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 2px;border-radius:9px;font-size:clamp(11px,3vh,14px);line-height:1.1;letter-spacing:-.03em}
+#quickMatchOverlay .pkq-row-mid > .pkq-resetview span{display:block}
+/* 4줄: 홈/원정 경고·퇴장 직관 분리 — [🟨−][🟨 경고][🟥−][🟥 퇴장] */
+#quickMatchOverlay .pkq-row-ev .pkq-evbar{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:clamp(3px,1.2vw,6px);min-height:clamp(28px,9.5vh,36px)}
+#quickMatchOverlay .pkq-evbar .pkq-ev{flex:1 1 0;min-width:0;height:clamp(28px,9.5vh,36px);border-radius:8px;font-size:clamp(11px,3vh,13.5px);font-weight:900;line-height:1;white-space:nowrap;display:flex;align-items:center;justify-content:center;padding:0 clamp(2px,.8vw,6px);letter-spacing:-.03em;overflow:hidden}
+#quickMatchOverlay .pkq-evbar .pkq-ev.yellow{background:linear-gradient(180deg,#fde047,#eab308);border:1.5px solid #fef08a;color:#3b2f00;box-shadow:0 2px 8px rgba(234,179,8,.28)}
+#quickMatchOverlay .pkq-evbar .pkq-ev.red{background:linear-gradient(180deg,#ef4444,#b91c1c);border:1.5px solid #fca5a5;color:#fff;box-shadow:0 2px 8px rgba(239,68,68,.28)}
+#quickMatchOverlay .pkq-evbar .pkq-ev:active{filter:brightness(1.18);transform:scale(.96)}
+/* 취소(−) 버튼: 메인 경고·퇴장보다 확연히 아담 + 누르는 순간 강한 색·테두리 피드백 + 0.5초 플래시 */
+#quickMatchOverlay .pkq-evbar .pkq-evminus{flex:0 0 auto;width:clamp(28px,7.4vw,34px);height:clamp(20px,6.8vh,26px);border-radius:7px;font-size:clamp(10px,2.7vh,12px);font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;white-space:nowrap;background:#1b2637;color:#fde68a;border:1.5px solid rgba(250,204,21,.62);box-shadow:none;transition:transform .1s ease,background-color .1s ease,border-color .1s ease,color .1s ease,box-shadow .1s ease,filter .1s ease}
+#quickMatchOverlay .pkq-evbar .pkq-evminus.r{color:#fecaca;border-color:rgba(248,113,113,.62)}
+#quickMatchOverlay .pkq-evbar .pkq-evminus:active{transform:scale(.88);background:#fde047;border-color:#fff;color:#1f1300;box-shadow:0 0 0 2px #fff,0 0 12px rgba(253,224,71,.9);filter:brightness(1.25)}
+#quickMatchOverlay .pkq-evbar .pkq-evminus.r:active{background:#ef4444;border-color:#fff;color:#fff;box-shadow:0 0 0 2px #fff,0 0 12px rgba(239,68,68,.95)}
+#quickMatchOverlay .pkq-evbar .pkq-evminus.is-flash{background:#fff!important;border-color:#fff!important;color:#111827!important;box-shadow:0 0 0 2.5px #fde047,0 0 16px 3px rgba(253,224,71,.98)!important;transform:scale(.86)!important;filter:brightness(1.3)!important}
+#quickMatchOverlay .pkq-evbar .pkq-evminus.r.is-flash{box-shadow:0 0 0 2.5px #fff,0 0 16px 3px rgba(239,68,68,.98)!important;color:#7f1d1d!important;border-color:#fff!important;background:#fee2e2!important}
+#quickMatchOverlay .pkq-evbar .pkq-evminus[disabled]{opacity:.35;filter:grayscale(.5)}
+@media (orientation:portrait){
+ #quickMatchOverlay .pkq-row-mid > .pkq-resetview{width:52px;font-size:11.5px}
+ #quickMatchOverlay .pkq-evbar .pkq-ev{height:clamp(30px,8.5vh,36px);font-size:clamp(11px,3vh,13.5px)}
+ #quickMatchOverlay .pkq-evbar .pkq-evminus{width:30px;height:22px;font-size:10.5px}
+}
+/* 위치·테마 탭 유튜브 사진 미리보기 칸 — 사진 없음("유튜브 사진 없음")도 이 자리에 표시 */
+.ytctl .yt-mini-preview{flex:0 0 100%!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;max-width:280px;height:auto!important;aspect-ratio:16/9;border-radius:8px!important;border:1.5px dashed rgba(148,163,184,.55)!important;background:rgba(8,14,24,.72)!important;overflow:hidden;margin:4px 0 2px;padding:3px;box-sizing:border-box}
+.ytctl .yt-mini-preview.has-photo{border-style:solid!important;border-color:#4b9e90!important}
+.ytctl .yt-mini-preview img{display:block;width:100%;height:100%;object-fit:contain!important;border-radius:5px}
+.ytctl .yt-mini-preview img[hidden]{display:none!important}
+.ytctl .yt-mini-preview .yt-mini-empty{font-size:11.5px;font-weight:800;color:#9db1c7;letter-spacing:-.01em}
+.ytctl .yt-mini-preview .yt-mini-empty[hidden]{display:none!important}
+</style>
 </head>
 <body class="mode-remote">
 <div class="wrap">
@@ -4090,7 +4130,7 @@ body.mode-remote .ytctl,body.mode-remote .tkctl{padding:4px 6px;margin:3px 0;bor
    <button type="button" class="tab-btn tab-pk" id="tabPk" data-tab="pk" role="tab" aria-selected="false" aria-controls="controls"><span class="tab-main">승부차기</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-vs" id="tabVs" data-tab="vs" role="tab" aria-selected="false" aria-controls="vsControls"><span class="tab-main">VS/하프타임 화면</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-extra" id="tabExtra" data-tab="extra" role="tab" aria-selected="false" aria-controls="extraControls"><span class="tab-main">위치·테마</span><span class="tab-sub">열기</span></button>
-   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=89" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
+   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=90" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
   </div>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
  </div>
@@ -4178,7 +4218,7 @@ body.mode-remote .ytctl,body.mode-remote .tkctl{padding:4px 6px;margin:3px 0;bor
   </div>
  </div>
 
-  <div class="panelholder yt-holder is-off" id="ytHolder">
+  <div class="panelholder yt-holder extra-only is-off" id="ytHolder">
    <div class="off-ribbon" aria-hidden="true">방송 화면에 숨김 — '유튜브 사진 보임'을 누르면 나타납니다</div>
    <div class="yt-panel" id="ytPanel" data-theme="dark" aria-label="백절불굴 유튜브 채널 사진">
     <img id="ytImg" alt="백절불굴 유튜브 채널 사진" hidden>
@@ -4624,7 +4664,7 @@ body.mode-remote .ytctl,body.mode-remote .tkctl{padding:4px 6px;margin:3px 0;bor
    <div class="mrow" role="group" aria-label="유튜브 채널 사진 선택">
     <strong class="mhead">사진</strong>
     <label class="filebtn">사진 선택<input type="file" id="ytPhotoInput" accept="image/*"></label>
-    <span class="cel-photo-preview" id="ytPhotoPreview" hidden><img id="ytPhotoPreviewImg" alt="유튜브 채널 사진 미리보기"></span>
+    <span class="cel-photo-preview yt-mini-preview" id="ytPhotoPreview"><img id="ytPhotoPreviewImg" alt="유튜브 채널 사진 미리보기" hidden><span class="yt-mini-empty" id="ytPhotoPreviewEmpty">유튜브 사진 없음</span></span>
     <button type="button" class="clearbtn" id="ytPhotoClear">삭제</button>
     <span class="logostate" id="ytPhotoState">없음</span>
    </div>
@@ -4867,9 +4907,9 @@ body.mode-remote .ytctl,body.mode-remote .tkctl{padding:4px 6px;margin:3px 0;bor
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px">
    <span style="font-size:12px;font-weight:800;color:#7ee2d1">⚽ 경기 전 VS 화면 (리모컨 자동 연동)</span>
-   <a href="vs.html?v=199" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
+   <a href="vs.html?v=200" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
   </div>
-  <iframe id="vsFrame" data-src="vs.html?v=199" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
+  <iframe id="vsFrame" data-src="vs.html?v=200" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
  </section>
 
 </div>
@@ -5044,6 +5084,7 @@ const ytVisStateEl = document.getElementById("ytState");
 const ytPhotoInputEl = document.getElementById("ytPhotoInput");
 const ytPhotoPreviewBox = document.getElementById("ytPhotoPreview");
 const ytPhotoPreviewImg = document.getElementById("ytPhotoPreviewImg");
+const ytPhotoPreviewEmptyEl = document.getElementById("ytPhotoPreviewEmpty");
 const ytPhotoClearBtnEl = document.getElementById("ytPhotoClear");
 const ytPhotoStateEl = document.getElementById("ytPhotoState");
 const tkHolderEl = document.getElementById("tkHolder");
@@ -6838,7 +6879,7 @@ function setActiveTab(tab){
  if (tabVsBtn) tabVsBtn.setAttribute("aria-selected", String(activeTab === "vs"));
  if (tabSetupBtn) tabSetupBtn.setAttribute("aria-selected", String(activeTab === "setup"));
  if (activeTab === "setup"){ const _md = document.getElementById("matchDetails"); if (_md) _md.open = true; }
- if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=199"); }
+ if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=200"); }
  if (!isDisplayMode){
   if (matchHolderEl) matchHolderEl.classList.toggle("tab-off", activeTab !== "match");
   if (pkHolderEl) pkHolderEl.classList.toggle("tab-off", activeTab !== "pk");
@@ -6846,8 +6887,10 @@ function setActiveTab(tab){
   if (venueHolderEl) venueHolderEl.classList.toggle("tab-off", activeTab !== "extra");
   if (sloganHolderEl) sloganHolderEl.classList.toggle("tab-off", activeTab !== "extra");
   if (celebrateHolderEl) celebrateHolderEl.classList.toggle("tab-off", activeTab !== "extra");
+  /* v200: 유튜브 채널 사진 미리보기는 위치·테마 탭에서만 — 경기현황판 탭에서는 숨김 */
+  if (ytHolderEl) ytHolderEl.classList.toggle("tab-off", activeTab !== "extra");
  } else {
-  [matchHolderEl, pkHolderEl, clockHolderEl, venueHolderEl, sloganHolderEl, celebrateHolderEl].forEach(el => { if (el) el.classList.remove("tab-off"); });
+  [matchHolderEl, pkHolderEl, clockHolderEl, venueHolderEl, sloganHolderEl, celebrateHolderEl, ytHolderEl].forEach(el => { if (el) el.classList.remove("tab-off"); });
  }
  fitAllNames();
  applyPanelView();
@@ -7233,8 +7276,19 @@ function renderYtPhoto(){
  if (ytVisStateEl) ytVisStateEl.textContent = visOn ? "보임" : "숨김";
  if (ytPhotoStateEl) ytPhotoStateEl.textContent = photo ? "등록됨" : "없음";
  if (ytPhotoPreviewBox && ytPhotoPreviewImg){
-  if (photo){ if (ytPhotoPreviewImg.getAttribute("src") !== photo) ytPhotoPreviewImg.setAttribute("src", photo); ytPhotoPreviewBox.hidden = false; }
-  else { ytPhotoPreviewImg.removeAttribute("src"); ytPhotoPreviewBox.hidden = true; }
+  /* v200: 위치·테마 유튜브 설정 칸 안에 16:9 미리보기 — 사진이 없으면 '유튜브 사진 없음' 표시 */
+  if (photo){
+   if (ytPhotoPreviewImg.getAttribute("src") !== photo) ytPhotoPreviewImg.setAttribute("src", photo);
+   ytPhotoPreviewImg.hidden = false;
+   ytPhotoPreviewBox.classList.add("has-photo");
+   if (ytPhotoPreviewEmptyEl) ytPhotoPreviewEmptyEl.hidden = true;
+  } else {
+   ytPhotoPreviewImg.removeAttribute("src");
+   ytPhotoPreviewImg.hidden = true;
+   ytPhotoPreviewBox.classList.remove("has-photo");
+   if (ytPhotoPreviewEmptyEl) ytPhotoPreviewEmptyEl.hidden = false;
+  }
+  ytPhotoPreviewBox.hidden = false;
  }
 }
 window.__pkRenderYtPhoto = renderYtPhoto;
@@ -9100,7 +9154,7 @@ renderScorecard();
 
  setTimeout(function(){ lastSnap = snapObj(); updateBtns(); }, 800);
 })();
-document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=89&t="+Date.now();}},true);
+document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=90&t="+Date.now();}},true);
 
 /* === 21. 등번호 자막(.event-toast) 전용 자동 대비 + 바탕색/팀이름색 설정 === */
 function evHexToRgb(hex){
@@ -11449,7 +11503,7 @@ function evSaveColors(bg, fg){
    ov.hidden = false;
    ov.style.display = "block";
    if (!fr.getAttribute("src")) {
-    fr.setAttribute("src", "vs.html?v=199&display=1");
+    fr.setAttribute("src", "vs.html?v=200&display=1");
     fr.addEventListener("load", function(){
      try { fr.contentWindow.postMessage(d, "*"); } catch (_) {}
     }, { once: true });
@@ -11808,66 +11862,87 @@ function evSaveColors(bg, fg){
 <div class="pkq-overlay" id="quickMatchOverlay" role="dialog" aria-modal="true" aria-label="간편 경기 조작바" hidden>
  <div class="pkq-shell">
   <div class="pkq-grid">
-   <section class="pkq-team home" aria-label="홈팀 점수">
-    <div class="pkq-team-left">
-     <div class="pkq-team-name" data-pkq="homeName">홈팀</div>
-     <div class="pkq-score-row">
-      <span class="pkq-emblem is-initial" data-pkq="homeEmblem" aria-hidden="true"><img data-pkq="homeEmblemImg" alt=""><span class="pkq-emblem-char" data-pkq="homeEmblemChar"></span></span>
-      <button type="button" class="pkq-step minus" data-pkq="homeMinus" aria-label="홈팀 점수 1 빼기">−</button>
-      <span class="pkq-score" id="quickHomeScore" data-pkq="homeScore" aria-live="polite">0</span>
+   <!-- v200 1줄: 홈팀 카드 | 원정팀 카드 (기존 그대로) -->
+   <div class="pkq-row pkq-row-top">
+    <section class="pkq-team home" aria-label="홈팀 점수">
+     <div class="pkq-team-left">
+      <div class="pkq-team-name" data-pkq="homeName">홈팀</div>
+      <div class="pkq-score-row">
+       <span class="pkq-emblem is-initial" data-pkq="homeEmblem" aria-hidden="true"><img data-pkq="homeEmblemImg" alt=""><span class="pkq-emblem-char" data-pkq="homeEmblemChar"></span></span>
+       <button type="button" class="pkq-step minus" data-pkq="homeMinus" aria-label="홈팀 점수 1 빼기">−</button>
+       <span class="pkq-score" id="quickHomeScore" data-pkq="homeScore" aria-live="polite">0</span>
+      </div>
      </div>
+     <button type="button" class="pkq-step plus" data-pkq="homePlus" aria-label="홈팀 점수 1 더하기">+</button>
+    </section>
+    <section class="pkq-team away" aria-label="원정팀 점수">
+     <div class="pkq-team-left">
+      <div class="pkq-team-name" data-pkq="awayName">원정팀</div>
+      <div class="pkq-score-row">
+       <span class="pkq-emblem is-initial" data-pkq="awayEmblem" aria-hidden="true"><img data-pkq="awayEmblemImg" alt=""><span class="pkq-emblem-char" data-pkq="awayEmblemChar"></span></span>
+       <button type="button" class="pkq-step minus" data-pkq="awayMinus" aria-label="원정팀 점수 1 빼기">−</button>
+       <span class="pkq-score" id="quickAwayScore" data-pkq="awayScore" aria-live="polite">0</span>
+      </div>
+     </div>
+     <button type="button" class="pkq-step plus" data-pkq="awayPlus" aria-label="원정팀 점수 1 더하기">+</button>
+    </section>
+   </div>
+   <!-- v200 2줄 + 3줄: 왼쪽 [전반▾][00:00][▶ 시작][초기화][−][%][+] / [추가시간][−1][+0][+1][해제] · 오른쪽 세로 2칸 [화면 초기화] -->
+   <div class="pkq-row pkq-row-mid">
+    <div class="pkq-mid-left">
+     <section class="pkq-center" aria-label="경기 상태와 타이머">
+      <div class="pkq-controls">
+       <div class="pkq-phasebar">
+        <button type="button" class="pkq-phase-toggle" id="quickPhaseToggle" aria-expanded="false" aria-controls="quickPhaseDrawer" aria-label="경기 상태 선택 — 눌러서 전반/후반/연장/종료 중 선택"><span class="pkq-phase-cur"><span class="pkq-phase-lab" data-pkq="phaseLabel">전반</span><span class="pkq-phase-caret" aria-hidden="true">▾</span></span><span class="pkq-phase-size" aria-hidden="true"><span class="pkq-phase-lab">연장 전반</span><span class="pkq-phase-caret">▾</span></span></button>
+       </div>
+       <div class="pkq-phase-drawer" id="quickPhaseDrawer" role="group" aria-label="경기 상태 선택" hidden>
+        <button type="button" class="pkq-phase" data-pkq="phase" data-qphase="first" aria-pressed="true">전반</button>
+        <button type="button" class="pkq-phase" data-pkq="phase" data-qphase="second" aria-pressed="false">후반</button>
+        <button type="button" class="pkq-phase" data-pkq="phase" data-qphase="extra1" aria-pressed="false">연장 전반</button>
+        <button type="button" class="pkq-phase" data-pkq="phase" data-qphase="extra2" aria-pressed="false">연장 후반</button>
+        <button type="button" class="pkq-phase end" data-pkq="phase" data-qphase="end" aria-pressed="false">종료</button>
+       </div>
+       <div class="pkq-clockwrap" data-pkq="clockWrap">
+        <span class="pkq-clock" data-pkq="clock" aria-live="off">00:00</span>
+        <span class="pkq-run-dot" aria-hidden="true"></span>
+       </div>
+       <div class="pkq-timer-btns" role="group" aria-label="타이머 조작">
+        <button type="button" class="pkq-tbtn toggle" data-pkq="timerToggle" aria-pressed="false">▶ 시작</button>
+        <button type="button" class="pkq-tbtn reset" data-pkq="resetClock" aria-label="타이머를 00:00으로 초기화">초기화</button>
+       </div>
+       <div class="pkq-zoomctl" role="group" aria-label="초간단바 크기 조절">
+        <button type="button" class="pkq-zbtn" id="quickZoomOut" aria-label="초간단바 축소">−</button>
+        <button type="button" class="pkq-zval" id="quickZoomVal" aria-label="초간단바를 현재 창에 딱 맞게 자동 맞춤" title="누르면 현재 창 자동 맞춤으로 복귀">100%</button>
+        <button type="button" class="pkq-zbtn" id="quickZoomIn" aria-label="초간단바 확대">+</button>
+       </div>
+      </div>
+      <!-- v200 3번째 줄: [추가시간][−1][+0][+1][해제] — 오른쪽 끝선이 위 [−][%][+]의 + 오른쪽 선과 0.0px 일치 -->
+      <div class="pkq-extra" role="group" aria-label="추가시간">
+       <span class="pkq-x pkq-xhead" aria-hidden="true">추가시간</span>
+       <button type="button" class="pkq-x pkq-stopbtn" data-pkq="stopMinus" aria-label="추가시간 1분 빼기">−1</button>
+       <span class="pkq-x pkq-stopval" data-pkq="stopVal" aria-live="polite">+0</span>
+       <button type="button" class="pkq-x pkq-stopbtn plus" data-pkq="stopPlus" aria-label="추가시간 1분 더하기">+1</button>
+       <button type="button" class="pkq-x pkq-stopclear" data-pkq="stopClear" aria-label="추가시간 0으로 해제">해제</button>
+      </div>
+     </section>
     </div>
-    <button type="button" class="pkq-step plus" data-pkq="homePlus" aria-label="홈팀 점수 1 더하기">+</button>
-   </section>
-   <section class="pkq-team away" aria-label="원정팀 점수">
-    <div class="pkq-team-left">
-     <div class="pkq-team-name" data-pkq="awayName">원정팀</div>
-     <div class="pkq-score-row">
-      <span class="pkq-emblem is-initial" data-pkq="awayEmblem" aria-hidden="true"><img data-pkq="awayEmblemImg" alt=""><span class="pkq-emblem-char" data-pkq="awayEmblemChar"></span></span>
-      <button type="button" class="pkq-step minus" data-pkq="awayMinus" aria-label="원정팀 점수 1 빼기">−</button>
-      <span class="pkq-score" id="quickAwayScore" data-pkq="awayScore" aria-live="polite">0</span>
-     </div>
+    <button type="button" class="pkq-resetview" id="quickScreenReset" aria-label="화면 초기화 — 전체보기 화면으로 전환 (크기·위치는 그대로 기억됩니다)"><span>화면</span><span>초기화</span></button>
+   </div>
+   <!-- v200 4줄: 홈팀(왼쪽)/원정팀(오른쪽) 경고·퇴장 직관 분리 + 아담한 취소 [🟨−][🟥−] 버튼 -->
+   <div class="pkq-row pkq-row-ev">
+    <div class="pkq-evbar home" role="group" aria-label="홈팀 경고·퇴장">
+     <button type="button" class="pkq-evminus y" data-pkq="homeYellowMinus" aria-label="홈 경고 1장 빼기" disabled>🟨−</button>
+     <button type="button" class="pkq-ev yellow" data-pkq="homeYellow" aria-label="홈팀 경고 자막 미리보기 열기">🟨 경고</button>
+     <button type="button" class="pkq-evminus r" data-pkq="homeRedMinus" aria-label="홈 퇴장 1장 빼기" disabled>🟥−</button>
+     <button type="button" class="pkq-ev red" data-pkq="homeRed" aria-label="홈팀 퇴장 자막 미리보기 열기">🟥 퇴장</button>
     </div>
-    <button type="button" class="pkq-step plus" data-pkq="awayPlus" aria-label="원정팀 점수 1 더하기">+</button>
-   </section>
-   <section class="pkq-center" aria-label="경기 상태와 타이머">
-    <div class="pkq-controls">
-     <div class="pkq-phasebar">
-      <button type="button" class="pkq-phase-toggle" id="quickPhaseToggle" aria-expanded="false" aria-controls="quickPhaseDrawer" aria-label="경기 상태 선택 — 눌러서 전반/후반/연장/종료 중 선택"><span class="pkq-phase-cur"><span class="pkq-phase-lab" data-pkq="phaseLabel">전반</span><span class="pkq-phase-caret" aria-hidden="true">▾</span></span><span class="pkq-phase-size" aria-hidden="true"><span class="pkq-phase-lab">연장 전반</span><span class="pkq-phase-caret">▾</span></span></button>
-     </div>
-     <div class="pkq-phase-drawer" id="quickPhaseDrawer" role="group" aria-label="경기 상태 선택" hidden>
-      <button type="button" class="pkq-phase" data-pkq="phase" data-qphase="first" aria-pressed="true">전반</button>
-      <button type="button" class="pkq-phase" data-pkq="phase" data-qphase="second" aria-pressed="false">후반</button>
-      <button type="button" class="pkq-phase" data-pkq="phase" data-qphase="extra1" aria-pressed="false">연장 전반</button>
-      <button type="button" class="pkq-phase" data-pkq="phase" data-qphase="extra2" aria-pressed="false">연장 후반</button>
-      <button type="button" class="pkq-phase end" data-pkq="phase" data-qphase="end" aria-pressed="false">종료</button>
-     </div>
-     <div class="pkq-clockwrap" data-pkq="clockWrap">
-      <span class="pkq-clock" data-pkq="clock" aria-live="off">00:00</span>
-      <span class="pkq-run-dot" aria-hidden="true"></span>
-     </div>
-     <div class="pkq-timer-btns" role="group" aria-label="타이머 조작">
-      <button type="button" class="pkq-tbtn toggle" data-pkq="timerToggle" aria-pressed="false">▶ 시작</button>
-      <button type="button" class="pkq-tbtn reset" data-pkq="resetClock" aria-label="타이머를 00:00으로 초기화">초기화</button>
-     </div>
-     <div class="pkq-zoomctl" role="group" aria-label="초간단바 크기 조절">
-      <button type="button" class="pkq-zbtn" id="quickZoomOut" aria-label="초간단바 축소">−</button>
-      <button type="button" class="pkq-zval" id="quickZoomVal" aria-label="초간단바를 현재 창에 딱 맞게 자동 맞춤" title="누르면 현재 창 자동 맞춤으로 복귀">100%</button>
-      <button type="button" class="pkq-zbtn" id="quickZoomIn" aria-label="초간단바 확대">+</button>
-     </div>
-     <button type="button" class="pkq-resetview" id="quickScreenReset" aria-label="화면 초기화 — 전체보기 화면으로 전환 (크기·위치는 그대로 기억됩니다)"><span>화면</span><span>초기화</span></button>
+    <div class="pkq-evbar away" role="group" aria-label="원정팀 경고·퇴장">
+     <button type="button" class="pkq-evminus y" data-pkq="awayYellowMinus" aria-label="원정 경고 1장 빼기" disabled>🟨−</button>
+     <button type="button" class="pkq-ev yellow" data-pkq="awayYellow" aria-label="원정팀 경고 자막 미리보기 열기">🟨 경고</button>
+     <button type="button" class="pkq-evminus r" data-pkq="awayRedMinus" aria-label="원정 퇴장 1장 빼기" disabled>🟥−</button>
+     <button type="button" class="pkq-ev red" data-pkq="awayRed" aria-label="원정팀 퇴장 자막 미리보기 열기">🟥 퇴장</button>
     </div>
-    <!-- v197: 간편조작바 3번째 줄 — [추가시간][−1][+0][+1][해제] [🟨 경고][🟥 퇴장] (선수 교체 제외) -->
-    <div class="pkq-extra" role="group" aria-label="추가시간·경고·퇴장">
-     <span class="pkq-x pkq-xhead" aria-hidden="true">추가시간</span>
-     <button type="button" class="pkq-x pkq-stopbtn" data-pkq="stopMinus" aria-label="추가시간 1분 빼기">−1</button>
-     <span class="pkq-x pkq-stopval" data-pkq="stopVal" aria-live="polite">+0</span>
-     <button type="button" class="pkq-x pkq-stopbtn plus" data-pkq="stopPlus" aria-label="추가시간 1분 더하기">+1</button>
-     <button type="button" class="pkq-x pkq-stopclear" data-pkq="stopClear" aria-label="추가시간 0으로 해제">해제</button>
-     <button type="button" class="pkq-x pkq-ev yellow" data-pkq="yellow" aria-label="경고 자막 미리보기 열기">🟨 경고</button>
-     <button type="button" class="pkq-x pkq-ev red" data-pkq="red" aria-label="퇴장 자막 미리보기 열기">🟥 퇴장</button>
-    </div>
-   </section>
+   </div>
   </div>
  </div>
 </div>
@@ -11893,7 +11968,9 @@ function evSaveColors(bg, fg){
   awayPlus: pick("awayPlus"), awayMinus: pick("awayMinus"),
   resetClock: pick("resetClock"),
   stopMinus: pick("stopMinus"), stopVal: pick("stopVal"), stopPlus: pick("stopPlus"), stopClear: pick("stopClear"),
-  yellow: pick("yellow"), red: pick("red"),
+  /* v200: 4줄 — 홈/원정 경고·퇴장(원터치) + 아담한 취소 − 버튼(0.5초 플래시) */
+  homeYellow: pick("homeYellow"), homeRed: pick("homeRed"), awayYellow: pick("awayYellow"), awayRed: pick("awayRed"),
+  cardMinus: { hy: pick("homeYellowMinus"), hr: pick("homeRedMinus"), ay: pick("awayYellowMinus"), ar: pick("awayRedMinus") },
   homeEmblem: pick("homeEmblem"), awayEmblem: pick("awayEmblem"),
   homeEmblemImg: pick("homeEmblemImg"), awayEmblemImg: pick("awayEmblemImg"),
   homeEmblemChar: pick("homeEmblemChar"), awayEmblemChar: pick("awayEmblemChar"),
@@ -11962,6 +12039,18 @@ function evSaveColors(bg, fg){
   if (m.stopMinus) m.stopMinus.disabled = stq <= 0;
   if (m.stopClear) m.stopClear.disabled = stq <= 0;
   if (m.stopPlus) m.stopPlus.disabled = typeof MAX_STOPPAGE === "number" && stq >= MAX_STOPPAGE;
+  /* v200: 4줄 홈/원정 경고·퇴장 − 버튼 — 메인 리모컨 카드 수(extra.hy/hr/ay/ar)와 100% 동일, 0이면 비활성 */
+  if (typeof extra !== "undefined" && extra && m.cardMinus){
+   const cardLbl = { hy: "홈 경고", hr: "홈 퇴장", ay: "원정 경고", ar: "원정 퇴장" };
+   Object.keys(m.cardMinus).forEach(function(k){
+    const el = m.cardMinus[k];
+    if (!el) return;
+    const n = Math.max(0, Math.floor(Number(extra[k]) || 0));
+    el.disabled = n <= 0;
+    el.setAttribute("aria-label", cardLbl[k] + " 1장 빼기 (현재 " + n + "장)");
+    el.title = cardLbl[k] + " " + n + "장 — 누르면 1장 빼기";
+   });
+  }
  }
  /* v194: 간편조작바 + = 기존 점수 +1 버튼(#matchHomePlus/#matchAwayPlus)을 눌러 점수 반영 + 기존 ⚽ 골 자막 송출 창(__pkOpenEventModal)까지 그대로 연결 */
  function quickScorePlus(side){
@@ -11986,13 +12075,35 @@ function evSaveColors(bg, fg){
  if (m.stopPlus) m.stopPlus.addEventListener("click", () => quickStopClick("matchStoppagePlus"));
  if (m.stopMinus) m.stopMinus.addEventListener("click", () => quickStopClick("matchStoppageMinus"));
  if (m.stopClear) m.stopClear.addEventListener("click", () => quickStopClick("matchStoppageClear"));
- function openQuickEvent(kind){
+ /* v200: 4줄 — 누르는 즉시 해당 팀(홈/원정)이 선택된 채 기존 경고·퇴장 미리보기 창이 열림(원터치, 팀 토글 불필요) */
+ function openQuickEvent(kind, side){
   if (typeof window.__pkOpenEventModal !== "function") return;
-  const side = (window.__pkLastEvSide === "away") ? "away" : "home";
-  window.__pkOpenEventModal(kind, side, null, false, { teamToggle: true, fromQuickBar: true });
+  const sd = (side === "away") ? "away" : "home";
+  try { window.__pkLastEvSide = sd; } catch(e){}
+  window.__pkOpenEventModal(kind, sd, null, false, { teamToggle: false, fromQuickBar: true });
  }
- if (m.yellow) m.yellow.addEventListener("click", () => openQuickEvent("yellow"));
- if (m.red) m.red.addEventListener("click", () => openQuickEvent("red"));
+ [[m.homeYellow, "yellow", "home"], [m.homeRed, "red", "home"], [m.awayYellow, "yellow", "away"], [m.awayRed, "red", "away"]].forEach(function(it){
+  if (it[0]) it[0].addEventListener("click", () => openQuickEvent(it[1], it[2]));
+ });
+ /* v200: [🟨−]/[🟥−] 취소 — 메인 리모컨 카드 수 −1(adjustCardCount)과 100% 연동 + 0.5초 강한 플래시 */
+ function quickCardMinus(key, btn){
+  if (!btn || btn.disabled) return;
+  const cur = (typeof extra !== "undefined" && extra) ? Math.max(0, Math.floor(Number(extra[key]) || 0)) : 0;
+  if (cur <= 0) return;
+  if (typeof adjustCardCount === "function") adjustCardCount(key, -1);
+  btn.classList.remove("is-flash");
+  void btn.offsetWidth;
+  btn.classList.add("is-flash");
+  if (btn.__pkqFlashT) clearTimeout(btn.__pkqFlashT);
+  btn.__pkqFlashT = setTimeout(function(){ btn.classList.remove("is-flash"); btn.__pkqFlashT = 0; }, 500);
+  syncAll();
+ }
+ if (m.cardMinus){
+  Object.keys(m.cardMinus).forEach(function(k){
+   const b = m.cardMinus[k];
+   if (b) b.addEventListener("click", function(){ quickCardMinus(k, b); });
+  });
+ }
  m.phases.forEach(btn => btn.addEventListener("click", () => {
   const qp = btn.getAttribute("data-qphase");
   setMatchPhase(qp);
