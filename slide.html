@@ -467,6 +467,27 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 .photo-card .height-wrap input { flex: 1 1 100%; width: 100%; min-width: 0; }
 /* === 313차 3번: '키' 입력칸의 '미선택(숨김)' 안내 글자를 학년·포지션·주발 select(#f8fafc)와 같은 선명한 흰색으로 (다른 입력칸 placeholder 는 그대로) === */
 .photo-card .opt-select-box .height-wrap input::placeholder { color: #f8fafc; opacity: 1; }
+/* === 315차 2번: 학년·포지션·주발·키 4개 칸의 '미선택(숨김)' 글자를 네모 칸 정중앙(좌우·상하)에 — 4개 모두 같은 위치(측정 오차 0.3px 이내)
+   · select 3개: text-align/text-align-last center + 좌우 padding 22px 대칭 + 네이티브 화살표 대신 오른쪽 7px·가운데 정렬한 10×6px chevron SVG(배경) → 내용 영역이 칸 전체와 같은 중심
+   · 키 input: text-align center(좌우 padding 22px 대칭) · 4개 모두 height 38px·padding-top/bottom 0 으로 세로 정중앙 통일 · 글자색 #f8fafc 유지 === */
+.photo-card .player-detail-drawer .opt-select-box select,
+.photo-card .player-detail-drawer .opt-select-box .height-wrap input {
+  text-align: center !important;
+  text-align-last: center !important;
+  padding-left: 22px !important;
+  padding-right: 22px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  height: 38px !important;
+}
+.photo-card .player-detail-drawer .opt-select-box select {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.75 L6 6.25 L10.5 1.75' fill='none' stroke='%23f8fafc' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 7px center !important;
+  background-size: 10px 6px !important;
+}
 .photo-card .hide-toggle-btn { flex: none; padding: 6px 7px; border-radius: 7px; border: 1px solid rgba(148,163,184,.35); background: rgba(30,41,59,.85); color: #cbd5e1; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
 .photo-card .hide-toggle-btn.is-hidden { border-color: rgba(248,113,113,.55); background: rgba(239,68,68,.2); color: #fecaca; }
 .photo-card .cap-toggle-btn { grid-column: 1 / -1; justify-self: start; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(148,163,184,.35); background: rgba(30,41,59,.85); color: #cbd5e1; font-size: 12px; font-weight: 800; cursor: pointer; }

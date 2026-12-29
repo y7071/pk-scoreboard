@@ -4270,7 +4270,7 @@ body.mode-remote .qm-score-split.v58-big-open .qm-side-head .mini-team-logo.is-i
    <button type="button" class="tab-btn tab-pk" id="tabPk" data-tab="pk" role="tab" aria-selected="false" aria-controls="controls"><span class="tab-main">승부차기</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-vs" id="tabVs" data-tab="vs" role="tab" aria-selected="false" aria-controls="vsControls"><span class="tab-main">VS/하프타임 화면</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-extra" id="tabExtra" data-tab="extra" role="tab" aria-selected="false" aria-controls="extraControls"><span class="tab-main">위치·테마</span><span class="tab-sub">열기</span></button>
-   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=91" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
+   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=92" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
   </div>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
  </div>
@@ -9369,9 +9369,21 @@ document.getElementById("hrMinus")?.addEventListener("click", () => adjustCardCo
 document.getElementById("ayMinus")?.addEventListener("click", () => adjustCardCount("ay", -1));
 document.getElementById("arMinus")?.addEventListener("click", () => adjustCardCount("ar", -1));
 document.getElementById("cardsResetBtn")?.addEventListener("click", () => {
- extra.hy = 0; extra.hr = 0; extra.ay = 0; extra.ar = 0;
- renderCardCounts();
- commitLocalChange();
+ /* 315차 1번: '카드 수 초기화' — 확인 후 카드 수(0/0)와 하프타임·경기종료의 모든 경기 기록(골·경고·퇴장·교체, evlog)을 함께 초기화 — Firebase RTDB로 갤럭시·아이폰·방송 즉시 연동 */
+ const _doCardsClear = () => {
+  extra.hy = 0; extra.hr = 0; extra.ay = 0; extra.ar = 0;
+  renderCardCounts();
+  if (typeof window.__pkEvLogClear === "function") window.__pkEvLogClear();
+  else if (typeof window.__pkSyncRecClearBtn === "function") window.__pkSyncRecClearBtn();
+  if (typeof showNotice === "function") showNotice("카드 수와 하프타임·경기종료의 모든 경기 기록(골·경고·퇴장·교체)을 함께 초기화했습니다.");
+  commitLocalChange();
+ };
+ const _cardsClearMsg = "카드 수(0/0)와 하프타임·경기종료의 모든 경기 기록(골·경고·퇴장·교체)이 함께 초기화됩니다.";
+ if (window.__pkAskConfirm) {
+  window.__pkAskConfirm("🟨🟥 카드 수 · 경기 기록 초기화", _cardsClearMsg, _doCardsClear, "초기화");
+ } else if (window.confirm(_cardsClearMsg)) {
+  _doCardsClear();
+ }
 });
 document.getElementById("nextMatchResetBtn")?.addEventListener("click", () => {
  if (isDisplayMode) return;
@@ -9664,7 +9676,7 @@ renderScorecard();
 
  setTimeout(function(){ lastSnap = snapObj(); updateBtns(); }, 800);
 })();
-document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=91&t="+Date.now();}},true);
+document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=92&t="+Date.now();}},true);
 
 /* === 21. 등번호 자막(.event-toast) 전용 자동 대비 + 바탕색/팀이름색 설정 === */
 function evHexToRgb(hex){
