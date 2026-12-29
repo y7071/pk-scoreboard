@@ -51,12 +51,18 @@ body{
 #vsCanvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#090f16}
 
 .style-row{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:10px;
 }
 .style-btn{
   appearance:none;border:1.5px solid var(--line);background:var(--panel);color:#d7e4f2;
-  border-radius:11px;padding:9px 6px;font-size:12px;font-weight:800;cursor:pointer;text-align:center;
-  transition:border-color .15s,background .15s,transform .1s;
+  border-radius:11px;padding:9px 3px;font-size:11.5px;font-weight:800;cursor:pointer;text-align:center;
+  transition:border-color .15s,background .15s,transform .1s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+/* v199: 스타일이 5개가 되어도 좁은 화면에서 깔끔하게 줄바꿈(2열, 마지막 5번은 한 줄 전체) */
+@media (max-width:660px){
+  .style-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .style-row .style-btn:last-child:nth-child(odd){grid-column:span 2}
+  .style-btn{padding:9px 6px;font-size:12px}
 }
 .style-btn.active{
   border-color:var(--mint);background:#16313a;color:#fff;
@@ -308,7 +314,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       <span class="sync-pill" id="syncPill">● 불러오는 중</span>
     </div>
     <div class="top-btns">
-      <a class="tbtn" href="remote.html?v=198" id="backRemote">← 리모컨</a>
+      <a class="tbtn" href="remote.html?v=199" id="backRemote">← 리모컨</a>
     </div>
   </div>
 
@@ -320,6 +326,8 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     <button type="button" class="style-btn active" data-style="1">1. 야간 스타디움</button>
     <button type="button" class="style-btn" data-style="2">2. 네이비 & 골드</button>
     <button type="button" class="style-btn" data-style="3">3. 카본 번개</button>
+    <button type="button" class="style-btn" data-style="4">4. 크림슨 &amp; 블루</button>
+    <button type="button" class="style-btn" data-style="5">5. 에메랄드 아레나</button>
   </div>
 
   <div class="vs-3col-actions">
@@ -449,7 +457,10 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
   const STYLES = {
     1: { src: "vs-style-1-stadium.png", lx: 0.228, rx: 0.772, cy: 0.455, r: 205, ny: 0.745, nameBg: "rgba(9,16,26,0.72)", accent: "#7ee2d1" },
     2: { src: "vs-style-2-gold.png",    lx: 0.222, rx: 0.778, cy: 0.492, r: 198, ny: 0.790, nameBg: "rgba(10,14,22,0.78)", accent: "#f2d27d" },
-    3: { src: "vs-style-3-split.png",   lx: 0.222, rx: 0.778, cy: 0.468, r: 198, ny: 0.748, nameBg: "rgba(8,12,20,0.76)", accent: "#7ee2d1" }
+    3: { src: "vs-style-3-split.png",   lx: 0.222, rx: 0.778, cy: 0.468, r: 198, ny: 0.748, nameBg: "rgba(8,12,20,0.76)", accent: "#7ee2d1" },
+    /* 300·v199: 새 스타일 4·5 — 추가 이미지 파일 0, Canvas 프로시저럴 렌더링 (1280×720 선명) */
+    4: { proc: "crimson", lx: 0.228, rx: 0.772, cy: 0.455, r: 205, ny: 0.745, nameBg: "rgba(10,14,26,0.78)", accent: "#ff9aa5" },
+    5: { proc: "emerald", lx: 0.228, rx: 0.772, cy: 0.455, r: 205, ny: 0.745, nameBg: "rgba(6,22,18,0.78)", accent: "#f0d98a" }
   };
 
   const state = {
@@ -578,48 +589,205 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     ctx.closePath();
   }
 
-  function drawFallbackShield(cx, cy, radius, color, badgeText) {
-    ctx.save();
-    // outer glow
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 32;
+  /* === 300·v199. 엠블럼 없는 팀 → 유럽 명문 구단 스타일 '고급 방패 엠블럼' 자동 생성
+     클래식 축구 크레스트 방패 + 상단 작은 별 + 사선 광택 + 이중 메탈릭(금/은) 테두리 + 드롭 섀도
+     팀 색(바탕)·팀 이름 약자(1~2글자 크게) 실시간 연동, 어둡거나 아주 밝은 팀색은 테두리·글자 대비 자동 보강 */
+  function _vsHexRgb(hex) {
+    const c = String(hex || "").replace("#", "");
+    if (c.length !== 6) return null;
+    return [parseInt(c.slice(0, 2), 16), parseInt(c.slice(2, 4), 16), parseInt(c.slice(4, 6), 16)];
+  }
+  function _vsLuminance(hex) {
+    const rgb = _vsHexRgb(hex);
+    if (!rgb) return 0.3;
+    const lin = rgb.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  }
+  function _vsShieldPath(cx, topY, w, h) {
+    const x0 = cx - w / 2, x1 = cx + w / 2;
     ctx.beginPath();
-    ctx.arc(cx, cy, radius * 0.90, 0, Math.PI * 2);
-    const grad = ctx.createRadialGradient(
-      cx - radius * 0.25, cy - radius * 0.30, radius * 0.10,
-      cx, cy, radius * 0.92
-    );
-    grad.addColorStop(0, lighten(color, 26));
-    grad.addColorStop(0.55, color);
-    grad.addColorStop(1, darken(color, 42));
-    ctx.fillStyle = grad;
+    ctx.moveTo(cx, topY);
+    ctx.quadraticCurveTo(cx + w * 0.26, topY + h * 0.012, x1, topY + h * 0.085);
+    ctx.lineTo(x1, topY + h * 0.56);
+    ctx.bezierCurveTo(x1, topY + h * 0.79, cx + w * 0.30, topY + h * 0.93, cx, topY + h);
+    ctx.bezierCurveTo(cx - w * 0.30, topY + h * 0.93, x0, topY + h * 0.79, x0, topY + h * 0.56);
+    ctx.lineTo(x0, topY + h * 0.085);
+    ctx.quadraticCurveTo(cx - w * 0.26, topY + h * 0.012, cx, topY);
+    ctx.closePath();
+  }
+  function _vsStar(cx, cy, rOuter, rInner, fill) {
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const ang = -Math.PI / 2 + i * Math.PI / 5;
+      const rr = (i % 2 === 0) ? rOuter : rInner;
+      const px = cx + Math.cos(ang) * rr, py = cy + Math.sin(ang) * rr;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.shadowColor = "rgba(255,225,130,0.9)";
+    ctx.shadowBlur = rOuter * 1.4;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = Math.max(1.5, rOuter * 0.14);
+    ctx.strokeStyle = "rgba(90,60,6,0.85)";
+    ctx.stroke();
+    ctx.restore();
+  }
+  function drawFallbackShield(cx, cy, radius, color, badgeText) {
+    const col = /^#[0-9a-fA-F]{6}$/.test(color || "") ? color : "#64748b";
+    const lum = _vsLuminance(col);
+    const veryLight = lum > 0.62;
+    const veryDark = lum < 0.10;
+    const w = radius * 1.95, h = radius * 2.22;
+    const topY = cy - h * 0.525;
+    const cxS = cx;
+    const textY = topY + h * 0.475;
+
+    /* 1) 드롭 섀도 + 바탕(팀 색) 그라데이션 */
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.7)";
+    ctx.shadowBlur = radius * 0.30;
+    ctx.shadowOffsetY = radius * 0.10;
+    _vsShieldPath(cxS, topY, w, h);
+    const baseGrad = ctx.createLinearGradient(cxS - w * 0.3, topY, cxS + w * 0.3, topY + h);
+    baseGrad.addColorStop(0, lighten(col, 52));
+    baseGrad.addColorStop(0.42, col);
+    baseGrad.addColorStop(1, darken(col, 46));
+    ctx.fillStyle = baseGrad;
     ctx.fill();
     ctx.restore();
 
-    // metallic outer ring
+    /* 2) 방패 안쪽 광택·사선 하이라이트·안쪽 라인 */
     ctx.save();
+    _vsShieldPath(cxS, topY, w, h);
+    ctx.clip();
+    let hl = ctx.createRadialGradient(cxS - w * 0.22, topY + h * 0.18, 2, cxS - w * 0.18, topY + h * 0.2, w * 0.85);
+    hl.addColorStop(0, "rgba(255,255,255,0.42)");
+    hl.addColorStop(0.35, "rgba(255,255,255,0.12)");
+    hl.addColorStop(0.7, "rgba(255,255,255,0)");
+    ctx.fillStyle = hl; ctx.fillRect(cxS - w, topY - h * 0.1, w * 2, h * 1.2);
+    ctx.fillStyle = "rgba(255,255,255,0.20)";
     ctx.beginPath();
-    ctx.arc(cx, cy, radius * 0.90, 0, Math.PI * 2);
-    ctx.lineWidth = 10;
-    ctx.strokeStyle = "rgba(255,255,255,0.85)";
-    ctx.stroke();
-
+    ctx.moveTo(cxS - w * 0.62, topY + h * 0.04);
+    ctx.lineTo(cxS - w * 0.22, topY - h * 0.02);
+    ctx.lineTo(cxS + w * 0.34, topY + h * 0.62);
+    ctx.lineTo(cxS - w * 0.04, topY + h * 0.70);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.11)";
     ctx.beginPath();
-    ctx.arc(cx, cy, radius * 0.80, 0, Math.PI * 2);
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = "rgba(255,255,255,0.40)";
+    ctx.moveTo(cxS - w * 0.02, topY + h * 0.02);
+    ctx.lineTo(cxS + w * 0.20, topY - h * 0.02);
+    ctx.lineTo(cxS + w * 0.72, topY + h * 0.58);
+    ctx.lineTo(cxS + w * 0.52, topY + h * 0.66);
+    ctx.closePath(); ctx.fill();
+    const shade = ctx.createLinearGradient(0, topY + h * 0.45, 0, topY + h);
+    shade.addColorStop(0, "rgba(0,0,0,0)");
+    shade.addColorStop(1, "rgba(0,0,0,0.35)");
+    ctx.fillStyle = shade; ctx.fillRect(cxS - w, topY + h * 0.4, w * 2, h * 0.65);
+    ctx.save();
+    ctx.translate(cxS, topY + h * 0.5);
+    ctx.scale(0.885, 0.90);
+    ctx.translate(-cxS, -(topY + h * 0.5));
+    _vsShieldPath(cxS, topY, w, h);
+    ctx.restore();
+    ctx.lineWidth = Math.max(1.5, radius * 0.018);
+    ctx.strokeStyle = "rgba(255,255,255,0.24)";
     ctx.stroke();
+    ctx.restore();
 
-    // badge text
-    const txt = (badgeText || "FC").slice(0, 4);
-    const fs = txt.length <= 1 ? 116 : (txt.length === 2 ? 96 : (txt.length === 3 ? 76 : 62));
-    ctx.font = `900 ${fs}px "Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif`;
+    /* 3) 이중 메탈릭 테두리: 바깥 금(골드) + 안쪽 은(실버) */
+    const goldGrad = ctx.createLinearGradient(cxS - w * 0.5, topY, cxS + w * 0.5, topY + h);
+    if (veryDark || veryLight) {
+      goldGrad.addColorStop(0, "#fffbe6");
+      goldGrad.addColorStop(0.24, "#ffe07a");
+      goldGrad.addColorStop(0.5, "#c9951f");
+      goldGrad.addColorStop(0.76, "#ffec9a");
+      goldGrad.addColorStop(1, "#8f6a12");
+    } else {
+      goldGrad.addColorStop(0, "#fff3c4");
+      goldGrad.addColorStop(0.26, "#e9c25a");
+      goldGrad.addColorStop(0.52, "#b08219");
+      goldGrad.addColorStop(0.78, "#f4d982");
+      goldGrad.addColorStop(1, "#7c5c11");
+    }
+    ctx.save();
+    _vsShieldPath(cxS, topY, w, h);
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgba(4,7,12,0.78)";
+    ctx.lineWidth = radius * 0.155;
+    ctx.stroke();
+    ctx.strokeStyle = goldGrad;
+    ctx.lineWidth = radius * 0.105;
+    ctx.shadowColor = "rgba(0,0,0,0.45)";
+    ctx.shadowBlur = radius * 0.06;
+    ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(cxS, topY + h * 0.5);
+    ctx.scale(0.865, 0.885);
+    ctx.translate(-cxS, -(topY + h * 0.5));
+    _vsShieldPath(cxS, topY, w, h);
+    const silverGrad = ctx.createLinearGradient(cxS - w * 0.5, topY, cxS + w * 0.5, topY + h);
+    silverGrad.addColorStop(0, "#ffffff");
+    silverGrad.addColorStop(0.3, "#d8e2ee");
+    silverGrad.addColorStop(0.55, "#93a3b8");
+    silverGrad.addColorStop(0.8, "#f1f6fb");
+    silverGrad.addColorStop(1, "#8695a8");
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = silverGrad;
+    ctx.lineWidth = Math.max(2.5, radius * 0.042);
+    ctx.stroke();
+    ctx.restore();
+
+    /* 4) 상단 작은 별 장식 */
+    _vsStar(cxS, topY - radius * 0.135, radius * 0.155, radius * 0.066, "#ffe27a");
+
+    /* 5) 팀 약자 — 방패 안 가득 크고 굵게 (1~2글자, 존재감 있게) */
+    let txt = String(badgeText || "FC").trim();
+    if (!txt) txt = "FC";
+    const chars = Array.from(txt);
+    const txtShown = chars.length > 3 ? chars.slice(0, 2).join("") : txt;
+    const n = Array.from(txtShown).length;
+    let fs = n <= 1 ? radius * 1.26 : (n === 2 ? radius * 1.02 : radius * 0.84);
+    const maxW = w * 0.84;
+    ctx.save();
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = isLightColor(color) ? "#0f172a" : "#ffffff";
-    ctx.shadowColor = isLightColor(color) ? "rgba(255,255,255,0.35)" : "rgba(0,0,0,0.45)";
-    ctx.shadowBlur = 12;
-    ctx.fillText(txt, cx, cy + 4);
+    while (fs > radius * 0.3) {
+      ctx.font = `900 ${fs}px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif`;
+      if (ctx.measureText(txtShown).width <= maxW) break;
+      fs -= 2;
+    }
+    const textFill = ctx.createLinearGradient(0, textY - fs * 0.55, 0, textY + fs * 0.55);
+    if (veryLight) {
+      textFill.addColorStop(0, "#13233d");
+      textFill.addColorStop(1, "#06101f");
+    } else {
+      textFill.addColorStop(0, "#ffffff");
+      textFill.addColorStop(0.55, "#f2f6fb");
+      textFill.addColorStop(1, "#cfd9e6");
+    }
+    ctx.shadowColor = veryLight ? "rgba(255,255,255,0.55)" : "rgba(0,0,0,0.65)";
+    ctx.shadowBlur = fs * 0.12;
+    ctx.shadowOffsetY = fs * 0.045;
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = veryLight ? "rgba(255,255,255,0.72)" : "rgba(4,8,14,0.55)";
+    ctx.lineWidth = Math.max(2, fs * 0.055);
+    ctx.strokeText(txtShown, cxS, textY + fs * 0.02);
+    ctx.shadowColor = "transparent";
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+    ctx.fillStyle = textFill;
+    ctx.fillText(txtShown, cxS, textY + fs * 0.02);
+    if (!veryLight) {
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = "rgba(255,236,170,0.9)";
+      const uw = Math.min(w * 0.52, 220);
+      ctx.fillRect(cxS - uw / 2, textY + fs * 0.48, uw, Math.max(2, radius * 0.022));
+      ctx.globalAlpha = 1;
+    }
     ctx.restore();
   }
 
@@ -730,6 +898,174 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     return `rgb(${r},${g},${b})`;
   }
 
+  /* === 300·v199. 새 VS 스타일 4 · 5 — Canvas 프로시저럴 배경 (추가 이미지 0, 1920×1080 원본 캔버스에 직접 렌더 → 1280×720 선명) === */
+  function _vsRand(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  function drawProcCrimson() {
+    /* 4. 크림슨 & 블루 — 강렬한 레드 vs 딥블루 충돌 라이트 + 날카로운 중앙 에너지 스파크 */
+    const g = _vsRand(424204);
+    let base = ctx.createLinearGradient(0, 0, 0, H);
+    base.addColorStop(0, "#05070d"); base.addColorStop(0.5, "#0a0f1e"); base.addColorStop(1, "#04060b");
+    ctx.fillStyle = base; ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    /* 왼쪽 크림슨 라이트 */
+    let gl = ctx.createRadialGradient(W * 0.228, H * 0.455, H * 0.02, W * 0.228, H * 0.455, W * 0.47);
+    gl.addColorStop(0, "rgba(255,96,104,0.95)");
+    gl.addColorStop(0.3, "rgba(225,38,56,0.66)");
+    gl.addColorStop(0.62, "rgba(140,16,34,0.30)");
+    gl.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
+    /* 오른쪽 딥블루 라이트 */
+    let gr = ctx.createRadialGradient(W * 0.772, H * 0.455, H * 0.02, W * 0.772, H * 0.455, W * 0.47);
+    gr.addColorStop(0, "rgba(110,170,255,0.95)");
+    gr.addColorStop(0.3, "rgba(37,99,235,0.68)");
+    gr.addColorStop(0.62, "rgba(15,42,140,0.32)");
+    gr.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+    /* 좌우에서 중앙으로 모이는 사선 충돌 스트릭 */
+    for (let i = 0; i < 18; i++) {
+      const y0 = H * (0.03 + i * 0.055) + g() * 22;
+      const col = i % 2 === 0 ? "255,120,132" : "120,175,255";
+      ctx.strokeStyle = "rgba(" + col + "," + (0.05 + g() * 0.11).toFixed(2) + ")";
+      ctx.lineWidth = 1 + g() * 2.8;
+      ctx.beginPath(); ctx.moveTo(-30, y0 + 70); ctx.lineTo(W * 0.5, H * 0.47); ctx.lineTo(W + 30, H - y0 + 30); ctx.stroke();
+    }
+    /* 중앙 에너지 스파크(번개 3줄 + 화이트 플래시) */
+    const cx = W * 0.5, cy = H * 0.47;
+    let flash = ctx.createRadialGradient(cx, cy, 4, cx, cy, H * 0.36);
+    flash.addColorStop(0, "rgba(255,255,255,0.96)");
+    flash.addColorStop(0.16, "rgba(255,214,220,0.58)");
+    flash.addColorStop(0.48, "rgba(120,160,255,0.22)");
+    flash.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = flash; ctx.fillRect(0, 0, W, H);
+    for (let b = 0; b < 3; b++) {
+      const topX = cx + (b - 1) * 74 + (g() - 0.5) * 66;
+      const botX = cx + (b - 1) * 96 + (g() - 0.5) * 78;
+      ctx.beginPath();
+      ctx.moveTo(topX, H * 0.07);
+      const steps = 7;
+      for (let st = 1; st <= steps; st++) {
+        const t = st / steps;
+        const nx = topX + (botX - topX) * t + (st < steps ? (g() - 0.5) * 168 : 0);
+        const ny = H * 0.07 + (H * 0.87) * t;
+        ctx.lineTo(nx, ny);
+      }
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.strokeStyle = b === 1 ? "rgba(255,255,255,0.95)" : (b === 0 ? "rgba(255,110,122,0.88)" : "rgba(120,170,255,0.88)");
+      ctx.shadowColor = b === 1 ? "#ffffff" : (b === 0 ? "#ff4658" : "#3b82f6");
+      ctx.shadowBlur = 46;
+      ctx.lineWidth = b === 1 ? 5.5 : 3.8;
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.92)";
+      ctx.shadowBlur = 0; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    /* 스파크 입자 */
+    for (let i = 0; i < 80; i++) {
+      const sx = cx + (g() - 0.5) * W * 0.38;
+      const sy = cy + (g() - 0.5) * H * 0.55;
+      const r = 1 + g() * 2.6;
+      ctx.fillStyle = g() > 0.5 ? "rgba(255,255,255," + (0.35 + g() * 0.55).toFixed(2) + ")"
+        : (g() > 0.5 ? "rgba(255,125,138,0.75)" : "rgba(130,182,255,0.75)");
+      ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    /* 위·아래 비네트 (제목·경기장 배지 가독성) */
+    let vt = ctx.createLinearGradient(0, 0, 0, H * 0.24);
+    vt.addColorStop(0, "rgba(3,5,10,0.74)"); vt.addColorStop(1, "rgba(3,5,10,0)");
+    ctx.fillStyle = vt; ctx.fillRect(0, 0, W, H * 0.24);
+    let vb = ctx.createLinearGradient(0, H * 0.70, 0, H);
+    vb.addColorStop(0, "rgba(3,5,10,0)"); vb.addColorStop(1, "rgba(3,5,10,0.84)");
+    ctx.fillStyle = vb; ctx.fillRect(0, H * 0.70, W, H * 0.30);
+    let ve = ctx.createRadialGradient(W / 2, H / 2, H * 0.36, W / 2, H / 2, W * 0.66);
+    ve.addColorStop(0, "rgba(0,0,0,0)"); ve.addColorStop(1, "rgba(0,0,0,0.52)");
+    ctx.fillStyle = ve; ctx.fillRect(0, 0, W, H);
+  }
+  function drawProcEmerald() {
+    /* 5. 에메랄드 아레나 — 야간 조명 아래 싱그러운 에메랄드/그린 잔디 톤 + 화이트/골드 광선 */
+    const g = _vsRand(505055);
+    const hy = H * 0.44;
+    let sky = ctx.createLinearGradient(0, 0, 0, hy);
+    sky.addColorStop(0, "#03120d"); sky.addColorStop(0.55, "#073222"); sky.addColorStop(1, "#0b4d32");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, hy);
+    /* 잔디 */
+    let turf = ctx.createLinearGradient(0, hy, 0, H);
+    turf.addColorStop(0, "#0e8450"); turf.addColorStop(0.5, "#0a6d42"); turf.addColorStop(1, "#054b2d");
+    ctx.fillStyle = turf; ctx.fillRect(0, hy, W, H - hy);
+    /* 잔디 깎은 사선 줄무늬(원근) */
+    const vpx = W / 2;
+    for (let i = -8; i <= 8; i++) {
+      if (i % 2 === 0) continue;
+      const x0a = vpx + i * W * 0.060, x0b = x0a + W * 0.060;
+      const x1a = vpx + i * W * 0.16, x1b = x1a + W * 0.16;
+      ctx.beginPath();
+      ctx.moveTo(x0a, hy); ctx.lineTo(x0b, hy); ctx.lineTo(x1b, H); ctx.lineTo(x1a, H); ctx.closePath();
+      ctx.fillStyle = "rgba(255,255,255,0.075)"; ctx.fill();
+    }
+    /* 가로 잔디 띠(원근) */
+    for (let r = 0; r < 8; r++) {
+      if (r % 2 === 0) continue;
+      const y0 = hy + (H - hy) * (r / 8), y1 = hy + (H - hy) * ((r + 1) / 8);
+      ctx.fillStyle = "rgba(0,0,0,0.075)"; ctx.fillRect(0, y0, W, y1 - y0);
+    }
+    /* 경기장 라인(센터라인·센터서클) 은은하게 */
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,255,255,0.20)"; ctx.lineWidth = 3;
+    const lineY = hy + (H - hy) * 0.34;
+    ctx.beginPath(); ctx.moveTo(0, lineY); ctx.lineTo(W, lineY); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(W / 2, lineY, W * 0.145, H * 0.1, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    /* 나이트 조명 + 화이트/골드 광선 */
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const lights = [[0.09, "255,246,210"], [0.29, "255,236,180"], [0.50, "255,250,235"], [0.71, "255,236,180"], [0.91, "255,246,210"]];
+    lights.forEach(function (L, idx) {
+      const lx = W * L[0];
+      let cg = ctx.createLinearGradient(lx, 0, lx + (idx === 0 ? -W * 0.06 : (idx === 4 ? W * 0.06 : 0)), H * 0.94);
+      cg.addColorStop(0, "rgba(" + L[1] + ",0.34)");
+      cg.addColorStop(0.55, "rgba(" + L[1] + ",0.10)");
+      cg.addColorStop(1, "rgba(" + L[1] + ",0)");
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.moveTo(lx - 28, 0); ctx.lineTo(lx + 28, 0);
+      ctx.lineTo(lx + W * 0.155, H * 0.97); ctx.lineTo(lx - W * 0.155, H * 0.97);
+      ctx.closePath(); ctx.fill();
+      let lg = ctx.createRadialGradient(lx, 0, 2, lx, 0, W * 0.125);
+      lg.addColorStop(0, "rgba(255,255,246,0.92)");
+      lg.addColorStop(0.25, "rgba(255,240,190,0.42)");
+      lg.addColorStop(1, "rgba(255,240,190,0)");
+      ctx.fillStyle = lg; ctx.fillRect(lx - W * 0.15, 0, W * 0.30, H * 0.25);
+    });
+    /* 골드/화이트 대각 광선 */
+    for (let i = 0; i < 11; i++) {
+      const x0 = W * (0.14 + i * 0.072), y0 = -10;
+      const x1 = W * 0.5 + (x0 - W * 0.5) * 3.0, y1 = H * 0.92;
+      let rg = ctx.createLinearGradient(x0, y0, x1, y1);
+      rg.addColorStop(0, "rgba(255,232,160,0.28)");
+      rg.addColorStop(1, "rgba(255,232,160,0)");
+      ctx.strokeStyle = rg; ctx.lineWidth = 2.5 + (i % 3);
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    }
+    /* 반짝이는 입자 */
+    for (let i = 0; i < 64; i++) {
+      ctx.fillStyle = "rgba(255,244,200," + (0.14 + g() * 0.5).toFixed(2) + ")";
+      ctx.beginPath(); ctx.arc(g() * W, g() * H * 0.72, 1 + g() * 2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    /* 위·아래 다크 그린 비네트 */
+    let vt = ctx.createLinearGradient(0, 0, 0, H * 0.22);
+    vt.addColorStop(0, "rgba(2,10,7,0.74)"); vt.addColorStop(1, "rgba(2,10,7,0)");
+    ctx.fillStyle = vt; ctx.fillRect(0, 0, W, H * 0.22);
+    let vb = ctx.createLinearGradient(0, H * 0.70, 0, H);
+    vb.addColorStop(0, "rgba(2,10,7,0)"); vb.addColorStop(1, "rgba(2,10,7,0.85)");
+    ctx.fillStyle = vb; ctx.fillRect(0, H * 0.70, W, H * 0.30);
+    let ve = ctx.createRadialGradient(W / 2, H / 2, H * 0.36, W / 2, H / 2, W * 0.66);
+    ve.addColorStop(0, "rgba(0,0,0,0)"); ve.addColorStop(1, "rgba(0,0,0,0.46)");
+    ctx.fillStyle = ve; ctx.fillRect(0, 0, W, H);
+  }
+
   window.__vsRender = render;
   function render() {
     const st = STYLES[state.style] || STYLES[1];
@@ -745,6 +1081,10 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       const sc = Math.max(W / iw, H / ih);
       const dw = iw * sc, dh = ih * sc;
       ctx.drawImage(bg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    } else if (st.proc === "crimson") {
+      drawProcCrimson(); /* v199: 4. 크림슨 & 블루 (프로시저럴) */
+    } else if (st.proc === "emerald") {
+      drawProcEmerald(); /* v199: 5. 에메랄드 아레나 (프로시저럴) */
     }
 
     // optional top title & bottom venue
@@ -976,7 +1316,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
   // Restore saved state on boot (including style / showMeta / splitRegion)
   try {
     const svSt = Number(localStorage.getItem("pk_vs_style") || "0");
-    if (svSt >= 1 && svSt <= 3) {
+    if (svSt >= 1 && svSt <= 5) {
       state.style = svSt;
       document.querySelectorAll(".style-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.style) === svSt));
     }
@@ -1432,7 +1772,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       if (typeof window.__vsRefreshBroadcastImg === "function") try { window.__vsRefreshBroadcastImg(); } catch (_) {}
       return;
     }
-    if (d.style && STYLES[d.style]) state.style = Number(d.style);
+    if (d.style && STYLES[d.style]) { state.style = Number(d.style); document.querySelectorAll(".style-btn").forEach(function (b) { b.classList.toggle("active", Number(b.dataset.style) === state.style); }); }
     if (typeof d.hn === "string") { state.homeName = d.hn; if (homeNameInp) homeNameInp.value = d.hn; }
     if (typeof d.an === "string") { state.awayName = d.an; if (awayNameInp) awayNameInp.value = d.an; }
     if (typeof d.hc === "string" && d.hc) state.homeColor = d.hc;

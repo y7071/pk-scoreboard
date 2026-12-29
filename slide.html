@@ -8122,7 +8122,7 @@ body.mode-overlay::before { display: none; }
       return r.json();
     }).then(function (obj) {
       if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
-        return { ver: 0, players: [], emblem1: '', emblem2: '' };
+        return { ver: 0, players: [], staff: [], emblem1: '', emblem2: '' };
       }
       var ver = Number(obj.ver) || 0;
       var list = Array.isArray(obj.list) ? obj.list : (Array.isArray(obj.players) ? obj.players : null);
@@ -8153,9 +8153,13 @@ body.mode-overlay::before { display: none; }
       }
       players = players.filter(function (p) { return String(p.num || '').trim() || String(p.name || '').trim(); });
       players.sort(function (a, b) { return (Number(a.ord) || 0) - (Number(b.ord) || 0); });
+      var staffList = Array.isArray(obj.staff) ? obj.staff.filter(function (x) { return x && typeof x === 'object'; }).map(function (x) {
+        return { role: String(x.role || ''), name: String(x.name || ''), photo: String(x.photo || '') };
+      }) : [];
       return {
         ver: ver,
         players: players,
+        staff: staffList,
         emblem1: (typeof obj.emblem1 === 'string' && obj.emblem1.indexOf('data:image') === 0) ? obj.emblem1 : '',
         emblem2: (typeof obj.emblem2 === 'string' && obj.emblem2.indexOf('data:image') === 0) ? obj.emblem2 : ''
       };
@@ -8212,7 +8216,8 @@ body.mode-overlay::before { display: none; }
         var ph = (st.photos || []).map(function (p) {
           return [p.num||'', p.name||'', p.pos||'', p.grade||'', p.height||'', p.foot||'', p.prevTeam||'', p.motto||'', p.isCaptain?1:0, (p.dataUrl||'').length, (p.prevLogo||'').length].join('~');
         }).join('|');
-        return ph + '##' + ((st.emblemDataUrl||'').length) + '##' + ((st.emblem2DataUrl||'').length);
+        var stf = (st.staff || []).filter(function (x) { return x && !x.hidden; }).map(function (x) { return [x.roleMode||'', x.roleCustom||'', x.name||'', (x.dataUrl||'').length].join('~'); }).join('|');
+        return ph + '##' + ((st.emblemDataUrl||'').length) + '##' + ((st.emblem2DataUrl||'').length) + '##' + stf;
       };
       if (!window.__pkDirtyTimer) {
         window.__pkDirtyTimer = setInterval(function () {
@@ -8250,16 +8255,27 @@ body.mode-overlay::before { display: none; }
           return;
         }
         var emCount = (st && st.emblemDataUrl ? 1 : 0) + (st && st.emblem2DataUrl ? 1 : 0);
-        if (!window.confirm('현재 선수단 ' + valid.length + '명' + (emCount ? '과 엠블럼 ' + emCount + '개' : '') + '를 서버에 올릴까요?\n아이폰 리모컨·영상편집에 반영됩니다.')) {
+        /* v199: 코칭스태프(직책·이름·아주 작은 썸네일)도 roster.json staff 배열로 함께 올린다 (기존 순서 그대로) */
+        function __staffRoleLabel(x) {
+          var m = (x && x.roleMode) ? String(x.roleMode) : '';
+          if (m === '__HIDE__') return '';
+          if (m === '__CUSTOM__') return String(x && x.roleCustom || '').trim().slice(0, 16);
+          if (m) return m.slice(0, 16);
+          return String(x && x.role || '').trim().slice(0, 16);
+        }
+        var validStaff = (st && Array.isArray(st.staff)) ? st.staff.filter(function (x) {
+          return x && !x.hidden && (String(x.name || '').trim() || __staffRoleLabel(x));
+        }) : [];
+        if (!window.confirm('현재 선수단 ' + valid.length + '명' + (validStaff.length ? ' + 코칭스태프 ' + validStaff.length + '명' : '') + (emCount ? '과 엠블럼 ' + emCount + '개' : '') + '를 서버에 올릴까요?\n아이폰 리모컨·영상편집에 반영됩니다.')) {
           return;
         }
         pushBtn.disabled = true;
         var ver = Date.now();
         var done = 0;
-        var localCache = { ver: ver, map: {}, list: [], emblem1: '', emblem2: '' };
+        var localCache = { ver: ver, map: {}, list: [], staff: [], emblem1: '', emblem2: '' };
         var rosterPayload = {
           app: 'pk-roster', t: 'roster', ver: ver, count: 0,
-          map: {}, list: [], emblem1: '', emblem2: ''
+          map: {}, list: [], staff: [], emblem1: '', emblem2: ''
         };
         setStatus('⏳ 선수단 올리는 중… (0/' + valid.length + ')', '#93c5fd');
 
@@ -8321,10 +8337,28 @@ body.mode-overlay::before { display: none; }
           });
         }
 
+        // v199: 코칭스태프 아주 작은 썸네일(직책·이름·사진) 압축 — 기존 순서 그대로
+        validStaff.forEach(function (stf, sidx) {
+          chain = chain.then(function () {
+            var sbase = {
+              role: __staffRoleLabel(stf).slice(0, 16),
+              name: String(stf.name || '').trim().slice(0, 20),
+              photo: ''
+            };
+            return compressAvatar(stf.dataUrl || '', 2200).then(function (thumb) {
+              if (thumb) sbase.photo = thumb;
+              rosterPayload.staff.push(sbase);
+              localCache.staff.push(sbase);
+              setStatus('⏳ 코칭스태프 올리는 중… (' + (sidx + 1) + '/' + validStaff.length + ')', '#93c5fd');
+            });
+          });
+        });
+
         chain.then(function () {
           rosterPayload.count = rosterPayload.list.length;
           localCache.list = rosterPayload.list;
-          setStatus('⏳ 서버(Firebase)에 올리는 중… (' + rosterPayload.list.length + '명)', '#93c5fd');
+          localCache.staff = rosterPayload.staff;
+          setStatus('⏳ 서버(Firebase)에 올리는 중… (' + rosterPayload.list.length + '명' + (rosterPayload.staff.length ? ' + 코칭스태프 ' + rosterPayload.staff.length + '명' : '') + ')', '#93c5fd');
           return putRosterToFirebase(rosterPayload);
         }).then(function () {
           try {
@@ -8336,7 +8370,7 @@ body.mode-overlay::before { display: none; }
             pushBtn.classList.add('is-synced');
             pushBtn.textContent = '✅ 최신 상태 업로드됨 (다시 올리기)';
           }
-          setStatus('✅ 올리기 완료! ' + done + '명' + (emCount ? ' + 엠블럼 ' + emCount + '개' : '') + ' 반영 준비됐어요.', '#4ade80');
+          setStatus('✅ 올리기 완료! ' + done + '명' + (validStaff.length ? ' + 코칭스태프 ' + validStaff.length + '명' : '') + (emCount ? ' + 엠블럼 ' + emCount + '개' : '') + ' 반영 준비됐어요.', '#4ade80');
         }).catch(function () {
           setStatus('⚠️ 올리기 실패 — 잠시 후 다시 눌러 주세요.', '#f87171');
         }).finally(function () {
@@ -8379,7 +8413,7 @@ body.mode-overlay::before { display: none; }
           var savedVer = Number(res.ver) || Date.now();
           try {
             localStorage.setItem(ROSTER_LS_KEY, JSON.stringify({
-              ver: savedVer, map: map, list: items, emblem1: emblem1, emblem2: emblem2
+              ver: savedVer, map: map, list: items, staff: res.staff || [], emblem1: emblem1, emblem2: emblem2
             }));
             localStorage.setItem('pk_roster_last_pull_ver', String(savedVer));
           } catch (e) {}
