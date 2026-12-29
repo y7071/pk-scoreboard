@@ -860,7 +860,7 @@ body.mode-remote select{font-size:16px!important}
 body.mode-display .ev-box{display:none!important}
 
 /* ==== 방송용 등번호 자막 토스트 (무광 · 하단 중앙) ==== */
-.event-toast{position:fixed;left:50%;bottom:20px;transform:translate(calc(-50% + var(--ev-x,0px)),var(--ev-y,0px)) scale(var(--ev-scale,1));transform-origin:center bottom;z-index:40;display:inline-flex;align-items:stretch;background:#0d1926;border:1.5px solid #4b9e90;border-radius:10px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.48);min-width:min(86vw,236px);max-width:min(92vw,480px);pointer-events:none;opacity:1;transition:opacity .28s ease}
+.event-toast{--ev-s0:var(--ev-scale,1);--ev-tx0:calc(-50% + var(--ev-x,0px));--ev-ty0:var(--ev-y,0px);--ev-br:20px;position:fixed;left:50%;bottom:20px;transform:translate(var(--ev-tx0),var(--ev-ty0)) scale(var(--ev-s0));transform-origin:center bottom;z-index:40;display:inline-flex;align-items:stretch;background:#0d1926;border:1.5px solid #4b9e90;border-radius:10px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.48);min-width:min(86vw,236px);max-width:min(92vw,480px);pointer-events:none;opacity:1;transition:opacity .28s ease}
 .event-toast[hidden]{display:none!important}
 .event-toast.is-hiding{opacity:0}
 .evt-bar{flex:none;width:6px;background:var(--hc,#f07f2a)}
@@ -887,7 +887,7 @@ body.mode-display .ev-box{display:none!important}
 .evt-out{color:#f87171;font-weight:800}
 .evt-in{color:#4ade80;font-weight:800}
 .evt-sub-sep{display:inline-block;width:10px}
-body.mode-remote .event-toast{bottom:10px!important;transform:translateX(-50%) scale(calc(var(--ev-scale,1) * .88))!important;transform-origin:center bottom!important;z-index:60!important}
+body.mode-remote .event-toast{--ev-s0:calc(var(--ev-scale,1) * .88);--ev-tx0:-50%;--ev-ty0:0px;--ev-br:10px;bottom:10px!important;transform:translate(var(--ev-tx0),var(--ev-ty0)) scale(var(--ev-s0));transform-origin:center bottom!important;z-index:60!important}
 body.mode-remote .m-cards-row:not([hidden]){display:flex!important}
 html[data-only="clock"] .event-toast,
 html[data-only="br"] .event-toast,
@@ -3919,8 +3919,8 @@ body.pkq-open #broadcastRemindOverlay,html.pkq-open #broadcastRemindOverlay{z-in
 }
 </style>
 <style>
-/* === 296·v196. 골 득점 3.5초 반짝반짝 확대 — 득점 팀 [엠블럼+팀 이름+점수] 한 덩어리 / 카드 전체가 팡! (0.875s × 4 = 3.5s, transform·filter·box-shadow만 사용해 레이아웃 밀림 0) === */
-.pk-goal-team{position:relative;z-index:6;transform-origin:center center;animation:pkGoalTeamPop .875s cubic-bezier(.22,.9,.3,1) 4 both}
+/* === 296·v196 → 298·v198. 골 득점 5.25초 반짝반짝 확대 — 득점 팀 [엠블럼+팀 이름+점수] 한 덩어리 / 카드 전체가 팡! (0.875s × 6 = 5.25s, transform·filter·box-shadow만 사용해 레이아웃 밀림 0) === */
+.pk-goal-team{position:relative;z-index:6;transform-origin:center center;animation:pkGoalTeamPop .875s cubic-bezier(.22,.9,.3,1) 6 both}
 #matchPanel .m-side.home,.qm-side.home{transform-origin:left center}
 #matchPanel .m-side.away,.qm-side.away{transform-origin:right center}
 #quickMatchOverlay .pkq-team.home{transform-origin:left top}
@@ -3932,15 +3932,33 @@ body.pkq-open #broadcastRemindOverlay,html.pkq-open #broadcastRemindOverlay{z-in
  62.5%{transform:scale(1.18);filter:brightness(1.4) drop-shadow(0 0 10px rgba(255,224,102,.85));box-shadow:0 0 0 2px rgba(255,244,180,.88),0 0 21px 8px rgba(255,193,40,.82),inset 0 0 10px rgba(255,250,220,.42)}
  87.5%{transform:scale(1.15);filter:brightness(1.34) drop-shadow(0 0 9px rgba(255,224,102,.8));box-shadow:0 0 0 2px rgba(255,244,180,.84),0 0 18px 7px rgba(255,193,40,.76),inset 0 0 9px rgba(255,250,220,.36)}
 }
-/* === 296·v196. ⚽ 골 자막 배너 전체 금빛·흰빛 반짝반짝 + 팝인 탄성 — 골(goal) 이벤트만, 경고·퇴장·교체 미적용 === */
-.event-toast.is-goal-sparkle{animation:pkGoalToastIn .52s cubic-bezier(.18,1.35,.32,1) backwards,pkGoalToastSparkle .875s ease-in-out .05s 4 backwards}
-@keyframes pkGoalToastIn{0%{scale:.7;opacity:0}60%{scale:1.07;opacity:1}100%{scale:1;opacity:1}}
+/* === 298·v198. ⚽ 골 자막 배너 — 정중앙에 큼직하게 팡! → 서서히 줄며 하단 원래 위치·크기로 안착 (총 5.8초)
+   0~0.5초 정중앙 팝인 / 0.5~2.8초 정중앙 금빛 반짝 유지 / 2.8~4.0초 서서히 축소·이동 / 4.0~5.8초 하단 안착·은은한 금빛 마무리
+   골(goal) 이벤트만 적용(경고·퇴장·교체 미적용). transform·box-shadow·filter만 사용해 레이아웃 밀림 0 === */
+.event-toast.is-goal-sparkle{--ev-gs:1.8;animation:pkGoalToastFly 5.8s linear backwards,pkGoalToastSparkle 5.8s linear backwards}
+@media (max-width:560px){.event-toast.is-goal-sparkle{--ev-gs:1.18}}
+@keyframes pkGoalToastFly{
+ 0%{transform:translate(-50%,calc(-50vh + var(--ev-br,20px) + 50% * var(--ev-s0,1) * var(--ev-gs,1.8) * .72)) scale(calc(var(--ev-s0,1) * var(--ev-gs,1.8) * .72));opacity:0;animation-timing-function:cubic-bezier(.18,1.35,.32,1)}
+ 8.62%{transform:translate(-50%,calc(-50vh + var(--ev-br,20px) + 50% * var(--ev-s0,1) * var(--ev-gs,1.8))) scale(calc(var(--ev-s0,1) * var(--ev-gs,1.8)));opacity:1;animation-timing-function:cubic-bezier(.4,0,.6,1)}
+ 48.28%{transform:translate(-50%,calc(-50vh + var(--ev-br,20px) + 50% * var(--ev-s0,1) * var(--ev-gs,1.8))) scale(calc(var(--ev-s0,1) * var(--ev-gs,1.8)));opacity:1;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+ 68.97%{transform:translate(var(--ev-tx0,calc(-50% + var(--ev-x,0px))),var(--ev-ty0,var(--ev-y,0px))) scale(var(--ev-s0,1));opacity:1;animation-timing-function:ease-out}
+ 100%{transform:translate(var(--ev-tx0,calc(-50% + var(--ev-x,0px))),var(--ev-ty0,var(--ev-y,0px))) scale(var(--ev-s0,1));opacity:1}
+}
 @keyframes pkGoalToastSparkle{
- 0%,25%,50%,75%,100%{box-shadow:0 4px 16px rgba(0,0,0,.48);filter:brightness(1)}
- 12.5%{box-shadow:0 0 0 2.5px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.24)}
- 37.5%{box-shadow:0 0 0 2.5px rgba(255,244,180,.92),0 0 26px 9px rgba(255,193,40,.88),0 4px 16px rgba(0,0,0,.48),inset 0 0 17px rgba(255,250,220,.48);filter:brightness(1.19)}
- 62.5%{box-shadow:0 0 0 2px rgba(255,244,180,.88),0 0 22px 8px rgba(255,193,40,.82),0 4px 16px rgba(0,0,0,.48),inset 0 0 14px rgba(255,250,220,.42);filter:brightness(1.15)}
- 87.5%{box-shadow:0 0 0 2px rgba(255,244,180,.84),0 0 19px 7px rgba(255,193,40,.76),0 4px 16px rgba(0,0,0,.48),inset 0 0 11px rgba(255,250,220,.36);filter:brightness(1.12)}
+ 0%{box-shadow:0 4px 16px rgba(0,0,0,.48);filter:brightness(1)}
+ 2.6%{box-shadow:0 0 0 2.5px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.24)}
+ 8.62%{box-shadow:0 0 0 2px rgba(255,244,180,.9),0 0 24px 9px rgba(255,193,40,.86),0 4px 16px rgba(0,0,0,.48),inset 0 0 16px rgba(255,250,220,.46);filter:brightness(1.17)}
+ 13.5%{box-shadow:0 0 0 2px rgba(255,244,180,.84),0 0 20px 7px rgba(255,193,40,.74),0 4px 16px rgba(0,0,0,.48),inset 0 0 13px rgba(255,250,220,.38);filter:brightness(1.12)}
+ 19%{box-shadow:0 0 0 2.5px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.24)}
+ 24.5%{box-shadow:0 0 0 2px rgba(255,244,180,.84),0 0 20px 7px rgba(255,193,40,.74),0 4px 16px rgba(0,0,0,.48),inset 0 0 13px rgba(255,250,220,.38);filter:brightness(1.12)}
+ 30%{box-shadow:0 0 0 2.5px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.24)}
+ 35.5%{box-shadow:0 0 0 2px rgba(255,244,180,.84),0 0 20px 7px rgba(255,193,40,.74),0 4px 16px rgba(0,0,0,.48),inset 0 0 13px rgba(255,250,220,.38);filter:brightness(1.12)}
+ 41%{box-shadow:0 0 0 2.5px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.24)}
+ 46.5%{box-shadow:0 0 0 2px rgba(255,244,180,.86),0 0 22px 8px rgba(255,193,40,.8),0 4px 16px rgba(0,0,0,.48),inset 0 0 15px rgba(255,250,220,.42);filter:brightness(1.15)}
+ 58%{box-shadow:0 0 0 2px rgba(255,244,180,.86),0 0 22px 8px rgba(255,193,40,.8),0 4px 16px rgba(0,0,0,.48),inset 0 0 15px rgba(255,250,220,.42);filter:brightness(1.15)}
+ 68.97%{box-shadow:0 0 0 2px rgba(255,244,180,.76),0 0 18px 6px rgba(255,193,40,.58),0 4px 16px rgba(0,0,0,.48),inset 0 0 10px rgba(255,250,220,.3);filter:brightness(1.1)}
+ 85%{box-shadow:0 0 0 1.5px rgba(255,244,180,.5),0 0 13px 4px rgba(255,193,40,.36),0 4px 16px rgba(0,0,0,.48);filter:brightness(1.05)}
+ 100%{box-shadow:0 4px 16px rgba(0,0,0,.48);filter:brightness(1)}
 }
 </style>
 <style>
@@ -4678,9 +4696,9 @@ body.pkq-open #broadcastRemindOverlay,html.pkq-open #broadcastRemindOverlay{z-in
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px">
    <span style="font-size:12px;font-weight:800;color:#7ee2d1">⚽ 경기 전 VS 화면 (리모컨 자동 연동)</span>
-   <a href="vs.html?v=196" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
+   <a href="vs.html?v=198" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
   </div>
-  <iframe id="vsFrame" data-src="vs.html?v=196" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
+  <iframe id="vsFrame" data-src="vs.html?v=198" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
  </section>
 
 </div>
@@ -5209,6 +5227,7 @@ function updateNames(homeRaw, awayRaw){
  if (isDisplayMode) return;
  applyTeamNames(homeRaw, awayRaw);
  commitLocalChange();
+ pkNotifyVsSettingsChanged(); /* v198: 실제 변경 시 VS 완성 이미지 자동 갱신 */
 }
 function updateFirst(){
  const checkedEl = document.querySelector('input[name="first"]:checked');
@@ -5747,6 +5766,7 @@ function setTeamColor(team, color){
  if (team === "away") match.awayColor = next; else match.homeColor = next;
  applyTeamColors();
  commitLocalChange();
+ pkNotifyVsSettingsChanged(); /* v198: 실제 변경 시 VS 완성 이미지 자동 갱신 */
 }
 function renderLogoPreview(box, img, pending, applied){
  if (!box || !img) return;
@@ -5988,6 +6008,28 @@ function pkNotifyVsFrame(msg){
   if (fr && fr.contentWindow) fr.contentWindow.postMessage(msg, "*");
  } catch (_) {}
 }
+/* === 298·v198. 리모컨 '팀·대회명 설정' 실제 변경(팀명·팀색·배지·대회명·경기장)을 VS 화면에 즉시 알림 — 갤럭시 VS 화면이 새 완성 이미지를 자동 업로드 === */
+function pkNotifyVsSettingsChanged(){
+ if (isDisplayMode) return;
+ try {
+  const fr = document.getElementById("vsFrame");
+  if (!fr || !fr.getAttribute("src") || !fr.contentWindow) return; /* VS 화면을 연 적이 있을 때만 */
+  fr.contentWindow.postMessage({
+   t: "pk_vs_settings",
+   ts: syncTs,
+   homeName: getTeamLabelText(homeLabelEl),
+   awayName: getTeamLabelText(awayLabelEl),
+   match: {
+    homeColor: match.homeColor,
+    awayColor: match.awayColor,
+    homeBadge: String(match.homeBadge || ""),
+    awayBadge: String(match.awayBadge || ""),
+    title: String(match.title || "")
+   },
+   info: { venueName: String(extra.venueName || "") }
+  }, "*");
+ } catch (_) {}
+}
 async function pkPushHqLogoToVs(team, file){
  if (!file || isDisplayMode) return;
  const built = await pkBuildHqLogoBlob(file, 512);
@@ -6064,6 +6106,7 @@ if (matchTitleApplyBtn) matchTitleApplyBtn.addEventListener("click", () => {
  renderMatch();
  updateMatchControls();
  commitLocalChange();
+ pkNotifyVsSettingsChanged(); /* v198: 실제 변경 시 VS 완성 이미지 자동 갱신 */
  showNotice("대회명을 적용했습니다.");
 });
 if (matchHomeColorInput) matchHomeColorInput.addEventListener("input", () => setTeamColor("home", matchHomeColorInput.value));
@@ -6211,6 +6254,7 @@ if (venueApplyBtn) venueApplyBtn.addEventListener("click", () => {
  renderVenue();
  updateMatchControls();
  commitLocalChange();
+ pkNotifyVsSettingsChanged(); /* v198: 실제 변경 시 VS 완성 이미지 자동 갱신 */
  showNotice("경기장명을 적용했습니다.");
 });
 if (clockVisBtn) clockVisBtn.addEventListener("click", () => setExtraVisibility("clock", !extra.clockVisible));
@@ -6582,7 +6626,7 @@ function setActiveTab(tab){
  if (tabVsBtn) tabVsBtn.setAttribute("aria-selected", String(activeTab === "vs"));
  if (tabSetupBtn) tabSetupBtn.setAttribute("aria-selected", String(activeTab === "setup"));
  if (activeTab === "setup"){ const _md = document.getElementById("matchDetails"); if (_md) _md.open = true; }
- if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=196"); }
+ if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=198"); }
  if (!isDisplayMode){
   if (matchHolderEl) matchHolderEl.classList.toggle("tab-off", activeTab !== "match");
   if (pkHolderEl) pkHolderEl.classList.toggle("tab-off", activeTab !== "pk");
@@ -7609,9 +7653,9 @@ function restoreSavedState(){
  syncTs = (isFinite(ts) && ts > 0) ? Math.floor(ts) : 0;
 }
 
-/* === 296·v196. 골 득점 반짝반짝 확대 — 점수가 직전보다 커졌을 때만(골!) 0.875s×4=3.5초, 득점 팀 [엠블럼+팀 이름+점수] 한 덩어리 / 간편조작바·점수판 카드 전체 팡!, 3.65초 뒤 클래스 자동 제거 === */
+/* === 296·v196 → 298·v198. 골 득점 반짝반짝 확대 — 점수가 직전보다 커졌을 때만(골!) 0.875s×6=5.25초, 득점 팀 [엠블럼+팀 이름+점수] 한 덩어리 / 간편조작바·점수판 카드 전체 팡!, 5.4초 뒤 클래스 자동 제거 === */
 window.__pkGoalFlash = (function(){
- const HOLD_MS = 3650;
+ const HOLD_MS = 5400;
  const CLS = "pk-goal-team";
  const timers = new WeakMap();
  function bindEnd(el){
@@ -7958,7 +8002,9 @@ function maybeShowEventToast(ev){
  eventToastEl.hidden = false;
  clearTimeout(evToastTimer);
  const durMs = Math.min(30, Math.max(1, Number(ev.dur) || 5)) * 1000;
- evToastTimer = setTimeout(hideEventToast, durMs);
+ /* v198: 골 자막은 정중앙→하단 5.8초 연출이 끊기지 않도록 최소 6초는 유지한다 (경고·퇴장·교체는 기존 그대로) */
+ const __toastMs = (ev.kind === "goal") ? Math.max(durMs, 6000) : durMs;
+ evToastTimer = setTimeout(hideEventToast, __toastMs);
 }
 function isRemoteModeOnly(){
  return document.body && document.body.classList.contains("mode-remote");
@@ -10285,7 +10331,7 @@ function evSaveColors(bg, fg){
       } else {
         inpWrap.style.display = "";
         numEl = document.createElement("input");
-        numEl.type = "text"; numEl.name = "pk_ev_num_nc"; numEl.inputMode = "text"; numEl.maxLength = 32; numEl.placeholder = "등번호 입력 (여러 명: 7, 11)"; numEl.autocomplete = "off"; numEl.spellcheck = false; numEl.setAttribute("autocorrect","off"); numEl.setAttribute("autocapitalize","off"); numEl.setAttribute("data-form-type","other");
+        numEl.type = "text"; numEl.name = "pk_ev_num_nc"; numEl.inputMode = "text"; numEl.maxLength = 32; numEl.placeholder = "등번호 입력"; /* v198: 골은 1명만 — 안내 문구를 짧게 '등번호 입력' (작은 팝업에서 잘림 0) */ numEl.autocomplete = "off"; numEl.spellcheck = false; numEl.setAttribute("autocorrect","off"); numEl.setAttribute("autocapitalize","off"); numEl.setAttribute("data-form-type","other");
         numEl.addEventListener("input", function(){
           var c = String(numEl.value || "").replace(/[^0-9,\s]+/g, "").slice(0, 32);
           if (numEl.value !== c) numEl.value = c;
@@ -10493,6 +10539,7 @@ function evSaveColors(bg, fg){
     try { if (typeof updateMatchControls === "function") updateMatchControls(); } catch (_) {}
     try { if (typeof render === "function") render(); } catch (_) {}
     try { if (typeof commitLocalChange === "function") commitLocalChange(); } catch (_) {}
+    try { if (typeof pkNotifyVsSettingsChanged === "function") pkNotifyVsSettingsChanged(); } catch (_) {}
     markBtnApplied(abBtn, true);
    });
   }
@@ -10543,7 +10590,7 @@ function evSaveColors(bg, fg){
    ov.hidden = false;
    ov.style.display = "block";
    if (!fr.getAttribute("src")) {
-    fr.setAttribute("src", "vs.html?v=196&display=1");
+    fr.setAttribute("src", "vs.html?v=198&display=1");
     fr.addEventListener("load", function(){
      try { fr.contentWindow.postMessage(d, "*"); } catch (_) {}
     }, { once: true });

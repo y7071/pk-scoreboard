@@ -308,7 +308,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       <span class="sync-pill" id="syncPill">● 불러오는 중</span>
     </div>
     <div class="top-btns">
-      <a class="tbtn" href="remote.html?v=197" id="backRemote">← 리모컨</a>
+      <a class="tbtn" href="remote.html?v=198" id="backRemote">← 리모컨</a>
     </div>
   </div>
 
@@ -407,6 +407,24 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
   const HQ_KEY_A = "pk_vs_hq_away_logo";
   const IS_DISPLAY = new URLSearchParams(location.search).get("display") === "1";
   if (IS_DISPLAY) document.body.classList.add("display-mode");
+  /* === 298·v198. 갤럭시(!IS_IOS) VS 완성 이미지 자동 갱신 ===
+     리모컨 '팀·대회명 설정'의 실제 변경(로고·팀명·팀색·배지·대회명·경기장)이 반영되면 0.8초 디바운스 후 uploadSnapshot() 1회.
+     - 아이폰(IS_IOS)은 절대 자동 업로드하지 않는다.
+     - 첫 로드 기준값(방 상태)이 확정되기 전에는 절대 업로드하지 않는다(빈 기본 화면 덮어쓰기 버그 재발 방지). */
+  const IS_IOS_DEV = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let vsAutoReady = false;
+  let vsAutoTimer = null;
+  let vsRemoteTs = 0;
+  function vsAutoUpload(force){
+    if (IS_DISPLAY || IS_IOS_DEV) return;
+    if (!vsAutoReady && !force) return;
+    if (typeof window.__vsUploadSnapshotNow !== "function") return;
+    if (vsAutoTimer) clearTimeout(vsAutoTimer);
+    vsAutoTimer = setTimeout(function(){
+      vsAutoTimer = null;
+      try { window.__vsUploadSnapshotNow(); } catch (_) {}
+    }, 800);
+  }
   /* Firebase Realtime Database (REST + SSE, 외부 SDK 없음) */
   const FIREBASE_DB_URL = "https://pk-scoreboard-default-rtdb.asia-southeast1.firebasedatabase.app";
   const DB_BASE = (function(){
@@ -462,7 +480,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     el.className = "logo-status";
     el.textContent = "리모컨 팀 로고 자동 연결됨";
   }
-  async function applyRemoteLogoFallback(side, url){
+  async function applyRemoteLogoFallback(side, url, isInitial){
     const src = String(url || "").trim();
     const curHQ = side === "home" ? state.homeLogoSrc : state.awayLogoSrc;
     const curImg = side === "home" ? homeImg : awayImg;
@@ -472,7 +490,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       if (curRem){
         if (side === "home") remoteHomeLogoSrc = ""; else remoteAwayLogoSrc = "";
         remoteLogoTok[side]++;
-        if (curImg){ if (side === "home") homeImg = null; else awayImg = null; setRemoteLogoStatus(side, null); render(); }
+        if (curImg){ if (side === "home") homeImg = null; else awayImg = null; setRemoteLogoStatus(side, null); render(); if (!isInitial) vsAutoUpload(); }
       }
       return;
     }
@@ -486,6 +504,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     if (side === "home") homeImg = im; else awayImg = im;
     setRemoteLogoStatus(side, im);
     render();
+    if (!isInitial) vsAutoUpload(); /* v198: 실제 로고 변화 반영 → 자동 업로드 */
   }
   const canvas = document.getElementById("vsCanvas");
   const ctx = canvas.getContext("2d");
@@ -821,8 +840,9 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     syncPill.className = "sync-pill" + (kind === "ok" ? " ok" : (kind === "err" ? " err" : ""));
     syncPill.textContent = text;
   }
-  function applyRemotePayload(latest) {
+  function applyRemotePayload(latest, opts) {
     if (!latest) return false;
+    opts = opts || {};
     let changed = false;
     if (latest.homeName && latest.homeName !== state.homeName) { state.homeName = latest.homeName; changed = true; }
     if (latest.awayName && latest.awayName !== state.awayName) { state.awayName = latest.awayName; changed = true; }
@@ -833,8 +853,8 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       if (typeof latest.match.awayBadge === "string" && latest.match.awayBadge !== state.awayBadgeManual) { state.awayBadgeManual = latest.match.awayBadge; changed = true; }
       if (typeof latest.match.title === "string" && latest.match.title !== state.title) { state.title = latest.match.title; changed = true; }
       /* v196: 고화질 로고가 비어 있으면 방 상태의 팀 로고(match.homeLogo/awayLogo)를 자동으로 불러와 표시 */
-      applyRemoteLogoFallback("home", latest.match.homeLogo);
-      applyRemoteLogoFallback("away", latest.match.awayLogo);
+      if (typeof latest.match.homeLogo === "string") applyRemoteLogoFallback("home", latest.match.homeLogo, !!opts.initial);
+      if (typeof latest.match.awayLogo === "string") applyRemoteLogoFallback("away", latest.match.awayLogo, !!opts.initial);
     }
     if (latest.info && typeof latest.info.venueName === "string" && latest.info.venueName !== state.venue) {
       state.venue = latest.info.venueName;
@@ -852,6 +872,8 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
         localStorage.setItem("pk_vs_venue", state.venue || "");
       } catch (_) {}
       render();
+      /* v198: 이전 값 대비 실제 변화가 있을 때만 자동 업로드 (첫 로드 기준값 확정 전에는 vsAutoUpload가 막는다) */
+      vsAutoUpload(!!opts.force);
     }
     return true;
   }
@@ -888,8 +910,13 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
         if (r && (!best || r.ts > best.ts)) best = r;
       }
       if (best && best.d) {
-        applyRemotePayload(best.d);
-        setPillState("ok", "● 리모컨 연동됨");
+        if (best.ts && best.ts < vsRemoteTs) {
+          setPillState("ok", "● 리모컨 연동됨"); /* v198: 방금 리모컨이 보낸 설정보다 오래된 방 스냅샷은 무시 */
+        } else {
+          applyRemotePayload(best.d, { initial: !vsAutoReady });
+          setPillState("ok", "● 리모컨 연동됨");
+        }
+        vsAutoReady = true; /* 첫 로드 기준값 확정 — 이후의 실제 변화부터 자동 업로드 */
       } else {
         setPillState("err", "● 연동 안됨 · 눌러서 재연결");
       }
@@ -1126,9 +1153,19 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       const d = ev && ev.data;
       if (!d || typeof d !== "object") return;
       if (d.t === "pk_hq_logo" && (d.side === "home" || d.side === "away") && typeof d.dataUrl === "string") {
-        applyRemoteHqLogo(d.side, d.dataUrl, Number(d.ts || Date.now()));
+        /* v198: 리모컨이 실제로 로고를 바꿨을 때만 오는 메시지 → 반영 후 갤럭시 자동 업로드 */
+        Promise.resolve(applyRemoteHqLogo(d.side, d.dataUrl, Number(d.ts || Date.now()))).then(() => vsAutoUpload(true));
       } else if (d.t === "pk_hq_logo_clear" && (d.side === "home" || d.side === "away")) {
-        applyRemoteHqLogo(d.side, "", Number(d.ts || Date.now()));
+        Promise.resolve(applyRemoteHqLogo(d.side, "", Number(d.ts || Date.now()))).then(() => vsAutoUpload(true));
+      } else if (d.t === "pk_vs_settings") {
+        /* v198: 리모컨 '팀·대회명 설정'의 실제 변경(팀명·팀색·배지·대회명·경기장) — 즉시 반영 + 0.8초 디바운스 자동 업로드 */
+        if (d.ts) vsRemoteTs = Math.max(vsRemoteTs, Number(d.ts) || 0);
+        applyRemotePayload({
+          homeName: d.homeName,
+          awayName: d.awayName,
+          match: d.match || {},
+          info: d.info || {}
+        }, { force: true });
       }
     });
     setTimeout(pullHqLogosFromRelay, 900);
