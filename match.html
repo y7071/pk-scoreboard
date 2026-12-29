@@ -4685,6 +4685,11 @@ const match = {
  stoppage: 0,
  endMin: 0,
  endOff: 0,
+ nextText: "",
+ nextHidden: false,
+ nextScale: 1,
+ nextDx: 0,
+ nextDy: 0,
  clock: { running: false, startedAt: 0, elapsedSec: 0 }
 };
 const vis = { pk: false, match: true };
@@ -4969,7 +4974,12 @@ function saveState(){
     stage: match.stage,
     stoppage: match.stoppage,
    endMin: Math.max(0, Math.min(120, Math.round(Number(match.endMin) || 0))),
-   endOff: Math.max(0, Math.min(7200, Math.round(Number(match.endOff) || 0))),
+   endOff: Math.max(0, Math.min(14400, Math.round(Number(match.endOff) || 0))),
+   nextText: String(match.nextText || "").trim().slice(0, 24),
+   nextHidden: match.nextHidden === true,
+   nextScale: Math.max(0.6, Math.min(1.8, Math.round((Number(match.nextScale) || 1) * 100) / 100)),
+   nextDx: Math.max(-1000, Math.min(1000, Math.round(Number(match.nextDx) || 0))),
+   nextDy: Math.max(-600, Math.min(600, Math.round(Number(match.nextDy) || 0))),
     clock: {
      running: !!match.clock.running,
      startedAt: match.clock.running ? match.clock.startedAt : 0,
@@ -7307,7 +7317,12 @@ function parseMatchState(raw){
   stage: typeof m.stage === "string" ? m.stage.replace(/\s+/g, " ").trim().slice(0, MAX_STAGE_CHARS) : DEFAULT_MATCH_STAGE,
   stoppage: clampIntNum(m.stoppage, 0, MAX_STOPPAGE, 0),
   endMin: clampIntNum(m.endMin, 0, 120, 0),
-  endOff: clampIntNum(m.endOff, 0, 7200, 0),
+  endOff: clampIntNum(m.endOff, 0, 14400, 0),
+  nextText: typeof m.nextText === "string" ? m.nextText.replace(/\s+/g, " ").trim().slice(0, 24) : "",
+  nextHidden: m.nextHidden === true,
+  nextScale: Math.max(0.6, Math.min(1.8, Math.round((Number(m.nextScale) || 1) * 100) / 100)),
+  nextDx: Math.max(-1000, Math.min(1000, Math.round(Number(m.nextDx) || 0))),
+  nextDy: Math.max(-600, Math.min(600, Math.round(Number(m.nextDy) || 0))),
   clock: {
    running: clockOn,
    startedAt: clockOn ? startedAt : 0,
@@ -7456,7 +7471,12 @@ function buildSyncPayload(){
    stage: String(match.stage || "").trim().slice(0, MAX_STAGE_CHARS),
    stoppage: Math.max(0, Math.min(MAX_STOPPAGE, Math.round(Number(match.stoppage) || 0))),
   endMin: Math.max(0, Math.min(120, Math.round(Number(match.endMin) || 0))),
-  endOff: Math.max(0, Math.min(7200, Math.round(Number(match.endOff) || 0))),
+  endOff: Math.max(0, Math.min(14400, Math.round(Number(match.endOff) || 0))),
+  nextText: String(match.nextText || "").trim().slice(0, 24),
+  nextHidden: match.nextHidden === true,
+  nextScale: Math.max(0.6, Math.min(1.8, Math.round((Number(match.nextScale) || 1) * 100) / 100)),
+  nextDx: Math.max(-1000, Math.min(1000, Math.round(Number(match.nextDx) || 0))),
+  nextDy: Math.max(-600, Math.min(600, Math.round(Number(match.nextDy) || 0))),
    clock: {
     running: !!c.running,
     startedAt: c.running ? c.startedAt : 0,
@@ -7513,6 +7533,11 @@ function applySyncedState(s){
  match.stoppage = s.match.stoppage;
  match.endMin = s.match.endMin;
  match.endOff = s.match.endOff;
+ match.nextText = s.match.nextText;
+ match.nextHidden = s.match.nextHidden === true;
+ match.nextScale = s.match.nextScale;
+ match.nextDx = s.match.nextDx;
+ match.nextDy = s.match.nextDy;
  match.clock = { running: s.match.clock.running, startedAt: s.match.clock.startedAt, elapsedSec: s.match.clock.elapsedSec };
  vis.pk = s.vis.pk;
  vis.match = s.vis.match;
@@ -7859,6 +7884,23 @@ function restoreSavedState(){
   match.stoppage = parsed.stoppage;
   match.endMin = parsed.endMin;
   match.endOff = parsed.endOff;
+  match.nextText = parsed.nextText || "";
+  match.nextHidden = parsed.nextHidden === true;
+  match.nextScale = parsed.nextScale || 1;
+  match.nextDx = parsed.nextDx || 0;
+  match.nextDy = parsed.nextDy || 0;
+  if (!match.nextText){
+   try {
+    var _nmLs = JSON.parse(localStorage.getItem("pk_nextmatch_v1") || "null");
+    if (_nmLs && typeof _nmLs === "object" && !Array.isArray(_nmLs)){
+     if (typeof _nmLs.text === "string") match.nextText = _nmLs.text.replace(/\s+/g, " ").trim().slice(0, 24);
+     if (_nmLs.hidden === true) match.nextHidden = true;
+     if (isFinite(Number(_nmLs.scale)) && Number(_nmLs.scale) > 0) match.nextScale = Math.max(0.6, Math.min(1.8, Math.round(Number(_nmLs.scale) * 100) / 100));
+     if (isFinite(Number(_nmLs.dx))) match.nextDx = Math.max(-1000, Math.min(1000, Math.round(Number(_nmLs.dx))));
+     if (isFinite(Number(_nmLs.dy))) match.nextDy = Math.max(-600, Math.min(600, Math.round(Number(_nmLs.dy))));
+    }
+   } catch (_) {}
+  }
   if (!match.endMin){
    try { var _emLs = parseInt(localStorage.getItem("pk_endmin_v1"), 10); if (isFinite(_emLs) && _emLs > 0) match.endMin = Math.min(120, _emLs); } catch (_) {}
   }
@@ -11423,13 +11465,14 @@ function evSaveColors(bg, fg){
 
 <style id="pk-endwarn-style">
 /* === 302. 경기 종료 10분 전 배너(방송) · 리모컨 종료 [ ] 분 입력칸 === */
-#pkEndWarnBanner{position:fixed;left:0;top:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px 10px 6px;border-radius:10px;border:2px solid #ffe066;background:linear-gradient(180deg,#ff3830,#c31414);color:#fff;font-family:Arial,"Noto Sans KR",sans-serif;text-align:center;white-space:nowrap;pointer-events:none;box-sizing:border-box;overflow:hidden;box-shadow:0 0 16px rgba(255,60,45,.8),inset 0 0 10px rgba(255,235,150,.3)}
+/* === 303. (보강) MM:SS 칸 상하좌우 정중앙·글자 확대, 진행 바 16px, 다음 경기 예정 시간, 가리기 토글 === */
+#pkEndWarnBanner{position:fixed;left:0;top:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 10px 5px;border-radius:10px;border:2px solid #ffe066;background:linear-gradient(180deg,#ff3830,#c31414);color:#fff;font-family:Arial,"Noto Sans KR",sans-serif;text-align:center;white-space:nowrap;pointer-events:none;box-sizing:border-box;overflow:hidden;box-shadow:0 0 16px rgba(255,60,45,.8),inset 0 0 10px rgba(255,235,150,.3)}
 #pkEndWarnBanner.is-urgent{animation:pkEndWarnBlink .9s steps(1,end) infinite}
 #pkEndWarnBanner[hidden]{display:none!important}
 #pkEndWarnBanner .pew-line1{display:block;font-size:var(--pew-fs1,14px);font-weight:900;line-height:1.02;letter-spacing:-.01em;color:#ffffff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 #pkEndWarnBanner .pew-row2{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box}
-#pkEndWarnBanner .pew-time{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:2.75em;height:1.4em;padding:0 5px;border:1.5px solid #0f172a;border-radius:4px;background:#0b1220;color:#fff3a8;font-size:var(--pew-fs2,12.6px);font-weight:900;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),inset 0 1px 2px rgba(0,0,0,.85);box-sizing:border-box}
-#pkEndWarnBanner .pew-bar{position:relative;flex:1 1 auto;min-width:0;height:11px;border-radius:999px;background:#0b1220;border:1.5px solid #0f172a;box-sizing:border-box;overflow:hidden;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),inset 0 0 3px rgba(0,0,0,.9)}
+#pkEndWarnBanner .pew-time{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-width:2.95em;height:1.5em;padding:3px 6px 0;border:1.5px solid #0f172a;border-radius:4px;background:#0b1220;color:#fff3a8;font-size:var(--pew-fs2,15px);font-weight:900;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),inset 0 1px 2px rgba(0,0,0,.85);box-sizing:border-box}
+#pkEndWarnBanner .pew-bar{position:relative;flex:1 1 auto;min-width:0;height:16px;border-radius:999px;background:#0b1220;border:1.5px solid #0f172a;box-sizing:border-box;overflow:hidden;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),inset 0 0 3px rgba(0,0,0,.9)}
 #pkEndWarnBanner .pew-bar-fill{display:block;height:100%;width:100%;border-radius:999px;min-width:4px;background:linear-gradient(180deg,#ffc24d 0%,#ffa000 55%,#d98600 100%);box-shadow:0 0 6px rgba(255,160,0,.85);transition:width .4s linear, background .4s linear, box-shadow .4s linear}
 @keyframes pkEndWarnBlink{
  0%,49.99%{background:linear-gradient(180deg,#ff3830,#c31414);border-color:#fff7b0;box-shadow:0 0 22px rgba(255,70,45,.98),inset 0 0 14px rgba(255,240,150,.5)}
@@ -11453,6 +11496,15 @@ body.mode-remote #timerTitleChip .ttc-endmin.is-active .ttc-em-inp{border-color:
 body.mode-remote #timerTitleChip .ttc-endmin.is-on .ttc-em-txt,
 body.mode-remote #timerTitleChip .ttc-endmin.is-active .ttc-em-txt{color:#bae6fd!important}
 body.mode-remote #timerTitleChip .ttc-em-inp:focus{outline:none;border-color:#fff;box-shadow:0 0 0 1.5px #38bdf8}
+/* 303. 종료 [ ] 분 박스 안 '적용 중' — endMin > 0(파란불) 일 때만 표시 */
+body.mode-remote #timerTitleChip .ttc-em-on{display:none;flex:0 0 auto;align-items:center;justify-content:center;height:16px;margin-left:1px;padding:0 5px;border-radius:5px;font-size:9.5px;font-weight:900;line-height:1;letter-spacing:-.02em;color:#e0f2fe;background:rgba(56,189,248,.22);border:1px solid rgba(125,211,252,.72);box-shadow:0 0 6px rgba(56,189,248,.4);white-space:nowrap;box-sizing:border-box}
+body.mode-remote #timerTitleChip .ttc-endmin.is-on .ttc-em-on,
+body.mode-remote #timerTitleChip .ttc-endmin.is-active .ttc-em-on{display:inline-flex}
+/* 303. [가리기] ↔ [다시 보기] 토글 버튼 (종료 [ ] 분 박스 바로 옆, 28px 높이) */
+body.mode-remote #timerTitleChip .ttc-endoff{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 8px;border-radius:8px;border:1px solid #55657a;background:#17253a;color:#dbe6f2;font-family:inherit;font-size:10.5px;font-weight:900;line-height:1;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;-webkit-appearance:none;appearance:none;box-sizing:border-box;-webkit-tap-highlight-color:transparent;transition:border-color .12s ease,background .12s ease,box-shadow .12s ease}
+body.mode-remote #timerTitleChip .ttc-endoff:active{transform:scale(.96)}
+body.mode-remote #timerTitleChip .ttc-endoff.is-off{border:1.5px solid #fbbf24;background:linear-gradient(180deg,rgba(120,53,15,.88),rgba(69,26,3,.94));color:#fde68a;box-shadow:0 0 8px rgba(251,191,36,.36)}
+body.mode-remote #timerTitleChip .ttc-endoff.is-idle{opacity:.55}
 /* 간편조작바 3째 줄 — 추가시간 버튼을 조금 좁히고 오른쪽에 종료 [ ] 분 같은 줄 배치(높이 0px 증가) */
 #quickMatchOverlay .pkq-extra{gap:clamp(2px,.9vw,4px)}
 #quickMatchOverlay .pkq-extra > .pkq-endmin{flex:0 0 auto;width:auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:2px;padding:0 clamp(3px,.7vw,5px);background:#0b1520;border:1.5px solid rgba(101,201,184,.78);color:#cbd5e1;border-radius:7px;box-sizing:border-box;letter-spacing:-.03em;white-space:nowrap;overflow:visible;transition:border-color .12s ease,background .12s ease,box-shadow .12s ease}
@@ -11467,25 +11519,87 @@ body.mode-remote #timerTitleChip .ttc-em-inp:focus{outline:none;border-color:#ff
 #quickMatchOverlay .pkq-extra > .pkq-endmin.is-on .pkq-em-txt,
 #quickMatchOverlay .pkq-extra > .pkq-endmin.is-active .pkq-em-txt{color:#bae6fd!important}
 #quickMatchOverlay .pkq-extra > .pkq-endmin input:focus{outline:none;border-color:#fff;box-shadow:0 0 0 1.5px #38bdf8}
-/* 리모컨 전용 경기 종료 알림 토스트 — 누르면 이번 하프 구간 배너 숨김 */
-#pkEndMinToast{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:10040;display:none;align-items:center;justify-content:center;gap:5px;max-width:calc(100vw - 20px);padding:7px 14px;border-radius:999px;border:1.5px solid #ffe066;background:linear-gradient(180deg,#ff3830,#b31212);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;line-height:1.1;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.5),0 0 14px rgba(255,70,45,.85);cursor:pointer;-webkit-tap-highlight-color:transparent;animation:pkEndMinToastBlink .9s steps(1,end) infinite}
-#pkEndMinToast.is-show{display:inline-flex}
-#pkEndMinToast:active{transform:translateX(-50%) scale(.97)}
-@keyframes pkEndMinToastBlink{0%,49.99%{filter:brightness(1.12)}50%,100%{filter:brightness(.85)}}
+/* 303. 간편조작바 종료 [ ] 분 안 '적용 중' — endMin > 0(파란불) 일 때만 표시 */
+#quickMatchOverlay .pkq-extra > .pkq-endmin .pkq-em-on{display:none;flex:0 0 auto;align-items:center;justify-content:center;height:1.5em;padding:0 4px;border-radius:4px;font-size:.72em;font-weight:900;line-height:1;letter-spacing:-.02em;color:#e0f2fe;background:rgba(56,189,248,.24);border:1px solid rgba(125,211,252,.72);box-shadow:0 0 6px rgba(56,189,248,.4);white-space:nowrap;box-sizing:border-box}
+#quickMatchOverlay .pkq-extra > .pkq-endmin.is-on .pkq-em-on,
+#quickMatchOverlay .pkq-extra > .pkq-endmin.is-active .pkq-em-on{display:inline-flex}
+/* 303. 간편조작바 오른쪽 칸을 2줄 단독 버튼으로 분리 — 2줄=[화면 초기화], 3줄=[가리기/다시 보기] (총 높이 0px 증가) */
+#quickMatchOverlay .pkq-row-mid > .pkq-rightcol{flex:0 0 auto;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-start;gap:3px;width:clamp(46px,11vw,60px);min-width:0;min-height:0}
+#quickMatchOverlay .pkq-rightcol > .pkq-resetview,
+#quickMatchOverlay .pkq-rightcol > .pkq-endoffbtn{flex:1 1 0;min-height:0;height:auto!important;width:100%!important;display:flex;align-items:center;justify-content:center;padding:0 2px;border-radius:9px;font-family:inherit;font-weight:900;line-height:1.08;letter-spacing:-.03em;white-space:nowrap;cursor:pointer;box-sizing:border-box;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;transition:transform .1s ease,background-color .1s ease,border-color .1s ease,color .1s ease,box-shadow .1s ease,filter .1s ease}
+#quickMatchOverlay .pkq-rightcol > .pkq-resetview{flex-direction:column;gap:1px;font-size:clamp(10.5px,2.9vh,13.5px)}
+#quickMatchOverlay .pkq-rightcol > .pkq-resetview span{display:block}
+#quickMatchOverlay .pkq-rightcol > .pkq-resetview:active{background:#075985}
+#quickMatchOverlay .pkq-rightcol > .pkq-endoffbtn{flex:0 0 auto;height:clamp(24px,9vh,30px)!important;font-size:clamp(10.5px,2.7vh,12px);border:1.5px solid #f59e0b;background:#3a2a12;color:#fde68a}
+#quickMatchOverlay .pkq-rightcol > .pkq-endoffbtn.is-off{border-color:#fbbf24;background:linear-gradient(180deg,rgba(120,53,15,.95),rgba(69,26,3,.95));color:#fef3c7;box-shadow:0 0 8px rgba(251,191,36,.42)}
+#quickMatchOverlay .pkq-rightcol > .pkq-endoffbtn.is-idle{opacity:.5}
+#quickMatchOverlay .pkq-rightcol > .pkq-endoffbtn:active{filter:brightness(1.15);transform:scale(.96)}
+@media (orientation:portrait){
+ #quickMatchOverlay .pkq-row-mid > .pkq-rightcol{width:52px}
+ #quickMatchOverlay .pkq-rightcol > .pkq-resetview{font-size:11.5px}
+ #quickMatchOverlay .pkq-rightcol > .pkq-endoffbtn{height:clamp(26px,8vh,32px)!important;font-size:clamp(10.5px,3vh,12.5px)}
+}
+/* === 303. 방송 화면: 다음 경기 예정 시간 스트립 (점수판·시계 사이 상단 빈 공간 정중앙) === */
+#pkNextMatch{position:fixed;left:0;top:0;z-index:7;display:inline-flex;align-items:center;justify-content:center;gap:var(--pnm-gap,9px);height:44px;padding:0 var(--pnm-pad,14px);border-radius:12px;border:1.5px solid rgba(101,201,184,.8);background:linear-gradient(180deg,rgba(13,25,38,.93),rgba(9,17,28,.93));color:#f8fafc;font-family:Arial,"Noto Sans KR",sans-serif;text-align:center;white-space:nowrap;pointer-events:none;box-sizing:border-box;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.5),0 0 18px rgba(101,201,184,.24),inset 0 1px 0 rgba(255,255,255,.14);transform-origin:center top;will-change:transform}
+#pkNextMatch[hidden]{display:none!important}
+#pkNextMatch .pnm-label{flex:0 0 auto;font-size:var(--pnm-fs1,12.5px);font-weight:800;line-height:1;letter-spacing:.01em;color:#7ee2d1}
+#pkNextMatch .pnm-value{flex:0 0 auto;font-size:var(--pnm-fs2,16.5px);font-weight:900;line-height:1;letter-spacing:.01em;color:#ffffff;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+html[data-only] #pkNextMatch{display:none!important}
+/* === 303. 팀·대회명 설정 드로어: 다음 경기 예정 시간 입력·크기·위치 === */
+#nextMatchSection{margin:8px 0 2px!important;padding:8px 9px 8px;border-radius:10px;border:1px solid #33475b;background:#182330;box-sizing:border-box}
+#nextMatchSection .pnm-row{display:flex!important;align-items:center;gap:6px;margin:0 0 6px!important;flex-wrap:nowrap;min-width:0}
+#nextMatchSection .pnm-row:last-child{margin-bottom:0!important}
+#nextMatchSection .pnm-label{flex:0 0 auto;font-size:12.5px;font-weight:800;color:#9fe6d9;white-space:nowrap}
+#nextMatchSection .pnm-input{flex:1 1 auto;min-width:0;height:36px!important;margin:0;padding:0 10px!important;border:1px solid #65778a;border-radius:7px;background:#101820;color:#fff;font-weight:800;box-sizing:border-box}
+#nextMatchSection .pnm-input:focus{outline:none;border-color:#38bdf8;box-shadow:0 0 0 1.5px rgba(56,189,248,.5)}
+#nextMatchSection .pnm-input::placeholder{color:#64748b;font-weight:600}
+#nextMatchSection .pnm-btn{flex:0 0 auto;height:36px;padding:0 11px;border-radius:8px;border:1.5px solid #475569;background:#1e293b;color:#e2e8f0;font-family:inherit;font-size:12px;font-weight:900;line-height:1;white-space:nowrap;cursor:pointer;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+#nextMatchSection .pnm-btn.is-off{border-color:#fbbf24;background:linear-gradient(180deg,rgba(120,53,15,.85),rgba(69,26,3,.92));color:#fde68a;box-shadow:0 0 8px rgba(251,191,36,.3)}
+#nextMatchSection .pnm-btn.is-idle{opacity:.55}
+#nextMatchSection .pnm-btn:active{transform:scale(.97)}
+#nextMatchSection .pnm-mhead{flex:0 0 auto;font-size:12px;font-weight:800;color:#9fe6d9;white-space:nowrap}
+#nextMatchSection .pnm-mhead-pos{margin-left:6px}
+#nextMatchSection .pnm-step{flex:0 0 auto;width:36px;height:36px;padding:0;border-radius:8px;border:1.5px solid #475569;background:#1e293b;color:#f1f5f9;font-family:inherit;font-size:16px;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+#nextMatchSection .pnm-step:active{background:#334155;transform:scale(.96)}
+#nextMatchSection .pnm-val{flex:0 0 auto;min-width:52px;height:36px;padding:0 6px;border-radius:8px;border:1.5px solid #3b82f6;background:#14304a;color:#bfdbfe;font-size:12.5px;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;box-sizing:border-box}
+#nextMatchSection .pnm-reset{margin-left:auto}
 </style>
 <script id="pk-endwarn-script">
 (function(){
   "use strict";
   var LS_KEY = "pk_endmin_v1";
   var MAX_MIN = 120;
-  var dispReady = false, toastReady = false;
-  var bannerEl = null, toastEl = null;
+  var NEXT_LS_KEY = "pk_nextmatch_v1";
+  var NEXT_TEXT_MAX = 24;
+  var NEXT_SCALE_MIN = 0.6, NEXT_SCALE_MAX = 1.8, NEXT_SCALE_STEP = 0.1;
+  var NEXT_DX_LIMIT = 1000, NEXT_DY_LIMIT = 600, NEXT_POS_STEP = 10;
+  var dispReady = false;
+  var bannerEl = null, nextEl = null;
+  var nextReady = false;
   var lastAlertTarget = 0;
+  var nextInputTimer = 0;
 
   function isDisp(){ return typeof isDisplayMode !== "undefined" && isDisplayMode === true; }
   function clampMin(v){ var n = parseInt(v, 10); if (!isFinite(n) || n < 0) n = 0; return Math.min(MAX_MIN, n); }
   function getMin(){ try { return clampMin(match.endMin); } catch (e) { return 0; } }
   function getOff(){ try { return Math.max(0, Math.round(Number(match.endOff) || 0)); } catch (e) { return 0; } }
+  function currentElapsed(now){
+    var elapsed = 0;
+    try { elapsed = clockElapsedSec(match.clock, now || Date.now()); } catch (e) { elapsed = Number(match.clock && match.clock.elapsedSec) || 0; }
+    if (!isFinite(elapsed) || elapsed < 0) elapsed = 0;
+    return elapsed;
+  }
+  /* 302차 규칙 유지: 가림 상태(match.endOff) = 이번 하프에서 가린 경고 구간의 목표 초.
+     가리기 버튼을 10분 전 구간 전에 미리 눌러도 이번 하프의 다가오는 경고 구간을 가리도록 그 목표를 돌려준다. */
+  function expectedTarget(now){
+    var n = getMin();
+    if (n <= 0) return 0;
+    var elapsed = currentElapsed(now);
+    var t1 = n * 60, t2 = 2 * n * 60;
+    if (elapsed < t1) return t1;
+    if (elapsed < t2) return t2;
+    return 0;
+  }
 
   /* 현재 경기 종료 10분 전 구간이면 {target, half, mins} 반환, 아니면 null */
   function computeAlert(now){
@@ -11546,31 +11660,75 @@ body.mode-remote #timerTitleChip .ttc-em-inp:focus{outline:none;border-color:#ff
     if (!isDisp()) updateRemote();
   }
 
-  function ensureToast(){
-    if (toastReady || !document.body) return;
-    toastEl = document.createElement("button");
-    toastEl.type = "button";
-    toastEl.id = "pkEndMinToast";
-    toastEl.setAttribute("aria-label", "방송의 경기 종료 10분 전 배너를 이번 하프 동안 숨기기");
-    toastEl.addEventListener("click", function(){
-      var a = computeAlert(Date.now());
-      if (!a) return;
-      try { match.endOff = a.target; } catch (e) {}
-      try { if (typeof commitLocalChange === "function") commitLocalChange(); } catch (e) {}
-      updateRemote();
-    });
-    document.body.appendChild(toastEl);
-    toastReady = true;
+  /* ---------- 303. 리모컨: [가리기] ↔ [다시 보기] 토글 (일반 리모컨 28px 행 + 간편조작바 2줄 오른쪽) ---------- */
+  function toggleEndOff(){
+    if (isDisp()) return;
+    var now = Date.now();
+    var off = getOff();
+    var exp = expectedTarget(now);
+    var hidden = (off !== 0 && off === exp);
+    if (!hidden && exp === 0) return;
+    try { match.endOff = hidden ? 0 : exp; } catch (e) {}
+    try { if (typeof commitLocalChange === "function") commitLocalChange(); } catch (e) {}
+    updateRemote();
   }
+  function refreshEndOffUI(off){
+    if (isDisp()) return;
+    if (off === undefined) off = getOff();
+    var now = Date.now();
+    var exp = expectedTarget(now);
+    var hidden = (off !== 0 && off === exp);
+    var n = getMin();
+    var ids = ["timerEndOffBtn", "quickEndOffBtn"];
+    for (var i = 0; i < ids.length; i++){
+      var b = document.getElementById(ids[i]);
+      if (!b) continue;
+      var txt = hidden ? "다시 보기" : "가리기";
+      if (b.textContent !== txt) b.textContent = txt;
+      b.setAttribute("aria-pressed", hidden ? "true" : "false");
+      b.classList.toggle("is-off", hidden);
+      b.classList.toggle("is-idle", n <= 0);
+      b.title = hidden ? "경기 종료 10분 전 배너 다시 보기" : (n <= 0 ? "종료 분을 입력하면 10분 전 배너가 켜집니다" : "경기 종료 10분 전 배너 가리기");
+    }
+  }
+  function ensureHeaderEndOff(){
+    if (isDisp() || !document.body || !document.body.classList.contains("mode-remote")) return;
+    var chip = document.getElementById("timerTitleChip");
+    if (!chip) return;
+    var em = chip.querySelector(".ttc-endmin");
+    if (em && !em.querySelector(".ttc-em-on")){
+      var sp = document.createElement("span");
+      sp.className = "ttc-em-on"; sp.id = "timerEndOnBadge"; sp.textContent = "적용 중";
+      em.appendChild(sp);
+    }
+    if (!document.getElementById("timerEndOffBtn")){
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.id = "timerEndOffBtn"; btn.className = "ttc-endoff";
+      btn.textContent = "가리기";
+      btn.setAttribute("aria-label", "방송의 경기 종료 10분 전 배너 가리기 또는 다시 보기");
+      btn.addEventListener("click", function(){ toggleEndOff(); });
+      chip.appendChild(btn);
+    }
+  }
+  function bindEndOffBtn(){
+    if (isDisp()) return;
+    var b = document.getElementById("quickEndOffBtn");
+    if (b && b.getAttribute("data-endoff-bound") !== "1"){
+      b.setAttribute("data-endoff-bound", "1");
+      b.addEventListener("click", function(){ toggleEndOff(); });
+    }
+  }
+
   function updateRemote(){
     bindInputs();
-    ensureToast();
-    if (!toastEl) return;
+    ensureHeaderEndOff();
+    bindEndOffBtn();
     var now = Date.now();
     var a = computeAlert(now);
     var off = getOff();
-    /* 이번 하프 구간이 끝났거나 타이머가 초기화되면 숨김 상태 해제(다음 하프·재시작 시 다시 표시) */
-    if ((!a || (a && a.target !== off)) && off !== 0){
+    /* 302차: 이번 하프 구간이 끝났거나 타이머가 초기화되면 숨김 상태 해제(다음 하프·재시작 시 다시 표시) */
+    var exp = expectedTarget(now);
+    if (off !== 0 && off !== exp){
       try { match.endOff = 0; if (typeof commitLocalChange === "function") commitLocalChange(); } catch (e) {}
       off = 0;
     }
@@ -11580,32 +11738,133 @@ body.mode-remote #timerTitleChip .ttc-em-inp:focus{outline:none;border-color:#ff
         lastAlertTarget = a.target;
         try { if (navigator.vibrate) navigator.vibrate([180, 100, 180]); } catch (e) {}
       }
-      var msg = "⏰ 경기 종료 " + a.mins + "분 전 · 눌러서 숨김";
-      if (toastEl.textContent !== msg) toastEl.textContent = msg;
-      toastEl.classList.add("is-show");
     } else {
       if (!a) lastAlertTarget = 0;
-      toastEl.classList.remove("is-show");
     }
+    refreshEndOffUI(off);
+    bindNextUI();
+    refreshNextUI();
   }
 
-  /* ---------- 방송 화면: 경기 종료 10분 전 배너 ---------- */
+  /* ---------- 303. 다음 경기 예정 시간 — 저장·동기화 값 도우미 ---------- */
+  function getNextText(){ try { return typeof match.nextText === "string" ? match.nextText : ""; } catch (e) { return ""; } }
+  function getNextHidden(){ try { return match.nextHidden === true; } catch (e) { return false; } }
+  function getNextScale(){
+    try { var n = Number(match.nextScale); if (!isFinite(n) || n <= 0) n = 1; return Math.max(NEXT_SCALE_MIN, Math.min(NEXT_SCALE_MAX, Math.round(n * 100) / 100)); } catch (e) { return 1; }
+  }
+  function getNextDx(){ try { var n = Math.round(Number(match.nextDx) || 0); return Math.max(-NEXT_DX_LIMIT, Math.min(NEXT_DX_LIMIT, n)); } catch (e) { return 0; } }
+  function getNextDy(){ try { var n = Math.round(Number(match.nextDy) || 0); return Math.max(-NEXT_DY_LIMIT, Math.min(NEXT_DY_LIMIT, n)); } catch (e) { return 0; } }
+  function persistNextLocal(){
+    try {
+      localStorage.setItem(NEXT_LS_KEY, JSON.stringify({
+        text: String(getNextText()).trim().slice(0, NEXT_TEXT_MAX),
+        hidden: getNextHidden(),
+        scale: getNextScale(),
+        dx: getNextDx(),
+        dy: getNextDy()
+      }));
+    } catch (e) {}
+  }
+  function nextChangedCommit(){
+    persistNextLocal();
+    if (!isDisp() && typeof commitLocalChange === "function"){ try { commitLocalChange(); } catch (e) {} }
+    if (!isDisp()) updateRemote();
+  }
+  function bindNextUI(){
+    if (isDisp()) return;
+    var inp = document.getElementById("nextMatchTextInput");
+    if (inp && inp.getAttribute("data-pnm-bound") !== "1"){
+      inp.setAttribute("data-pnm-bound", "1");
+      inp.addEventListener("input", function(){
+        try { match.nextText = String(this.value || "").slice(0, NEXT_TEXT_MAX); } catch (e) {}
+        persistNextLocal();
+        if (nextInputTimer) clearTimeout(nextInputTimer);
+        nextInputTimer = setTimeout(function(){ nextInputTimer = 0; nextChangedCommit(); }, 260);
+      });
+      inp.addEventListener("change", function(){
+        try { match.nextText = String(this.value || "").slice(0, NEXT_TEXT_MAX); } catch (e) {}
+        if (nextInputTimer){ clearTimeout(nextInputTimer); nextInputTimer = 0; }
+        nextChangedCommit();
+      });
+      inp.addEventListener("blur", function(){ refreshNextUI(); });
+      inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); try { this.blur(); } catch (_) {} } });
+    }
+    var bindClick = function(id, fn){
+      var el = document.getElementById(id);
+      if (!el || el.getAttribute("data-pnm-bound") === "1") return;
+      el.setAttribute("data-pnm-bound", "1");
+      el.addEventListener("click", fn);
+    };
+    bindClick("nextMatchHideBtn", function(){
+      try { match.nextHidden = !getNextHidden(); } catch (e) {}
+      nextChangedCommit();
+    });
+    bindClick("nextMatchScaleMinus", function(){
+      try { match.nextScale = Math.max(NEXT_SCALE_MIN, Math.min(NEXT_SCALE_MAX, Math.round((getNextScale() - NEXT_SCALE_STEP) * 100) / 100)); } catch (e) {}
+      nextChangedCommit();
+    });
+    bindClick("nextMatchScalePlus", function(){
+      try { match.nextScale = Math.max(NEXT_SCALE_MIN, Math.min(NEXT_SCALE_MAX, Math.round((getNextScale() + NEXT_SCALE_STEP) * 100) / 100)); } catch (e) {}
+      nextChangedCommit();
+    });
+    bindClick("nextMatchUp", function(){ try { match.nextDy = Math.max(-NEXT_DY_LIMIT, Math.min(NEXT_DY_LIMIT, getNextDy() - NEXT_POS_STEP)); } catch (e) {} nextChangedCommit(); });
+    bindClick("nextMatchDown", function(){ try { match.nextDy = Math.max(-NEXT_DY_LIMIT, Math.min(NEXT_DY_LIMIT, getNextDy() + NEXT_POS_STEP)); } catch (e) {} nextChangedCommit(); });
+    bindClick("nextMatchLeft", function(){ try { match.nextDx = Math.max(-NEXT_DX_LIMIT, Math.min(NEXT_DX_LIMIT, getNextDx() - NEXT_POS_STEP)); } catch (e) {} nextChangedCommit(); });
+    bindClick("nextMatchRight", function(){ try { match.nextDx = Math.max(-NEXT_DX_LIMIT, Math.min(NEXT_DX_LIMIT, getNextDx() + NEXT_POS_STEP)); } catch (e) {} nextChangedCommit(); });
+    bindClick("nextMatchPosReset", function(){ try { match.nextDx = 0; match.nextDy = 0; } catch (e) {} nextChangedCommit(); });
+  }
+  function refreshNextUI(){
+    if (isDisp()) return;
+    var inp = document.getElementById("nextMatchTextInput");
+    if (inp && document.activeElement !== inp){
+      var v = getNextText();
+      if (inp.value !== v) inp.value = v;
+    }
+    var hb = document.getElementById("nextMatchHideBtn");
+    if (hb){
+      var hid = getNextHidden();
+      var ht = hid ? "다시 보기" : "가리기";
+      if (hb.textContent !== ht) hb.textContent = ht;
+      hb.setAttribute("aria-pressed", hid ? "true" : "false");
+      hb.classList.toggle("is-off", hid);
+      hb.classList.toggle("is-idle", !String(getNextText()).trim());
+      hb.title = hid ? "방송의 다음 경기 예정 시간 다시 보기" : "방송의 다음 경기 예정 시간 가리기 (입력값은 유지)";
+    }
+    var sv = document.getElementById("nextMatchScaleVal");
+    if (sv){ var st = Math.round(getNextScale() * 100) + "%"; if (sv.textContent !== st) sv.textContent = st; }
+  }
+
+  /* ---------- 방송 화면: 경기 종료 10분 전 배너 + 다음 경기 예정 시간 ---------- */
   function ensureDisplayDom(){
     if (dispReady || !document.body) return;
     if (!document.body.classList.contains("mode-display")) return;
     dispReady = true;
-    if (document.documentElement.hasAttribute("data-only")) return;
+    if (document.documentElement.hasAttribute("data-only")){ nextReady = true; return; }
     bannerEl = document.createElement("div");
     bannerEl.id = "pkEndWarnBanner";
     bannerEl.hidden = true;
     bannerEl.innerHTML = '<span class="pew-line1" id="pkEndWarnLine1">경기 종료 임박!</span><span class="pew-row2"><span class="pew-bar" aria-hidden="true"><span class="pew-bar-fill" id="pkEndWarnBarFill"></span></span><span class="pew-time" id="pkEndWarnTime">10:00</span></span>';
     document.body.appendChild(bannerEl);
+    nextEl = document.createElement("div");
+    nextEl.id = "pkNextMatch";
+    nextEl.hidden = true;
+    nextEl.innerHTML = '<span class="pnm-label">다음 경기 예정 시간</span><span class="pnm-value" id="pkNextMatchValue"></span>';
+    document.body.appendChild(nextEl);
+    nextReady = true;
   }
   function setBannerFont(fs1){
     var f1 = Math.max(10, Math.min(22, fs1));
-    var f2 = Math.max(9.5, Math.min(20, f1 * 0.9));
+    var f2 = Math.max(10.5, Math.min(20, f1 * 1.02));
     bannerEl.style.setProperty("--pew-fs1", (Math.round(f1 * 10) / 10) + "px");
     bannerEl.style.setProperty("--pew-fs2", (Math.round(f2 * 10) / 10) + "px");
+  }
+  function setNextFontFit(f){
+    if (!nextEl) return;
+    var k = Math.max(0.5, Math.min(1.2, f));
+    nextEl.style.setProperty("--pnm-fs1", (Math.round(12.5 * k * 10) / 10) + "px");
+    nextEl.style.setProperty("--pnm-fs2", (Math.round(16.5 * k * 10) / 10) + "px");
+    nextEl.style.setProperty("--pnm-gap", (Math.round(9 * k * 10) / 10) + "px");
+    nextEl.style.setProperty("--pnm-pad", (Math.round(14 * k * 10) / 10) + "px");
   }
   function updateDisplay(now){
     if (!dispReady) ensureDisplayDom();
@@ -11666,10 +11925,10 @@ body.mode-remote #timerTitleChip .ttc-em-inp:focus{outline:none;border-color:#ff
         barFill.style.background = "linear-gradient(180deg, rgb(" + _chi.join(",") + ") 0%, rgb(" + _cc.join(",") + ") 55%, rgb(" + _clo.join(",") + ") 100%)";
         barFill.style.boxShadow = "0 0 6px rgba(" + _cc[0] + "," + _cc[1] + "," + _cc[2] + ",.85)";
       }
-      /* 슬림 배너: 메인 팀 점수판 바(.m-bar)와 같은 높이·세로 위치에 맞춤 (301차 85px → 약 50px) */
+      /* 슬림 배너: 메인 팀 점수판 바(.m-bar)와 같은 높이·세로 위치에 맞춤 (303차: 두꺼운 진행 바+큰 MM:SS 칸에 맞춰 50px → 53px) */
       var barEl = scoreEl.querySelector ? scoreEl.querySelector(".m-bar") : null;
       var barR = (barEl && barEl.getBoundingClientRect().width > 0) ? barEl.getBoundingClientRect() : sr;
-      var slimH = Math.round(Math.max(48, Math.min(barR.height + 6, sr.height * 0.68)));
+      var slimH = Math.round(Math.max(48, Math.min(barR.height + 9, sr.height * 0.68)));
       /* 배너 폭: 점수판과 시계 사이 빈 공간을 넓게 차지(최대 640px, 가운데 정렬) — 막대 그래프가 길게 보임 */
       var slimW = Math.round(Math.min(availAll, 640));
       if (slimW < 120){ bannerEl.hidden = true; showBanner = false; bannerW = 0; }
@@ -11691,7 +11950,45 @@ body.mode-remote #timerTitleChip .ttc-em-inp:focus{outline:none;border-color:#ff
     } else {
       bannerEl.hidden = true;
     }
+    var bannerVisible = !!(showBanner && !bannerEl.hidden);
 
+    /* 2) 303차. 다음 경기 예정 시간 — 점수판·시계 사이 상단 빈 공간 정중앙 스트립
+       표시 조건: 입력값 있음 && !nextHidden && 10분 전 배너 없음 && 승부차기 없음 && VS 없음 && 축하 배너 없음 */
+    if (nextEl){
+      var nextText = getNextText().replace(/\s+/g, " ").trim();
+      var celOn = false;
+      try { celOn = (typeof celebrate !== "undefined" && celebrate && celebrate.visible === true); } catch (e) {}
+      var showNext = nextText.length > 0 && !getNextHidden() && !bannerVisible && !pkOn && !vsOn && !celOn;
+      if (showNext){
+        if (nextEl.hidden) nextEl.hidden = false;
+        var nvEl = document.getElementById("pkNextMatchValue");
+        if (nvEl && nvEl.textContent !== nextText) nvEl.textContent = nextText;
+        /* 10분 전 배너와 같은 빈 공간 기준: [점수판 오른쪽+6px] ~ [시계 왼쪽-6px] 의 정중앙 */
+        var leftBound = (sr && sr.width > 0) ? (sr.right + 6) : 8;
+        var rightBound = (cr && cr.width > 0) ? cr.left : (window.innerWidth - 8);
+        var availW = rightBound - leftBound - 6;
+        if (availW < 70){ leftBound = 8; rightBound = window.innerWidth - 8; availW = rightBound - leftBound - 6; }
+        var gapW = Math.max(60, Math.round(availW));
+        var centerX = Math.round(leftBound + gapW / 2);
+        var barNow = (scoreEl && scoreEl.querySelector) ? scoreEl.querySelector(".m-bar") : null;
+        var barNowR = (barNow && barNow.getBoundingClientRect().width > 0) ? barNow.getBoundingClientRect() : null;
+        var topY = barNowR ? Math.round(barNowR.top) : 10;
+        nextEl.style.maxWidth = gapW + "px";
+        nextEl.style.left = centerX + "px";
+        nextEl.style.top = topY + "px";
+        /* 빈 공간보다 넓으면 글자·여백을 비율로 줄여 한 줄에 깔끔하게 맞춤 (100% 기준) */
+        var fit = 1;
+        setNextFontFit(fit);
+        var guardN = 0;
+        while (nextEl.scrollWidth > nextEl.clientWidth + 1 && fit > 0.5 && guardN++ < 20){
+          fit = Math.round((fit - 0.04) * 100) / 100;
+          setNextFontFit(fit);
+        }
+        nextEl.style.transform = "translate(-50%, 0) translate(" + getNextDx() + "px, " + getNextDy() + "px) scale(" + getNextScale() + ")";
+      } else if (!nextEl.hidden){
+        nextEl.hidden = true;
+      }
+    }
   }
 
   function tick(){
@@ -11702,6 +11999,9 @@ body.mode-remote #timerTitleChip .ttc-em-inp:focus{outline:none;border-color:#ff
   window.__pkEndMinRefreshInputs = function(){ try { bindInputs(); } catch (e) {} };
   window.__pkEndMinBind = function(){ try { bindInputs(); } catch (e) {} };
   window.__pkEndMinUpdate = tick;
+  window.__pkEndOffState = function(){ var off = getOff(); return { off: off, hidden: off !== 0 && off === expectedTarget(Date.now()), label: off !== 0 && off === expectedTarget(Date.now()) ? "다시 보기" : "가리기" }; };
+  window.__pkNextMatchState = function(){ return { text: getNextText(), hidden: getNextHidden(), scale: getNextScale(), dx: getNextDx(), dy: getNextDy() }; };
+  window.__pkNextMatchRefresh = function(){ if (isDisp()) updateDisplay(Date.now()); else { bindNextUI(); refreshNextUI(); refreshEndOffUI(); } };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(tick, 60); });
   else setTimeout(tick, 60);
