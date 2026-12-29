@@ -3430,7 +3430,7 @@ body.mode-remote[data-tab="setup"] #setupControls{display:block!important}
 body.mode-remote[data-tab="setup"] #matchDetails{display:block!important;border:0!important;margin:0!important;padding:0!important;background:transparent!important}
 body.mode-remote[data-tab="setup"] #matchDetails > summary{display:none!important}
 body.mode-remote[data-tab="setup"] #matchDetails .foldbody{display:block!important;padding:6px 4px!important}
-body.mode-remote .vs-sc-bar{display:grid!important;grid-template-columns:1.2fr 1.2fr 0.75fr!important;gap:6px!important;margin:0 0 8px!important;padding:6px!important;background:#162230!important;border:1px solid #354b61!important;border-radius:10px!important}
+body.mode-remote .vs-sc-bar{display:grid!important;grid-template-columns:1.14fr 1.14fr 1.24fr 0.58fr!important;gap:6px!important;margin:0 0 8px!important;padding:6px!important;background:#162230!important;border:1px solid #354b61!important;border-radius:10px!important}
 body.mode-remote .vs-sc-bar .ev-btn{height:38px!important;min-height:38px!important;font-size:12.5px!important;font-weight:800!important;border-radius:8px!important;margin:0!important;white-space:nowrap!important}
 body.mode-remote .bottom-action-row{display:none!important}
 body.mode-remote .ev-drawer-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}
@@ -4130,6 +4130,28 @@ body.mode-remote .ytctl,body.mode-remote .tkctl{padding:4px 6px;margin:3px 0;bor
 .ytctl .yt-mini-preview img[hidden]{display:none!important}
 .ytctl .yt-mini-preview .yt-mini-empty{font-size:11.5px;font-weight:800;color:#9db1c7;letter-spacing:-.01em}
 .ytctl .yt-mini-preview .yt-mini-empty[hidden]{display:none!important}
+</style>
+<style id="pk308Style">
+/* === 308차 8번. 점수판 기본 엠블럼 — VS 화면과 통일된 '미니 방패 엠블럼 + 2글자' (로고 이미지 있는 팀은 기존 그대로) === */
+.mpanel .m-logo .m-logo-shield{display:none}
+.mpanel .m-logo.is-initial{position:relative!important;border:0!important;border-radius:0!important;padding:0!important;background:transparent!important;overflow:visible!important;box-shadow:none!important;width:36px!important;height:36px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.mpanel .m-logo.is-initial img{display:none!important}
+.mpanel .m-logo.is-initial .m-logo-shield{display:block;position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+.mpanel .m-logo.is-initial .m-logo-char{position:relative;z-index:1;display:flex;width:auto;height:auto;align-items:center;justify-content:center;padding-top:1px;font-size:15px;font-weight:900;line-height:1;letter-spacing:-0.02em;color:#fff;-webkit-text-stroke:.5px rgba(4,8,14,.6);paint-order:stroke fill;text-align:center;white-space:nowrap!important}
+.mpanel .m-logo.is-initial.is-2char .m-logo-char{font-size:11.5px!important;font-weight:900!important;letter-spacing:-0.06em!important;-webkit-text-stroke:.4px rgba(4,8,14,.62)!important}
+.mpanel .m-logo.is-initial.is-3char .m-logo-char{font-size:9.5px!important;font-weight:900!important;letter-spacing:-0.07em!important;-webkit-text-stroke:.35px rgba(4,8,14,.62)!important}
+/* 308차 6번. 하프타임·경기종료 줄 4칸 [하프타임 | 경기종료 | 기록 초기화 | 닫기] — 좁은 폰에서도 줄바꿈·넘침 0 */
+body.mode-remote .vs-sc-bar{grid-template-columns:1.14fr 1.14fr 1.24fr 0.58fr!important;gap:5px!important;padding:5px!important}
+body.mode-remote .vs-sc-bar .ev-btn{font-size:12px!important;padding:0 4px!important;min-width:0!important;overflow:hidden!important;text-overflow:clip!important;line-height:1!important}
+body.mode-remote .vs-sc-bar #scRecClearBtn{background:#3a1d24!important;border-color:#9f3e4b!important;color:#fecdd3!important}
+body.mode-remote .vs-sc-bar #scRecClearBtn:active{background:#5b2430!important}
+@media (max-width:400px){
+ body.mode-remote .vs-sc-bar{gap:4px!important;padding:4px!important}
+ body.mode-remote .vs-sc-bar .ev-btn{font-size:11px!important;letter-spacing:-0.02em!important}
+}
+/* === 308차 9번. 파주 HK 시그니처 바 오른쪽 ⚽ HK 텍스트 알약 → 실제 네이비·오렌지 HK 원형 엠블럼 배지(128×128 WebP data URI, 3.4KB) — 왼쪽 홈팀 엠블럼과 같은 크기(--sig-eh)·골드 테두리·오렌지 글로우 링 === */
+#quickMatchOverlay .pkq-sig-mark.pkq-sig-hkbadge{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:var(--sig-eh,34px);height:var(--sig-eh,34px);padding:0;border-radius:50%;overflow:hidden;background:#fff;border:2px solid rgba(251,191,36,.92);box-shadow:0 0 0 1.5px rgba(249,115,22,.62),0 0 12px rgba(249,115,22,.62);font-size:0;line-height:0;letter-spacing:0;box-sizing:border-box}
+#quickMatchOverlay .pkq-sig-hkbadge img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;border-radius:50%;pointer-events:none}
 </style>
 </head>
 <body class="mode-remote">
@@ -4949,13 +4971,14 @@ body.mode-remote .ytctl,body.mode-remote .tkctl{padding:4px 6px;margin:3px 0;bor
   <div class="vs-sc-bar" id="vsScBar" role="group" aria-label="하프타임·경기종료 스코어카드">
    <button type="button" class="ev-btn scbtn" id="scHalfBtn" data-sc="half" aria-pressed="false">⏸ 하프타임</button>
    <button type="button" class="ev-btn scbtn" id="scEndBtn" data-sc="end" aria-pressed="false">🏁 경기종료</button>
+   <button type="button" class="ev-btn scbtn" id="scRecClearBtn" aria-label="경기 기록 초기화 — 하프타임·경기종료에 쌓인 골·경고·퇴장·교체 기록 지우기">🗑 기록 초기화</button>
    <button type="button" class="ev-btn hide" id="scHideBtn" aria-label="스코어카드 닫기">닫기</button>
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px">
    <span style="font-size:12px;font-weight:800;color:#7ee2d1">⚽ 경기 전 VS 화면 (리모컨 자동 연동)</span>
-   <a href="vs.html?v=200" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
+   <a href="vs.html?v=208" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
   </div>
-  <iframe id="vsFrame" data-src="vs.html?v=200" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
+  <iframe id="vsFrame" data-src="vs.html?v=208" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
  </section>
 
 </div>
@@ -4977,6 +5000,30 @@ window.__pkTeamInitial = function(raw, side){
  while (i < p.length - 1 && R[p[i]]) i++;
  return (p[i] || s).slice(0, 1).toUpperCase() || "?";
 };
+
+/* === 308차 8번. 점수판 기본 엠블럼 2글자 — vs.html smartBadgeText와 같은 규칙(지역 접두어 건너뛰고 2글자, 직접 입력 배지 우선) === */
+window.__pkSmartBadge = function(raw, side){
+ try {
+  if (typeof match === "object" && match) {
+   if (side === "home" && String(match.homeBadge || "").trim()) return Array.from(String(match.homeBadge).trim()).slice(0, 2).join("");
+   if (side === "away" && String(match.awayBadge || "").trim()) return Array.from(String(match.awayBadge).trim()).slice(0, 2).join("");
+  }
+  if (side === "home") { var hb = (localStorage.getItem("pk_home_badge") || "").trim(); if (hb) return Array.from(hb).slice(0, 2).join(""); }
+  if (side === "away") { var ab = (localStorage.getItem("pk_away_badge") || "").trim(); if (ab) return Array.from(ab).slice(0, 2).join(""); }
+ } catch (_) {}
+ var t = String(raw || "").trim().replace(/\s+/g, " ");
+ if (!t) return "FC";
+ var tokens = t.split(" ").filter(Boolean);
+ var R = {"서울":1,"경기":1,"인천":1,"부산":1,"대구":1,"광주":1,"대전":1,"울산":1,"세종":1,"강원":1,"충북":1,"충남":1,"전북":1,"전남":1,"경북":1,"경남":1,"제주":1,"수원":1,"성남":1,"고양":1,"용인":1,"부천":1,"안산":1,"안양":1,"남양주":1,"화성":1,"평택":1,"의정부":1,"시흥":1,"파주":1,"김포":1,"광명":1,"군포":1,"하남":1,"오산":1,"양주":1,"이천":1,"구리":1,"안성":1,"포천":1,"의왕":1,"여주":1};
+ var idx = 0;
+ while (idx < tokens.length - 1 && R[tokens[idx]]) idx++;
+ var core = tokens[idx] || tokens[0];
+ if (/^[A-Za-z0-9]+$/.test(core)) return core.toUpperCase().slice(0, 2);
+ var stripped = core.replace(/(고등학교|중학교|초등학교|대학교|축구센터|축구클럽|축구단|유소년)$/g, "");
+ var pick = stripped.length >= 2 ? stripped : core;
+ return Array.from(pick).slice(0, 2).join("") || "?";
+};
+
 
 const DEFAULT_COUNT = 5;
 const MAX_ROUNDS = 30;
@@ -5669,6 +5716,64 @@ function renderMatchClock(){
  if (matchTimerEl) matchTimerEl.textContent = txt;
  if (matchClockCtl) matchClockCtl.textContent = txt;
 }
+/* === 308차 8번. 로고 없는 팀 점수판 엠블럼 — vs.html 메탈릭 방패의 미니 SVG(팀색 그라데이션 + 골드/실버 이중 테두리 + 작은 별) === */
+const PK_SHIELD_D = "M20 5.5Q28.58 5.94 36.5 8.6L36.5 25.94C36.5 34.3 29.9 39.45 20 42C10.1 39.45 3.5 34.3 3.5 25.94L3.5 8.6Q11.42 5.94 20 5.5Z";
+function pkShieldStops(hex){
+ const c = normalizeHexColor(hex, "#1c7ed6").replace("#", "");
+ const r = parseInt(c.slice(0, 2), 16), g = parseInt(c.slice(2, 4), 16), b = parseInt(c.slice(4, 6), 16);
+ const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+ const lift = lum < 0.16 ? 52 : 56;
+ const hi = 56, lo = 56;
+ return {
+  light: "rgb(" + Math.min(255, r + lift) + "," + Math.min(255, g + lift) + "," + Math.min(255, b + lift) + ")",
+  base: "rgb(" + r + "," + g + "," + b + ")",
+  dark: "rgb(" + Math.max(0, r - lo) + "," + Math.max(0, g - lo) + "," + Math.max(0, b - lo) + ")",
+  lum: lum
+ };
+}
+function applyMiniShield(box, side){
+ if (!box) return;
+ let svg = box.querySelector(".m-logo-shield");
+ const sg = "mlsh_" + (side === "away" ? "a" : "h");
+ if (!svg){
+  box.insertAdjacentHTML("afterbegin",
+   '<svg class="m-logo-shield" viewBox="0 0 40 44" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">'
+   + '<defs>'
+   + '<linearGradient id="' + sg + '_base" x1="0" y1="0" x2="0.35" y2="1">'
+   + '<stop class="ms-b0" offset="0"/><stop class="ms-b1" offset="0.48"/><stop class="ms-b2" offset="1"/></linearGradient>'
+   + '<linearGradient id="' + sg + '_rim" x1="0" y1="0" x2="1" y2="1">'
+   + '<stop offset="0" stop-color="#fff3c4"/><stop offset="0.26" stop-color="#e9c25a"/><stop offset="0.52" stop-color="#b08219"/><stop offset="0.78" stop-color="#f4d982"/><stop offset="1" stop-color="#7c5c11"/></linearGradient>'
+   + '<linearGradient id="' + sg + '_in" x1="0" y1="0" x2="1" y2="1">'
+   + '<stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c7d3e2"/><stop offset="1" stop-color="#8695a8"/></linearGradient>'
+   + '</defs>'
+   + '<path d="' + PK_SHIELD_D + '" fill="rgba(0,0,0,0.5)" transform="translate(0 1.1)"/>'
+   + '<path d="' + PK_SHIELD_D + '" fill="url(#' + sg + '_base)" stroke="url(#' + sg + '_rim)" stroke-width="2.7" stroke-linejoin="round"/>'
+   + '<path d="' + PK_SHIELD_D + '" fill="none" stroke="url(#' + sg + '_in)" stroke-width="0.75" stroke-linejoin="round" transform="translate(20 24) scale(0.83 0.85) translate(-20 -24)" opacity="0.9"/>'
+   + '<path d="M6.8 10.2Q13.6 7.5 19.4 7.4L19.4 19.8Q13.4 18.9 7.2 16.6Z" fill="rgba(255,255,255,0.20)"/>'
+   + '<path d="M20 2.4L20.85 4.45L23.05 4.6L21.35 6.05L21.85 8.2L20 7.02L18.15 8.2L18.65 6.05L16.95 4.6L19.15 4.45Z" fill="#ffe27a" stroke="rgba(90,60,6,0.85)" stroke-width="0.35" stroke-linejoin="round"/>'
+   + '</svg>');
+  svg = box.querySelector(".m-logo-shield");
+ }
+ if (!svg) return;
+ const col = (typeof match === "object" && match) ? (side === "away" ? (match.awayColor || DEFAULT_AWAY_COLOR) : (match.homeColor || DEFAULT_HOME_COLOR)) : (side === "away" ? DEFAULT_AWAY_COLOR : DEFAULT_HOME_COLOR);
+ const st = pkShieldStops(col);
+ const b0 = svg.querySelector(".ms-b0"), b1 = svg.querySelector(".ms-b1"), b2 = svg.querySelector(".ms-b2");
+ if (b0) b0.setAttribute("stop-color", st.light);
+ if (b1) b1.setAttribute("stop-color", st.base);
+ if (b2) b2.setAttribute("stop-color", st.dark);
+ const rim = svg.querySelector("#" + sg + "_rim");
+ if (rim){
+  const veryDark = st.lum < 0.10;
+  const cols = veryDark ? ["#fffbe6", "#ffe07a", "#c9951f", "#ffec9a", "#8f6a12"] : ["#fff3c4", "#e9c25a", "#b08219", "#f4d982", "#7c5c11"];
+  Array.prototype.forEach.call(rim.querySelectorAll("stop"), function(sp, i){ if (cols[i]) sp.setAttribute("stop-color", cols[i]); });
+ }
+ const ch = box.querySelector(".m-logo-char");
+ if (ch){
+  const light = st.lum > 0.74;
+  ch.style.color = light ? "#0b1220" : "#ffffff";
+  ch.style.webkitTextStrokeColor = light ? "rgba(255,255,255,0.4)" : "rgba(4,8,14,0.62)";
+ }
+}
 function setLogoBox(box, img, dataUrl, fallbackName){
  if (!box || !img) return;
  let charEl = box.querySelector(".m-logo-char");
@@ -5686,12 +5791,16 @@ function setLogoBox(box, img, dataUrl, fallbackName){
  } else {
   img.removeAttribute("src");
   const _sd = (box && box.id && box.id.toLowerCase().includes("away")) ? "away" : "home";
-  const ch = (window.__pkTeamInitial ? window.__pkTeamInitial(fallbackName, _sd) : String(fallbackName || "").trim().slice(0, 1).toUpperCase()) || "?";
+  /* 308차 8번: 로고 없는 팀 → VS 화면과 같은 미니 방패 엠블럼 + 2글자(직접 입력 배지 우선, 없으면 smartBadgeText) */
+  const ch = (window.__pkSmartBadge ? window.__pkSmartBadge(fallbackName, _sd) : (window.__pkTeamInitial ? window.__pkTeamInitial(fallbackName, _sd) : String(fallbackName || "").trim().slice(0, 1).toUpperCase())) || "?";
   charEl.textContent = ch;
   box.hidden = false;
   box.classList.remove("is-empty");
   box.classList.add("is-initial");
-  box.classList.toggle("is-2char", Array.from(String(ch || "")).length >= 2);
+  const _chLen = Array.from(String(ch || "")).length;
+  box.classList.toggle("is-2char", _chLen === 2);
+  box.classList.toggle("is-3char", _chLen >= 3);
+  applyMiniShield(box, _sd);
  }
 }
 function textCharLen(s){
@@ -5868,6 +5977,14 @@ function applyTeamColors(){
  document.body.dataset.acDark = _isVeryDark(ac) ? "1" : "0";
  document.body.dataset.homeColorText = hct;
  document.body.dataset.awayColorText = act;
+ /* 308차 8번: 팀색이 바뀌면 점수판 미니 방패 그라데이션도 즉시 갱신 */
+ try {
+  if (typeof applyMiniShield === "function"){
+   var _sbH = document.getElementById("matchHomeLogo"), _sbA = document.getElementById("matchAwayLogo");
+   if (_sbH && _sbH.classList.contains("is-initial")) applyMiniShield(_sbH, "home");
+   if (_sbA && _sbA.classList.contains("is-initial")) applyMiniShield(_sbA, "away");
+  }
+ } catch (_) {}
 }
 function updateMatchControls(){
  if (!matchTitleInput) return;
@@ -6943,7 +7060,7 @@ function setActiveTab(tab){
  if (tabVsBtn) tabVsBtn.setAttribute("aria-selected", String(activeTab === "vs"));
  if (tabSetupBtn) tabSetupBtn.setAttribute("aria-selected", String(activeTab === "setup"));
  if (activeTab === "setup"){ const _md = document.getElementById("matchDetails"); if (_md) _md.open = true; }
- if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=200"); }
+ if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=208"); }
  if (!isDisplayMode){
   if (matchHolderEl) matchHolderEl.classList.toggle("tab-off", activeTab !== "match");
   if (pkHolderEl) pkHolderEl.classList.toggle("tab-off", activeTab !== "pk");
@@ -8958,6 +9075,19 @@ document.getElementById("evSubBtn")?.addEventListener("click", () => sendMatchEv
 document.getElementById("evHideBtn")?.addEventListener("click", () => sendMatchEvent("hide"));
 if (scHalfBtn) scHalfBtn.addEventListener("click", () => { if (window.__pkAskConfirm && extra.sc !== "half") { window.__pkAskConfirm("‘하프타임’ 화면을 띄울까요?", "확인을 누르면 방송화면에 바로 표시됩니다.", () => setScorecardMode("half"), "띄우기"); } else if (window.__pkAskConfirm) { window.__pkAskConfirm("‘하프타임’ 화면을 닫을까요?", "확인을 누르면 방송화면에서 숨겨집니다.", () => setScorecardMode("half"), "닫기"); } else setScorecardMode("half"); });
 if (scEndBtn) scEndBtn.addEventListener("click", () => { if (window.__pkAskConfirm && extra.sc !== "end") { window.__pkAskConfirm("‘경기종료’ 화면을 띄울까요?", "확인을 누르면 방송화면에 바로 표시됩니다.", () => setScorecardMode("end"), "띄우기"); } else if (window.__pkAskConfirm) { window.__pkAskConfirm("‘경기종료’ 화면을 닫을까요?", "확인을 누르면 방송화면에서 숨겨집니다.", () => setScorecardMode("end"), "닫기"); } else setScorecardMode("end"); });
+/* 308차 6번: 기록 초기화 — 확인 후 하프타임·경기종료에 쌓인 골·경고·퇴장·교체 기록(evlog)만 비움 (점수·타이머는 유지) — Firebase RTDB로 갤럭시·아이폰·방송 즉시 연동 */
+const scRecClearBtn = document.getElementById("scRecClearBtn");
+if (scRecClearBtn) scRecClearBtn.addEventListener("click", () => {
+ const _doRecClear = () => {
+  if (typeof window.__pkEvLogClear === "function") window.__pkEvLogClear();
+  if (typeof showNotice === "function") showNotice("경기 기록(골·경고·퇴장·교체)을 초기화했습니다.");
+ };
+ if (window.__pkAskConfirm) {
+  window.__pkAskConfirm("경기 기록을 초기화할까요?", "하프타임·경기종료에 쌓인 골·경고·퇴장·교체 기록이 모두 지워집니다.", _doRecClear, "초기화");
+ } else if (window.confirm("경기 기록을 초기화할까요?")) {
+  _doRecClear();
+ }
+});
 (function initScCardDrag(){
  const card = scOverlayEl ? scOverlayEl.querySelector(".sc-card") : null;
  if (!card) return;
@@ -11715,7 +11845,7 @@ function evSaveColors(bg, fg){
    ov.hidden = false;
    ov.style.display = "block";
    if (!fr.getAttribute("src")) {
-    fr.setAttribute("src", "vs.html?v=200&display=1");
+    fr.setAttribute("src", "vs.html?v=208&display=1");
     fr.addEventListener("load", function(){
      try { fr.contentWindow.postMessage(d, "*"); } catch (_) {}
     }, { once: true });
@@ -12172,7 +12302,7 @@ function evSaveColors(bg, fg){
     <span class="pkq-sig-slogan">ONE TEAM ONE DREAM</span>
     <span class="pkq-sig-sub"><span class="pkq-sig-club">PAJU HK</span><span class="pkq-sig-sep">◆</span><span class="pkq-sig-tour" id="pkqSigSub">파주 HK 축구센터</span></span>
    </span>
-   <span class="pkq-sig-mark"><span class="pkq-sig-ball">⚽</span><span class="pkq-sig-hk">HK</span></span>
+   <span class="pkq-sig-mark pkq-sig-hkbadge" id="pkqSigHkBadge"><img id="pkqSigHkImg" alt="" decoding="async" src="data:image/webp;base64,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"></span>
   </div>
  </div>
 </div>
@@ -12404,6 +12534,9 @@ function evSaveColors(bg, fg){
   if (isDisplayNow()) return;
   const doResetView = function(){
    /* v189: panX/panY/sx/sy 그대로 유지 — 다음에 열어도(새로고침해도) 이 위치·크기 그대로 */
+   /* 308차 5번: 화면 초기화 확인 시 하프타임·경기종료에 쌓인 경기 기록(evlog)도 함께 싹 초기화 — Firebase RTDB로 갤럭시·아이폰·방송 즉시 연동
+      (타이머 초기화만 누를 때는 __pkEvLogClear를 부르지 않아 기록 유지!) */
+   if (typeof window.__pkEvLogClear === "function") window.__pkEvLogClear();
    closeQuick();
    const fullBtn = document.querySelector('#vmBarTop .vm-btn[data-vm="full"], #vmBarScore .vm-btn[data-vm="full"]');
    if (fullBtn) {
@@ -12415,7 +12548,7 @@ function evSaveColors(bg, fg){
    }
   };
   if (typeof window.__pkAskConfirm === "function") {
-   window.__pkAskConfirm("🖥️ 화면 초기화", "전체보기로 돌아갈까요?", doResetView, "초기화");
+   window.__pkAskConfirm("🖥️ 화면 초기화", "전체보기로 돌아가고, 하프타임·경기종료에 쌓인 경기 기록도 함께 초기화할까요?", doResetView, "초기화");
   } else if (window.confirm("전체보기로 돌아갈까요? (크기·위치는 그대로 기억됩니다)")) {
    doResetView();
   }

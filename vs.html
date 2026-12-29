@@ -636,6 +636,11 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     ctx.restore();
   }
   function drawFallbackShield(cx, cy, radius, color, badgeText) {
+    /* === 308·v208. 1번: 방패도 − 작게 / + 크게(_sideScale) 즉시 반영 + localStorage 저장값 그대로 렌더
+       2번: 100% 기준 사진 로고(box 1.88r)와 '방패 본체(테두리 포함)' 시각 높이(1.88r)·광학 중심(cy)을 픽셀 단위로 대칭 */
+    const _shieldSideScale = (typeof cx === "number" && cx < 960) ? (window.__vsHomeScale || 1) : (window.__vsAwayScale || 1);
+    radius = radius * 0.79 * _shieldSideScale;
+    cy = cy + radius * 0.0555;
     const col = /^#[0-9a-fA-F]{6}$/.test(color || "") ? color : "#64748b";
     const lum = _vsLuminance(col);
     const veryLight = lum > 0.62;
@@ -797,18 +802,11 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       return;
     }
     ctx.save();
-    // subtle dark/glow backing disc so dark or transparent emblems pop cleanly
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 28;
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius * 0.90, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(10,16,26,0.52)";
-    ctx.fill();
-    ctx.restore();
-
-    ctx.save();
+    /* === 308·v208. 2번: 100% 기본 크기 1.56r → 1.88r(+20% 확대, 1.85~1.92r 범위) — 스타디움 배경에서도 큼직하게
+       4번: 로고 뒤 반투명 검정 원형 받침(arc) 제거 — 흰 네모 로고(파주 HK) 모서리 뒤로 검정이 삐져나오지 않음
+       로고 자체에는 은은한 드롭 섀도만 (rgba(0,0,0,0.45) · blur 16) */
     const _sideScale = (typeof cx === "number" && cx < 960) ? (window.__vsHomeScale || 1) : (window.__vsAwayScale || 1);
-    const box = radius * 1.56 * _sideScale;
+    const box = radius * 1.88 * _sideScale;
     const iw = img.naturalWidth || img.width || 1;
     const ih = img.naturalHeight || img.height || 1;
     const scale = Math.min(box / iw, box / ih);
@@ -816,8 +814,8 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     const dh = ih * scale;
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
-    ctx.shadowColor = "rgba(0,0,0,0.6)";
-    ctx.shadowBlur = 20;
+    ctx.shadowColor = "rgba(0,0,0,0.45)";
+    ctx.shadowBlur = 16;
     ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
     ctx.restore();
   }
@@ -1109,20 +1107,22 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
 
     if (state.showMeta && state.venue.trim()) {
       ctx.save();
+      /* === 308·v208. 3번: 아래 경기장명 알약을 위 대회명(34px 900 · 높이 62 · 위 여백 56)과 같은 비율로 확대
+         글자 30px 800 → 34px 900 · 높이 56 → 62 · 아래 여백 56px(위 여백과 대칭) · 좌우 패딩 68 → 78 · 테두리 2 → 2.5 */
       const vt = state.venue.trim();
-      ctx.font = `800 30px "Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif`;
+      ctx.font = `900 34px "Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif`;
       const vw = ctx.measureText(vt).width;
-      const pw = Math.min(1000, vw + 68);
-      drawRoundedRect(W / 2 - pw / 2, 962, pw, 56, 999);
-      ctx.fillStyle = "rgba(8,14,24,0.74)";
+      const pw = Math.min(1100, vw + 78);
+      drawRoundedRect(W / 2 - pw / 2, 962, pw, 62, 999);
+      ctx.fillStyle = "rgba(8,14,24,0.72)";
       ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = "rgba(126,226,209,0.72)";
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = st.accent;
       ctx.stroke();
       ctx.fillStyle = st.accent;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(vt, W / 2, 991);
+      ctx.fillText(vt, W / 2, 993);
       ctx.restore();
     }
 

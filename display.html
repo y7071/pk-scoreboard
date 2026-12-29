@@ -3430,7 +3430,7 @@ body.mode-remote[data-tab="setup"] #setupControls{display:block!important}
 body.mode-remote[data-tab="setup"] #matchDetails{display:block!important;border:0!important;margin:0!important;padding:0!important;background:transparent!important}
 body.mode-remote[data-tab="setup"] #matchDetails > summary{display:none!important}
 body.mode-remote[data-tab="setup"] #matchDetails .foldbody{display:block!important;padding:6px 4px!important}
-body.mode-remote .vs-sc-bar{display:grid!important;grid-template-columns:1.2fr 1.2fr 0.75fr!important;gap:6px!important;margin:0 0 8px!important;padding:6px!important;background:#162230!important;border:1px solid #354b61!important;border-radius:10px!important}
+body.mode-remote .vs-sc-bar{display:grid!important;grid-template-columns:1.14fr 1.14fr 1.24fr 0.58fr!important;gap:6px!important;margin:0 0 8px!important;padding:6px!important;background:#162230!important;border:1px solid #354b61!important;border-radius:10px!important}
 body.mode-remote .vs-sc-bar .ev-btn{height:38px!important;min-height:38px!important;font-size:12.5px!important;font-weight:800!important;border-radius:8px!important;margin:0!important;white-space:nowrap!important}
 body.mode-remote .bottom-action-row{display:none!important}
 body.mode-remote .ev-drawer-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}
@@ -3744,8 +3744,9 @@ html[data-only] .yt-holder{display:none!important}
 .tk-holder[hidden]{display:none!important}
 body.mode-remote .tk-holder{display:none!important}
 html[data-only] .tk-holder{display:none!important}
-.tk-bar{position:relative;width:100%;overflow:hidden;background:linear-gradient(180deg,rgba(8,14,24,.86),rgba(8,14,24,.95));border-top:1.5px solid rgba(126,226,209,.6);box-shadow:0 -4px 16px rgba(0,0,0,.45);height:calc(40px * var(--tk-scale,1));min-height:20px;display:flex;align-items:center;transform:translateY(calc(-1 * var(--tk-y,0px)));will-change:transform}
-.tk-move{display:inline-flex;flex:none;white-space:nowrap;align-items:center;animation:tkScroll var(--tk-dur,40s) linear infinite}
+.tk-bar{position:relative;width:100%;overflow:hidden;background:linear-gradient(180deg,rgba(8,14,24,.86),rgba(8,14,24,.95));border-top:1.5px solid rgba(126,226,209,.6);box-shadow:0 -4px 16px rgba(0,0,0,.45);height:calc(40px * var(--tk-scale,1));min-height:20px;display:flex;align-items:center;transform:translateY(calc(-1 * var(--tk-y,0px)))}
+/* === 308차 7번: 실제로 움직이는 .tk-move에 GPU 레이어 승격(will-change · backface · translate3d) — 바깥 고정 틀에서 옮김 === */
+.tk-move{display:inline-flex;flex:none;white-space:nowrap;align-items:center;animation:tkScroll var(--tk-dur,40s) linear infinite;will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translate3d(0,0,0)}
 .tk-track{display:inline-flex;flex:none;white-space:nowrap;align-items:center}
 .tk-item{display:inline-flex;align-items:center;gap:calc(6px * var(--tk-scale,1));padding:0 calc(11px * var(--tk-scale,1));height:calc(40px * var(--tk-scale,1));font-size:calc(16px * var(--tk-scale,1));font-weight:800;color:#f1f5f9;line-height:1;letter-spacing:-.01em;white-space:nowrap}
 .tk-avatar{flex:none;width:calc(26px * var(--tk-scale,1));height:calc(26px * var(--tk-scale,1));border-radius:50%;overflow:hidden;background:#0f2033;border:calc(1.5px * var(--tk-scale,1)) solid #7ee2d1;display:inline-flex;align-items:center;justify-content:center;font-size:calc(12px * var(--tk-scale,1));font-weight:900;color:#fff;box-sizing:border-box}
@@ -3754,7 +3755,7 @@ html[data-only] .tk-holder{display:none!important}
 .tk-num{color:#ffd75e;font-weight:900;margin-right:.28em}
 .tk-pos{color:#9fd8ce;font-weight:800;margin-left:.18em}
 .tk-sep{flex:none;color:#4b9e90;font-size:calc(15px * var(--tk-scale,1));font-weight:900;padding:0 calc(1px * var(--tk-scale,1));line-height:1}
-@keyframes tkScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes tkScroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 
 /* ⑤ 하프타임·경기종료 카드 아래 골·경고·퇴장·교체 기록 요약 + 미니 선수 사진 */
 .sc-summary{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(75,158,144,.38);text-align:left}
@@ -3778,6 +3779,25 @@ html[data-only] .tk-holder{display:none!important}
 .tk-speed-pills .pillbtn{padding:5px 10px;font-size:11.5px}
 .tkctl #tkTextInput{flex:1 1 150px;min-width:0}
 body.mode-remote .ytctl,body.mode-remote .tkctl{padding:4px 6px;margin:3px 0;border-radius:8px}
+</style>
+<style id="pk308Style">
+/* === 308차 8번. 점수판 기본 엠블럼 — VS 화면과 통일된 '미니 방패 엠블럼 + 2글자' (로고 이미지 있는 팀은 기존 그대로) === */
+.mpanel .m-logo .m-logo-shield{display:none}
+.mpanel .m-logo.is-initial{position:relative!important;border:0!important;border-radius:0!important;padding:0!important;background:transparent!important;overflow:visible!important;box-shadow:none!important;width:36px!important;height:36px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.mpanel .m-logo.is-initial img{display:none!important}
+.mpanel .m-logo.is-initial .m-logo-shield{display:block;position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+.mpanel .m-logo.is-initial .m-logo-char{position:relative;z-index:1;display:flex;width:auto;height:auto;align-items:center;justify-content:center;padding-top:1px;font-size:15px;font-weight:900;line-height:1;letter-spacing:-0.02em;color:#fff;-webkit-text-stroke:.5px rgba(4,8,14,.6);paint-order:stroke fill;text-align:center;white-space:nowrap!important}
+.mpanel .m-logo.is-initial.is-2char .m-logo-char{font-size:11.5px!important;font-weight:900!important;letter-spacing:-0.06em!important;-webkit-text-stroke:.4px rgba(4,8,14,.62)!important}
+.mpanel .m-logo.is-initial.is-3char .m-logo-char{font-size:9.5px!important;font-weight:900!important;letter-spacing:-0.07em!important;-webkit-text-stroke:.35px rgba(4,8,14,.62)!important}
+/* 308차 6번. 하프타임·경기종료 줄 4칸 [하프타임 | 경기종료 | 기록 초기화 | 닫기] — 좁은 폰에서도 줄바꿈·넘침 0 */
+body.mode-remote .vs-sc-bar{grid-template-columns:1.14fr 1.14fr 1.24fr 0.58fr!important;gap:5px!important;padding:5px!important}
+body.mode-remote .vs-sc-bar .ev-btn{font-size:12px!important;padding:0 4px!important;min-width:0!important;overflow:hidden!important;text-overflow:clip!important;line-height:1!important}
+body.mode-remote .vs-sc-bar #scRecClearBtn{background:#3a1d24!important;border-color:#9f3e4b!important;color:#fecdd3!important}
+body.mode-remote .vs-sc-bar #scRecClearBtn:active{background:#5b2430!important}
+@media (max-width:400px){
+ body.mode-remote .vs-sc-bar{gap:4px!important;padding:4px!important}
+ body.mode-remote .vs-sc-bar .ev-btn{font-size:11px!important;letter-spacing:-0.02em!important}
+}
 </style>
 </head>
 <body class="mode-display">
@@ -4578,13 +4598,14 @@ body.mode-remote .ytctl,body.mode-remote .tkctl{padding:4px 6px;margin:3px 0;bor
   <div class="vs-sc-bar" id="vsScBar" role="group" aria-label="하프타임·경기종료 스코어카드">
    <button type="button" class="ev-btn scbtn" id="scHalfBtn" data-sc="half" aria-pressed="false">⏸ 하프타임</button>
    <button type="button" class="ev-btn scbtn" id="scEndBtn" data-sc="end" aria-pressed="false">🏁 경기종료</button>
+   <button type="button" class="ev-btn scbtn" id="scRecClearBtn" aria-label="경기 기록 초기화 — 하프타임·경기종료에 쌓인 골·경고·퇴장·교체 기록 지우기">🗑 기록 초기화</button>
    <button type="button" class="ev-btn hide" id="scHideBtn" aria-label="스코어카드 닫기">닫기</button>
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px">
    <span style="font-size:12px;font-weight:800;color:#7ee2d1">⚽ 경기 전 VS 화면 (리모컨 자동 연동)</span>
-   <a href="vs.html?v=199" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
+   <a href="vs.html?v=208" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
   </div>
-  <iframe id="vsFrame" data-src="vs.html?v=199" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
+  <iframe id="vsFrame" data-src="vs.html?v=208" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
  </section>
 
 </div>
@@ -4606,6 +4627,30 @@ window.__pkTeamInitial = function(raw, side){
  while (i < p.length - 1 && R[p[i]]) i++;
  return (p[i] || s).slice(0, 1).toUpperCase() || "?";
 };
+
+/* === 308차 8번. 점수판 기본 엠블럼 2글자 — vs.html smartBadgeText와 같은 규칙(지역 접두어 건너뛰고 2글자, 직접 입력 배지 우선) === */
+window.__pkSmartBadge = function(raw, side){
+ try {
+  if (typeof match === "object" && match) {
+   if (side === "home" && String(match.homeBadge || "").trim()) return Array.from(String(match.homeBadge).trim()).slice(0, 2).join("");
+   if (side === "away" && String(match.awayBadge || "").trim()) return Array.from(String(match.awayBadge).trim()).slice(0, 2).join("");
+  }
+  if (side === "home") { var hb = (localStorage.getItem("pk_home_badge") || "").trim(); if (hb) return Array.from(hb).slice(0, 2).join(""); }
+  if (side === "away") { var ab = (localStorage.getItem("pk_away_badge") || "").trim(); if (ab) return Array.from(ab).slice(0, 2).join(""); }
+ } catch (_) {}
+ var t = String(raw || "").trim().replace(/\s+/g, " ");
+ if (!t) return "FC";
+ var tokens = t.split(" ").filter(Boolean);
+ var R = {"서울":1,"경기":1,"인천":1,"부산":1,"대구":1,"광주":1,"대전":1,"울산":1,"세종":1,"강원":1,"충북":1,"충남":1,"전북":1,"전남":1,"경북":1,"경남":1,"제주":1,"수원":1,"성남":1,"고양":1,"용인":1,"부천":1,"안산":1,"안양":1,"남양주":1,"화성":1,"평택":1,"의정부":1,"시흥":1,"파주":1,"김포":1,"광명":1,"군포":1,"하남":1,"오산":1,"양주":1,"이천":1,"구리":1,"안성":1,"포천":1,"의왕":1,"여주":1};
+ var idx = 0;
+ while (idx < tokens.length - 1 && R[tokens[idx]]) idx++;
+ var core = tokens[idx] || tokens[0];
+ if (/^[A-Za-z0-9]+$/.test(core)) return core.toUpperCase().slice(0, 2);
+ var stripped = core.replace(/(고등학교|중학교|초등학교|대학교|축구센터|축구클럽|축구단|유소년)$/g, "");
+ var pick = stripped.length >= 2 ? stripped : core;
+ return Array.from(pick).slice(0, 2).join("") || "?";
+};
+
 
 const DEFAULT_COUNT = 5;
 const MAX_ROUNDS = 30;
@@ -5296,6 +5341,64 @@ function renderMatchClock(){
  if (matchTimerEl) matchTimerEl.textContent = txt;
  if (matchClockCtl) matchClockCtl.textContent = txt;
 }
+/* === 308차 8번. 로고 없는 팀 점수판 엠블럼 — vs.html 메탈릭 방패의 미니 SVG(팀색 그라데이션 + 골드/실버 이중 테두리 + 작은 별) === */
+const PK_SHIELD_D = "M20 5.5Q28.58 5.94 36.5 8.6L36.5 25.94C36.5 34.3 29.9 39.45 20 42C10.1 39.45 3.5 34.3 3.5 25.94L3.5 8.6Q11.42 5.94 20 5.5Z";
+function pkShieldStops(hex){
+ const c = normalizeHexColor(hex, "#1c7ed6").replace("#", "");
+ const r = parseInt(c.slice(0, 2), 16), g = parseInt(c.slice(2, 4), 16), b = parseInt(c.slice(4, 6), 16);
+ const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+ const lift = lum < 0.16 ? 52 : 56;
+ const hi = 56, lo = 56;
+ return {
+  light: "rgb(" + Math.min(255, r + lift) + "," + Math.min(255, g + lift) + "," + Math.min(255, b + lift) + ")",
+  base: "rgb(" + r + "," + g + "," + b + ")",
+  dark: "rgb(" + Math.max(0, r - lo) + "," + Math.max(0, g - lo) + "," + Math.max(0, b - lo) + ")",
+  lum: lum
+ };
+}
+function applyMiniShield(box, side){
+ if (!box) return;
+ let svg = box.querySelector(".m-logo-shield");
+ const sg = "mlsh_" + (side === "away" ? "a" : "h");
+ if (!svg){
+  box.insertAdjacentHTML("afterbegin",
+   '<svg class="m-logo-shield" viewBox="0 0 40 44" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">'
+   + '<defs>'
+   + '<linearGradient id="' + sg + '_base" x1="0" y1="0" x2="0.35" y2="1">'
+   + '<stop class="ms-b0" offset="0"/><stop class="ms-b1" offset="0.48"/><stop class="ms-b2" offset="1"/></linearGradient>'
+   + '<linearGradient id="' + sg + '_rim" x1="0" y1="0" x2="1" y2="1">'
+   + '<stop offset="0" stop-color="#fff3c4"/><stop offset="0.26" stop-color="#e9c25a"/><stop offset="0.52" stop-color="#b08219"/><stop offset="0.78" stop-color="#f4d982"/><stop offset="1" stop-color="#7c5c11"/></linearGradient>'
+   + '<linearGradient id="' + sg + '_in" x1="0" y1="0" x2="1" y2="1">'
+   + '<stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c7d3e2"/><stop offset="1" stop-color="#8695a8"/></linearGradient>'
+   + '</defs>'
+   + '<path d="' + PK_SHIELD_D + '" fill="rgba(0,0,0,0.5)" transform="translate(0 1.1)"/>'
+   + '<path d="' + PK_SHIELD_D + '" fill="url(#' + sg + '_base)" stroke="url(#' + sg + '_rim)" stroke-width="2.7" stroke-linejoin="round"/>'
+   + '<path d="' + PK_SHIELD_D + '" fill="none" stroke="url(#' + sg + '_in)" stroke-width="0.75" stroke-linejoin="round" transform="translate(20 24) scale(0.83 0.85) translate(-20 -24)" opacity="0.9"/>'
+   + '<path d="M6.8 10.2Q13.6 7.5 19.4 7.4L19.4 19.8Q13.4 18.9 7.2 16.6Z" fill="rgba(255,255,255,0.20)"/>'
+   + '<path d="M20 2.4L20.85 4.45L23.05 4.6L21.35 6.05L21.85 8.2L20 7.02L18.15 8.2L18.65 6.05L16.95 4.6L19.15 4.45Z" fill="#ffe27a" stroke="rgba(90,60,6,0.85)" stroke-width="0.35" stroke-linejoin="round"/>'
+   + '</svg>');
+  svg = box.querySelector(".m-logo-shield");
+ }
+ if (!svg) return;
+ const col = (typeof match === "object" && match) ? (side === "away" ? (match.awayColor || DEFAULT_AWAY_COLOR) : (match.homeColor || DEFAULT_HOME_COLOR)) : (side === "away" ? DEFAULT_AWAY_COLOR : DEFAULT_HOME_COLOR);
+ const st = pkShieldStops(col);
+ const b0 = svg.querySelector(".ms-b0"), b1 = svg.querySelector(".ms-b1"), b2 = svg.querySelector(".ms-b2");
+ if (b0) b0.setAttribute("stop-color", st.light);
+ if (b1) b1.setAttribute("stop-color", st.base);
+ if (b2) b2.setAttribute("stop-color", st.dark);
+ const rim = svg.querySelector("#" + sg + "_rim");
+ if (rim){
+  const veryDark = st.lum < 0.10;
+  const cols = veryDark ? ["#fffbe6", "#ffe07a", "#c9951f", "#ffec9a", "#8f6a12"] : ["#fff3c4", "#e9c25a", "#b08219", "#f4d982", "#7c5c11"];
+  Array.prototype.forEach.call(rim.querySelectorAll("stop"), function(sp, i){ if (cols[i]) sp.setAttribute("stop-color", cols[i]); });
+ }
+ const ch = box.querySelector(".m-logo-char");
+ if (ch){
+  const light = st.lum > 0.74;
+  ch.style.color = light ? "#0b1220" : "#ffffff";
+  ch.style.webkitTextStrokeColor = light ? "rgba(255,255,255,0.4)" : "rgba(4,8,14,0.62)";
+ }
+}
 function setLogoBox(box, img, dataUrl, fallbackName){
  if (!box || !img) return;
  let charEl = box.querySelector(".m-logo-char");
@@ -5313,12 +5416,16 @@ function setLogoBox(box, img, dataUrl, fallbackName){
  } else {
   img.removeAttribute("src");
   const _sd = (box && box.id && box.id.toLowerCase().includes("away")) ? "away" : "home";
-  const ch = (window.__pkTeamInitial ? window.__pkTeamInitial(fallbackName, _sd) : String(fallbackName || "").trim().slice(0, 1).toUpperCase()) || "?";
+  /* 308차 8번: 로고 없는 팀 → VS 화면과 같은 미니 방패 엠블럼 + 2글자(직접 입력 배지 우선, 없으면 smartBadgeText) */
+  const ch = (window.__pkSmartBadge ? window.__pkSmartBadge(fallbackName, _sd) : (window.__pkTeamInitial ? window.__pkTeamInitial(fallbackName, _sd) : String(fallbackName || "").trim().slice(0, 1).toUpperCase())) || "?";
   charEl.textContent = ch;
   box.hidden = false;
   box.classList.remove("is-empty");
   box.classList.add("is-initial");
-  box.classList.toggle("is-2char", Array.from(String(ch || "")).length >= 2);
+  const _chLen = Array.from(String(ch || "")).length;
+  box.classList.toggle("is-2char", _chLen === 2);
+  box.classList.toggle("is-3char", _chLen >= 3);
+  applyMiniShield(box, _sd);
  }
 }
 function textCharLen(s){
@@ -5495,6 +5602,14 @@ function applyTeamColors(){
  document.body.dataset.acDark = _isVeryDark(ac) ? "1" : "0";
  document.body.dataset.homeColorText = hct;
  document.body.dataset.awayColorText = act;
+ /* 308차 8번: 팀색이 바뀌면 점수판 미니 방패 그라데이션도 즉시 갱신 */
+ try {
+  if (typeof applyMiniShield === "function"){
+   var _sbH = document.getElementById("matchHomeLogo"), _sbA = document.getElementById("matchAwayLogo");
+   if (_sbH && _sbH.classList.contains("is-initial")) applyMiniShield(_sbH, "home");
+   if (_sbA && _sbA.classList.contains("is-initial")) applyMiniShield(_sbA, "away");
+  }
+ } catch (_) {}
 }
 function updateMatchControls(){
  if (!matchTitleInput) return;
@@ -6544,7 +6659,7 @@ function setActiveTab(tab){
  if (tabVsBtn) tabVsBtn.setAttribute("aria-selected", String(activeTab === "vs"));
  if (tabSetupBtn) tabSetupBtn.setAttribute("aria-selected", String(activeTab === "setup"));
  if (activeTab === "setup"){ const _md = document.getElementById("matchDetails"); if (_md) _md.open = true; }
- if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=199"); }
+ if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=208"); }
  if (!isDisplayMode){
   if (matchHolderEl) matchHolderEl.classList.toggle("tab-off", activeTab !== "match");
   if (pkHolderEl) pkHolderEl.classList.toggle("tab-off", activeTab !== "pk");
@@ -6956,7 +7071,7 @@ function tickerFallbackLogo(){
 }
 function tickerAvatarHtml(photo, logo, fallbackChar){
  const src = String(photo || "") || String(logo || "");
- if (src) return '<span class="tk-avatar"><img src="' + tkEsc(src) + '" alt=""></span>';
+ if (src) return '<span class="tk-avatar"><img src="' + tkEsc(src) + '" alt="" decoding="async"></span>';
  return '<span class="tk-avatar">' + tkEsc(fallbackChar || "⚽") + '</span>';
 }
 function tickerItemsData(){
@@ -7040,10 +7155,13 @@ function scheduleTickerMeasure(forceRestart){
   tkMeasureRaf = 0;
   if (!tkMoveEl || !tkTrackEl) return;
   if (tkHolderEl && tkHolderEl.hidden) return;
-  const w = tkTrackEl.getBoundingClientRect().width || 0;
-  if (!(w > 0)) return;
+  /* 308차 7번: 트랙 폭을 정수 px로 스냅해 -50% 루프 이음새의 소수점 흔들림 제거 · 폭·속도가 그대로면 애니메이션 재시작 안 함 */
+  const wRaw = tkTrackEl.getBoundingClientRect().width || 0;
+  if (!(wRaw > 0)) return;
+  const w = Math.round(wRaw);
   const durStr = Math.max(6, w / tickerSpeedPx()).toFixed(2);
   const durChanged = durStr !== tkLastDur;
+  if (!durChanged && !forceRestart) return;
   tkLastDur = durStr;
   tkMoveEl.style.setProperty("--tk-dur", durStr + "s");
   /* 내용·속도·크기가 바뀐 경우에만 처음부터 다시 흐르게 한다 (점수 등 일반 상태 변경에는 위치 유지) */
@@ -8539,6 +8657,19 @@ document.getElementById("evSubBtn")?.addEventListener("click", () => sendMatchEv
 document.getElementById("evHideBtn")?.addEventListener("click", () => sendMatchEvent("hide"));
 if (scHalfBtn) scHalfBtn.addEventListener("click", () => { if (window.__pkAskConfirm && extra.sc !== "half") { window.__pkAskConfirm("‘하프타임’ 화면을 띄울까요?", "확인을 누르면 방송화면에 바로 표시됩니다.", () => setScorecardMode("half"), "띄우기"); } else if (window.__pkAskConfirm) { window.__pkAskConfirm("‘하프타임’ 화면을 닫을까요?", "확인을 누르면 방송화면에서 숨겨집니다.", () => setScorecardMode("half"), "닫기"); } else setScorecardMode("half"); });
 if (scEndBtn) scEndBtn.addEventListener("click", () => { if (window.__pkAskConfirm && extra.sc !== "end") { window.__pkAskConfirm("‘경기종료’ 화면을 띄울까요?", "확인을 누르면 방송화면에 바로 표시됩니다.", () => setScorecardMode("end"), "띄우기"); } else if (window.__pkAskConfirm) { window.__pkAskConfirm("‘경기종료’ 화면을 닫을까요?", "확인을 누르면 방송화면에서 숨겨집니다.", () => setScorecardMode("end"), "닫기"); } else setScorecardMode("end"); });
+/* 308차 6번: 기록 초기화 — 확인 후 하프타임·경기종료에 쌓인 골·경고·퇴장·교체 기록(evlog)만 비움 (점수·타이머는 유지) — Firebase RTDB로 갤럭시·아이폰·방송 즉시 연동 */
+const scRecClearBtn = document.getElementById("scRecClearBtn");
+if (scRecClearBtn) scRecClearBtn.addEventListener("click", () => {
+ const _doRecClear = () => {
+  if (typeof window.__pkEvLogClear === "function") window.__pkEvLogClear();
+  if (typeof showNotice === "function") showNotice("경기 기록(골·경고·퇴장·교체)을 초기화했습니다.");
+ };
+ if (window.__pkAskConfirm) {
+  window.__pkAskConfirm("경기 기록을 초기화할까요?", "하프타임·경기종료에 쌓인 골·경고·퇴장·교체 기록이 모두 지워집니다.", _doRecClear, "초기화");
+ } else if (window.confirm("경기 기록을 초기화할까요?")) {
+  _doRecClear();
+ }
+});
 (function initScCardDrag(){
  const card = scOverlayEl ? scOverlayEl.querySelector(".sc-card") : null;
  if (!card) return;
@@ -11201,7 +11332,7 @@ function evSaveColors(bg, fg){
    ov.hidden = false;
    ov.style.display = "block";
    if (!fr.getAttribute("src")) {
-    fr.setAttribute("src", "vs.html?v=199&display=1");
+    fr.setAttribute("src", "vs.html?v=208&display=1");
     fr.addEventListener("load", function(){
      try { fr.contentWindow.postMessage(d, "*"); } catch (_) {}
     }, { once: true });
