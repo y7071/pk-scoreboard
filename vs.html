@@ -454,13 +454,17 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     "강원","충북","충남","전북","전남","경북","경남","제주",
     "수원","성남","고양","용인","부천","안산","안양","남양주","화성","평택","의정부","시흥","파주","김포","광명","군포","하남","오산","양주","이천","구리","안성","포천","의왕","여주"
   ]);
+  /* === 310·v210. VS 매치데이 포스터 구도 ===
+     1~3번: 배경 그림 중앙에 VS가 새겨져 있음 → 그 VS를 피해 대회명(위) · 경기장명(아래)을 중앙 스택으로 (VS는 덮어 그리지 않음)
+     4·5번: 프로시저럴 배경(중앙에 VS 없음) → 중앙에 메탈릭 VS 엠블럼을 직접 그림 (4 크림슨=화이트/실버+레드·블루, 5 에메랄드=골드/화이트)
+     ny: 확대된 엠블럼 아래 여유(120% 확대 때도 팀 이름 알약과 겹침 0)를 위해 308차보다 살짝 아래로 */
   const STYLES = {
-    1: { src: "vs-style-1-stadium.png", lx: 0.228, rx: 0.772, cy: 0.455, r: 205, ny: 0.745, nameBg: "rgba(9,16,26,0.72)", accent: "#7ee2d1" },
-    2: { src: "vs-style-2-gold.png",    lx: 0.222, rx: 0.778, cy: 0.492, r: 198, ny: 0.790, nameBg: "rgba(10,14,22,0.78)", accent: "#f2d27d" },
-    3: { src: "vs-style-3-split.png",   lx: 0.222, rx: 0.778, cy: 0.468, r: 198, ny: 0.748, nameBg: "rgba(8,12,20,0.76)", accent: "#7ee2d1" },
+    1: { src: "vs-style-1-stadium.png", lx: 0.228, rx: 0.772, cy: 0.455, r: 205, ny: 0.790, nameBg: "rgba(9,16,26,0.72)", accent: "#7ee2d1", titleY: 246, venueY: 744, vsDraw: "" },
+    2: { src: "vs-style-2-gold.png",    lx: 0.222, rx: 0.778, cy: 0.492, r: 198, ny: 0.818, nameBg: "rgba(10,14,22,0.78)", accent: "#f2d27d", titleY: 246, venueY: 762, vsDraw: "" },
+    3: { src: "vs-style-3-split.png",   lx: 0.222, rx: 0.778, cy: 0.468, r: 198, ny: 0.790, nameBg: "rgba(8,12,20,0.76)", accent: "#7ee2d1", titleY: 246, venueY: 744, vsDraw: "" },
     /* 300·v199: 새 스타일 4·5 — 추가 이미지 파일 0, Canvas 프로시저럴 렌더링 (1280×720 선명) */
-    4: { proc: "crimson", lx: 0.228, rx: 0.772, cy: 0.455, r: 205, ny: 0.745, nameBg: "rgba(10,14,26,0.78)", accent: "#ff9aa5" },
-    5: { proc: "emerald", lx: 0.228, rx: 0.772, cy: 0.455, r: 205, ny: 0.745, nameBg: "rgba(6,22,18,0.78)", accent: "#f0d98a" }
+    4: { proc: "crimson", lx: 0.228, rx: 0.772, cy: 0.455, r: 205, ny: 0.790, nameBg: "rgba(10,14,26,0.78)", accent: "#ff9aa5", titleY: 246, venueY: 744, vsDraw: "crimson" },
+    5: { proc: "emerald", lx: 0.228, rx: 0.772, cy: 0.455, r: 205, ny: 0.790, nameBg: "rgba(6,22,18,0.78)", accent: "#f0d98a", titleY: 246, venueY: 744, vsDraw: "emerald" }
   };
 
   const state = {
@@ -635,11 +639,16 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     ctx.stroke();
     ctx.restore();
   }
-  function drawFallbackShield(cx, cy, radius, color, badgeText) {
+  function drawFallbackShield(cx, cy, radius, color, badgeText, role) {
     /* === 308·v208. 1번: 방패도 − 작게 / + 크게(_sideScale) 즉시 반영 + localStorage 저장값 그대로 렌더
-       2번: 100% 기준 사진 로고(box 1.88r)와 '방패 본체(테두리 포함)' 시각 높이(1.88r)·광학 중심(cy)을 픽셀 단위로 대칭 */
+       2번: 100% 기준 사진 로고(box 1.88r)와 '방패 본체(테두리 포함)' 시각 높이(1.88r)·광학 중심(cy)을 픽셀 단위로 대칭
+       === 310·v210. 엠블럼 확대 ===
+       사진 로고 박스: 1.88r → 2.153r (+14.5%)
+       기본 방패: 0.79 → 0.99 (+25.3% = 사진 로고 확대율 +14.5% × 면적 체감 보정 +9.5%)
+       → 방패 본체 높이(2.22r')가 확대된 사진 로고 박스(2.153r)와 나란히 서고, 별까지 포함하면 소폭 더 큼.
+         흰 네모 로고(파주 HK)와 뾰족한 방패(고려)가 눈에 같은 무게로 보이도록. */
     const _shieldSideScale = (typeof cx === "number" && cx < 960) ? (window.__vsHomeScale || 1) : (window.__vsAwayScale || 1);
-    radius = radius * 0.79 * _shieldSideScale;
+    radius = radius * 0.99 * _shieldSideScale;
     cy = cy + radius * 0.0555;
     const col = /^#[0-9a-fA-F]{6}$/.test(color || "") ? color : "#64748b";
     const lum = _vsLuminance(col);
@@ -649,6 +658,9 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     const topY = cy - h * 0.525;
     const cxS = cx;
     const textY = topY + h * 0.475;
+    if (role && window.__vsLastLayout) {
+      window.__vsLastLayout[role] = { kind: "shield", x0: cxS - w / 2, x1: cxS + w / 2, y0: topY - radius * 0.29, y1: topY + h, bodyY0: topY, bodyY1: topY + h, w: w, h: h, bodyH: h, cx: cxS, cy: cy };
+    }
 
     /* 1) 드롭 섀도 + 바탕(팀 색) 그라데이션 */
     ctx.save();
@@ -796,22 +808,26 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     ctx.restore();
   }
 
-  function drawLogo(cx, cy, radius, img, color, badgeText) {
+  function drawLogo(cx, cy, radius, img, color, badgeText, role) {
     if (!img) {
-      drawFallbackShield(cx, cy, radius, color, badgeText);
+      drawFallbackShield(cx, cy, radius, color, badgeText, role);
       return;
     }
     ctx.save();
     /* === 308·v208. 2번: 100% 기본 크기 1.56r → 1.88r(+20% 확대, 1.85~1.92r 범위) — 스타디움 배경에서도 큼직하게
        4번: 로고 뒤 반투명 검정 원형 받침(arc) 제거 — 흰 네모 로고(파주 HK) 모서리 뒤로 검정이 삐져나오지 않음
-       로고 자체에는 은은한 드롭 섀도만 (rgba(0,0,0,0.45) · blur 16) */
+       로고 자체에는 은은한 드롭 섀도만 (rgba(0,0,0,0.45) · blur 16)
+       === 310·v210. 100% 기준 1.88r → 2.153r (+14.5% 확대, 포스터처럼 큼직하게) */
     const _sideScale = (typeof cx === "number" && cx < 960) ? (window.__vsHomeScale || 1) : (window.__vsAwayScale || 1);
-    const box = radius * 1.88 * _sideScale;
+    const box = radius * 2.153 * _sideScale;
     const iw = img.naturalWidth || img.width || 1;
     const ih = img.naturalHeight || img.height || 1;
     const scale = Math.min(box / iw, box / ih);
     const dw = iw * scale;
     const dh = ih * scale;
+    if (role && window.__vsLastLayout) {
+      window.__vsLastLayout[role] = { kind: "image", x0: cx - dw / 2, x1: cx + dw / 2, y0: cy - dh / 2, y1: cy + dh / 2, w: dw, h: dh, cx: cx, cy: cy };
+    }
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     ctx.shadowColor = "rgba(0,0,0,0.45)";
@@ -830,7 +846,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     return minSize;
   }
 
-  function drawTeamLabel(cx, y, rawName, color, bgFill) {
+  function drawTeamLabel(cx, y, rawName, color, bgFill, role) {
     const maxW = 660;
     const parts = state.splitRegion ? splitTeamName(rawName) : { region: "", main: String(rawName || "").trim() };
     const mainTxt = parts.main || "팀명";
@@ -843,6 +859,9 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     const pillH = hasRegion ? 132 : 96;
     const px = cx - pillW / 2;
     const py = y - pillH / 2;
+    if (role && window.__vsLastLayout) {
+      window.__vsLastLayout[role] = { kind: "label", x0: px, x1: px + pillW, y0: py, y1: py + pillH, w: pillW, h: pillH, cx: cx, cy: y };
+    }
 
     ctx.save();
     drawRoundedRect(px, py, pillW, pillH, 18);
@@ -1064,9 +1083,245 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     ctx.fillStyle = ve; ctx.fillRect(0, 0, W, H);
   }
 
+  /* === 310·v210. 중앙 스택: 대회명(위) · VS(가운데) · 경기장명(아래) === */
+  const _VS_FONT_FAM = `"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif`;
+
+  /* 긴 대회명·경기장명을 2줄로 균형 있게 나눠 알약 폭 안에 넣는다 (양쪽 엠블럼과 절대 겹치지 않게) */
+  function wrapMetaText(text, maxW, startSize, minSize) {
+    const t = String(text || "").trim().replace(/\s+/g, " ");
+    let fs = startSize;
+    while (fs >= minSize) {
+      ctx.font = `900 ${fs}px ${_VS_FONT_FAM}`;
+      if (ctx.measureText(t).width <= maxW) return { lines: [t], fs: fs };
+      const words = t.split(" ");
+      if (words.length > 1) {
+        let best = null;
+        for (let i = 1; i < words.length; i++) {
+          const l1 = words.slice(0, i).join(" ");
+          const l2 = words.slice(i).join(" ");
+          const w1 = ctx.measureText(l1).width, w2 = ctx.measureText(l2).width;
+          const mx = Math.max(w1, w2);
+          if (mx <= maxW) {
+            const diff = Math.abs(w1 - w2);
+            if (!best || mx < best.mx - 4 || (Math.abs(mx - best.mx) <= 4 && diff < best.diff)) best = { l1: l1, l2: l2, mx: mx, diff: diff };
+          }
+        }
+        if (best) return { lines: [best.l1, best.l2], fs: fs };
+        const chars = Array.from(t);
+        if (chars.length >= 4) {
+          const mid = Math.ceil(chars.length / 2);
+          let sp = -1, bd = 1e9;
+          for (let i = 1; i < chars.length - 1; i++) {
+            if (chars[i] === " ") { const d = Math.abs(i - mid); if (d < bd) { bd = d; sp = i; } }
+          }
+          if (sp > 0) {
+            const l1 = chars.slice(0, sp).join("").trim(), l2 = chars.slice(sp + 1).join("").trim();
+            if (l1 && l2 && Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width) <= maxW) return { lines: [l1, l2], fs: fs };
+          }
+          for (let off = 0; off <= 2; off++) {
+            const cands = (off === 0) ? [mid] : [mid + off, mid - off];
+            for (let ci = 0; ci < cands.length; ci++) {
+              const m = cands[ci];
+              if (m <= 0 || m >= chars.length) continue;
+              const l1 = chars.slice(0, m).join("").trim(), l2 = chars.slice(m).join("").trim();
+              if (l1 && l2 && Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width) <= maxW) return { lines: [l1, l2], fs: fs };
+            }
+          }
+        }
+      }
+      fs -= 2;
+    }
+    ctx.font = `900 ${minSize}px ${_VS_FONT_FAM}`;
+    return { lines: [t], fs: minSize };
+  }
+
+  /* 방송 자막 느낌의 또렷한 캡슐 알약 (어두운 바탕 + 스타일 강조색 테두리 + 은은한 상단 광택 + 드롭 섀도) */
+  function drawMetaPill(text, cx, cy, opts) {
+    opts = opts || {};
+    const maxContent = opts.maxContent || 452;
+    const startSize = opts.startSize || 36;
+    const minSize = opts.minSize || 24;
+    const padX = (opts.padX === undefined) ? 29 : opts.padX;
+    const padY = (opts.padY === undefined) ? 13 : opts.padY;
+    const res = wrapMetaText(text, maxContent, startSize, minSize);
+    const lines = res.lines, fs = res.fs;
+    const lineH = Math.round(fs * 1.20);
+    ctx.font = `900 ${fs}px ${_VS_FONT_FAM}`;
+    let maxW = 0;
+    for (let i = 0; i < lines.length; i++) maxW = Math.max(maxW, ctx.measureText(lines[i]).width);
+    const pillW = Math.min(opts.maxPillW || 514, Math.max(opts.minPillW || 280, maxW + padX * 2));
+    const contentH = lineH * lines.length;
+    const pillH = contentH + padY * 2;
+    const baseH = lineH + padY * 2;
+    const px = cx - pillW / 2;
+    /* 310·v210: 2줄로 늘어나도 VS 쪽으로 파고들지 않게 — 대회명은 위로(grow:"up"), 경기장명은 아래로(grow:"down") 자란다 */
+    let py = cy - pillH / 2;
+    if (opts.grow === "up") py = (cy + baseH / 2) - pillH;
+    else if (opts.grow === "down") py = (cy - baseH / 2);
+    const rad = pillH / 2;
+    const cyMid = py + pillH / 2;
+
+    ctx.save();
+    /* 1) 바탕 + 드롭 섀도 */
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.55)";
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetY = 6;
+    drawRoundedRect(px, py, pillW, pillH, rad);
+    ctx.fillStyle = opts.bg || "rgba(8,14,24,0.82)";
+    ctx.fill();
+    ctx.restore();
+    /* 2) 은은한 상단 광택 + 강조색 테두리 */
+    ctx.save();
+    drawRoundedRect(px, py, pillW, pillH, rad);
+    const sheen = ctx.createLinearGradient(0, py, 0, py + pillH);
+    sheen.addColorStop(0, "rgba(255,255,255,0.11)");
+    sheen.addColorStop(0.45, "rgba(255,255,255,0.025)");
+    sheen.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = sheen;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = opts.border || "#7ee2d1";
+    ctx.stroke();
+    ctx.restore();
+    /* 3) 글자 */
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `900 ${fs}px ${_VS_FONT_FAM}`;
+    ctx.shadowColor = "rgba(0,0,0,0.78)";
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = opts.color || "#ffffff";
+    const firstY = cyMid - (contentH - lineH) / 2;
+    for (let i = 0; i < lines.length; i++) ctx.fillText(lines[i], cx, firstY + i * lineH + 1);
+    ctx.restore();
+    const out = { kind: "pill", x0: px, x1: px + pillW, y0: py, y1: py + pillH, w: pillW, h: pillH, cx: cx, cy: cyMid, fs: fs, lines: lines };
+    if (opts.role && window.__vsLastLayout) window.__vsLastLayout[opts.role] = out;
+    return out;
+  }
+
+  /* 4·5번 전용: 중앙 VS 엠블럼 (4 크림슨 = 화이트/실버 + 레드·블루 글로우, 5 에메랄드 = 골드/화이트) */
+  function drawVsEmblem(cx, cy, kind, accent) {
+    const isGold = kind === "emerald";
+    const fs = 270;                 /* 310·v210: 포스터 주인공답게 178 → 270px (글자 높이 ~227px, 2번 배경의 금색 VS와 어깨를 나란히) */
+    const halfSpan = 250;           /* 좌우 장식 라인 끝 (HOME 120% 확대에도 엠블럼과 겹치지 않는 범위) */
+    const innerGap = 198;
+    ctx.save();
+    /* 1) 중심을 살짝 가라앉히는 어두운 라디얼 — 밝은 섬광/조명 위에서도 VS가 또렷하게 */
+    ctx.save();
+    const back = ctx.createRadialGradient(cx, cy, 12, cx, cy, 285);
+    if (isGold) {
+      back.addColorStop(0, "rgba(2,14,10,0.52)");
+      back.addColorStop(0.60, "rgba(2,14,10,0.26)");
+      back.addColorStop(1, "rgba(2,14,10,0)");
+    } else {
+      back.addColorStop(0, "rgba(8,6,22,0.44)");
+      back.addColorStop(0.60, "rgba(8,6,22,0.22)");
+      back.addColorStop(1, "rgba(8,6,22,0)");
+    }
+    ctx.fillStyle = back;
+    ctx.save();
+    ctx.translate(cx, cy); ctx.scale(1.12, 0.66); ctx.translate(-cx, -cy);
+    ctx.beginPath(); ctx.arc(cx, cy, 285, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.restore();
+
+    /* 2) 좌우 장식 라인 + 다이아몬드 (골드 / 크림슨·블루) */
+    const ly = cy + 5;
+    ctx.save();
+    ctx.lineCap = "round";
+    const gL = ctx.createLinearGradient(cx - halfSpan, 0, cx - innerGap, 0);
+    const gR = ctx.createLinearGradient(cx + halfSpan, 0, cx + innerGap, 0);
+    if (isGold) {
+      gL.addColorStop(0, "rgba(255,226,140,0)"); gL.addColorStop(0.55, "rgba(255,226,140,0.62)"); gL.addColorStop(1, "rgba(255,244,204,0.95)");
+      gR.addColorStop(0, "rgba(255,226,140,0)"); gR.addColorStop(0.55, "rgba(255,226,140,0.62)"); gR.addColorStop(1, "rgba(255,244,204,0.95)");
+    } else {
+      gL.addColorStop(0, "rgba(255,110,126,0)"); gL.addColorStop(0.55, "rgba(255,110,126,0.58)"); gL.addColorStop(1, "rgba(255,196,204,0.95)");
+      gR.addColorStop(0, "rgba(120,170,255,0)"); gR.addColorStop(0.55, "rgba(120,170,255,0.58)"); gR.addColorStop(1, "rgba(202,222,255,0.95)");
+    }
+    ctx.lineWidth = 3.5;
+    ctx.shadowColor = isGold ? "rgba(255,214,110,0.65)" : "rgba(120,150,255,0.55)";
+    ctx.shadowBlur = 10;
+    ctx.strokeStyle = gL; ctx.beginPath(); ctx.moveTo(cx - halfSpan, ly); ctx.lineTo(cx - innerGap, ly); ctx.stroke();
+    ctx.strokeStyle = gR; ctx.beginPath(); ctx.moveTo(cx + innerGap, ly); ctx.lineTo(cx + halfSpan, ly); ctx.stroke();
+    ctx.shadowBlur = 6;
+    [[-1, gL], [1, gR]].forEach(function (pair) {
+      const s = pair[0];
+      ctx.save();
+      ctx.translate(cx + s * (innerGap - 7), ly);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = isGold ? "#ffe9a6" : (s < 0 ? "#ffd0d6" : "#d6e4ff");
+      ctx.fillRect(-6.5, -6.5, 13, 13);
+      ctx.restore();
+    });
+    ctx.restore();
+
+    /* 3) VS 글자 — 기울어진 메탈릭 레터링 */
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.transform(1, 0, -0.10, 1, 0, 0);
+    ctx.font = `900 ${fs}px ${_VS_FONT_FAM}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const ty = 8;
+    const measW = ctx.measureText("VS").width;
+    if (window.__vsLastLayout) {
+      window.__vsLastLayout.vs = { kind: "vs", cx: cx, cy: cy, x0: cx - measW / 2 - 10, x1: cx + measW / 2 + 10, y0: cy - fs * 0.42, y1: cy + fs * 0.42, w: measW, h: fs * 0.84, lineX0: cx - halfSpan, lineX1: cx + halfSpan };
+    }
+    ctx.lineJoin = "round";
+    ctx.miterLimit = 2;
+    /* 3-1) 짙은 실루엣 테두리 */
+    ctx.shadowColor = "transparent"; ctx.shadowBlur = 0;
+    ctx.strokeStyle = isGold ? "rgba(22,15,2,0.94)" : "rgba(8,6,20,0.94)";
+    ctx.lineWidth = 28;
+    ctx.strokeText("VS", 0, ty);
+    /* 3-2) 스타일 컬러 글로우 */
+    if (isGold) {
+      ctx.shadowColor = "rgba(255,214,110,0.95)"; ctx.shadowBlur = 52;
+      ctx.strokeStyle = "rgba(255,224,136,0.80)"; ctx.lineWidth = 12;
+      ctx.strokeText("VS", 0, ty);
+    } else {
+      /* 310·v210: 왼쪽 크림슨 + 오른쪽 블루 이중 글로우 — 스파크 위에서도 VS가 입체적으로 빛나게 */
+      ctx.shadowColor = "rgba(255,86,108,0.95)"; ctx.shadowBlur = 60;
+      ctx.strokeStyle = "rgba(255,140,160,0.78)"; ctx.lineWidth = 13;
+      ctx.strokeText("VS", -7, ty);
+      ctx.shadowColor = "rgba(96,150,255,0.95)"; ctx.shadowBlur = 60;
+      ctx.strokeStyle = "rgba(140,180,255,0.78)";
+      ctx.strokeText("VS", 7, ty);
+    }
+    /* 3-3) 메탈릭 그라데이션 채움 */
+    ctx.shadowColor = "rgba(0,0,0,0.55)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 7;
+    const grad = ctx.createLinearGradient(0, -fs * 0.56, 0, fs * 0.56);
+    if (isGold) {
+      grad.addColorStop(0, "#fffdf4");
+      grad.addColorStop(0.24, "#ffe9a6");
+      grad.addColorStop(0.48, "#d3a234");
+      grad.addColorStop(0.62, "#fff3c8");
+      grad.addColorStop(0.84, "#bd8a20");
+      grad.addColorStop(1, "#f5dd8c");
+    } else {
+      /* 310·v210: 실버 메탈릭 — 골드 VS와 같은 결의 6단 그라데이션 (크림슨 핑크빛 하이라이트 + 스틸 블루 음영) */
+      grad.addColorStop(0, "#fff7f8");
+      grad.addColorStop(0.20, "#ffc6d0");
+      grad.addColorStop(0.44, "#748aad");
+      grad.addColorStop(0.58, "#ffffff");
+      grad.addColorStop(0.80, "#93a9d8");
+      grad.addColorStop(1, "#e2e9ff");
+    }
+    ctx.fillStyle = grad;
+    ctx.fillText("VS", 0, ty);
+    /* 3-4) 얇은 화이트 하이라이트 테두리 */
+    ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.strokeStyle = "rgba(255,255,255,0.55)";
+    ctx.lineWidth = 2;
+    ctx.strokeText("VS", 0, ty);
+    ctx.restore();
+    ctx.restore();
+  }
+
   window.__vsRender = render;
   function render() {
     const st = STYLES[state.style] || STYLES[1];
+    window.__vsLastLayout = {};
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = "#080e16";
     ctx.fillRect(0, 0, W, H);
@@ -1085,56 +1340,36 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       drawProcEmerald(); /* v199: 5. 에메랄드 아레나 (프로시저럴) */
     }
 
-    // optional top title & bottom venue
+    /* === 310·v210. 중앙 스택 — 대회명(위) · VS(가운데) · 경기장명(아래) ===
+       1~3번은 배경 그림에 이미 VS가 새겨져 있어 그 위에 덮어 그리지 않는다.
+       4·5번은 배경에 VS가 없어 중앙(cy 497)에 VS 엠블럼을 직접 그린다. */
+    if (st.vsDraw === "crimson" || st.vsDraw === "emerald") {
+      drawVsEmblem(960, 497, st.vsDraw, st.accent);
+    }
+
     if (state.showMeta && state.title.trim()) {
-      ctx.save();
-      const tt = state.title.trim();
-      ctx.font = `900 34px "Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif`;
-      const tw = ctx.measureText(tt).width;
-      const pw = Math.min(1100, tw + 74);
-      drawRoundedRect(W / 2 - pw / 2, 56, pw, 62, 999);
-      ctx.fillStyle = "rgba(8,14,24,0.72)";
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = st.accent;
-      ctx.stroke();
-      ctx.fillStyle = "#ffffff";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(tt, W / 2, 88);
-      ctx.restore();
+      drawMetaPill(state.title.trim(), 960, st.titleY || 246, {
+        role: "title", grow: "up", startSize: 37, minSize: 24, maxContent: 452, maxPillW: 514, padX: 29, padY: 13,
+        bg: st.metaBg || "rgba(8,14,24,0.82)", border: st.accent, color: "#ffffff"
+      });
     }
 
     if (state.showMeta && state.venue.trim()) {
-      ctx.save();
-      /* === 308·v208. 3번: 아래 경기장명 알약을 위 대회명(34px 900 · 높이 62 · 위 여백 56)과 같은 비율로 확대
-         글자 30px 800 → 34px 900 · 높이 56 → 62 · 아래 여백 56px(위 여백과 대칭) · 좌우 패딩 68 → 78 · 테두리 2 → 2.5 */
-      const vt = state.venue.trim();
-      ctx.font = `900 34px "Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif`;
-      const vw = ctx.measureText(vt).width;
-      const pw = Math.min(1100, vw + 78);
-      drawRoundedRect(W / 2 - pw / 2, 962, pw, 62, 999);
-      ctx.fillStyle = "rgba(8,14,24,0.72)";
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = st.accent;
-      ctx.stroke();
-      ctx.fillStyle = st.accent;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(vt, W / 2, 993);
-      ctx.restore();
+      drawMetaPill(state.venue.trim(), 960, st.venueY || 744, {
+        role: "venue", grow: "down", startSize: 36, minSize: 24, maxContent: 452, maxPillW: 514, padX: 29, padY: 13,
+        bg: st.metaBg || "rgba(8,14,24,0.82)", border: st.accent, color: st.accent
+      });
     }
 
     // home & away emblems
     const hBadge = (state.homeBadgeManual || "").trim() || smartBadgeText(state.homeName);
     const aBadge = (state.awayBadgeManual || "").trim() || smartBadgeText(state.awayName);
-    drawLogo(W * st.lx, H * st.cy, st.r, homeImg, state.homeColor, hBadge);
-    drawLogo(W * st.rx, H * st.cy, st.r, awayImg, state.awayColor, aBadge);
+    drawLogo(W * st.lx, H * st.cy, st.r, homeImg, state.homeColor, hBadge, "homeEmblem");
+    drawLogo(W * st.rx, H * st.cy, st.r, awayImg, state.awayColor, aBadge, "awayEmblem");
 
     // home & away names
-    drawTeamLabel(W * st.lx, H * st.ny, state.homeName, state.homeColor, st.nameBg);
-    drawTeamLabel(W * st.rx, H * st.ny, state.awayName, state.awayColor, st.nameBg);
+    drawTeamLabel(W * st.lx, H * st.ny, state.homeName, state.homeColor, st.nameBg, "homeLabel");
+    drawTeamLabel(W * st.rx, H * st.ny, state.awayName, state.awayColor, st.nameBg, "awayLabel");
   }
 
   function renderColorDots(containerId, side) {
