@@ -3674,13 +3674,19 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
 /* === 283. ⚡ 간편(가로 전용 초간단 경기 조작바) + 잠금 상태 비활성 표시 ===
    v194: 맨 윗줄 ⚡ 간편 버튼 삭제 — 아래 보기 줄의 노란 ⚡ 간편조작바(#quickDrawerToggle)가 유일한 열기 버튼 */
 html.pkq-open,body.pkq-open,html.pkq-open:has(body.mode-remote){overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}
-#quickMatchOverlay{position:fixed!important;inset:0!important;z-index:10030!important;display:block!important;background:#0b1220!important;color:#f8fafc!important;overflow:hidden!important;box-sizing:border-box!important;touch-action:manipulation!important}
+/* === 306·v206. 간편조작바 하단 빈 여백 잘라내기 — 짙은 패널은 4줄 아래 10px까지만(둥근 하단 모서리), 그 아래는 투명 === */
+html.pkq-open,body.pkq-open{background:transparent!important}
+body.pkq-open > *:not(#quickMatchOverlay):not(#pkConfirmModalOverlay):not(#pkTimeModalOverlay):not(#pkEventModalOverlay):not(#disconnectAlertOverlay):not(#broadcastRemindOverlay):not(script):not(style){visibility:hidden!important}
+#quickMatchOverlay .pkq-shell::before{content:"";position:absolute;left:0;top:0;width:100%;height:var(--pkq-panel-h,100%);background:#0b1220;border-radius:0 0 14px 14px;pointer-events:none;z-index:0}
+#quickMatchOverlay.pkq-panel-full .pkq-shell::before{border-radius:0}
+#quickMatchOverlay .pkq-grid{position:relative;z-index:1}
+#quickMatchOverlay{position:fixed!important;inset:0!important;z-index:10030!important;display:block!important;background:transparent!important;color:#f8fafc!important;overflow:hidden!important;box-sizing:border-box!important;touch-action:manipulation!important}
 #quickMatchOverlay[hidden]{display:none!important}
 #quickMatchOverlay *{box-sizing:border-box!important;-webkit-tap-highlight-color:transparent}
 #quickMatchOverlay button{font-family:inherit!important;cursor:pointer!important;-webkit-appearance:none!important;appearance:none!important;margin:0!important;touch-action:manipulation!important}
 /* v189: 딱 2줄 — 1줄 홈|원정 카드(2줄 컨트롤의 자연스러운 폭에 좌우 끝선 칼정렬), 2줄 하단 컨트롤 바 (별도 상단 헤더 없음)
    카드: 왼쪽 칸(팀명 / − · 점수 둥근 박스) + 오른쪽 칸(+ 카드 높이 꽉 찬 세로 버튼 · 팀 색 자동 연동) */
-#quickMatchOverlay .pkq-shell{width:100%;max-width:none;height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:4px;padding:4px 6px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom));padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right))}
+#quickMatchOverlay .pkq-shell{position:relative;width:100%;max-width:none;height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:4px;padding:4px 6px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom));padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right))}
 /* v189 정렬: 그리드 폭 = 2줄(컨트롤)의 자연 max-content 폭. 카드는 contain:inline-size 로 고유 폭 기여 0 → 2줄을 늘리지 않고 1줄 카드가 그 폭에 딱 맞음 */
 #quickMatchOverlay .pkq-grid{flex:0 0 auto;min-height:0;align-self:center;width:max-content;max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"home away" "controls controls" "extra extra";align-content:flex-start;align-items:stretch;gap:3px 4px}
 #quickMatchOverlay .pkq-center{display:contents}
@@ -12412,6 +12418,18 @@ function evSaveColors(bg, fg){
    zv.title = "가로 " + px + "% · 세로 " + py + "% — 누르면 현재 창 자동 맞춤으로 복귀";
   }
  }
+ function updatePanelHeight(){
+  /* 306·v206: 짙은 패널 높이 = 그리드 위쪽 위치(panY 포함) + 세로 배율 적용 그리드 높이 + 아래 여백 10px (뷰포트 높이로 클램프) */
+  if (!gridEl || !ov) return;
+  const nh = gridEl.offsetHeight || 0;
+  const top = (gridEl.offsetTop || 0) + panY;
+  let h = top + nh * sy + 10;
+  const vh = ov.clientHeight || 0;
+  if (vh > 0) h = Math.min(h, vh);
+  if (h < 0) h = 0;
+  ov.classList.toggle("pkq-panel-full", vh > 0 && h >= vh - 0.5);
+  ov.style.setProperty("--pkq-panel-h", (Math.round(h * 10) / 10) + "px");
+ }
  function applyTransformUI(clamp){
   if (gridEl){
    gridEl.style.setProperty("--pkq-x", panX + "px");
@@ -12424,6 +12442,7 @@ function evSaveColors(bg, fg){
     gridEl.style.setProperty("--pkq-y", panY + "px");
    }
   }
+  updatePanelHeight();
   updateZoomLabel();
  }
  /* + 버튼 색 = 실제 팀 색(match.homeColor / match.awayColor, applyTeamColors 와 동일 규칙)
