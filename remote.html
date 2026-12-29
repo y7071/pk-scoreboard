@@ -3680,7 +3680,7 @@ body.pkq-open > *:not(#quickMatchOverlay):not(#pkConfirmModalOverlay):not(#pkTim
 #quickMatchOverlay{position:fixed!important;inset:0!important;z-index:10030!important;display:block!important;background:linear-gradient(180deg,#0b1220 0%,#0f1a2e 100%)!important;color:#f8fafc!important;overflow:hidden!important;box-sizing:border-box!important;touch-action:manipulation!important}
 #quickMatchOverlay .pkq-grid{position:relative;z-index:2}
 /* 파주 HK 시그니처 바 — 위치·크기·글자크기는 updatePanelHeight()가 4줄 그리드 아래 남는 공간에 맞춰 계산(레이아웃 비참여·절대배치) */
-#quickMatchOverlay .pkq-sig-bar{position:absolute;left:0;top:0;width:0;height:0;z-index:1;display:flex;align-items:center;gap:calc(var(--sig-h,44px) * .2);padding:0 calc(var(--sig-h,44px) * .26) 0 calc(var(--sig-h,44px) * .15);border-radius:12px;overflow:hidden;pointer-events:none;user-select:none;-webkit-user-select:none;visibility:hidden;opacity:0;background:linear-gradient(105deg,rgba(249,115,22,.30) 0%,rgba(19,34,59,.97) 30%,rgba(11,18,32,.99) 62%,rgba(251,191,36,.20) 100%);box-shadow:inset 0 0 0 1.5px rgba(249,115,22,.5),inset 0 0 24px rgba(249,115,22,.12),0 0 20px rgba(249,115,22,.22),0 5px 16px rgba(0,0,0,.5);transition:opacity .16s ease-out}
+#quickMatchOverlay .pkq-sig-bar{position:absolute;left:0;top:0;width:0;height:0;z-index:1;display:flex;align-items:center;gap:var(--sig-gap,calc(var(--sig-h,44px) * .2));padding:0 var(--sig-pr,calc(var(--sig-h,44px) * .26)) 0 var(--sig-pl,calc(var(--sig-h,44px) * .15));border-radius:12px;overflow:hidden;pointer-events:none;user-select:none;-webkit-user-select:none;visibility:hidden;opacity:0;background:linear-gradient(105deg,rgba(249,115,22,.30) 0%,rgba(19,34,59,.97) 30%,rgba(11,18,32,.99) 62%,rgba(251,191,36,.20) 100%);box-shadow:inset 0 0 0 1.5px rgba(249,115,22,.5),inset 0 0 24px rgba(249,115,22,.12),0 0 20px rgba(249,115,22,.22),0 5px 16px rgba(0,0,0,.5);transition:opacity .16s ease-out}
 #quickMatchOverlay.pkq-sig-ready:not(.pkq-sig-hidden) .pkq-sig-bar{visibility:visible;opacity:1}
 #quickMatchOverlay.pkq-sig-hidden .pkq-sig-bar{display:none}
 /* 맨 위 오렌지→골드 강조선 */
@@ -5047,9 +5047,9 @@ body.mode-remote .qm-score-split.v58-big-open .qm-side-head .mini-team-logo.is-i
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px">
    <span style="font-size:12px;font-weight:800;color:#7ee2d1">⚽ 경기 전 VS 화면 (리모컨 자동 연동)</span>
-   <a href="vs.html?v=210" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
+   <a href="vs.html?v=212" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
   </div>
-  <iframe id="vsFrame" data-src="vs.html?v=210" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
+  <iframe id="vsFrame" data-src="vs.html?v=212" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
  </section>
 
 </div>
@@ -7196,7 +7196,7 @@ function setActiveTab(tab){
  if (tabVsBtn) tabVsBtn.setAttribute("aria-selected", String(activeTab === "vs"));
  if (tabSetupBtn) tabSetupBtn.setAttribute("aria-selected", String(activeTab === "setup"));
  if (activeTab === "setup"){ const _md = document.getElementById("matchDetails"); if (_md) _md.open = true; }
- if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=210"); }
+ if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=212"); }
  if (!isDisplayMode){
   if (matchHolderEl) matchHolderEl.classList.toggle("tab-off", activeTab !== "match");
   if (pkHolderEl) pkHolderEl.classList.toggle("tab-off", activeTab !== "pk");
@@ -12023,7 +12023,7 @@ function evSaveColors(bg, fg){
    ov.hidden = false;
    ov.style.display = "block";
    if (!fr.getAttribute("src")) {
-    fr.setAttribute("src", "vs.html?v=210&display=1");
+    fr.setAttribute("src", "vs.html?v=212&display=1");
     fr.addEventListener("load", function(){
      try { fr.contentWindow.postMessage(d, "*"); } catch (_) {}
     }, { once: true });
@@ -12773,6 +12773,9 @@ function evSaveColors(bg, fg){
  let sx = 1, sy = 1, panX = 0, panY = 0;
  let autoFit = true; /* v193: true = 현재 창(바깥 테두리) 가로폭에 딱 맞는 자동 맞춤, false = 사용자가 −·+·핀치·드래그로 직접 조절 */
  let fitRaf = 0;
+ let lastFit = 0; /* 312차: 마지막 자동 맞춤 배율 — 수동 배율(핀치·−/+)을 '자동 맞춤 대비 비율'로 유지해 창을 줄이면 입력판·시그니처 바가 한 몸으로 같이 줄어든다 */
+ let settleT1 = 0, settleT2 = 0; /* 312차: 창 크기 변경이 멈춘 뒤 120ms·280ms 한 번 더 좌우 정렬 */
+ let natW = 0, natH = 0, natSplit = null; /* 312차: 변형 전 입력판 자연 크기(소수점) — 정지 중 transform 전환과 무관하게 정확한 시그니처 바 정렬용 */
  let pointers = new Map(), pinch = null, panState = null, suppressClickUntil = 0;
  let plusColorKey = "";
  const gridEl = ov.querySelector(".pkq-grid");
@@ -12807,16 +12810,18 @@ function evSaveColors(bg, fg){
   if (!gridEl) return;
   const vw = window.innerWidth || document.documentElement.clientWidth || 0;
   const vh = window.innerHeight || document.documentElement.clientHeight || 0;
-  const w = gridEl.offsetWidth || 0, h = gridEl.offsetHeight || 0;
-  if (!vw || !vh || !w || !h) return;
+  if (!vw || !vh) return;
+  /* 312차: offsetWidth(정수 반올림) 대신 실제 화면 사각형 getBoundingClientRect(소수점) 기준 — 미세 어긋남 0px용 */
   const r = gridEl.getBoundingClientRect();
+  const gw = r.width || 0, gh = r.height || 0;
+  if (!(gw > 0) || !(gh > 0)) return;
   /* v193: transform-origin:center top — 가로는 중심 고정, 세로는 위쪽 변 고정이라 현재 사각형에서 pan 을 빼면 무변형 기준 위치 */
-  const cx = r.left + (w * sx) / 2 - panX;
+  const cx = r.left + gw / 2 - panX;
   const top = r.top - panY;
-  const hw = (w * sx) / 2, hh = h * sy;
+  const hw = gw / 2, hh = gh;
   /* 화면 밖으로 완전히 사라지지 않도록: 각 축에 최소 min(56px, 변 전체 길이)은 화면 안쪽에 남도록 클램프
      (작은 바는 통째로 화면 안에 남고, 큰 바는 최소 56px 이상은 항상 보임) */
-  const kx = Math.min(56, w * sx), ky = Math.min(56, hh);
+  const kx = Math.min(56, gw), ky = Math.min(56, gh);
   const minX = kx - cx - hw, maxX = vw - kx - cx + hw;
   const minY = ky - top - hh, maxY = vh - ky - top;
   if (minX <= maxX) panX = Math.max(minX, Math.min(maxX, panX));
@@ -12825,33 +12830,84 @@ function evSaveColors(bg, fg){
  /* v193: 자동 맞춤 — 바깥 테두리(#quickMatchOverlay) 가로폭에 좌우 여백 최소로 딱 맞게 스케일.
     세로 높이는 넘칠 때만 제한해 잘림을 막고, 평소에는 가로폭 기준만 사용한다(과도한 세로 축소 방지).
     위쪽 밀착·가로 중앙 정렬은 CSS(.pkq-shell justify-content:flex-start, transform-origin:center top)가 유지 */
- function computeAutoFit(){
-  if (!gridEl) return false;
+ function computeFitValue(){
+  /* 312차: 현재 창(바깥 테두리) 안에 입력판이 딱 들어가는 배율 + 자연 크기를 소수점까지 측정 */
+  if (!gridEl) return null;
   const box = shellEl || ov;
   const cs = getComputedStyle(box);
   const padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0;
   const padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
   const availW = box.clientWidth - padL - padR;
   const availH = box.clientHeight - padT - padB;
-  if (!(availW > 0) || !(availH > 0)) return false;
-  /* 분할 라벨(예: 162×115%)은 % 버튼 폭이 넓어지므로 자동 맞춤 측정 전에 기본 폭으로 되돌림 */
-  const zvEl = document.getElementById("quickZoomVal");
-  if (zvEl) zvEl.classList.remove("is-split");
+  if (!(availW > 0) || !(availH > 0)) return null;
+  const nat = measureNatural();
+  const nw = nat.nw, nh = nat.nh;
+  if (!(nw > 0) || !(nh > 0)) return null;
+  let fit = Math.min(availW / nw, availH / nh);
+  fit = Math.max(S_MIN, Math.min(FIT_MAX, fit));
+  return { nw: nw, nh: nh, availW: availW, availH: availH, fit: round3(fit) };
+ }
+ /* 312차: 변형 전 '자연 크기'를 소수점까지 측정 — is-measuring(transform:none) 동안 transition 을 잠시 꺼 두고
+   측정 직후 목표 변환을 애니메이션 없이 커밋해, 측정 때문에 화면이 scale 1에서 다시 튀며 흔들리지 않게 한다 */
+ function measureNatural(){
+  if (!gridEl) return { nw: 0, nh: 0 };
+  const prevTr = gridEl.style.transition;
+  gridEl.style.transition = "none";
   gridEl.classList.add("is-measuring");
   const r = gridEl.getBoundingClientRect();
   const nw = r.width, nh = r.height;
   gridEl.classList.remove("is-measuring");
-  if (!(nw > 0) || !(nh > 0)) return false;
-  const fitW = availW / nw;
-  const fitH = availH / nh;
-  let fit = Math.min(fitW, fitH);
-  fit = Math.max(S_MIN, Math.min(FIT_MAX, fit));
-  const fs = round3(fit);
-  sx = fs; sy = fs; panX = 0; panY = 0;
+  void gridEl.offsetWidth;
+  gridEl.style.transition = prevTr;
+  if (nw > 0 && nh > 0){
+   natW = nw; natH = nh;
+   try { const zv = document.getElementById("quickZoomVal"); natSplit = !!(zv && zv.classList.contains("is-split")); } catch (e) {}
+  }
+  return { nw: nw, nh: nh };
+ }
+ function refreshNatSize(){ measureNatural(); }
+ /* 312차: 수동 배율을 '새 창의 자동 맞춤 배율(fit)' 기준으로 비례 조정 —
+   가로·세로 비율(sx:sy)을 그대로 유지한 채 같은 비율 k 로 함께 줄이고(키우고),
+   창 밖으로 넘치면 fit 안에 갇히게 클램프한다. 아주 작은 창에서 한 축이 S_MIN 에 닿아도 비율은 유지. */
+ function scaleManualToFit(m){
+  const fit = m.fit, prev = (lastFit > 0) ? lastFit : fit;
+  let k = prev > 0 ? (fit / prev) : 1;
+  if (sx > 0 && sy > 0){
+   const kMin = Math.max(S_MIN / sx, S_MIN / sy);
+   if (k < kMin) k = kMin;
+  }
+  let nx = clampScale(sx * k), ny = clampScale(sy * k);
+  if (fit < prev - 0.0005 || nx * m.nw > m.availW + 0.5 || ny * m.nh > m.availH + 0.5){
+   if (nx > fit) nx = fit;
+   if (ny > fit) ny = fit;
+  }
+  sx = nx; sy = ny; lastFit = fit;
+ }
+ function computeAutoFit(){
+  if (!gridEl) return false;
+  /* 분할 라벨(예: 162×115%)은 % 버튼 폭이 넓어지므로 자동 맞춤 측정 전에 기본 폭으로 되돌림 */
+  const zvEl = document.getElementById("quickZoomVal");
+  if (zvEl) zvEl.classList.remove("is-split");
+  const m = computeFitValue();
+  if (!m) return false;
+  sx = m.fit; sy = m.fit; panX = 0; panY = 0;
+  lastFit = m.fit;
+  return true;
+ }
+ /* 312차: 수동 모드(autoFit=false)에서 창 크기가 바뀌면 —
+   직전 자동 맞춤 배율(lastFit) 대비 현재 배율의 '비율'을 유지해 sx·sy 를 새 창에 비례해 줄이거나 키운다.
+   → 바깥 테두리(팝업 창)를 줄이면 입력판·외곽 콘솔·시그니처 바가 한 몸처럼 같이 줄어든다.
+   창이 작아져 렌더 크기가 창 밖으로 넘치면 자동 맞춤 배율 안에 '갇히도록' 더 줄인다. */
+ function manualResizeScale(){
+  const m = computeFitValue();
+  if (!m) return false;
+  if (!autoFit) scaleManualToFit(m);
+  else lastFit = m.fit;
   return true;
  }
  function applyFit(clamp){
   if (autoFit) computeAutoFit();
+  else if (!(lastFit > 0)){ const m0 = computeFitValue(); if (m0) lastFit = m0.fit; }
   applyTransformUI(clamp);
  }
  function scheduleAutoFit(){
@@ -12859,9 +12915,39 @@ function evSaveColors(bg, fg){
   fitRaf = requestAnimationFrame(() => {
    fitRaf = 0;
    if (!open) return;
-   if (autoFit){ applyFit(true); saveQuickState(); }
-   else applyTransformUI(true);
+   if (autoFit){
+    if (!computeAutoFit()) return;
+   } else {
+    manualResizeScale();
+   }
+   applyTransformUI(true);
+   saveQuickState();
   });
+ }
+ /* 312차: 창 크기 변경이 멈춘 뒤(120ms·280ms) 한 번 더 좌우 정렬 —
+   가로는 입력판 중심을 창 정중앙(panX=0)으로 되돌리고, 시그니처 바 좌우 끝선을 입력판 실제 끝선에 0px 로 맞춘다 */
+ function settleAlignQuick(){
+  if (!open || !gridEl) return;
+  if (autoFit){
+   if (!computeAutoFit()) return;
+  } else {
+   const m = computeFitValue();
+   if (m) scaleManualToFit(m);
+   panX = 0;
+  }
+  applyTransformUI(true);
+  saveQuickState();
+ }
+ function scheduleSettleAlign(){
+  if (settleT1) clearTimeout(settleT1);
+  if (settleT2) clearTimeout(settleT2);
+  settleT1 = setTimeout(function(){ settleT1 = 0; settleAlignQuick(); }, 120);
+  settleT2 = setTimeout(function(){ settleT2 = 0; settleAlignQuick(); }, 280);
+ }
+ function onWinViewportChange(){
+  if (!open) return;
+  scheduleAutoFit();
+  scheduleSettleAlign();
  }
  function updateZoomLabel(){
   const zv = document.getElementById("quickZoomVal");
@@ -12883,7 +12969,11 @@ function evSaveColors(bg, fg){
      배경은 #quickMatchOverlay CSS가 전체 화면을 짙은 남색 그라데이션으로 덮고,
      4줄 그리드 아래 남는 공간에 '파주 HK 시그니처 바'를 절대배치한다.
      (그리드 레이아웃·computeAutoFit 배율 계산에는 전혀 관여하지 않아 4줄 버튼 위치·크기는 그대로)
-     남는 높이가 28px 미만이면 바를 숨겨 아주 낮은 창에서도 4줄 버튼을 절대 가리지 않는다. */
+     남는 높이가 28px 미만이면 바를 숨겨 아주 낮은 창에서도 4줄 버튼을 절대 가리지 않는다.
+     === 312·v212 ===
+     입력판(.pkq-grid)의 '실제 화면 사각형(getBoundingClientRect)'을 그대로 기준으로 삼아
+     시그니처 바의 left·width 를 입력판 좌우 끝선에 0px 로 맞춘다(정수 offsetWidth 반올림 오차 제거).
+     좁은 폭에서도 'ONE TEAM ONE DREAM'이 말줄임(...) 없이 다 보이게 글자 크기를 자동으로 맞춘다. */
   if (!gridEl || !ov) return;
   const bar = sigBarEl || document.getElementById("pkqSigBar");
   const vh = ov.clientHeight || 0;
@@ -12893,27 +12983,63 @@ function evSaveColors(bg, fg){
   const shellW = shell ? (shell.clientWidth || vw) : vw;
   const cs = shell ? getComputedStyle(shell) : null;
   const padB = cs ? (parseFloat(cs.paddingBottom) || 4) : 4;
-  const w = gridEl.offsetWidth || 0;
-  const nh = gridEl.offsetHeight || 0;
-  if (!(w > 0) || !(nh > 0) || !(sx > 0) || !(sy > 0)){ ov.classList.add("pkq-sig-hidden"); return; }
-  const visW = w * sx;
+  if (!(natW > 0) || !(natH > 0)) refreshNatSize();
+  const nw = natW, nh = natH;
+  if (!(nw > 0) || !(nh > 0) || !(sx > 0) || !(sy > 0)){ ov.classList.add("pkq-sig-hidden"); return; }
+  /* 312차: CSS 변환 전환(.12s) 도중에도 흔들리지 않도록 자연 크기(소수점) × 배율로 목표 사각형을 정확히 계산 */
+  const visW = nw * sx;
   const visLeft = shellW / 2 - visW / 2 + panX;
   const visBottom = (gridEl.offsetTop || 0) + panY + nh * sy;
   const rem = vh - visBottom - Math.max(4, padB);
   if (rem < 28){ ov.classList.add("pkq-sig-hidden"); bar.style.height = "0px"; return; }
   const maxH = Math.max(44, Math.min(76, Math.round(visW * 0.085)));
   const barH = Math.max(20, Math.min(maxH, rem - 4));
-  const top = Math.round((visBottom + (rem - barH) / 2) * 10) / 10;
-  const width = Math.round(Math.min(visW, shellW - 8) * 10) / 10;
-  const left = Math.round(Math.max(4, Math.min(shellW - 4 - width, visLeft)) * 10) / 10;
+  const top = Math.round((visBottom + (rem - barH) / 2) * 100) / 100;
+  const width = Math.round(Math.min(visW, vw - 8) * 100) / 100;
+  const left = Math.round(Math.max(4, Math.min(vw - 4 - width, visLeft)) * 100) / 100;
   bar.style.left = left + "px";
   bar.style.top = top + "px";
   bar.style.width = width + "px";
   bar.style.height = barH + "px";
+  /* 312차: 좁은 바(<330px)에서는 엠블럼·배지·좌우 여백도 함께 줄여 글자 자리를 넓혀 준다 */
+  const narrow = width < 330, veryNarrow = width < 190;
+  const eh = Math.round(Math.max(narrow ? 12 : 22, Math.min(barH - 10, narrow ? Math.max(12, width * 0.11) : 56)));
   bar.style.setProperty("--sig-h", barH + "px");
-  bar.style.setProperty("--sig-eh", Math.round(Math.max(22, Math.min(barH - 10, 56))) + "px");
-  bar.style.setProperty("--sig-fs1", (Math.round(Math.min(26, Math.max(12, barH * 0.34)) * 10) / 10) + "px");
-  bar.style.setProperty("--sig-fs2", (Math.round(Math.max(8.5, Math.min(13, barH * 0.22)) * 10) / 10) + "px");
+  bar.style.setProperty("--sig-eh", eh + "px");
+  bar.style.setProperty("--sig-gap", (veryNarrow ? 3 : (narrow ? Math.round(barH * 0.12) : Math.round(barH * 0.2))) + "px");
+  bar.style.setProperty("--sig-pl", (veryNarrow ? 3 : (narrow ? Math.round(barH * 0.10) : Math.round(barH * 0.15))) + "px");
+  bar.style.setProperty("--sig-pr", (veryNarrow ? 5 : (narrow ? Math.round(barH * 0.16) : Math.round(barH * 0.26))) + "px");
+  const baseFs1 = Math.round(Math.min(26, Math.max(12, barH * 0.34)) * 10) / 10;
+  const baseFs2 = Math.round(Math.max(8.5, Math.min(13, barH * 0.22)) * 10) / 10;
+  bar.style.setProperty("--sig-fs1", baseFs1 + "px");
+  bar.style.setProperty("--sig-fs2", baseFs2 + "px");
+  /* 312차: 'ONE TEAM ONE DREAM' 이 말줄임(...)으로 잘리지 않게 실제 폭을 재서 글자 크기를 줄여 맞춘다 */
+  const slogEl = bar.querySelector(".pkq-sig-slogan");
+  if (slogEl){
+   let fs1 = baseFs1;
+   for (let i = 0; i < 6; i++){
+    const sw = slogEl.scrollWidth, cw = slogEl.clientWidth;
+    if (!(cw > 0) || sw <= cw + 0.5) break;
+    const nextFs = Math.max(6.5, Math.floor(fs1 * (cw / sw) * 0.97 * 10) / 10);
+    if (nextFs >= fs1) break;
+    fs1 = nextFs;
+    bar.style.setProperty("--sig-fs1", fs1 + "px");
+    if (fs1 <= 6.5) break;
+   }
+  }
+  const subEl = bar.querySelector(".pkq-sig-sub");
+  if (subEl){
+   let fs2 = baseFs2;
+   for (let i = 0; i < 4; i++){
+    const sw = subEl.scrollWidth, cw = subEl.clientWidth;
+    if (!(cw > 0) || sw <= cw + 0.5) break;
+    const nextFs = Math.max(6.5, Math.floor(fs2 * (cw / sw) * 0.97 * 10) / 10);
+    if (nextFs >= fs2) break;
+    fs2 = nextFs;
+    bar.style.setProperty("--sig-fs2", fs2 + "px");
+    if (fs2 <= 6.5) break;
+   }
+  }
   ov.classList.add("pkq-sig-ready");
   ov.classList.remove("pkq-sig-hidden");
  }
@@ -12929,8 +13055,10 @@ function evSaveColors(bg, fg){
     gridEl.style.setProperty("--pkq-y", panY + "px");
    }
   }
-  updatePanelHeight();
+  /* 312차: 분할 라벨(46×88%)이 바뀌면 % 버튼 폭 → 그리드 자연 폭이 달라지므로 라벨을 먼저 갱신한 뒤 바를 맞춘다 */
   updateZoomLabel();
+  try { const zv2 = document.getElementById("quickZoomVal"); if (!(natW > 0) || (!!(zv2 && zv2.classList.contains("is-split"))) !== natSplit) refreshNatSize(); } catch (e) {}
+  updatePanelHeight();
  }
  /* + 버튼 색 = 실제 팀 색(match.homeColor / match.awayColor, applyTeamColors 와 동일 규칙)
     · 밝은 색(노랑·흰색 등) → 어두운 글자 / 어두운 색 → 흰 글자
@@ -13144,13 +13272,21 @@ function evSaveColors(bg, fg){
   if (!computeAutoFit()){ sx = 1; sy = 1; }
   applyTransformUI(true);
   saveQuickState();
+  scheduleSettleAlign(); /* 312차: 탭 직후 120ms·280ms 한 번 더 좌우 정렬(미세 어긋남 0px) */
  });
- /* v193: 창(팝업) 크기가 바뀔 때마다 즉시 반영 — 자동 맞춤 모드면 가로폭에 딱 맞게 재피팅, 수동 모드면 보이기 범위만 클램프 */
- window.addEventListener("resize", () => { if (!open) return; scheduleAutoFit(); });
- window.addEventListener("orientationchange", () => { if (!open) return; scheduleAutoFit(); });
+ /* v193 + 312차: 창(팝업) 크기가 바뀔 때(줄이든 키우든) 즉시 반영 — 자동 맞춤 모드면 창에 딱 맞게 재피팅,
+    수동 모드면 직전 자동 맞춤 대비 비율을 유지해 한 몸으로 함께 줄이고 창 밖으로 넘치면 안에 갇히게 클램프.
+    크기 변경이 멈추면 120ms·280ms 뒤 한 번 더 좌우 정렬(입력판 끝선 = 시그니처 바 끝선, 가로 정중앙) */
+ window.addEventListener("resize", onWinViewportChange);
+ window.addEventListener("orientationchange", onWinViewportChange);
+ try {
+  if (window.visualViewport){
+   window.visualViewport.addEventListener("resize", onWinViewportChange);
+  }
+ } catch (e) {}
  try {
   if (typeof ResizeObserver === "function"){
-   const ro = new ResizeObserver(() => { if (open) scheduleAutoFit(); });
+   const ro = new ResizeObserver(() => { if (open) onWinViewportChange(); });
    ro.observe(ov);
    if (shellEl) ro.observe(shellEl);
   }
@@ -13167,6 +13303,7 @@ function evSaveColors(bg, fg){
   if (toggleBtn){ toggleBtn.setAttribute("aria-expanded", "true"); toggleBtn.classList.add("is-open"); }
   /* v193: 자동 맞춤 모드면 현재 창 가로폭에 딱 맞춰 위쪽·가로 중앙 배치, 수동 모드면 저장된 크기·위치 복원 */
   if (autoFit) computeAutoFit();
+  else { const m0 = computeFitValue(); if (m0) lastFit = m0.fit; } /* 312차: 수동 배율 추적 기준점 */
   applyTransformUI(false);
   syncAll();
   applyTransformUI(true);
