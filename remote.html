@@ -4199,6 +4199,31 @@ body.mode-remote .qm-score-split.v58-big-open .qm-side-head .mini-team-logo.is-i
  #pkEvPreview .pv-img.pv-initial .pv-char{font-size:9px}
 }
 </style>
+<style id="pk311Style">
+/* === 311차 1번. ⚡ 간편조작바 4줄 전체(점수·타이머·추가시간·경고/퇴장)를 감싸는 슬림 콘솔 외곽 테두리 ===
+   패딩 3px 5px + 1.5px 테두리(자연 크기 +13px)만 더하고 줄 간격·버튼 크기는 그대로라
+   자동 맞춤(computeAutoFit) 뒤에도 파주 HK 시그니처 바가 4줄 아래에 겹침 없이 그대로 보인다 */
+#quickMatchOverlay .pkq-grid{padding:3px 5px;border:1.5px solid rgba(100,116,139,.52);border-radius:14px;background:linear-gradient(180deg,rgba(17,28,50,.72) 0%,rgba(11,18,32,.62) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 20px rgba(0,0,0,.38)}
+/* === 311차 2번. 4줄 경고·퇴장 — 홈/어웨이 팀색 2박스 + [ − | 🟨 경고 ][ − | 🟥 퇴장 ] 짝대기 + 차분한 다크 그레이 − ===
+   홈 박스 테두리 = 실제 홈 팀색(--pkq-hc-bd), 어웨이 박스 테두리 = 실제 어웨이 팀색(--pkq-ac-bd)
+   → JS(applyPlusColors)가 팀색이 바뀔 때마다 즉시 갱신. − 버튼은 위 점수 − 와 같은 #1e293b / #64748b / #e2e8f0 */
+#quickMatchOverlay .pkq-row-ev{gap:6px;align-items:stretch}
+#quickMatchOverlay .pkq-row-ev .pkq-evbar{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:clamp(4px,1.2vw,6px);min-height:0;padding:2px 3px;border-radius:10px;border:2px solid var(--pkq-hc-bd,#f07f2a);background:linear-gradient(180deg,rgba(var(--pkq-hc-rgb,240,127,42),.16) 0%,rgba(11,18,32,.78) 88%);box-shadow:0 0 10px rgba(var(--pkq-hc-rgb,240,127,42),.20),inset 0 0 0 1px rgba(var(--pkq-hc-rgb,240,127,42),.10);transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}
+#quickMatchOverlay .pkq-row-ev .pkq-evbar.away{border-color:var(--pkq-ac-bd,#1c7ed6);background:linear-gradient(180deg,rgba(var(--pkq-ac-rgb,28,126,214),.16) 0%,rgba(11,18,32,.78) 88%);box-shadow:0 0 10px rgba(var(--pkq-ac-rgb,28,126,214),.20),inset 0 0 0 1px rgba(var(--pkq-ac-rgb,28,126,214),.10)}
+#quickMatchOverlay .pkq-row-ev .pkq-evpair{flex:1 1 0;min-width:0;display:flex;align-items:stretch;height:clamp(24px,8.4vh,32px);border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.32)}
+#quickMatchOverlay .pkq-row-ev .pkq-evbar .pkq-evminus,
+#quickMatchOverlay .pkq-row-ev .pkq-evbar .pkq-evminus.y,
+#quickMatchOverlay .pkq-row-ev .pkq-evbar .pkq-evminus.r{flex:0 0 auto;width:clamp(26px,7vw,32px);height:100%;border-radius:8px 0 0 8px;font-size:clamp(13px,3.6vh,16px);font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;white-space:nowrap;background:#1e293b;color:#e2e8f0;border:1.5px solid #64748b;border-right:none;box-shadow:none}
+#quickMatchOverlay .pkq-row-ev .pkq-evbar .pkq-ev,
+#quickMatchOverlay .pkq-row-ev .pkq-evbar .pkq-ev.yellow,
+#quickMatchOverlay .pkq-row-ev .pkq-evbar .pkq-ev.red{flex:1 1 0;min-width:0;height:100%;border-radius:0 8px 8px 0;border-left:none;font-size:clamp(11px,3vh,13.5px)}
+/* 누르는 순간 피드백(기존 그대로) — 새 규칙 뒤에 다시 선언해 :active·is-flash가 항상 이기도록 */
+#quickMatchOverlay .pkq-row-ev .pkq-evbar .pkq-evminus:active{transform:scale(.94);background:#fde047;border-color:#fff;color:#1f1300;box-shadow:0 0 0 2px #fff,0 0 12px rgba(253,224,71,.9);filter:brightness(1.25)}
+#quickMatchOverlay .pkq-row-ev .pkq-evbar .pkq-evminus.r:active{background:#ef4444;border-color:#fff;color:#fff;box-shadow:0 0 0 2px #fff,0 0 12px rgba(239,68,68,.95)}
+#quickMatchOverlay .pkq-row-ev .pkq-evbar .pkq-evminus.is-flash{background:#fff!important;border-color:#fff!important;color:#111827!important;box-shadow:0 0 0 2.5px #fde047,0 0 16px 3px rgba(253,224,71,.98)!important;transform:scale(.86)!important;filter:brightness(1.3)!important}
+#quickMatchOverlay .pkq-row-ev .pkq-evbar .pkq-evminus.r.is-flash{box-shadow:0 0 0 2.5px #fff,0 0 16px 3px rgba(239,68,68,.98)!important;color:#7f1d1d!important;border-color:#fff!important;background:#fee2e2!important}
+#quickMatchOverlay .pkq-row-ev .pkq-evbar .pkq-evminus[disabled]{opacity:.35;filter:grayscale(.5)}
+</style>
 </head>
 <body class="mode-remote">
 <div class="wrap">
@@ -6085,6 +6110,8 @@ function applyTeamColors(){
  } catch (_) {}
  /* 309차 2번: 팀색이 바뀌면 모든 자리의 미니 방패 그라데이션도 즉시 갱신 */
  try { if (typeof window.__pkRefreshAllMiniShields === "function") window.__pkRefreshAllMiniShields(); } catch (_) {}
+ /* 311차: 팀색이 바뀌면 ⚡ 간편조작바 경고·퇴장 줄의 홈/어웨이 팀색 테두리도 즉시 갱신 */
+ try { if (typeof window.__pkqSyncColors === "function") window.__pkqSyncColors(); } catch (_) {}
 }
 function updateMatchControls(){
  if (!matchTitleInput) return;
@@ -12446,16 +12473,12 @@ function evSaveColors(bg, fg){
    <!-- v200 4줄: 홈팀(왼쪽)/원정팀(오른쪽) 경고·퇴장 직관 분리 + 아담한 취소 [🟨−][🟥−] 버튼 -->
    <div class="pkq-row pkq-row-ev">
     <div class="pkq-evbar home" role="group" aria-label="홈팀 경고·퇴장">
-     <button type="button" class="pkq-evminus y" data-pkq="homeYellowMinus" aria-label="홈 경고 1장 빼기" disabled>🟨−</button>
-     <button type="button" class="pkq-ev yellow" data-pkq="homeYellow" aria-label="홈팀 경고 자막 미리보기 열기">🟨 경고</button>
-     <button type="button" class="pkq-evminus r" data-pkq="homeRedMinus" aria-label="홈 퇴장 1장 빼기" disabled>🟥−</button>
-     <button type="button" class="pkq-ev red" data-pkq="homeRed" aria-label="홈팀 퇴장 자막 미리보기 열기">🟥 퇴장</button>
+     <div class="pkq-evpair"><button type="button" class="pkq-evminus y" data-pkq="homeYellowMinus" aria-label="홈 경고 1장 빼기" disabled>−</button><button type="button" class="pkq-ev yellow" data-pkq="homeYellow" aria-label="홈팀 경고 자막 미리보기 열기">🟨 경고</button></div>
+     <div class="pkq-evpair"><button type="button" class="pkq-evminus r" data-pkq="homeRedMinus" aria-label="홈 퇴장 1장 빼기" disabled>−</button><button type="button" class="pkq-ev red" data-pkq="homeRed" aria-label="홈팀 퇴장 자막 미리보기 열기">🟥 퇴장</button></div>
     </div>
     <div class="pkq-evbar away" role="group" aria-label="원정팀 경고·퇴장">
-     <button type="button" class="pkq-evminus y" data-pkq="awayYellowMinus" aria-label="원정 경고 1장 빼기" disabled>🟨−</button>
-     <button type="button" class="pkq-ev yellow" data-pkq="awayYellow" aria-label="원정팀 경고 자막 미리보기 열기">🟨 경고</button>
-     <button type="button" class="pkq-evminus r" data-pkq="awayRedMinus" aria-label="원정 퇴장 1장 빼기" disabled>🟥−</button>
-     <button type="button" class="pkq-ev red" data-pkq="awayRed" aria-label="원정팀 퇴장 자막 미리보기 열기">🟥 퇴장</button>
+     <div class="pkq-evpair"><button type="button" class="pkq-evminus y" data-pkq="awayYellowMinus" aria-label="원정 경고 1장 빼기" disabled>−</button><button type="button" class="pkq-ev yellow" data-pkq="awayYellow" aria-label="원정팀 경고 자막 미리보기 열기">🟨 경고</button></div>
+     <div class="pkq-evpair"><button type="button" class="pkq-evminus r" data-pkq="awayRedMinus" aria-label="원정 퇴장 1장 빼기" disabled>−</button><button type="button" class="pkq-ev red" data-pkq="awayRed" aria-label="원정팀 퇴장 자막 미리보기 열기">🟥 퇴장</button></div>
     </div>
    </div>
   </div>
@@ -12948,6 +12971,23 @@ function evSaveColors(bg, fg){
   btn.dataset.teamLum = String(Math.round(lum * 1000) / 1000);
   btn.dataset.teamContrast = nearBg ? "bright-border" : (lightBg ? "dark-text" : "white-text");
  }
+ /* 311차: 경고·퇴장 4줄 홈/어웨이 팀색 박스 — 테두리는 실제 팀색, 바탕 글로우는 같은 색 반투명.
+    바탕(#0b1220)에 묻힐 만큼 아주 어두운 팀색(검정·짙은 남색)만 흰색을 섞어 테두리가 보이게 보정 */
+ function pkqEvBorder(hex){
+  const base = normalizeHexColor(hex, "#000000");
+  const lum = pkqLum(base);
+  const nearBg = lum < 0.06 || pkqContrast(base, "#0b1220") < 2.2;
+  return nearBg ? pkqMix(base, "#ffffff", 0.58) : base;
+ }
+ function applyEvBoxColors(hc, ac){
+  const hb = normalizeHexColor(hc, "#f07f2a"), ab = normalizeHexColor(ac, "#1c7ed6");
+  try {
+   ov.style.setProperty("--pkq-hc-bd", pkqEvBorder(hb));
+   ov.style.setProperty("--pkq-ac-bd", pkqEvBorder(ab));
+   ov.style.setProperty("--pkq-hc-rgb", pkqRgb(hb).join(","));
+   ov.style.setProperty("--pkq-ac-rgb", pkqRgb(ab).join(","));
+  } catch (e) {}
+ }
  function applyPlusColors(){
   const hc = (typeof match !== "undefined" && match && match.homeColor) ? match.homeColor : "#f07f2a";
   const ac = (typeof match !== "undefined" && match && match.awayColor) ? match.awayColor : "#1c7ed6";
@@ -12957,6 +12997,7 @@ function evSaveColors(bg, fg){
    ov.style.setProperty("--pkq-hc", normalizeHexColor(hc, "#f07f2a"));
    ov.style.setProperty("--pkq-ac", normalizeHexColor(ac, "#1c7ed6"));
   } catch (e) {}
+  applyEvBoxColors(hc, ac);
  }
  function syncPlusColors(force){
   const hc = (typeof match !== "undefined" && match) ? String(match.homeColor || "") : "";
@@ -12969,6 +13010,8 @@ function evSaveColors(bg, fg){
  try {
   new MutationObserver(() => syncPlusColors(true)).observe(document.body, { attributes: true, attributeFilter: ["data-home-color", "data-away-color"] });
  } catch (e) {}
+ /* 311차: applyTeamColors()가 팀색을 바꾸는 즉시(관찰자 대기 없이) 간편조작바 팀색 테두리도 갱신 */
+ try { window.__pkqSyncColors = function(){ syncPlusColors(true); }; } catch (e) {}
  loadQuickState();
  applyFit(false);
  syncPlusColors(true);
