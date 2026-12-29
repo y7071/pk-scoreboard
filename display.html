@@ -888,6 +888,18 @@ body.mode-display .ev-box{display:none!important}
 /* === 318차 1번: 파주 HK(HOME) 골 자막 — 좌측 대표 사각 엠블럼(사각 흰 틀·0px 잘림 없음) + 우측 원형 HK 투톤링 마크 (중복 0% 골든 콤보) === */
 .evt-logo.is-crest-sq{border-radius:4px;background:#ffffff;padding:2px}
 .evt-logo.is-crest-sq img{border-radius:2px;object-fit:contain}
+/* === 321차 2번: 파주 HK(홈) 경고·퇴장 자막 — 사진 없는 선수 왼쪽 원형 HK 투톤링 엠블럼 (사각 틀·테두리 0px, 상대팀은 별 없는 미니 방패 유지) === */
+.evt-logo.is-hk-circle{background:transparent;border:0;padding:0;border-radius:50%;overflow:visible}
+.evt-logo.is-hk-circle img{border-radius:50%;object-fit:contain;filter:drop-shadow(0 0 2px rgba(255,255,255,.30))}
+/* === 321차 1번: 골 자막판 슬림화 — 양쪽 아이콘 46→36px + 위아래·좌우 여백/간격 ~20% 축소 (골 자막만, 경고·퇴장·교체 자막은 그대로) === */
+.event-toast.is-goal-sparkle .evt-logo{width:36px;height:36px;margin:4px 3.2px 4px 6.4px;border-width:2.5px;padding:1.6px}
+.event-toast.is-goal-sparkle .evt-logo.is-crest-sq{padding:1.6px}
+.event-toast.is-goal-sparkle .evt-tail{width:36px;height:36px;margin:4px 6.4px 4px 3.2px}
+.event-toast.is-goal-sparkle .evt-icon.is-ring{width:36px;height:36px;margin:4px 3.2px 4px 6.4px;border-width:2.5px;font-size:18px}
+.event-toast.is-goal-sparkle .evt-icon.is-ring.is-2char{font-size:13.3px}
+.event-toast.is-goal-sparkle .evt-icon.is-initial .evt-icon-char{font-size:9.2px;padding-top:1.5px}
+.event-toast.is-goal-sparkle .evt-icon.is-initial.is-3char .evt-icon-char{font-size:6.7px}
+.event-toast.is-goal-sparkle .evt-body{padding:4px 9.6px 4px 6.4px;gap:4px}
 .evt-tail{flex:none;display:flex;align-items:center;justify-content:center;align-self:center;width:46px;height:46px;margin:5px 8px 5px 4px;padding:0;box-sizing:border-box}
 .evt-tail[hidden]{display:none!important}
 .evt-tail img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%;filter:drop-shadow(0 0 2px rgba(255,255,255,.30))}
@@ -3165,6 +3177,8 @@ body.mode-match #pkEventModalOverlay {
 /* 318차 1번: 리모컨 골 자막 송출 확인창 미리보기도 본문 토스트와 동일한 골든 콤보(좌 대표 사각 엠블럼 + 우 원형 HK) */
 #pkEvPreview .pv-img.is-crest-sq{border-radius:4px;object-fit:contain;background:#ffffff;border-color:#f97316}
 #pkEvPreview .pv-hk{display:inline-block;width:18px;height:18px;margin-left:4px;vertical-align:-4px;object-fit:contain;border-radius:50%}
+/* 321차 2번: 리모컨 경고·퇴장 송출 미리보기도 홈(파주 HK) 사진 없는 선수는 원형 HK 투톤링 */
+#pkEvPreview .pv-img.is-hk-circle{border:0;background:transparent;padding:0;object-fit:contain;box-sizing:border-box}
 #pkEvInputs {
   display: flex;
   align-items: center;
@@ -8556,7 +8570,10 @@ function maybeShowEventToast(ev){
  const _subInP = (ev.kind === "sub" && ev.side !== "away" && ev.inn && window.__pkLookupRoster) ? window.__pkLookupRoster(ev.inn) : null;
  const _subHasPhoto = !!((_subOutP && _subOutP.photo) || (_subInP && _subInP.photo));
  const _subTeamLogo = ev.side === "away" ? (match.awayLogo || "") : (match.homeLogo || "");
- if (evtLogoEl) evtLogoEl.classList.remove("is-crest-sq");
+ if (evtLogoEl) { evtLogoEl.classList.remove("is-crest-sq"); evtLogoEl.classList.remove("is-hk-circle"); }
+ /* 321차 2번: 파주 HK(홈) 경고·퇴장 — 사진 있는 선수는 얼굴 우선(아래 일반 분기), 사진 없는 선수만 원형 HK 투톤링 엠블럼 (상대팀은 별 없는 미니 방패 유지) */
+ const isHomeCard321 = (ev.kind === "yellow" || ev.kind === "red") && ev.side !== "away";
+ const _homeCardHk321 = isHomeCard321 && !(pkEvPlayer && pkEvPlayer.photo);
  /* 318차 1번: 홈 골 — 선수 사진 있으면 얼굴(아래 일반 분기), 없으면 대표 사각 엠블럼(사각 틀) */
  const _homeGoalHasPhoto318 = isHomeGoal318 && !!(pkEvPlayer && pkEvPlayer.photo);
  const _homeGoalCrestSq318 = isHomeGoal318 && !_homeGoalHasPhoto318;
@@ -8565,6 +8582,13 @@ function maybeShowEventToast(ev){
    if (evtLogoImgEl.getAttribute("src") !== PK318_CREST_SQ) evtLogoImgEl.src = PK318_CREST_SQ;
    evtLogoEl.classList.add("is-crest-sq");
    evtLogoEl.style.setProperty("--evt-logo-ring", teamColor);
+   evtLogoEl.hidden = false;
+  }
+  if (evtIconEl) { evtIconEl.classList.remove("is-ring"); evtIconEl.hidden = true; }
+ } else if (_homeCardHk321) {
+  if (evtLogoEl && evtLogoImgEl) {
+   if (evtLogoImgEl.getAttribute("src") !== PK318_HK_CIRCLE) evtLogoImgEl.src = PK318_HK_CIRCLE;
+   evtLogoEl.classList.add("is-hk-circle");
    evtLogoEl.hidden = false;
   }
   if (evtIconEl) { evtIconEl.classList.remove("is-ring"); evtIconEl.hidden = true; }
@@ -11286,12 +11310,16 @@ function evSaveColors(bg, fg){
         var p = lookup(side, nV);
         var _pvLogo = (typeof match !== "undefined" && match) ? (side === "away" ? (match.awayLogo || "") : (match.homeLogo || "")) : "";
         var _pvHomeGoal318 = (k === "goal" && side !== "away");
+        var _pvHomeCard321 = ((k === "yellow" || k === "red") && side !== "away"); /* 321차 2번: 홈 경고·퇴장 원형 HK */
         if (p && p.photo) {
           var pi = document.createElement("img"); pi.src = p.photo; pi.className = "pv-img"; pi.alt = "";
           pvEl.appendChild(pi);
         } else if (_pvHomeGoal318) {
           var pc = document.createElement("img"); pc.src = PK318_CREST_SQ; pc.className = "pv-img is-crest-sq"; pc.alt = "";
           pvEl.appendChild(pc);
+        } else if (_pvHomeCard321) {
+          var phk = document.createElement("img"); phk.src = PK318_HK_CIRCLE; phk.className = "pv-img is-hk-circle"; phk.alt = "";
+          pvEl.appendChild(phk);
         } else if (_pvLogo) {
           var pl = document.createElement("img"); pl.src = _pvLogo; pl.className = "pv-img"; pl.alt = "";
           pvEl.appendChild(pl);
