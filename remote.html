@@ -3674,13 +3674,34 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
 /* === 283. ⚡ 간편(가로 전용 초간단 경기 조작바) + 잠금 상태 비활성 표시 ===
    v194: 맨 윗줄 ⚡ 간편 버튼 삭제 — 아래 보기 줄의 노란 ⚡ 간편조작바(#quickDrawerToggle)가 유일한 열기 버튼 */
 html.pkq-open,body.pkq-open,html.pkq-open:has(body.mode-remote){overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}
-/* === 306·v206. 간편조작바 하단 빈 여백 잘라내기 — 짙은 패널은 4줄 아래 10px까지만(둥근 하단 모서리), 그 아래는 투명 === */
-html.pkq-open,body.pkq-open{background:transparent!important}
+/* === 307·v207. 간편조작바 = '파주 HK 시그니처 콘솔' — 306차 투명 하단 제거, 전체 화면 짙은 남색 그라데이션 + 4줄 아래 '파주 HK 시그니처 바' === */
+html.pkq-open,body.pkq-open{background:#0b1220!important}
 body.pkq-open > *:not(#quickMatchOverlay):not(#pkConfirmModalOverlay):not(#pkTimeModalOverlay):not(#pkEventModalOverlay):not(#disconnectAlertOverlay):not(#broadcastRemindOverlay):not(script):not(style){visibility:hidden!important}
-#quickMatchOverlay .pkq-shell::before{content:"";position:absolute;left:0;top:0;width:100%;height:var(--pkq-panel-h,100%);background:#0b1220;border-radius:0 0 14px 14px;pointer-events:none;z-index:0}
-#quickMatchOverlay.pkq-panel-full .pkq-shell::before{border-radius:0}
-#quickMatchOverlay .pkq-grid{position:relative;z-index:1}
-#quickMatchOverlay{position:fixed!important;inset:0!important;z-index:10030!important;display:block!important;background:transparent!important;color:#f8fafc!important;overflow:hidden!important;box-sizing:border-box!important;touch-action:manipulation!important}
+#quickMatchOverlay{position:fixed!important;inset:0!important;z-index:10030!important;display:block!important;background:linear-gradient(180deg,#0b1220 0%,#0f1a2e 100%)!important;color:#f8fafc!important;overflow:hidden!important;box-sizing:border-box!important;touch-action:manipulation!important}
+#quickMatchOverlay .pkq-grid{position:relative;z-index:2}
+/* 파주 HK 시그니처 바 — 위치·크기·글자크기는 updatePanelHeight()가 4줄 그리드 아래 남는 공간에 맞춰 계산(레이아웃 비참여·절대배치) */
+#quickMatchOverlay .pkq-sig-bar{position:absolute;left:0;top:0;width:0;height:0;z-index:1;display:flex;align-items:center;gap:calc(var(--sig-h,44px) * .2);padding:0 calc(var(--sig-h,44px) * .26) 0 calc(var(--sig-h,44px) * .15);border-radius:12px;overflow:hidden;pointer-events:none;user-select:none;-webkit-user-select:none;visibility:hidden;opacity:0;background:linear-gradient(105deg,rgba(249,115,22,.30) 0%,rgba(19,34,59,.97) 30%,rgba(11,18,32,.99) 62%,rgba(251,191,36,.20) 100%);box-shadow:inset 0 0 0 1.5px rgba(249,115,22,.5),inset 0 0 24px rgba(249,115,22,.12),0 0 20px rgba(249,115,22,.22),0 5px 16px rgba(0,0,0,.5);transition:opacity .16s ease-out}
+#quickMatchOverlay.pkq-sig-ready:not(.pkq-sig-hidden) .pkq-sig-bar{visibility:visible;opacity:1}
+#quickMatchOverlay.pkq-sig-hidden .pkq-sig-bar{display:none}
+/* 맨 위 오렌지→골드 강조선 */
+#quickMatchOverlay .pkq-sig-bar::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;z-index:2;background:linear-gradient(90deg,rgba(249,115,22,0) 0%,rgba(249,115,22,.78) 18%,rgba(251,191,36,.92) 50%,rgba(249,115,22,.78) 82%,rgba(249,115,22,0) 100%)}
+/* 스타디움 스포트라이트 글로우 + 대각선 오렌지·골드 스피드 스트라이프 */
+#quickMatchOverlay .pkq-sig-bar::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(62% 170% at 11% 52%,rgba(249,115,22,.42) 0%,rgba(249,115,22,0) 62%),radial-gradient(46% 160% at 88% 50%,rgba(251,191,36,.22) 0%,rgba(251,191,36,0) 64%),repeating-linear-gradient(118deg,rgba(249,115,22,.14) 0 9px,rgba(249,115,22,0) 9px 25px,rgba(251,191,36,.09) 25px 30px,rgba(251,191,36,0) 30px 48px);-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.95) 0%,rgba(0,0,0,.45) 52%,rgba(0,0,0,.88) 100%);mask-image:linear-gradient(90deg,rgba(0,0,0,.95) 0%,rgba(0,0,0,.45) 52%,rgba(0,0,0,.88) 100%)}
+#quickMatchOverlay .pkq-sig-bar > *{position:relative;z-index:1}
+/* 홈팀 엠블럼 — 로고 이미지가 있으면 그대로, 없으면 은은한 글로우 링의 방패형 이니셜 배지 */
+#quickMatchOverlay .pkq-sig-emblem{flex:0 0 auto;width:var(--sig-eh,34px);height:var(--sig-eh,34px);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:50%;background:radial-gradient(circle at 35% 28%,#243a5e 0%,#13223b 62%,#0b1220 100%);border:2px solid rgba(251,191,36,.92);box-shadow:0 0 0 1.5px rgba(249,115,22,.62),0 0 12px rgba(249,115,22,.62);color:#ffe7bf;font-weight:900;font-size:calc(var(--sig-eh,34px) * .40);line-height:1;letter-spacing:-.02em}
+#quickMatchOverlay .pkq-sig-emblem.is-initial{border-radius:42% 42% 46% 46% / 32% 32% 68% 68%}
+#quickMatchOverlay .pkq-sig-emblem img{display:none;width:100%;height:100%;object-fit:contain}
+#quickMatchOverlay .pkq-sig-emblem.has-img img{display:block}
+#quickMatchOverlay .pkq-sig-emblem.has-img .pkq-sig-emblem-ch{display:none}
+#quickMatchOverlay .pkq-sig-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--sig-h,44px) * .05);line-height:1.06}
+#quickMatchOverlay .pkq-sig-slogan{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--sig-fs1,16px);font-weight:900;letter-spacing:.11em;color:#ffe1a6;background:linear-gradient(180deg,#fffaf0 0%,#ffe2a8 46%,#fbbf24 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 6px rgba(249,115,22,.45))}
+#quickMatchOverlay .pkq-sig-sub{display:flex;align-items:center;gap:.55em;min-width:0;white-space:nowrap;overflow:hidden;font-size:var(--sig-fs2,10px);font-weight:800;letter-spacing:.05em;color:#c7d2e2}
+#quickMatchOverlay .pkq-sig-club{flex:0 0 auto;color:#fdba74;font-weight:900;letter-spacing:.16em}
+#quickMatchOverlay .pkq-sig-sep{flex:0 0 auto;color:rgba(251,191,36,.8);font-size:.72em}
+#quickMatchOverlay .pkq-sig-tour{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#c7d2e2}
+#quickMatchOverlay .pkq-sig-mark{flex:0 0 auto;display:flex;align-items:center;gap:.3em;padding:.26em .62em;border-radius:999px;border:1.5px solid rgba(251,191,36,.6);background:linear-gradient(180deg,rgba(249,115,22,.42) 0%,rgba(19,34,59,.9) 100%);box-shadow:0 0 10px rgba(249,115,22,.3);color:#ffe7bf;font-weight:900;font-size:calc(var(--sig-h,44px) * .27);line-height:1;letter-spacing:.08em}
+#quickMatchOverlay .pkq-sig-ball{font-size:1.05em;line-height:1}
 #quickMatchOverlay[hidden]{display:none!important}
 #quickMatchOverlay *{box-sizing:border-box!important;-webkit-tap-highlight-color:transparent}
 #quickMatchOverlay button{font-family:inherit!important;cursor:pointer!important;-webkit-appearance:none!important;appearance:none!important;margin:0!important;touch-action:manipulation!important}
@@ -5058,6 +5079,7 @@ const match = {
  nextScale: 1,
  nextDx: 0,
  nextDy: 0,
+ evDurSec: 5,
  clock: { running: false, startedAt: 0, elapsedSec: 0 }
 };
 const vis = { pk: false, match: true };
@@ -5349,6 +5371,7 @@ function saveState(){
    nextScale: Math.max(0.6, Math.min(1.8, Math.round((Number(match.nextScale) || 1) * 100) / 100)),
    nextDx: Math.max(-1000, Math.min(1000, Math.round(Number(match.nextDx) || 0))),
    nextDy: Math.max(-600, Math.min(600, Math.round(Number(match.nextDy) || 0))),
+   evDurSec: Math.min(30, Math.max(1, Math.round(Number(match.evDurSec) || 5))),
     clock: {
      running: !!match.clock.running,
      startedAt: match.clock.running ? match.clock.startedAt : 0,
@@ -7740,6 +7763,7 @@ function parseMatchState(raw){
   nextScale: Math.max(0.6, Math.min(1.8, Math.round((Number(m.nextScale) || 1) * 100) / 100)),
   nextDx: Math.max(-1000, Math.min(1000, Math.round(Number(m.nextDx) || 0))),
   nextDy: Math.max(-600, Math.min(600, Math.round(Number(m.nextDy) || 0))),
+  evDurSec: (isFinite(Number(m.evDurSec)) && Number(m.evDurSec) >= 1) ? Math.min(30, Math.max(1, Math.round(Number(m.evDurSec)))) : 0,
   clock: {
    running: clockOn,
    startedAt: clockOn ? startedAt : 0,
@@ -7894,6 +7918,7 @@ function buildSyncPayload(){
   nextScale: Math.max(0.6, Math.min(1.8, Math.round((Number(match.nextScale) || 1) * 100) / 100)),
   nextDx: Math.max(-1000, Math.min(1000, Math.round(Number(match.nextDx) || 0))),
   nextDy: Math.max(-600, Math.min(600, Math.round(Number(match.nextDy) || 0))),
+  evDurSec: Math.min(30, Math.max(1, Math.round(Number(match.evDurSec) || 5))),
    clock: {
     running: !!c.running,
     startedAt: c.running ? c.startedAt : 0,
@@ -7955,6 +7980,11 @@ function applySyncedState(s){
  match.nextScale = s.match.nextScale;
  match.nextDx = s.match.nextDx;
  match.nextDy = s.match.nextDy;
+ if (isFinite(Number(s.match.evDurSec)) && Number(s.match.evDurSec) >= 1){
+  match.evDurSec = Math.min(30, Math.max(1, Math.round(Number(s.match.evDurSec))));
+  try { localStorage.setItem("pk_evdur_v1", String(match.evDurSec)); } catch (_) {}
+  if (typeof applyEvDurSec === "function"){ try { applyEvDurSec(match.evDurSec, { forceInput: true, persist: false }); } catch (_) {} }
+ }
  match.clock = { running: s.match.clock.running, startedAt: s.match.clock.startedAt, elapsedSec: s.match.clock.elapsedSec };
  vis.pk = s.vis.pk;
  vis.match = s.vis.match;
@@ -8306,6 +8336,7 @@ function restoreSavedState(){
   match.nextScale = parsed.nextScale || 1;
   match.nextDx = parsed.nextDx || 0;
   match.nextDy = parsed.nextDy || 0;
+  match.evDurSec = parsed.evDurSec || 0;
   if (!match.nextText){
    try {
     var _nmLs = JSON.parse(localStorage.getItem("pk_nextmatch_v1") || "null");
@@ -8320,6 +8351,9 @@ function restoreSavedState(){
   }
   if (!match.endMin){
    try { var _emLs = parseInt(localStorage.getItem("pk_endmin_v1"), 10); if (isFinite(_emLs) && _emLs > 0) match.endMin = Math.min(120, _emLs); } catch (_) {}
+  }
+  if (!match.evDurSec){
+   try { var _edLs = parseInt(localStorage.getItem("pk_evdur_v1"), 10); if (isFinite(_edLs) && _edLs >= 1) match.evDurSec = Math.min(30, _edLs); } catch (_) {}
   }
   match.clock = parsed.clock;
  }
@@ -8419,9 +8453,29 @@ const evInInput = document.getElementById("evInInput");
 const evStatusEl = document.getElementById("evStatus");
 const evSecInput = document.getElementById("evSecInput");
 const evDurBtns = Array.from(document.querySelectorAll(".ev-dur[data-sec]"));
+/* 307차: 표시시간(#evSecInput) 자동 저장(localStorage pk_evdur_v1) + 실시간 동기화(match.evDurSec) — 1~30초, 기본 5초 */
+const EV_DUR_LS_KEY = "pk_evdur_v1";
+const EV_DUR_MIN = 1;
+const EV_DUR_MAX = 30;
+const EV_DUR_DEFAULT = 5;
+function clampEvDurSec(v, fallback){
+ const n = Math.round(Number(v));
+ if (!isFinite(n) || n < EV_DUR_MIN) return (fallback === undefined ? EV_DUR_DEFAULT : fallback);
+ return Math.min(EV_DUR_MAX, n);
+}
+function readEvDurInput(){
+ if (!evSecInput) return 0;
+ const raw = String(evSecInput.value == null ? "" : evSecInput.value).trim();
+ if (!raw) return 0;
+ const n = Number(raw);
+ if (!isFinite(n) || n < EV_DUR_MIN) return 0;
+ return Math.min(EV_DUR_MAX, Math.round(n));
+}
 function getEvDurSec(){
- const v = evSecInput ? Math.round(Number(evSecInput.value)) : 5;
- return (isFinite(v) && v >= 1) ? Math.min(30, v) : 5;
+ const st = (typeof match !== "undefined" && match) ? Number(match.evDurSec) : NaN;
+ if (isFinite(st) && st >= EV_DUR_MIN) return clampEvDurSec(st, EV_DUR_DEFAULT);
+ if (evSecInput) return clampEvDurSec(evSecInput.value, EV_DUR_DEFAULT);
+ return EV_DUR_DEFAULT;
 }
 function syncEvDurUI(sec){
  const s = String(sec);
@@ -8436,6 +8490,27 @@ function syncEvDurUI(sec){
   const open = btn && btn.getAttribute("aria-expanded") === "true";
   badge.textContent = s + "초 " + (open ? "▲" : "▼");
  }
+}
+/* 저장된 표시시간을 상태(match.evDurSec)·localStorage·입력칸·버튼·배지에 함께 반영 */
+function applyEvDurSec(sec, opts){
+ opts = opts || {};
+ const s = clampEvDurSec(sec, EV_DUR_DEFAULT);
+ match.evDurSec = s;
+ if (opts.persist !== false){ try { localStorage.setItem(EV_DUR_LS_KEY, String(s)); } catch (_) {} }
+ if (evSecInput && (opts.forceInput === true || document.activeElement !== evSecInput)){
+  const sv = String(s);
+  if (evSecInput.value !== sv) evSecInput.value = sv;
+ }
+ syncEvDurUI(s);
+ return s;
+}
+function commitEvDurSec(sec, opts){
+ opts = opts || {};
+ const prev = (typeof match !== "undefined" && match) ? Number(match.evDurSec) : NaN;
+ const s = applyEvDurSec(sec, opts);
+ if (prev === s && opts.force !== true) return s;
+ if (typeof commitLocalChange === "function"){ try { commitLocalChange(); } catch (_) {} }
+ return s;
 }
 // 교체 아래 가로 3개 서랍 (숨김·표시시간 / 카드 수 / 전체 카드)
 const evDrawerBtns = Array.from(document.querySelectorAll(".ev-drawer-btn"));
@@ -8478,19 +8553,38 @@ if (matchDetailsEl && matchDetailsToggleBtn){
 }
 evDurBtns.forEach(b => {
  b.addEventListener("click", () => {
-  const sec = Math.min(30, Math.max(1, Number(b.dataset.sec) || 5));
-  if (evSecInput) evSecInput.value = String(sec);
-  syncEvDurUI(sec);
+  const sec = Math.min(EV_DUR_MAX, Math.max(EV_DUR_MIN, Number(b.dataset.sec) || EV_DUR_DEFAULT));
+  commitEvDurSec(sec, { forceInput: true });
  });
 });
 if (evSecInput) {
- evSecInput.addEventListener("input", () => syncEvDurUI(getEvDurSec()));
+ evSecInput.addEventListener("input", () => {
+  const sec = readEvDurInput();
+  if (!sec){ syncEvDurUI(getEvDurSec()); return; }
+  commitEvDurSec(sec, {});
+ });
+ evSecInput.addEventListener("change", () => {
+  const sec = readEvDurInput() || getEvDurSec();
+  commitEvDurSec(sec, { forceInput: true });
+ });
  evSecInput.addEventListener("blur", () => {
-  const sec = getEvDurSec();
-  evSecInput.value = String(sec);
-  syncEvDurUI(sec);
+  const sec = readEvDurInput() || getEvDurSec();
+  commitEvDurSec(sec, { forceInput: true });
  });
 }
+/* 시작 복원: 저장 상태(match.evDurSec) → localStorage(pk_evdur_v1) → 기본 5초 */
+(function initEvDurSec(){
+ let sec = 0;
+ try {
+  const st = Number(match.evDurSec);
+  if (isFinite(st) && st >= EV_DUR_MIN) sec = clampEvDurSec(st, EV_DUR_DEFAULT);
+ } catch (_) {}
+ if (!sec){
+  try { const ls = parseInt(localStorage.getItem(EV_DUR_LS_KEY), 10); if (isFinite(ls) && ls >= EV_DUR_MIN) sec = clampEvDurSec(ls, EV_DUR_DEFAULT); } catch (_) {}
+ }
+ if (!sec) sec = EV_DUR_DEFAULT;
+ applyEvDurSec(sec, { forceInput: true, persist: true });
+})();
 const scOverlayEl = document.getElementById("scorecardOverlay");
 const scHalfBtn = document.getElementById("scHalfBtn");
 const scEndBtn = document.getElementById("scEndBtn");
@@ -12071,6 +12165,15 @@ function evSaveColors(bg, fg){
     </div>
    </div>
   </div>
+  <!-- 307·v207: 4줄 아래 남는 공간에 절대배치되는 '파주 HK 시그니처 바' — 위치·크기는 updatePanelHeight()가 자동 계산 -->
+  <div class="pkq-sig-bar" id="pkqSigBar" aria-hidden="true">
+   <span class="pkq-sig-emblem" id="pkqSigEmblem"><img id="pkqSigEmblemImg" alt=""><span class="pkq-sig-emblem-ch" id="pkqSigEmblemChar">HK</span></span>
+   <span class="pkq-sig-text">
+    <span class="pkq-sig-slogan">ONE TEAM ONE DREAM</span>
+    <span class="pkq-sig-sub"><span class="pkq-sig-club">PAJU HK</span><span class="pkq-sig-sep">◆</span><span class="pkq-sig-tour" id="pkqSigSub">파주 HK 축구센터</span></span>
+   </span>
+   <span class="pkq-sig-mark"><span class="pkq-sig-ball">⚽</span><span class="pkq-sig-hk">HK</span></span>
+  </div>
  </div>
 </div>
 <script>
@@ -12102,7 +12205,10 @@ function evSaveColors(bg, fg){
   homeEmblem: pick("homeEmblem"), awayEmblem: pick("awayEmblem"),
   homeEmblemImg: pick("homeEmblemImg"), awayEmblemImg: pick("awayEmblemImg"),
   homeEmblemChar: pick("homeEmblemChar"), awayEmblemChar: pick("awayEmblemChar"),
-  phases: Array.from(ov.querySelectorAll('[data-pkq="phase"]'))
+  phases: Array.from(ov.querySelectorAll('[data-pkq="phase"]')),
+  /* 307·v207: 파주 HK 시그니처 바 요소 */
+  sigEmblem: document.getElementById("pkqSigEmblem"), sigEmblemImg: document.getElementById("pkqSigEmblemImg"),
+  sigEmblemChar: document.getElementById("pkqSigEmblemChar"), sigSub: document.getElementById("pkqSigSub")
  };
  /* v194: 팀 엠블럼 — 이미지 로고(match.homeLogo/awayLogo)가 있으면 둥근 img, 없으면 기본 원형 텍스트 배지(기존 __pkTeamInitial/v184 스타일) */
  function syncEmblem(side){
@@ -12128,6 +12234,33 @@ function evSaveColors(bg, fg){
    if (ch.textContent !== txt) ch.textContent = txt;
    box.classList.add("is-initial");
    box.classList.toggle("is-2char", is2);
+  }
+ }
+ /* 307·v207: 파주 HK 시그니처 바 내용 — 홈팀 엠블럼(로고 있으면 이미지, 없으면 방패형 이니셜 배지) + 대회명(없으면 홈팀 이름) */
+ function syncSigBar(){
+  if (!m.sigEmblem || !m.sigEmblemImg || !m.sigEmblemChar) return;
+  const logo = (typeof match !== "undefined" && match) ? String(match.homeLogo || "") : "";
+  if (logo){
+   if (m.sigEmblemImg.getAttribute("src") !== logo) m.sigEmblemImg.setAttribute("src", logo);
+   m.sigEmblem.classList.add("has-img");
+   m.sigEmblem.classList.remove("is-initial");
+   if (m.sigEmblemChar.textContent !== "") m.sigEmblemChar.textContent = "";
+  } else {
+   if (m.sigEmblemImg.hasAttribute("src")) m.sigEmblemImg.removeAttribute("src");
+   m.sigEmblem.classList.remove("has-img");
+   m.sigEmblem.classList.add("is-initial");
+   const hn = String((typeof teamName === "function" && teamName("home")) || "파주 HK").trim();
+   let txt = "";
+   try { txt = (typeof window.__pkTeamInitial === "function") ? window.__pkTeamInitial(hn, "home") : ""; } catch (e) {}
+   if (!txt) txt = hn.replace(/\s+/g, "").slice(0, 2).toUpperCase() || "HK";
+   if (m.sigEmblemChar.textContent !== txt) m.sigEmblemChar.textContent = txt;
+  }
+  if (m.sigSub){
+   let t = "";
+   try { t = String((typeof match !== "undefined" && match && (match.title || match.comp)) || "").replace(/\s+/g, " ").trim(); } catch (e) {}
+   if (!t){ try { t = String((typeof teamName === "function" && teamName("home")) || "").trim(); } catch (e) {} }
+   if (!t) t = "파주 HK 축구센터";
+   if (m.sigSub.textContent !== t) m.sigSub.textContent = t;
   }
  }
  function setPhaseDrawer(nextOpen){
@@ -12160,6 +12293,7 @@ function evSaveColors(bg, fg){
   if (phaseToggle) phaseToggle.classList.toggle("is-end", ph === "end");
   syncEmblem("home");
   syncEmblem("away");
+  syncSigBar();
   syncPlusColors();
   /* v197: 3번째 줄 추가시간 표시·버튼 상태 — 메인 리모컨(match.stoppage)과 100% 동일 */
   const stq = Math.max(0, Math.round(Number(match.stoppage) || 0));
@@ -12318,6 +12452,7 @@ function evSaveColors(bg, fg){
  let plusColorKey = "";
  const gridEl = ov.querySelector(".pkq-grid");
  const shellEl = ov.querySelector(".pkq-shell");
+ const sigBarEl = document.getElementById("pkqSigBar"); /* 307·v207: 파주 HK 시그니처 바 */
  function round3(v){ return Math.round(v * 1000) / 1000; }
  function round1(v){ return Math.round(v * 10) / 10; }
  function clampScale(v){ return round3(Math.max(S_MIN, Math.min(S_MAX, isFinite(Number(v)) ? Number(v) : 1))); }
@@ -12419,16 +12554,43 @@ function evSaveColors(bg, fg){
   }
  }
  function updatePanelHeight(){
-  /* 306·v206: 짙은 패널 높이 = 그리드 위쪽 위치(panY 포함) + 세로 배율 적용 그리드 높이 + 아래 여백 10px (뷰포트 높이로 클램프) */
+  /* 307·v207: 간편조작바 = 파주 HK 시그니처 콘솔.
+     배경은 #quickMatchOverlay CSS가 전체 화면을 짙은 남색 그라데이션으로 덮고,
+     4줄 그리드 아래 남는 공간에 '파주 HK 시그니처 바'를 절대배치한다.
+     (그리드 레이아웃·computeAutoFit 배율 계산에는 전혀 관여하지 않아 4줄 버튼 위치·크기는 그대로)
+     남는 높이가 28px 미만이면 바를 숨겨 아주 낮은 창에서도 4줄 버튼을 절대 가리지 않는다. */
   if (!gridEl || !ov) return;
-  const nh = gridEl.offsetHeight || 0;
-  const top = (gridEl.offsetTop || 0) + panY;
-  let h = top + nh * sy + 10;
+  const bar = sigBarEl || document.getElementById("pkqSigBar");
   const vh = ov.clientHeight || 0;
-  if (vh > 0) h = Math.min(h, vh);
-  if (h < 0) h = 0;
-  ov.classList.toggle("pkq-panel-full", vh > 0 && h >= vh - 0.5);
-  ov.style.setProperty("--pkq-panel-h", (Math.round(h * 10) / 10) + "px");
+  const vw = ov.clientWidth || 0;
+  if (!bar || !vh || !vw){ ov.classList.add("pkq-sig-hidden"); return; }
+  const shell = shellEl || ov.querySelector(".pkq-shell");
+  const shellW = shell ? (shell.clientWidth || vw) : vw;
+  const cs = shell ? getComputedStyle(shell) : null;
+  const padB = cs ? (parseFloat(cs.paddingBottom) || 4) : 4;
+  const w = gridEl.offsetWidth || 0;
+  const nh = gridEl.offsetHeight || 0;
+  if (!(w > 0) || !(nh > 0) || !(sx > 0) || !(sy > 0)){ ov.classList.add("pkq-sig-hidden"); return; }
+  const visW = w * sx;
+  const visLeft = shellW / 2 - visW / 2 + panX;
+  const visBottom = (gridEl.offsetTop || 0) + panY + nh * sy;
+  const rem = vh - visBottom - Math.max(4, padB);
+  if (rem < 28){ ov.classList.add("pkq-sig-hidden"); bar.style.height = "0px"; return; }
+  const maxH = Math.max(44, Math.min(76, Math.round(visW * 0.085)));
+  const barH = Math.max(20, Math.min(maxH, rem - 4));
+  const top = Math.round((visBottom + (rem - barH) / 2) * 10) / 10;
+  const width = Math.round(Math.min(visW, shellW - 8) * 10) / 10;
+  const left = Math.round(Math.max(4, Math.min(shellW - 4 - width, visLeft)) * 10) / 10;
+  bar.style.left = left + "px";
+  bar.style.top = top + "px";
+  bar.style.width = width + "px";
+  bar.style.height = barH + "px";
+  bar.style.setProperty("--sig-h", barH + "px");
+  bar.style.setProperty("--sig-eh", Math.round(Math.max(22, Math.min(barH - 10, 56))) + "px");
+  bar.style.setProperty("--sig-fs1", (Math.round(Math.min(26, Math.max(12, barH * 0.34)) * 10) / 10) + "px");
+  bar.style.setProperty("--sig-fs2", (Math.round(Math.max(8.5, Math.min(13, barH * 0.22)) * 10) / 10) + "px");
+  ov.classList.add("pkq-sig-ready");
+  ov.classList.remove("pkq-sig-hidden");
  }
  function applyTransformUI(clamp){
   if (gridEl){

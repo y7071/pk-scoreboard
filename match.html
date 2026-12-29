@@ -4690,6 +4690,7 @@ const match = {
  nextScale: 1,
  nextDx: 0,
  nextDy: 0,
+ evDurSec: 5,
  clock: { running: false, startedAt: 0, elapsedSec: 0 }
 };
 const vis = { pk: false, match: true };
@@ -4980,6 +4981,7 @@ function saveState(){
    nextScale: Math.max(0.6, Math.min(1.8, Math.round((Number(match.nextScale) || 1) * 100) / 100)),
    nextDx: Math.max(-1000, Math.min(1000, Math.round(Number(match.nextDx) || 0))),
    nextDy: Math.max(-600, Math.min(600, Math.round(Number(match.nextDy) || 0))),
+   evDurSec: Math.min(30, Math.max(1, Math.round(Number(match.evDurSec) || 5))),
     clock: {
      running: !!match.clock.running,
      startedAt: match.clock.running ? match.clock.startedAt : 0,
@@ -7323,6 +7325,7 @@ function parseMatchState(raw){
   nextScale: Math.max(0.6, Math.min(1.8, Math.round((Number(m.nextScale) || 1) * 100) / 100)),
   nextDx: Math.max(-1000, Math.min(1000, Math.round(Number(m.nextDx) || 0))),
   nextDy: Math.max(-600, Math.min(600, Math.round(Number(m.nextDy) || 0))),
+  evDurSec: (isFinite(Number(m.evDurSec)) && Number(m.evDurSec) >= 1) ? Math.min(30, Math.max(1, Math.round(Number(m.evDurSec)))) : 0,
   clock: {
    running: clockOn,
    startedAt: clockOn ? startedAt : 0,
@@ -7477,6 +7480,7 @@ function buildSyncPayload(){
   nextScale: Math.max(0.6, Math.min(1.8, Math.round((Number(match.nextScale) || 1) * 100) / 100)),
   nextDx: Math.max(-1000, Math.min(1000, Math.round(Number(match.nextDx) || 0))),
   nextDy: Math.max(-600, Math.min(600, Math.round(Number(match.nextDy) || 0))),
+  evDurSec: Math.min(30, Math.max(1, Math.round(Number(match.evDurSec) || 5))),
    clock: {
     running: !!c.running,
     startedAt: c.running ? c.startedAt : 0,
@@ -7538,6 +7542,11 @@ function applySyncedState(s){
  match.nextScale = s.match.nextScale;
  match.nextDx = s.match.nextDx;
  match.nextDy = s.match.nextDy;
+ if (isFinite(Number(s.match.evDurSec)) && Number(s.match.evDurSec) >= 1){
+  match.evDurSec = Math.min(30, Math.max(1, Math.round(Number(s.match.evDurSec))));
+  try { localStorage.setItem("pk_evdur_v1", String(match.evDurSec)); } catch (_) {}
+  if (typeof applyEvDurSec === "function"){ try { applyEvDurSec(match.evDurSec, { forceInput: true, persist: false }); } catch (_) {} }
+ }
  match.clock = { running: s.match.clock.running, startedAt: s.match.clock.startedAt, elapsedSec: s.match.clock.elapsedSec };
  vis.pk = s.vis.pk;
  vis.match = s.vis.match;
@@ -7889,6 +7898,7 @@ function restoreSavedState(){
   match.nextScale = parsed.nextScale || 1;
   match.nextDx = parsed.nextDx || 0;
   match.nextDy = parsed.nextDy || 0;
+  match.evDurSec = parsed.evDurSec || 0;
   if (!match.nextText){
    try {
     var _nmLs = JSON.parse(localStorage.getItem("pk_nextmatch_v1") || "null");
@@ -7903,6 +7913,9 @@ function restoreSavedState(){
   }
   if (!match.endMin){
    try { var _emLs = parseInt(localStorage.getItem("pk_endmin_v1"), 10); if (isFinite(_emLs) && _emLs > 0) match.endMin = Math.min(120, _emLs); } catch (_) {}
+  }
+  if (!match.evDurSec){
+   try { var _edLs = parseInt(localStorage.getItem("pk_evdur_v1"), 10); if (isFinite(_edLs) && _edLs >= 1) match.evDurSec = Math.min(30, _edLs); } catch (_) {}
   }
   match.clock = parsed.clock;
  }
@@ -8002,9 +8015,29 @@ const evInInput = document.getElementById("evInInput");
 const evStatusEl = document.getElementById("evStatus");
 const evSecInput = document.getElementById("evSecInput");
 const evDurBtns = Array.from(document.querySelectorAll(".ev-dur[data-sec]"));
+/* 307차: 표시시간(#evSecInput) 자동 저장(localStorage pk_evdur_v1) + 실시간 동기화(match.evDurSec) — 1~30초, 기본 5초 */
+const EV_DUR_LS_KEY = "pk_evdur_v1";
+const EV_DUR_MIN = 1;
+const EV_DUR_MAX = 30;
+const EV_DUR_DEFAULT = 5;
+function clampEvDurSec(v, fallback){
+ const n = Math.round(Number(v));
+ if (!isFinite(n) || n < EV_DUR_MIN) return (fallback === undefined ? EV_DUR_DEFAULT : fallback);
+ return Math.min(EV_DUR_MAX, n);
+}
+function readEvDurInput(){
+ if (!evSecInput) return 0;
+ const raw = String(evSecInput.value == null ? "" : evSecInput.value).trim();
+ if (!raw) return 0;
+ const n = Number(raw);
+ if (!isFinite(n) || n < EV_DUR_MIN) return 0;
+ return Math.min(EV_DUR_MAX, Math.round(n));
+}
 function getEvDurSec(){
- const v = evSecInput ? Math.round(Number(evSecInput.value)) : 5;
- return (isFinite(v) && v >= 1) ? Math.min(30, v) : 5;
+ const st = (typeof match !== "undefined" && match) ? Number(match.evDurSec) : NaN;
+ if (isFinite(st) && st >= EV_DUR_MIN) return clampEvDurSec(st, EV_DUR_DEFAULT);
+ if (evSecInput) return clampEvDurSec(evSecInput.value, EV_DUR_DEFAULT);
+ return EV_DUR_DEFAULT;
 }
 function syncEvDurUI(sec){
  const s = String(sec);
@@ -8019,6 +8052,27 @@ function syncEvDurUI(sec){
   const open = btn && btn.getAttribute("aria-expanded") === "true";
   badge.textContent = s + "초 " + (open ? "▲" : "▼");
  }
+}
+/* 저장된 표시시간을 상태(match.evDurSec)·localStorage·입력칸·버튼·배지에 함께 반영 */
+function applyEvDurSec(sec, opts){
+ opts = opts || {};
+ const s = clampEvDurSec(sec, EV_DUR_DEFAULT);
+ match.evDurSec = s;
+ if (opts.persist !== false){ try { localStorage.setItem(EV_DUR_LS_KEY, String(s)); } catch (_) {} }
+ if (evSecInput && (opts.forceInput === true || document.activeElement !== evSecInput)){
+  const sv = String(s);
+  if (evSecInput.value !== sv) evSecInput.value = sv;
+ }
+ syncEvDurUI(s);
+ return s;
+}
+function commitEvDurSec(sec, opts){
+ opts = opts || {};
+ const prev = (typeof match !== "undefined" && match) ? Number(match.evDurSec) : NaN;
+ const s = applyEvDurSec(sec, opts);
+ if (prev === s && opts.force !== true) return s;
+ if (typeof commitLocalChange === "function"){ try { commitLocalChange(); } catch (_) {} }
+ return s;
 }
 // 교체 아래 가로 3개 서랍 (숨김·표시시간 / 카드 수 / 전체 카드)
 const evDrawerBtns = Array.from(document.querySelectorAll(".ev-drawer-btn"));
@@ -8061,19 +8115,38 @@ if (matchDetailsEl && matchDetailsToggleBtn){
 }
 evDurBtns.forEach(b => {
  b.addEventListener("click", () => {
-  const sec = Math.min(30, Math.max(1, Number(b.dataset.sec) || 5));
-  if (evSecInput) evSecInput.value = String(sec);
-  syncEvDurUI(sec);
+  const sec = Math.min(EV_DUR_MAX, Math.max(EV_DUR_MIN, Number(b.dataset.sec) || EV_DUR_DEFAULT));
+  commitEvDurSec(sec, { forceInput: true });
  });
 });
 if (evSecInput) {
- evSecInput.addEventListener("input", () => syncEvDurUI(getEvDurSec()));
+ evSecInput.addEventListener("input", () => {
+  const sec = readEvDurInput();
+  if (!sec){ syncEvDurUI(getEvDurSec()); return; }
+  commitEvDurSec(sec, {});
+ });
+ evSecInput.addEventListener("change", () => {
+  const sec = readEvDurInput() || getEvDurSec();
+  commitEvDurSec(sec, { forceInput: true });
+ });
  evSecInput.addEventListener("blur", () => {
-  const sec = getEvDurSec();
-  evSecInput.value = String(sec);
-  syncEvDurUI(sec);
+  const sec = readEvDurInput() || getEvDurSec();
+  commitEvDurSec(sec, { forceInput: true });
  });
 }
+/* 시작 복원: 저장 상태(match.evDurSec) → localStorage(pk_evdur_v1) → 기본 5초 */
+(function initEvDurSec(){
+ let sec = 0;
+ try {
+  const st = Number(match.evDurSec);
+  if (isFinite(st) && st >= EV_DUR_MIN) sec = clampEvDurSec(st, EV_DUR_DEFAULT);
+ } catch (_) {}
+ if (!sec){
+  try { const ls = parseInt(localStorage.getItem(EV_DUR_LS_KEY), 10); if (isFinite(ls) && ls >= EV_DUR_MIN) sec = clampEvDurSec(ls, EV_DUR_DEFAULT); } catch (_) {}
+ }
+ if (!sec) sec = EV_DUR_DEFAULT;
+ applyEvDurSec(sec, { forceInput: true, persist: true });
+})();
 const scOverlayEl = document.getElementById("scorecardOverlay");
 const scHalfBtn = document.getElementById("scHalfBtn");
 const scEndBtn = document.getElementById("scEndBtn");
