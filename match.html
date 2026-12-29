@@ -4683,6 +4683,8 @@ const match = {
  phase: "first",
  stage: DEFAULT_MATCH_STAGE,
  stoppage: 0,
+ endMin: 0,
+ endOff: 0,
  clock: { running: false, startedAt: 0, elapsedSec: 0 }
 };
 const vis = { pk: false, match: true };
@@ -4966,6 +4968,8 @@ function saveState(){
     phase: match.phase,
     stage: match.stage,
     stoppage: match.stoppage,
+   endMin: Math.max(0, Math.min(120, Math.round(Number(match.endMin) || 0))),
+   endOff: Math.max(0, Math.min(7200, Math.round(Number(match.endOff) || 0))),
     clock: {
      running: !!match.clock.running,
      startedAt: match.clock.running ? match.clock.startedAt : 0,
@@ -5549,6 +5553,7 @@ const evHomeHeadEl = document.getElementById("evHomeHead");
  }
  renderLogoPreviews();
  renderMatchClock();
+ if (typeof window.__pkEndMinRefreshInputs === "function") { try { window.__pkEndMinRefreshInputs(); } catch (e) {} }
 }
 function changeMatchScore(team, delta){
  if (isDisplayMode) return;
@@ -5642,6 +5647,7 @@ function resetMatchTimer(skipConfirm){
  match.clock.running = false;
  match.clock.startedAt = 0;
  match.clock.elapsedSec = 0;
+ match.endOff = 0;
  if (matchMinInput) matchMinInput.value = "0";
  if (matchSecInput) matchSecInput.value = "0";
  updateMatchControls();
@@ -7300,6 +7306,8 @@ function parseMatchState(raw){
   phase: normalizePhase(m.phase),
   stage: typeof m.stage === "string" ? m.stage.replace(/\s+/g, " ").trim().slice(0, MAX_STAGE_CHARS) : DEFAULT_MATCH_STAGE,
   stoppage: clampIntNum(m.stoppage, 0, MAX_STOPPAGE, 0),
+  endMin: clampIntNum(m.endMin, 0, 120, 0),
+  endOff: clampIntNum(m.endOff, 0, 7200, 0),
   clock: {
    running: clockOn,
    startedAt: clockOn ? startedAt : 0,
@@ -7447,6 +7455,8 @@ function buildSyncPayload(){
    phase: match.phase,
    stage: String(match.stage || "").trim().slice(0, MAX_STAGE_CHARS),
    stoppage: Math.max(0, Math.min(MAX_STOPPAGE, Math.round(Number(match.stoppage) || 0))),
+  endMin: Math.max(0, Math.min(120, Math.round(Number(match.endMin) || 0))),
+  endOff: Math.max(0, Math.min(7200, Math.round(Number(match.endOff) || 0))),
    clock: {
     running: !!c.running,
     startedAt: c.running ? c.startedAt : 0,
@@ -7501,6 +7511,8 @@ function applySyncedState(s){
  match.phase = s.match.phase;
  match.stage = s.match.stage;
  match.stoppage = s.match.stoppage;
+ match.endMin = s.match.endMin;
+ match.endOff = s.match.endOff;
  match.clock = { running: s.match.clock.running, startedAt: s.match.clock.startedAt, elapsedSec: s.match.clock.elapsedSec };
  vis.pk = s.vis.pk;
  vis.match = s.vis.match;
@@ -7845,6 +7857,11 @@ function restoreSavedState(){
   match.phase = parsed.phase;
   match.stage = parsed.stage;
   match.stoppage = parsed.stoppage;
+  match.endMin = parsed.endMin;
+  match.endOff = parsed.endOff;
+  if (!match.endMin){
+   try { var _emLs = parseInt(localStorage.getItem("pk_endmin_v1"), 10); if (isFinite(_emLs) && _emLs > 0) match.endMin = Math.min(120, _emLs); } catch (_) {}
+  }
   match.clock = parsed.clock;
  }
  const seq = Number(data.seq);
@@ -8479,6 +8496,7 @@ document.getElementById("nextMatchResetBtn")?.addEventListener("click", () => {
  match.awayScore = 0;
  match.phase = "first";
  match.stoppage = 0;
+ match.endOff = 0;
  match.clock = { running: false, startedAt: 0, elapsedSec: 0 };
  match.awayColor = DEFAULT_AWAY_COLOR;
  match.awayLogo = "";
@@ -9415,8 +9433,38 @@ function evSaveColors(bg, fg){
 
     var chip = document.createElement("div");
     chip.id = "timerTitleChip";
-    chip.textContent = "경기현황판 타이머 조작";
+    var ttcLbl = document.createElement("span");
+    ttcLbl.id = "timerTitleChipLabel";
+    ttcLbl.className = "ttc-label";
+    ttcLbl.textContent = "경기현황판 타이머 조작";
+    chip.appendChild(ttcLbl);
+    var ttcEnd = document.createElement("label");
+    ttcEnd.className = "ttc-endmin";
+    ttcEnd.setAttribute("aria-label", "경기 종료 몇 분 전부터 10분 전 배너를 표시할지 입력 (비우거나 0이면 끔)");
+    var ttcEndT1 = document.createElement("span");
+    ttcEndT1.className = "ttc-em-txt";
+    ttcEndT1.textContent = "종료";
+    var ttcEndInp = document.createElement("input");
+    ttcEndInp.id = "timerEndMinInput";
+    ttcEndInp.className = "ttc-em-inp";
+    ttcEndInp.type = "number";
+    ttcEndInp.setAttribute("inputmode", "numeric");
+    ttcEndInp.min = "0";
+    ttcEndInp.max = "120";
+    ttcEndInp.step = "1";
+    ttcEndInp.placeholder = "";
+    ttcEndInp.autocomplete = "off";
+    ttcEndInp.setAttribute("data-endmin", "1");
+    ttcEndInp.setAttribute("aria-label", "경기 종료 몇 분 전부터 10분 전 배너 표시 (0이면 끔)");
+    var ttcEndT2 = document.createElement("span");
+    ttcEndT2.className = "ttc-em-txt";
+    ttcEndT2.textContent = "분";
+    ttcEnd.appendChild(ttcEndT1);
+    ttcEnd.appendChild(ttcEndInp);
+    ttcEnd.appendChild(ttcEndT2);
+    chip.appendChild(ttcEnd);
     row.appendChild(chip);
+    if (typeof window.__pkEndMinBind === "function") { try { window.__pkEndMinBind(); } catch (e) {} }
 
     // 라벨을 34% 폭에 맞게 짧고 또렷하게 (경기 구분: 친선경기 → 친선경기)
     var lbl = fold.querySelector(".round-fold-lbl");
@@ -9680,7 +9728,10 @@ function evSaveColors(bg, fg){
       var running = isTimerRunning();
       if (chip) {
         chip.classList.toggle("is-running", running);
-        chip.textContent = running ? "● 경기현황판 타이머 작동 중" : "경기현황판 타이머 조작";
+        var chipLbl = chip.querySelector(".ttc-label");
+        var chipTxt = running ? "● 경기현황판 타이머 작동 중" : "경기현황판 타이머 조작";
+        if (chipLbl) { if (chipLbl.textContent !== chipTxt) chipLbl.textContent = chipTxt; }
+        else chip.textContent = chipTxt;
       }
       if (running) {
         if (timerWaitId) { clearTimeout(timerWaitId); timerWaitId = null; }
@@ -11367,6 +11418,307 @@ function evSaveColors(bg, fg){
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initSideArrows);
   else initSideArrows();
   setTimeout(initSideArrows, 500);
+})();
+</script>
+
+<style id="pk-endwarn-style">
+/* === 302. 경기 종료 10분 전 배너(방송) · ● 라이브 방송 중(방송) · 리모컨 종료 [ ] 분 입력칸 === */
+#pkEndWarnBanner{position:fixed;left:0;top:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0 12px 9px;border-radius:12px;border:2px solid #ffe066;background:linear-gradient(180deg,#ff3830,#c31414);color:#fff;font-family:Arial,"Noto Sans KR",sans-serif;text-align:center;white-space:nowrap;pointer-events:none;box-sizing:border-box;overflow:hidden;box-shadow:0 0 22px rgba(255,60,45,.85),inset 0 0 14px rgba(255,235,150,.35);animation:pkEndWarnBlink .9s steps(1,end) infinite}
+#pkEndWarnBanner[hidden]{display:none!important}
+#pkEndWarnBanner .pew-line1{display:block;font-size:var(--pew-fs1,22px);font-weight:900;line-height:1.08;letter-spacing:-.01em;color:#ffffff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#pkEndWarnBanner .pew-line2{display:block;font-size:var(--pew-fs2,19px);font-weight:900;line-height:1.08;letter-spacing:-.01em;color:#ffe45c;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#pkEndWarnBanner .pew-bar{position:absolute;left:9px;right:9px;bottom:4px;height:6px;border-radius:999px;background:rgba(0,0,0,.5);border:1px solid rgba(255,238,150,.6);box-sizing:border-box;overflow:hidden;box-shadow:inset 0 0 4px rgba(0,0,0,.65)}
+#pkEndWarnBanner .pew-bar-fill{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(180deg,#ff7a6b,#ff1f1f);box-shadow:0 0 8px rgba(255,60,45,.95);transition:width .4s linear}
+@keyframes pkEndWarnBlink{
+ 0%,49.99%{background:linear-gradient(180deg,#ff3830,#c31414);border-color:#fff7b0;box-shadow:0 0 28px rgba(255,70,45,.98),inset 0 0 18px rgba(255,240,150,.55)}
+ 50%,100%{background:linear-gradient(180deg,#8e0d0d,#5c0606);border-color:#eab308;box-shadow:0 0 8px rgba(255,60,45,.45),inset 0 0 8px rgba(255,230,120,.12)}
+}
+#pkLiveBadge{position:fixed;left:0;top:0;z-index:7;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:5px 14px;border-radius:999px;border:1.5px solid rgba(248,113,113,.92);background:linear-gradient(180deg,rgba(16,26,38,.94),rgba(6,12,20,.94));color:#fff;font-family:Arial,"Noto Sans KR",sans-serif;font-weight:900;font-size:clamp(11px,1.2vw,17px);line-height:1;letter-spacing:-.01em;white-space:nowrap;pointer-events:none;box-sizing:border-box;box-shadow:0 0 16px rgba(239,68,68,.5),0 2px 8px rgba(0,0,0,.55);transform:translate(-50%,-50%)}
+#pkLiveBadge.is-hidden{visibility:hidden!important}
+#pkLiveBadge .plp-dot{display:inline-block;font-size:1.05em;line-height:1;color:#ff3b30;text-shadow:0 0 10px rgba(255,59,48,.95);animation:pkLiveDotBlink 1s steps(1,end) infinite}
+#pkLiveBadge .plp-txt{display:inline-block;line-height:1}
+@keyframes pkLiveDotBlink{0%,49.99%{opacity:1}50%,100%{opacity:.18}}
+html[data-only] #pkEndWarnBanner,html[data-only] #pkLiveBadge{display:none!important}
+/* 리모컨 상단 경기현황판 타이머 조작 칸 — 종료 [ ] 분 (기존 28px 높이 그대로) */
+body.mode-remote #timerTitleChip{gap:4px!important;padding:0 6px!important}
+body.mode-remote #timerTitleChip .ttc-label{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;line-height:1}
+body.mode-remote #timerTitleChip.is-running .ttc-label{font-size:10px!important;letter-spacing:-.03em!important}
+body.mode-remote #timerTitleChip .ttc-endmin{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:2px;height:22px;line-height:1;white-space:nowrap}
+body.mode-remote #timerTitleChip .ttc-em-txt{font-size:10.5px;font-weight:900;color:#cbd5e1;line-height:1}
+body.mode-remote #timerTitleChip .ttc-em-inp{width:25px;height:22px;margin:0;padding:0;border:1px solid rgba(101,201,184,.55);border-radius:5px;background:#0b1a26;color:#fff;font-size:12px;font-weight:900;line-height:1;text-align:center;font-variant-numeric:tabular-nums;box-sizing:border-box;appearance:textfield;-moz-appearance:textfield;-webkit-appearance:none}
+body.mode-remote #timerTitleChip .ttc-em-inp::-webkit-outer-spin-button,
+body.mode-remote #timerTitleChip .ttc-em-inp::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;display:none}
+body.mode-remote #timerTitleChip .ttc-endmin.is-on .ttc-em-inp{border-color:#fbbf24;color:#fde68a;background:#1c1606;box-shadow:0 0 5px rgba(251,191,36,.45)}
+body.mode-remote #timerTitleChip .ttc-endmin.is-on .ttc-em-txt{color:#fde68a}
+body.mode-remote #timerTitleChip .ttc-em-inp:focus{outline:none;border-color:#fff;box-shadow:0 0 0 1.5px #fbbf24}
+/* 간편조작바 3째 줄 — 추가시간 버튼을 조금 좁히고 오른쪽에 종료 [ ] 분 같은 줄 배치(높이 0px 증가) */
+#quickMatchOverlay .pkq-extra{gap:clamp(2px,.9vw,4px)}
+#quickMatchOverlay .pkq-extra > .pkq-endmin{flex:0 0 auto;width:auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:2px;padding:0 clamp(3px,.7vw,5px);background:#0b1520;border:1.5px solid rgba(101,201,184,.78);color:#cbd5e1;border-radius:7px;box-sizing:border-box;letter-spacing:-.03em;white-space:nowrap;overflow:visible}
+#quickMatchOverlay .pkq-extra > .pkq-endmin .pkq-em-txt{flex:0 0 auto;font-size:inherit;font-weight:900;line-height:1;color:#d7efe9}
+#quickMatchOverlay .pkq-extra > .pkq-endmin input{flex:0 0 auto;width:2.1em;height:calc(100% - 8px);min-height:0;margin:0;padding:0;border:1px solid #3d6a76;border-radius:5px;background:#06121c;color:#fff;font-size:inherit;font-weight:900;line-height:1;text-align:center;font-variant-numeric:tabular-nums;box-sizing:border-box;appearance:textfield;-moz-appearance:textfield;-webkit-appearance:none}
+#quickMatchOverlay .pkq-extra > .pkq-endmin input::-webkit-outer-spin-button,
+#quickMatchOverlay .pkq-extra > .pkq-endmin input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;display:none}
+#quickMatchOverlay .pkq-extra > .pkq-endmin.is-on{border-color:#fbbf24;box-shadow:0 0 8px rgba(251,191,36,.35)}
+#quickMatchOverlay .pkq-extra > .pkq-endmin.is-on input{border-color:#fbbf24;color:#fde68a;background:#1c1606}
+#quickMatchOverlay .pkq-extra > .pkq-endmin.is-on .pkq-em-txt{color:#fde68a}
+#quickMatchOverlay .pkq-extra > .pkq-endmin input:focus{outline:none;border-color:#fff;box-shadow:0 0 0 1.5px #fbbf24}
+/* 리모컨 전용 경기 종료 알림 토스트 — 누르면 이번 하프 구간 배너 숨김 */
+#pkEndMinToast{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:10040;display:none;align-items:center;justify-content:center;gap:5px;max-width:calc(100vw - 20px);padding:7px 14px;border-radius:999px;border:1.5px solid #ffe066;background:linear-gradient(180deg,#ff3830,#b31212);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;line-height:1.1;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.5),0 0 14px rgba(255,70,45,.85);cursor:pointer;-webkit-tap-highlight-color:transparent;animation:pkEndMinToastBlink .9s steps(1,end) infinite}
+#pkEndMinToast.is-show{display:inline-flex}
+#pkEndMinToast:active{transform:translateX(-50%) scale(.97)}
+@keyframes pkEndMinToastBlink{0%,49.99%{filter:brightness(1.12)}50%,100%{filter:brightness(.85)}}
+</style>
+<script id="pk-endwarn-script">
+(function(){
+  "use strict";
+  var LS_KEY = "pk_endmin_v1";
+  var MAX_MIN = 120;
+  var dispReady = false, toastReady = false;
+  var bannerEl = null, liveEl = null, toastEl = null;
+  var lastAlertTarget = 0;
+
+  function isDisp(){ return typeof isDisplayMode !== "undefined" && isDisplayMode === true; }
+  function clampMin(v){ var n = parseInt(v, 10); if (!isFinite(n) || n < 0) n = 0; return Math.min(MAX_MIN, n); }
+  function getMin(){ try { return clampMin(match.endMin); } catch (e) { return 0; } }
+  function getOff(){ try { return Math.max(0, Math.round(Number(match.endOff) || 0)); } catch (e) { return 0; } }
+
+  /* 현재 경기 종료 10분 전 구간이면 {target, half, mins} 반환, 아니면 null */
+  function computeAlert(now){
+    var n = getMin();
+    if (n <= 0) return null;
+    try { if (typeof extra !== "undefined" && extra && (extra.sc === "half" || extra.sc === "end")) return null; } catch (e) {}
+    try { if (typeof match !== "undefined" && match && match.phase === "end") return null; } catch (e) {}
+    var elapsed = 0;
+    try { elapsed = clockElapsedSec(match.clock, now || Date.now()); } catch (e) { elapsed = Number(match.clock && match.clock.elapsedSec) || 0; }
+    if (!isFinite(elapsed) || elapsed < 0) elapsed = 0;
+    var t1 = n * 60, t2 = 2 * n * 60, target = 0, half = 0;
+    var w1 = Math.max(0, t1 - 600), w2 = Math.max(0, t2 - 600);
+    if (elapsed < t1 && elapsed >= w1) { target = t1; half = 1; }
+    else if (elapsed >= t1 && elapsed < t2 && elapsed >= w2) { target = t2; half = 2; }
+    if (!target) return null;
+    var mins = Math.max(1, Math.min(10, Math.ceil((target - elapsed) / 60)));
+    var start = (half === 1) ? w1 : Math.max(t1, w2);
+    return { target: target, half: half, mins: mins, elapsed: elapsed, start: start };
+  }
+
+  /* ---------- 리모컨: 종료 [ ] 분 입력 (일반 리모컨 + 간편조작바 양방향 동기) ---------- */
+  function refreshInputs(skipEl){
+    var n = getMin();
+    var val = String(n);
+    var on = n > 0;
+    var list = document.querySelectorAll('input[data-endmin="1"]');
+    for (var i = 0; i < list.length; i++){
+      var el = list[i];
+      if (el !== skipEl && document.activeElement !== el && el.value !== val) el.value = val;
+      var wrap = el.closest ? el.closest(".ttc-endmin, .pkq-endmin") : null;
+      if (wrap) wrap.classList.toggle("is-on", on);
+    }
+  }
+  function bindInputs(){
+    var list = document.querySelectorAll('input[data-endmin="1"]');
+    for (var i = 0; i < list.length; i++){
+      var el = list[i];
+      if (el.getAttribute("data-endmin-bound") === "1") continue;
+      el.setAttribute("data-endmin-bound", "1");
+      el.addEventListener("input", function(){ setMin(this.value, this); });
+      el.addEventListener("change", function(){ setMin(this.value, null); });
+      el.addEventListener("blur", function(){ refreshInputs(null); });
+      el.addEventListener("focus", function(){ try { this.select(); } catch (e) {} });
+    }
+    refreshInputs(null);
+  }
+  function setMin(v, skipEl){
+    var n = clampMin(v);
+    var changed = false;
+    try {
+      if (clampMin(match.endMin) !== n || Math.round(Number(match.endOff) || 0) !== 0) changed = true;
+      match.endMin = n;
+      match.endOff = 0;
+    } catch (e) {}
+    try { localStorage.setItem(LS_KEY, String(n)); } catch (e) {}
+    refreshInputs(skipEl);
+    if (changed && !isDisp() && typeof commitLocalChange === "function") { try { commitLocalChange(); } catch (e) {} }
+    if (!isDisp()) updateRemote();
+  }
+
+  function ensureToast(){
+    if (toastReady || !document.body) return;
+    toastEl = document.createElement("button");
+    toastEl.type = "button";
+    toastEl.id = "pkEndMinToast";
+    toastEl.setAttribute("aria-label", "방송의 경기 종료 10분 전 배너를 이번 하프 동안 숨기기");
+    toastEl.addEventListener("click", function(){
+      var a = computeAlert(Date.now());
+      if (!a) return;
+      try { match.endOff = a.target; } catch (e) {}
+      try { if (typeof commitLocalChange === "function") commitLocalChange(); } catch (e) {}
+      updateRemote();
+    });
+    document.body.appendChild(toastEl);
+    toastReady = true;
+  }
+  function updateRemote(){
+    bindInputs();
+    ensureToast();
+    if (!toastEl) return;
+    var now = Date.now();
+    var a = computeAlert(now);
+    var off = getOff();
+    /* 이번 하프 구간이 끝났거나 타이머가 초기화되면 숨김 상태 해제(다음 하프·재시작 시 다시 표시) */
+    if ((!a || (a && a.target !== off)) && off !== 0){
+      try { match.endOff = 0; if (typeof commitLocalChange === "function") commitLocalChange(); } catch (e) {}
+      off = 0;
+    }
+    var show = !!(a && a.target !== off);
+    if (show){
+      if (lastAlertTarget !== a.target){
+        lastAlertTarget = a.target;
+        try { if (navigator.vibrate) navigator.vibrate([180, 100, 180]); } catch (e) {}
+      }
+      var msg = "⏰ 경기 종료 " + a.mins + "분 전 · 눌러서 숨김";
+      if (toastEl.textContent !== msg) toastEl.textContent = msg;
+      toastEl.classList.add("is-show");
+    } else {
+      if (!a) lastAlertTarget = 0;
+      toastEl.classList.remove("is-show");
+    }
+  }
+
+  /* ---------- 방송 화면: 경기 종료 10분 전 배너 + ● 라이브 방송 중 ---------- */
+  function ensureDisplayDom(){
+    if (dispReady || !document.body) return;
+    if (!document.body.classList.contains("mode-display")) return;
+    dispReady = true;
+    if (document.documentElement.hasAttribute("data-only")) return;
+    bannerEl = document.createElement("div");
+    bannerEl.id = "pkEndWarnBanner";
+    bannerEl.hidden = true;
+    bannerEl.innerHTML = '<span class="pew-line1" id="pkEndWarnLine1">경기 종료 10분 전</span><span class="pew-line2">경기 종료 임박!</span><span class="pew-bar" aria-hidden="true"><span class="pew-bar-fill" id="pkEndWarnBarFill"></span></span>';
+    document.body.appendChild(bannerEl);
+    liveEl = document.createElement("div");
+    liveEl.id = "pkLiveBadge";
+    liveEl.innerHTML = '<span class="plp-dot" aria-hidden="true">●</span><span class="plp-txt">라이브 방송 중</span>';
+    document.body.appendChild(liveEl);
+  }
+  function setBannerFont(fs1){
+    var f1 = Math.max(10, Math.min(30, fs1));
+    var f2 = Math.max(9.5, Math.min(27, f1 * 0.875));
+    bannerEl.style.setProperty("--pew-fs1", (Math.round(f1 * 10) / 10) + "px");
+    bannerEl.style.setProperty("--pew-fs2", (Math.round(f2 * 10) / 10) + "px");
+  }
+  function updateDisplay(now){
+    if (!dispReady) ensureDisplayDom();
+    if (!bannerEl || !liveEl) return;
+    var scoreEl = document.getElementById("matchPanel");
+    var clockEl = document.getElementById("clockPanel");
+    var holder = document.getElementById("matchHolder");
+    var clockHolder = document.getElementById("clockHolder");
+    var vsOv = document.getElementById("pkVsOverlay");
+    var vsOn = !!(vsOv && !vsOv.hidden && vsOv.style.display !== "none");
+    var pkOn = false, scoreVisible = false, clockVisible = false;
+    try { pkOn = (typeof vis !== "undefined" && vis && vis.pk === true); } catch (e) {}
+    try { scoreVisible = (typeof vis !== "undefined" && vis && vis.match === true); } catch (e) {}
+    try { clockVisible = (typeof extra !== "undefined" && extra && extra.clockVisible === true); } catch (e) {}
+    if (holder && getComputedStyle(holder).display === "none") scoreVisible = false;
+    if (clockHolder && getComputedStyle(clockHolder).display === "none") clockVisible = false;
+    var sr = (scoreEl && scoreVisible) ? scoreEl.getBoundingClientRect() : null;
+    var cr = (clockEl && clockVisible) ? clockEl.getBoundingClientRect() : null;
+    var gapRight = (cr && cr.width > 0) ? cr.left : (window.innerWidth - 8);
+    var gapStart = (sr && sr.width > 0) ? sr.right : 8;
+    var gapLeft = (sr && sr.width > 0) ? (sr.right + 6) : 8;
+    var availAll = Math.max(0, gapRight - gapLeft - 6);
+
+    /* 1) 경기 종료 10분 전 배너 */
+    var a = computeAlert(now);
+    var off = getOff();
+    var showBanner = !!(a && a.target !== off && !pkOn && !vsOn && sr && sr.width > 0 && sr.height > 0);
+    var bannerW = 0;
+    if (showBanner){
+      bannerEl.hidden = false;
+      var txt = "경기 종료 " + a.mins + "분 전";
+      var l1 = document.getElementById("pkEndWarnLine1");
+      if (l1 && l1.textContent !== txt) l1.textContent = txt;
+      var barFill = document.getElementById("pkEndWarnBarFill");
+      if (barFill){
+        var denom = Math.min(600, a.target - a.start);
+        if (!(denom > 0)) denom = 600;
+        var frac = (a.target - a.elapsed) / denom;
+        if (!isFinite(frac)) frac = 0;
+        frac = Math.max(0, Math.min(1, frac));
+        barFill.style.width = (Math.round(frac * 1000) / 10) + "%";
+      }
+      bannerEl.style.height = Math.round(sr.height) + "px";
+      bannerEl.style.left = Math.round(sr.right + 6) + "px";
+      bannerEl.style.top = Math.round(sr.top) + "px";
+      /* 점수판 높이에 맞춘 기본 글자 크기 → 오른쪽 시계와 겹치지 않게 폭에 맞춰 자동 축소 */
+      var baseFs = Math.max(12, sr.height * 0.27);
+      var fs = baseFs;
+      setBannerFont(fs);
+      bannerW = bannerEl.getBoundingClientRect().width;
+      var guard = 0;
+      while (bannerW > availAll && availAll > 60 && fs > 10 && guard++ < 6){
+        fs = Math.max(10, fs * (availAll / bannerW) * 0.97);
+        setBannerFont(fs);
+        bannerW = bannerEl.getBoundingClientRect().width;
+      }
+      if (bannerW > availAll + 4) { bannerEl.hidden = true; showBanner = false; bannerW = 0; }
+    } else {
+      bannerEl.hidden = true;
+    }
+
+    /* 2) ● 라이브 방송 중 — 점수판과 시계 사이 가운데 (승부차기·VS 화면이 뜨면 자동 숨김) */
+    if (pkOn || vsOn){ liveEl.classList.add("is-hidden"); return; }
+    var pw = liveEl.offsetWidth || 0;
+    var leftBound = showBanner ? (gapLeft + bannerW) : gapStart;
+    var remain = gapRight - leftBound - 4;
+    if (showBanner && remain < pw + 8){
+      /* 배너와 라이브 표시가 함께 들어갈 자리가 없으면 배너 글자를 줄여 둘 다 유지 시도(최소 10px) */
+      var tryW = availAll - pw - 12;
+      if (tryW >= 120 && bannerW > tryW){
+        var origFs = fs, origW = bannerW;
+        var tfs = fs, tguard = 0;
+        while (bannerW > tryW && tfs > 10 && tguard++ < 6){
+          tfs = Math.max(10, tfs * (tryW / bannerW) * 0.97);
+          setBannerFont(tfs);
+          bannerW = bannerEl.getBoundingClientRect().width;
+        }
+        leftBound = gapLeft + bannerW;
+        remain = gapRight - leftBound - 4;
+        if (remain < pw + 6){
+          /* 그래도 안 들어가면 원래 크기로 되돌리고 라이브 표시만 잠시 숨김 */
+          setBannerFont(origFs);
+          bannerW = origW;
+          leftBound = gapLeft + bannerW;
+          remain = gapRight - leftBound - 4;
+        }
+      }
+    }
+    if (remain < pw + 6){ liveEl.classList.add("is-hidden"); return; }
+    var cx = (leftBound + gapRight) / 2;
+    var cy = (sr && sr.width > 0) ? ((sr.top + sr.bottom) / 2) : ((cr && cr.width > 0) ? ((cr.top + cr.bottom) / 2) : 40);
+    var minX = pw / 2 + 4, maxX = window.innerWidth - pw / 2 - 4;
+    if (cx < minX) cx = minX;
+    if (cx > maxX) cx = maxX;
+    liveEl.classList.remove("is-hidden");
+    liveEl.style.left = (Math.round(cx * 10) / 10) + "px";
+    liveEl.style.top = (Math.round(cy * 10) / 10) + "px";
+  }
+
+  function tick(){
+    if (isDisp()) updateDisplay(Date.now());
+    else updateRemote();
+  }
+  window.__pkEndMinVal = function(){ return getMin(); };
+  window.__pkEndMinRefreshInputs = function(){ try { bindInputs(); } catch (e) {} };
+  window.__pkEndMinBind = function(){ try { bindInputs(); } catch (e) {} };
+  window.__pkEndMinUpdate = tick;
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(tick, 60); });
+  else setTimeout(tick, 60);
+  setTimeout(tick, 350);
+  setTimeout(tick, 900);
+  setInterval(tick, 250);
+  window.addEventListener("resize", tick);
 })();
 </script>
 
