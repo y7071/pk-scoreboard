@@ -4036,6 +4036,38 @@ body[data-hk-white="1"] .mpanel .m-logo.home:not(.is-initial):not(.is-empty){
    구워진 링은 ::after 파랑 링 뒤로 완전히 숨김 → 링은 CSS 이중 링 하나만 */
 .tk-avatar.is-hk-emblem img{width:125%;height:125%}
 </style>
+<style id="pk329Style">
+/* === 329차 5건 ===
+   1) 하단 티커 선수 등번호 앞 NO. 제거 (JS 렌더링 — tickerItemsData/buildTickerTrackHtml)
+   2) 승부차기 현황판 #pkHomeLogo · 리모컨 승부차기 조작 줄 #homeQuickLogo → 328차 슬림 원형 HK 보조 엠블럼
+   3) 슬로건 막대 #brHomeLogo → 같은 슬림 원형 HK 보조 엠블럼 (슬롯 크기·위치·글자 100% 유지)
+      → 2·3번 공통: 이미지에 구워진 슬림 이중 링 1겹만 보이도록 투명·border 0·padding 0·box-shadow 없음
+   4) 자막 윗줄 왼쪽 끝 3' — position:absolute 로 흐름에서 빼고, 팀명 줄은 좌우 대칭 여백으로 3' 유무와 무관하게 정중앙 유지
+   5) 자막 NO.숫자만 밝은 주황(#fb923c) 포인트색 (선수 이름·득점!/경고/퇴장은 기존 흰색 유지) */
+#pkPanel #pkHomeLogo.is-hk-circle,
+#homeQuickLogo.is-hk-circle,
+.br-stack #brHomeLogo.is-hk-circle{
+ background:transparent!important;
+ border:0!important;
+ padding:0!important;
+ box-shadow:none!important;
+ overflow:visible!important;
+}
+#pkPanel #pkHomeLogo.is-hk-circle img,
+#homeQuickLogo.is-hk-circle img,
+.br-stack #brHomeLogo.is-hk-circle img{
+ width:100%!important;height:100%!important;object-fit:contain!important;display:block!important;border-radius:50%!important;
+ filter:drop-shadow(0 0 1.5px rgba(255,255,255,.28))!important;
+}
+/* 4번: 자막 윗줄 시간(3') 왼쪽 끝 고정 — 절대 위치라 팀명 X좌표는 3' 유무와 무관하게 동일. has-min 대칭 여백으로 긴 팀명도 겹침 0 */
+.evt-top{position:relative;overflow:visible}
+.evt-min{left:0!important;right:auto!important}
+.evt-top.has-min{padding:0 var(--evt-min-w,20px)!important;box-sizing:border-box!important}
+/* 5번: NO.숫자 밝은 주황 포인트색 */
+.pk-ev-num{color:#fb923c;font-weight:800}
+/* 3번(match.html 전용): 슬로건 막대 로고 슬롯 — display/remote 와 같은 자리(왼쪽 4px · 16px)에 놓이도록 기본 위치 규칙 보강 */
+.br-stack .br-team-logo{position:absolute!important;left:4px!important;top:50%!important;transform:translateY(-50%)!important;width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;box-sizing:border-box!important;z-index:2!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+</style>
 </head>
 <body class="mode-display">
 <div class="wrap">
@@ -4141,7 +4173,7 @@ body[data-hk-white="1"] .mpanel .m-logo.home:not(.is-initial):not(.is-empty){
    <div class="off-ribbon" aria-hidden="true">방송 화면에 숨김 — 위 '슬로건'·'경기장' 버튼을 누르면 나타납니다</div>
    <div class="br-stack" id="brStack" data-theme="dark" role="group" aria-label="팀 슬로건·경기장 배지">
     <div class="panelholder br-row slogan-holder" id="sloganHolder">
-     <span class="slogan-panel br-item br-slogan" id="sloganPanel" data-theme="dark" aria-label="팀 슬로건"><span class="slogan-txt" id="sloganText">ONE TEAM ONE DREAM</span></span>
+     <span class="slogan-panel br-item br-slogan" id="sloganPanel" data-theme="dark" aria-label="팀 슬로건"><span class="br-team-logo mini-team-logo" id="brHomeLogo" aria-hidden="true"></span><span class="slogan-txt" id="sloganText">ONE TEAM ONE DREAM</span></span>
     </div>
     <div class="panelholder br-row venue-holder" id="venueHolder">
      <span class="wpanel venue-panel br-item br-venue" id="venuePanel" data-theme="dark" aria-label="경기장 배지"><span class="venue-txt" id="venueText">파주 광탄 체육공원</span></span>
@@ -4173,7 +4205,7 @@ body[data-hk-white="1"] .mpanel .m-logo.home:not(.is-initial):not(.is-empty){
   <span class="evt-icon" id="evtIcon">⚽</span>
   <span class="evt-logo" id="evtLogo" hidden><img id="evtLogoImg" alt=""></span>
   <span class="evt-body">
-   <span class="evt-top"><span class="evt-team-wrap"><span class="evt-min" id="evtMin"></span><span class="evt-team" id="evtTeam"></span></span></span>
+   <span class="evt-top"><span class="evt-min" id="evtMin"></span><span class="evt-team-wrap"><span class="evt-team" id="evtTeam"></span></span></span>
    <span class="evt-main" id="evtMain"></span>
   </span>
   <!-- 318차 1번: 홈 골 우측 원형 HK 투톤링 마크 (좌측 evt-logo 46px와 좌우 대칭) -->
@@ -6016,8 +6048,24 @@ function updateMatchControls(){
  if (matchAwayScoreCtl) matchAwayScoreCtl.textContent = String(match.awayScore);
  if (qmHomeNameEl) qmHomeNameEl.textContent = teamName("home");
  if (qmAwayNameEl) qmAwayNameEl.textContent = teamName("away");
+function pk329MiniHkSlot(el){
+ return !!el && (el.id === "pkHomeLogo" || el.id === "brHomeLogo" || el.id === "homeQuickLogo");
+}
 function syncMiniTeamLogo(el, dataUrl, fallbackName){
  if (!el) return;
+ /* 329차 2·3번: 승부차기 현황판(#pkHomeLogo) · 리모컨 승부차기 조작 줄(#homeQuickLogo) · 슬로건 막대(#brHomeLogo)
+    홈팀 아이콘은 메인 엠블럼 대신 328차 슬림 원형 HK 보조 엠블럼(PK318_HK_CIRCLE) 1겹 — 투명 · border 0 · padding 0 · box-shadow 없음 */
+ if (pk329MiniHkSlot(el) && typeof PK318_HK_CIRCLE === "string" && PK318_HK_CIRCLE){
+  el.classList.remove("has-img", "is-2char", "is-3char", "is-initial");
+  el.classList.add("is-hk-circle");
+  el.removeAttribute("data-pk-side");
+  const hkIm = document.createElement("img");
+  hkIm.alt = "";
+  hkIm.src = PK318_HK_CIRCLE;
+  el.innerHTML = "";
+  el.appendChild(hkIm);
+  return;
+ }
  if (dataUrl){
   el.classList.add("has-img"); el.classList.remove("is-2char", "is-3char", "is-initial");
   el.removeAttribute("data-pk-side");
@@ -6055,6 +6103,7 @@ const evHomeHeadEl = document.getElementById("evHomeHead");
  if (pkFirstHomeNameEl) pkFirstHomeNameEl.textContent = teamName("home");
  if (pkFirstAwayNameEl) pkFirstAwayNameEl.textContent = teamName("away");
  syncMiniTeamLogo(document.getElementById("pkHomeLogo"), match.homeLogo, teamName("home"));
+ syncMiniTeamLogo(document.getElementById("brHomeLogo"), match.homeLogo, teamName("home"));
  syncMiniTeamLogo(document.getElementById("pkAwayLogo"), match.awayLogo, teamName("away"));
  syncMiniTeamLogo(document.getElementById("qmHomeLogo"), match.homeLogo, teamName("home"));
  syncMiniTeamLogo(document.getElementById("qmAwayLogo"), match.awayLogo, teamName("away"));
@@ -7535,7 +7584,7 @@ function tickerItemsData(){
  const _tkPlayers = [];
  list.forEach(function(p, _idx){
   if (!p) return;
-  const num = String(p.num || "").trim().slice(0, 6);
+  const num = String(p.num || "").trim().replace(/^NO\.?\s*/i, "").slice(0, 6); /* 329차 1번: 등번호 앞 NO. 접두어 제거 */
   if (!num) return;
   const _digits = num.replace(/\D/g, "");
   const _key = _digits ? parseInt(_digits, 10) : NaN;
@@ -7568,7 +7617,7 @@ function buildTickerTrackHtml(items){
   } else {
    /* 318차 3번: 사진 있는 선수는 자기 사진 · 사진 없는 선수는 원형 HK 투톤링 마크 */
    var playerAvatar318 = it.photo ? tickerPhotoAvatarHtml(it.photo) : tickerHkCircleAvatarHtml();
-   inner = playerAvatar318 + '<span class="tk-text"><span class="tk-num">NO.' + tkEsc(it.num) + '</span>' + tkEsc(it.name) + (it.pos ? '<span class="tk-pos">(' + tkEsc(it.pos) + ')</span>' : '') + '</span>';
+   inner = playerAvatar318 + '<span class="tk-text"><span class="tk-num">' + tkEsc(it.num) + '</span>' + tkEsc(it.name) + (it.pos ? '<span class="tk-pos">(' + tkEsc(it.pos) + ')</span>' : '') + '</span>';
   }
   parts.push('<span class="tk-item">' + inner + '</span><span class="tk-sep" aria-hidden="true">·</span>');
  });
@@ -8925,6 +8974,8 @@ function maybeShowEventToast(ev){
  if (evtMinEl) {
   evtMinEl.textContent = ev.min || "";
   evtMinEl.hidden = !ev.min;
+  /* 329차 4번: 시간(3')이 있으면 윗줄 좌우 대칭 여백(has-min) → 3' 유무와 무관하게 팀명 정중앙 유지 · 겹침 0 */
+  if (evtMinEl.parentElement && evtMinEl.parentElement.classList) evtMinEl.parentElement.classList.toggle("has-min", !!ev.min);
   evtMinEl.style.color = ev.kind === "yellow" ? "#facc15" : (ev.kind === "red" ? "#f87171" : (ev.kind === "goal" ? "#4ade80" : "#ffd75e"));
  }
  if (evtTeamEl) {
@@ -8953,11 +9004,11 @@ function maybeShowEventToast(ev){
       const _ip = (ev.side !== "away" && pair.inn && window.__pkLookupRoster) ? window.__pkLookupRoster(pair.inn) : null;
       if (_op && _op.photo) { const _oi = document.createElement("img"); _oi.src = _op.photo; _oi.className = "is-out"; _oi.alt = ""; _line.appendChild(_oi); }
       const _ot = document.createElement("span"); _ot.style.color = "#fda4af"; _ot.style.fontWeight = "800";
-      _ot.textContent = pair.out ? ("▼" + pair.out + (_op && _op.name ? " " + _op.name : "")) : "▼OUT";
+      if (pair.out) { _ot.appendChild(document.createTextNode("▼")); const _on = document.createElement("span"); _on.className = "pk-ev-num"; _on.textContent = pair.out; _ot.appendChild(_on); if (_op && _op.name) _ot.appendChild(document.createTextNode(" " + _op.name)); } else _ot.textContent = "▼OUT";
       _line.appendChild(_ot);
       const _ar = document.createElement("span"); _ar.style.color = "#94a3b8"; _ar.textContent = "→"; _line.appendChild(_ar);
       const _it = document.createElement("span"); _it.style.color = "#86efac"; _it.style.fontWeight = "800";
-      _it.textContent = pair.inn ? ("▲" + pair.inn + (_ip && _ip.name ? " " + _ip.name : "")) : "▲IN";
+      if (pair.inn) { _it.appendChild(document.createTextNode("▲")); const _inm = document.createElement("span"); _inm.className = "pk-ev-num"; _inm.textContent = pair.inn; _it.appendChild(_inm); if (_ip && _ip.name) _it.appendChild(document.createTextNode(" " + _ip.name)); } else _it.textContent = "▲IN";
       _line.appendChild(_it);
       if (_ip && _ip.photo) { const _ii = document.createElement("img"); _ii.src = _ip.photo; _ii.className = "is-in"; _ii.alt = ""; _line.appendChild(_ii); }
       _wrap.appendChild(_line);
@@ -8987,13 +9038,13 @@ function maybeShowEventToast(ev){
     }
     const outSp = document.createElement("span");
     outSp.className = "evt-out";
-    outSp.textContent = ev.out ? ("▼ OUT " + ev.out + (pkOutP && pkOutP.name ? " " + pkOutP.name : "")) : "▼ OUT";
+    if (ev.out) { outSp.appendChild(document.createTextNode("▼ OUT ")); const outNum = document.createElement("span"); outNum.className = "pk-ev-num"; outNum.textContent = ev.out; outSp.appendChild(outNum); if (pkOutP && pkOutP.name) outSp.appendChild(document.createTextNode(" " + pkOutP.name)); } else outSp.textContent = "▼ OUT";
     const sepSp = document.createElement("span");
     sepSp.className = "evt-sub-sep";
     sepSp.textContent = "  ";
     const inSp = document.createElement("span");
     inSp.className = "evt-in";
-    inSp.textContent = ev.inn ? ("▲ IN " + ev.inn + (pkInP && pkInP.name ? " " + pkInP.name : "")) : "▲ IN";
+    if (ev.inn) { inSp.appendChild(document.createTextNode("▲ IN ")); const inNum = document.createElement("span"); inNum.className = "pk-ev-num"; inNum.textContent = ev.inn; inSp.appendChild(inNum); if (pkInP && pkInP.name) inSp.appendChild(document.createTextNode(" " + pkInP.name)); } else inSp.textContent = "▲ IN";
     evtMainEl.appendChild(outSp);
     evtMainEl.appendChild(sepSp);
     evtMainEl.appendChild(inSp);
@@ -9009,7 +9060,12 @@ function maybeShowEventToast(ev){
    if (ev.num) {
     const numSp = document.createElement("span");
     numSp.className = "evt-num";
-    numSp.textContent = "NO." + ev.num + ((pkEvPlayer && pkEvPlayer.name) ? (" " + pkEvPlayer.name + " ") : " ");
+    /* 329차 5번: NO.숫자만 밝은 주황(#fb923c) 포인트색 · 선수 이름은 기존 흰색(.evt-num) 유지 (textContent 대신 DOM span 조립) */
+    const numHi = document.createElement("span");
+    numHi.className = "pk-ev-num";
+    numHi.textContent = "NO." + ev.num;
+    numSp.appendChild(numHi);
+    numSp.appendChild(document.createTextNode((pkEvPlayer && pkEvPlayer.name) ? (" " + pkEvPlayer.name + " ") : " "));
     evtMainEl.appendChild(numSp);
    }
    const wSp = document.createElement("span");
@@ -9020,6 +9076,11 @@ function maybeShowEventToast(ev){
  }
  eventToastEl.classList.remove("is-hiding");
  eventToastEl.hidden = false;
+ /* 329차 4번: 3' 실제 폭으로 윗줄 좌우 대칭 여백(--evt-min-w: 시간 실제 폭 + 3px, 최소 20px) 확보 — 시간·팀명 겹침 0, 팀명 정중앙 유지 */
+ if (evtMinEl && evtMinEl.parentElement) {
+  if (!evtMinEl.hidden) evtMinEl.parentElement.style.setProperty("--evt-min-w", Math.max(20, (evtMinEl.offsetWidth || 0) + 3) + "px");
+  else evtMinEl.parentElement.style.removeProperty("--evt-min-w");
+ }
  /* 319차: 긴 선수 이름도 좌우로 잘리지 않도록 화면 폭 기준 중앙 확대 배율 상한(--ev-gcap) 계산 — 317차 두근거림 펄스 제거로 316차와 동일(상한에 걸리지 않는 화면(1280×720 등)에서는 --ev-gs 그대로, 688×385·412×915도 풀 배율) */
  if (isGoalEv) {
   eventToastEl.style.removeProperty("--ev-gcap");
@@ -11293,7 +11354,16 @@ function evSaveColors(bg, fg){
     evSave(); evRefresh(); evPush();
   };
   function evFetchList(v){
+    /* 329차 6번: Firebase RTDB 는 빈 배열 [] 을 자동 삭제하므로 [기록 초기화] 직후 /list.json 은 null 로 온다.
+       fetchJson 은 HTTP 오류·네트워크 실패·타임아웃이면 reject(→catch, 기존 기록 보존)하고, HTTP 200 JSON null 만 null 로 resolve 하므로
+       null/undefined 는 [초기화된 빈 목록]으로 보고 즉시 [] 로 비운다. */
     fetchJson(EVLOG_LIST_URL, null, 8000).then(function(list){
+      if (list === null || list === undefined){
+        evState = { ver: v, list: [] };
+        window.__pkEvLog = evState;
+        evSave(); evRefresh();
+        return;
+      }
       if (!Array.isArray(list)) return;
       evState = { ver: v, list: list.filter(function(x){ return x && typeof x === "object"; }) };
       window.__pkEvLog = evState;
@@ -12597,7 +12667,7 @@ html[data-only] #pkNextMatch{display:none!important}
     if (show){
       if (lastAlertTarget !== a.target){
         lastAlertTarget = a.target;
-        try { if (navigator.vibrate) navigator.vibrate([180, 100, 180]); } catch (e) {}
+        /* 329차 7번: 방송 중 화면 떨림 방지 — 경기 종료 임박 타이머 진동(vibrate 호출) 완전 제거 (배너 깜빡임·색상·MM:SS·16px 게이지는 그대로) */
       }
     } else {
       if (!a) lastAlertTarget = 0;
