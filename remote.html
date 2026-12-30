@@ -4353,6 +4353,85 @@ body[data-hk-white="1"] .mpanel .m-logo.home:not(.is-initial):not(.is-empty){
  box-shadow:inset 0 0 0 1.8px #f97316,inset 0 0 0 2.6px rgba(8,14,26,.9),inset 0 0 0 4.2px #0b3d91,0 0 6px rgba(249,115,22,.35)!important;
 }
 </style>
+<style id="pk326Style">
+/* === 326차: 전 5개 파일 HK 파랑(#0b3d91)·주황(#f97316) 이중 테두리 ~35~40% 슬림 통일 ===
+   원칙: 바깥 상자 크기·안쪽 사진/글자 크기는 325차와 동일(0.0px) — 줄어든 border 폭만큼 padding 으로 보정하고,
+   바깥 주황 링·어두운 틈(box-shadow) 두께만 0.62배로 얇게. 색·순서(안쪽 파랑) → 어두운 틈 → (바깥 주황) 그대로 */
+/* 1) 점수판 HOME 엠블럼(주 유니폼·다른 팀 포함): border 2→1px + padding 2→3px(안쪽 사진 28px 그대로) · 틈 1→.7px · 주황 2.6→1.7px */
+body .mpanel .m-logo.home:not(.is-initial):not(.is-empty){
+ border-width:1px!important;
+ padding:3px!important;
+ box-shadow:0 0 0 .7px rgba(8,14,26,.9),0 0 0 1.7px #f97316,0 0 7px rgba(249,115,22,.36)!important;
+}
+/* 2) 파주 HK 흰색(보조 유니폼) 이름 막대 — inset 링 1.8/0.8/1.6 → 1.1/0.5/1.0px (합 4.2→2.6px, 글자 위치 그대로) */
+body[data-hk-white="1"] .mpanel .m-name.home{
+ box-shadow:inset 0 0 0 1.1px #f97316,inset 0 0 0 1.6px rgba(8,14,26,.9),inset 0 0 0 2.6px #0b3d91,0 0 6px rgba(249,115,22,.30)!important;
+}
+/* 3) 파주 HK 흰색(보조 유니폼) HOME 엠블럼 — inset 링 1.1/0.5/1.0px, padding 4.2px 그대로(안쪽 엠블럼 27.6px 그대로) */
+body[data-hk-white="1"] .mpanel .m-logo.home:not(.is-initial):not(.is-empty){
+ border-width:0!important;
+ padding:4.2px!important;
+ box-shadow:inset 0 0 0 1.1px #f97316,inset 0 0 0 1.6px rgba(8,14,26,.9),inset 0 0 0 2.6px #0b3d91,0 0 4px rgba(249,115,22,.28)!important;
+}
+/* 4) 승부차기 #pkHomeLogo · 슬로건 #brHomeLogo · 간편조작바/간편점수/자막헤더 미니 로고(16~18px) — 틈 1→.5px · 주황 2→1.1px */
+#pkPanel #pkHomeLogo.has-img,
+.br-stack #brHomeLogo.has-img,
+#homeQuickLogo.has-img,#qmHomeLogo.has-img,#evHomeLogo.has-img{
+ box-shadow:0 0 0 .5px rgba(8,14,26,.95),0 0 0 1.1px #f97316!important;
+}
+/* 5) ⚡ 간편조작바 홈 엠블럼 .pkq-emblem — border 2→1px + padding 2→3px(안쪽 사진 그대로) · 틈 .8→.7px · 주황 2.4→1.6px */
+#quickMatchOverlay .pkq-team:not(.away) .pkq-emblem:not(.is-initial){
+ border-width:1px!important;
+ padding:3px!important;
+ box-shadow:0 0 0 .7px rgba(8,14,26,.9),0 0 0 1.6px #f97316,0 0 6px rgba(249,115,22,.32)!important;
+}
+/* 6) 리모컨 홈 로고 미리보기 #matchHomeLogoPreview — border 2→1px + padding 2→3px(안쪽 34px 그대로) · 틈 1→.75px · 주황 2.6→1.7px */
+#matchHomeLogoPreview{
+ border-width:1px!important;
+ padding:3px!important;
+ box-shadow:0 0 0 .75px rgba(8,14,26,.9),0 0 0 1.7px #f97316,0 0 6px rgba(249,115,22,.32)!important;
+}
+/* 7) 티커 사진 아바타(.tk-avatar, 26px): 테두리 1px 유지 · 틈 .7→.4px · 주황 2.1→1.05px (상자·사진 24px 그대로) */
+.tk-avatar:not(.is-hk-emblem):not(.is-crest-sq){
+ border-width:calc(1px * var(--tk-scale,1))!important;
+ box-shadow:0 0 0 calc(.4px * var(--tk-scale,1)) rgba(8,14,26,.9),0 0 0 calc(1.05px * var(--tk-scale,1)) #f97316,0 0 calc(4.5px * var(--tk-scale,1)) rgba(249,115,22,.32)!important;
+}
+/* 8) 티커 ② 대표 사각 엠블럼(.tk-emblem, 34px): 테두리 1px 유지 · 틈 .8→.4px · 주황 2.4→1.3px (안쪽 패딩 1.6px 그대로) */
+.tk-emblem{
+ box-shadow:0 0 0 calc(.4px * var(--tk-scale,1)) rgba(8,14,26,.9),0 0 0 calc(1.3px * var(--tk-scale,1)) #f97316,0 0 calc(5px * var(--tk-scale,1)) rgba(249,115,22,.36),inset 0 0 0 1px rgba(0,0,0,.10)!important;
+}
+/* 9) 티커 원형 HK(.tk-avatar.is-hk-emblem, 28px): 바깥 주황 2→1px + padding 1px(안쪽 24px 그대로) · 안쪽 파랑 inset 2.2→1.6px */
+.tk-avatar.is-hk-emblem{
+ border-width:calc(1px * var(--tk-scale,1))!important;
+ padding:calc(1px * var(--tk-scale,1))!important;
+ box-shadow:0 0 calc(4px * var(--tk-scale,1)) rgba(249,115,22,.30)!important;
+}
+.tk-avatar.is-hk-emblem::after{
+ box-shadow:inset 0 0 0 calc(1.6px * var(--tk-scale,1)) #0b3d91;
+}
+/* 10) 티커 감독 사각 엠블럼(.tk-avatar.is-crest-sq, 26px): 테두리 1px 유지 · 틈 .7→.35px · 주황 2→1.05px (패딩 1px 그대로) */
+.tk-avatar.is-crest-sq{
+ box-shadow:0 0 0 calc(.35px * var(--tk-scale,1)) rgba(8,14,26,.9),0 0 0 calc(1.05px * var(--tk-scale,1)) #f97316!important;
+}
+/* 11) 자막(이벤트 토스트) 사각 대표 엠블럼 46px 기본: border 3→2px + padding 2→3px(안쪽 36px 그대로) · 틈 1→.7px · 주황 2.6→1.5px */
+.evt-logo.is-crest-sq{
+ border-width:2px!important;
+ padding:3px!important;
+ box-shadow:0 0 0 .7px rgba(8,14,26,.9),0 0 0 1.5px #f97316,0 2px 8px rgba(0,0,0,.45)!important;
+}
+/* 12) 골 자막 사각 대표 엠블럼(28px): border 2.2→1px + padding 1.4→2.4px(안쪽 21.2px 그대로) · 틈 1→.7px · 주황 2→1.4px */
+.event-toast.is-goal-sparkle .evt-logo.is-crest-sq{
+ border-width:1px!important;
+ padding:2.4px!important;
+ box-shadow:0 0 0 .7px rgba(8,14,26,.9),0 0 0 1.4px #f97316,0 2px 8px rgba(0,0,0,.45)!important;
+}
+/* 13) 리모컨 자막 미리보기 #pkEvPreview .pv-img.is-crest-sq(36px): border 2→1px + padding 0→1px(안쪽 32px 그대로) · 틈 1→.65px · 주황 2.2→1.6px */
+#pkEvPreview .pv-img.is-crest-sq{
+ border-width:1px!important;
+ padding:1px!important;
+ box-shadow:0 0 0 .65px rgba(8,14,26,.9),0 0 0 1.6px #f97316!important;
+}
+</style>
 </head>
 <body class="mode-remote">
 <div class="wrap">
@@ -4379,7 +4458,7 @@ body[data-hk-white="1"] .mpanel .m-logo.home:not(.is-initial):not(.is-empty){
    <button type="button" class="tab-btn tab-pk" id="tabPk" data-tab="pk" role="tab" aria-selected="false" aria-controls="controls"><span class="tab-main">승부차기</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-vs" id="tabVs" data-tab="vs" role="tab" aria-selected="false" aria-controls="vsControls"><span class="tab-main">VS/하프타임 화면</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-extra" id="tabExtra" data-tab="extra" role="tab" aria-selected="false" aria-controls="extraControls"><span class="tab-main">위치·테마</span><span class="tab-sub">열기</span></button>
-   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=97" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
+   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=98" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
   </div>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
  </div>
@@ -5189,9 +5268,9 @@ body[data-hk-white="1"] .mpanel .m-logo.home:not(.is-initial):not(.is-empty){
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px">
    <span style="font-size:12px;font-weight:800;color:#7ee2d1">⚽ 경기 전 VS 화면 (리모컨 자동 연동)</span>
-   <a href="vs.html?v=224" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
+   <a href="vs.html?v=225" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
   </div>
-  <iframe id="vsFrame" data-src="vs.html?v=224" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
+  <iframe id="vsFrame" data-src="vs.html?v=225" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
  </section>
 
 </div>
@@ -6064,10 +6143,12 @@ window.__pkRefreshAllMiniShields = function(){
  } catch (_) {}
 };
 /* === 323차 1번: 리모컨 팀·대회명 설정 — 어웨이 기본 모양 3종 선택기(방패/원형/육각) === */
+/* 326차 UX: 선택기에서 고른 모양 중 아직 [적용] 전인 '선택(대기)' — 방송·RTDB 는 [적용]을 눌러야 반영 (홈 로고 [적용]과 1:1) */
+var pendingAwayShape = "";
 function renderAwayShapePicker(){
  var wrap = document.getElementById("awayShapeBtns");
  if (!wrap) return;
- var cur = pkAwayShape();
+ var cur = (typeof pendingAwayShape === "string" && pendingAwayShape) ? pendingAwayShape : pkAwayShape(); /* 326차: 아직 적용 전인 선택 모양을 우선 표시 */
  var col = (typeof match === "object" && match) ? (match.awayColor || DEFAULT_AWAY_COLOR) : DEFAULT_AWAY_COLOR;
  var st = pkShieldStops(col);
  var nm = "";
@@ -6095,16 +6176,20 @@ function renderAwayShapePicker(){
  try { renderAwayShapePreview(); } catch (_) {} /* 324차 2번: 모양·팀색 바뀌면 어웨이 줄 미리보기도 즉시 갱신 */
 }
 function pkSetAwayShape(shape){
+ /* 326차 UX: 선택기에서 모양을 고르면 '선택(대기)'만 — 방송 반영·RTDB 동기화는 [적용] 버튼 (홈 로고 [적용]과 1:1).
+    이미 적용된 모양을 다시 고르면 대기 해제 → [적용] 꺼짐, 다른 모양을 고르면 [적용] 활성(밝은 파랑) */
  var sh = normalizeAwayShape(shape);
- match.awayShape = sh;
- try { localStorage.setItem("pk_away_shape_v1", sh); } catch (_) {}
- try { if (typeof renderMatch === "function") renderMatch(); } catch (_) {}
- try { if (typeof updateMatchControls === "function") updateMatchControls(); } catch (_) {}
- try { applyTeamColors(); } catch (_) {}
- try { if (typeof renderScorecard === "function") renderScorecard(); } catch (_) {}
+ var applied = pkAwayShape();
+ pendingAwayShape = (sh === applied) ? "" : sh;
  try { renderAwayShapePicker(); } catch (_) {}
- try { commitLocalChange(); } catch (_) {}
- try { if (!isDisplayMode) showNotice("어웨이 기본 모양을 " + (sh === "circle" ? "원형" : (sh === "hex" ? "육각" : "방패")) + "(으)로 바꿨습니다."); } catch (_) {}
+ try { renderAwayShapePreview(); } catch (_) {}
+ try { if (typeof updateMatchControls === "function") updateMatchControls(); } catch (_) {}
+ try {
+  if (!isDisplayMode) {
+   var nm = (sh === "circle" ? "원형" : (sh === "hex" ? "육각" : "방패"));
+   showNotice(sh === applied ? ("어웨이 기본 모양 " + nm + "은(는) 이미 적용되어 있습니다.") : ("어웨이 기본 모양을 " + nm + "(으)로 선택했습니다. [적용]을 누르면 방송에 반영됩니다."));
+  }
+ } catch (_) {}
 }
 (function initAwayShapePicker(){
  var wrap = document.getElementById("awayShapeBtns");
@@ -6446,14 +6531,26 @@ const evHomeHeadEl = document.getElementById("evHomeHead");
   else if (!matchHomeLogoApplyBtn.classList.contains("pk-applied-ok")) { matchHomeLogoApplyBtn.disabled = true; }
  }
  if (matchAwayLogoApplyBtn) {
-  /* 325차 UX: 커스텀 사진 없음 = 기본 모양(방패/원형/육각) 사용 중 → [적용] 항상 활성. 누르면 선택한 기본 모양을 다시 적용/동기화 */
+  /* 326차 UX (사용자 지시): 홈 로고 [적용]과 1:1 —
+     · 커스텀 사진 대기 / 아직 적용 안 된 다른 기본 모양 선택 → [적용] 활성(밝은 파랑)
+     · 현재 모양이 이미 적용됨(배지 '방패 적용됨' 등) → [적용] 꺼짐(비활성 · 홈 로고와 같은 흐린 회청색)
+     · [적용] 직후 1.8초 초록 '✓ 적용됨' 반짝 표시 중에는 잠시 유지 → 끝나면 스스로 꺼짐 */
   if (pendingLogos.away) {
    matchAwayLogoApplyBtn.classList.remove("pk-applied-ok", "pk-shape-applied");
    matchAwayLogoApplyBtn.textContent = "적용";
    matchAwayLogoApplyBtn.disabled = false;
-  } else if (!match.awayLogo) {
-   if (!matchAwayLogoApplyBtn.classList.contains("pk-shape-applied")) { matchAwayLogoApplyBtn.classList.remove("pk-applied-ok"); matchAwayLogoApplyBtn.textContent = "적용"; }
+  } else if (pendingAwayShape && pendingAwayShape !== pkAwayShape()) {
+   matchAwayLogoApplyBtn.classList.remove("pk-applied-ok", "pk-shape-applied");
+   matchAwayLogoApplyBtn.textContent = "적용";
    matchAwayLogoApplyBtn.disabled = false;
+  } else if (!match.awayLogo) {
+   if (matchAwayLogoApplyBtn.classList.contains("pk-shape-applied") && matchAwayLogoApplyBtn.classList.contains("pk-applied-ok")) {
+    matchAwayLogoApplyBtn.disabled = false; /* 326차: 적용 직후 초록 '✓ 적용됨' 반짝 표시 중 */
+   } else {
+    matchAwayLogoApplyBtn.classList.remove("pk-applied-ok", "pk-shape-applied");
+    matchAwayLogoApplyBtn.textContent = "적용";
+    matchAwayLogoApplyBtn.disabled = true; /* 326차: 이미 적용된 모양 → 꺼짐 */
+   }
   } else if (!matchAwayLogoApplyBtn.classList.contains("pk-applied-ok")) {
    matchAwayLogoApplyBtn.disabled = true;
   }
@@ -6613,7 +6710,8 @@ function renderAwayShapePreview(){
  var hasPhoto = !!(pendingLogos.away || match.awayLogo);
  box.hidden = hasPhoto;
  if (hasPhoto) return;
- var shape = pkAwayShape();
+ /* 326차 UX: 어웨이 줄 미리보기는 선택(대기) 모양 우선 — 홈 로고 줄이 대기 중인 사진을 미리 보여주는 것과 1:1 */
+ var shape = (typeof pendingAwayShape === "string" && pendingAwayShape) ? pendingAwayShape : pkAwayShape();
  var st = pkShieldColorsForSide("away");
  var nm = "";
  try { nm = (typeof teamName === "function") ? teamName("away") : ""; } catch (_) {}
@@ -6930,6 +7028,7 @@ function applyPendingLogo(team){
  try { localStorage.removeItem(team === "away" ? "pk_vs_hq_away_logo" : "pk_vs_hq_home_logo"); } catch (_) {}
  const _oldK = team === "away" ? "awayLogo" : "homeLogo";
  match[_oldK] = "";
+ if (team === "away") pendingAwayShape = ""; /* 326차: 사진을 적용하면 대기 중이던 기본 모양 선택은 해제 */
  setMatchLogo(team, pending);
  if (rawFile) pkPushHqLogoToVs(team, rawFile);
  const _lbtn = team === "away" ? matchAwayLogoApplyBtn : matchHomeLogoApplyBtn;
@@ -7021,7 +7120,9 @@ if (matchHomeLogoApplyBtn) matchHomeLogoApplyBtn.addEventListener("click", () =>
 var applyAwayShapeBtnTimer = null;
 function applyAwayShapeFromBtn(){
  if (isDisplayMode) return;
- var sh = normalizeAwayShape(pkAwayShape());
+ /* 326차 UX: [적용]을 누르면 선택(대기)한 기본 모양을 방송·RTDB 로 적용 (홈 로고 [적용]과 1:1) */
+ var sh = normalizeAwayShape(pendingAwayShape || pkAwayShape());
+ pendingAwayShape = "";
  match.awayShape = sh;
  try { localStorage.setItem("pk_away_shape_v1", sh); } catch (_) {}
  try { if (typeof renderMatch === "function") renderMatch(); } catch (_) {}
@@ -7042,7 +7143,7 @@ function applyAwayShapeFromBtn(){
    if (!btn.classList.contains("pk-shape-applied")) return; /* 그 사이 사진 적용 등 상태가 바뀌었으면 그대로 둠 */
    btn.classList.remove("pk-shape-applied", "pk-applied-ok");
    btn.textContent = "적용";
-   try { updateMatchControls(); } catch (_) {}
+   try { updateMatchControls(); } catch (_) {} /* 326차: 반짝 표시 끝 → 이미 적용됨이라 홈 로고처럼 [적용] 꺼짐 */
   }, 1800);
  }
  if (matchAwayLogoState) { matchAwayLogoState.textContent = nm + " 적용됨"; matchAwayLogoState.classList.add("is-registered"); }
@@ -7050,8 +7151,8 @@ function applyAwayShapeFromBtn(){
 }
 if (matchAwayLogoApplyBtn) matchAwayLogoApplyBtn.addEventListener("click", () => {
  if (pendingLogos.away) { applyPendingLogo("away"); return; }
+ if (pendingAwayShape) { applyAwayShapeFromBtn(); return; } /* 326차: 선택(대기)한 기본 모양 적용 */
  if (match.awayLogo) return; /* 커스텀 사진이 이미 적용된 상태 — 기존 동작 유지 */
- applyAwayShapeFromBtn();
 });
 matchHomeLogoClearBtn.addEventListener("click", () => {
  if (isDisplayMode) return;
@@ -7065,8 +7166,10 @@ matchAwayLogoClearBtn.addEventListener("click", () => {
  if (isDisplayMode) return;
  pendingLogoFiles.away = null;
  setMatchLogo("away", "");
- /* 325차 UX: 사진을 지우면 기본 모양(방패/원형/육각) 사용 상태 → [적용] 활성 유지 + 상태 배지는 모양 이름 + 적용됨 */
- if (matchAwayLogoApplyBtn) { matchAwayLogoApplyBtn.classList.remove("pk-applied-ok", "pk-shape-applied"); matchAwayLogoApplyBtn.textContent = "적용"; matchAwayLogoApplyBtn.disabled = false; }
+ /* 326차 UX: 사진을 지우면 기본 모양(방패/원형/육각) 사용 상태 = 이미 적용됨 → 선택 대기 해제 + [적용]은 홈 로고처럼 꺼짐 */
+ pendingAwayShape = "";
+ if (matchAwayLogoApplyBtn) { matchAwayLogoApplyBtn.classList.remove("pk-applied-ok", "pk-shape-applied"); matchAwayLogoApplyBtn.textContent = "적용"; }
+ try { updateMatchControls(); } catch (_) {}
  pkPushHqLogoClearToVs("away");
  showNotice("어웨이팀 로고를 지웠습니다.");
 });
@@ -7508,7 +7611,7 @@ function setActiveTab(tab){
  if (tabVsBtn) tabVsBtn.setAttribute("aria-selected", String(activeTab === "vs"));
  if (tabSetupBtn) tabSetupBtn.setAttribute("aria-selected", String(activeTab === "setup"));
  if (activeTab === "setup"){ const _md = document.getElementById("matchDetails"); if (_md) _md.open = true; }
- if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=224"); }
+ if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=225"); }
  if (!isDisplayMode){
   if (matchHolderEl) matchHolderEl.classList.toggle("tab-off", activeTab !== "match");
   if (pkHolderEl) pkHolderEl.classList.toggle("tab-off", activeTab !== "pk");
@@ -8616,7 +8719,9 @@ function applySyncedState(s){
  match.homeColor = s.match.homeColor;
  match.awayColor = s.match.awayColor;
  match.awayShape = normalizeAwayShape(s.match.awayShape);
+ pendingAwayShape = ""; /* 326차: 불러온/동기화된 적용 모양이 우선 — 대기 중 선택 해제 */
  try { localStorage.setItem("pk_away_shape_v1", match.awayShape); } catch (_) {}
+ try { if (typeof renderAwayShapePicker === "function") renderAwayShapePicker(); } catch (_) {}
  match.phase = s.match.phase;
  match.stage = s.match.stage;
  match.stoppage = s.match.stoppage;
@@ -8974,6 +9079,8 @@ function restoreSavedState(){
   match.homeColor = parsed.homeColor;
   match.awayColor = parsed.awayColor;
   match.awayShape = normalizeAwayShape((data.match && data.match.awayShape) || (function(){ try { return localStorage.getItem("pk_away_shape_v1") || "shield"; } catch (_) { return "shield"; } })());
+  pendingAwayShape = ""; /* 326차: 다른 기기에서 온 적용 모양이 우선 — 대기 중 선택 해제 */
+  try { if (typeof renderAwayShapePicker === "function") renderAwayShapePicker(); } catch (_) {}
   match.phase = parsed.phase;
   match.stage = parsed.stage;
   match.stoppage = parsed.stoppage;
@@ -10094,7 +10201,7 @@ renderScorecard();
 
  setTimeout(function(){ lastSnap = snapObj(); updateBtns(); }, 800);
 })();
-document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=97&t="+Date.now();}},true);
+document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=98&t="+Date.now();}},true);
 
 /* === 21. 등번호 자막(.event-toast) 전용 자동 대비 + 바탕색/팀이름색 설정 === */
 function evHexToRgb(hex){
@@ -12515,7 +12622,7 @@ function evSaveColors(bg, fg){
    ov.hidden = false;
    ov.style.display = "block";
    if (!fr.getAttribute("src")) {
-    fr.setAttribute("src", "vs.html?v=224&display=1");
+    fr.setAttribute("src", "vs.html?v=225&display=1");
     fr.addEventListener("load", function(){
      try { fr.contentWindow.postMessage(d, "*"); } catch (_) {}
     }, { once: true });

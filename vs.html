@@ -314,7 +314,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       <span class="sync-pill" id="syncPill">● 불러오는 중</span>
     </div>
     <div class="top-btns">
-      <a class="tbtn" href="remote.html?v=224" id="backRemote">← 리모컨</a>
+      <a class="tbtn" href="remote.html?v=225" id="backRemote">← 리모컨</a>
     </div>
   </div>
 
@@ -1012,11 +1012,15 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     const fx = cx - dw / 2 - lineC, fy = cy - dh / 2 - lineC;
     const fw = dw + lineC * 2, fh = dh + lineC * 2;
     const rad = Math.min(fw, fh) * 0.09;
+    /* === 326차: 이중 테두리 ~38% 슬림 — 로고 쪽(안쪽 파랑 끝선)은 325차 그대로, 두께만 0.62배
+       (주황 .50→.31 · 흰 틈 .14→.087 · 파랑 .36→.223) · 로고 이미지 크기·위치·정렬 0.0px 변화 === */
+    const oT = b2 * 0.31, gT = Math.max(0.9, b2 * 0.087), bT = b2 * 0.223;
+    const slimTot = oT + gT + bT, slimShift = b2 - slimTot;   /* 325차 밴드 안쪽(로고 쪽) 끝 고정 — 바깥쪽만 안으로 */
     if (L && role) {
       L[role + "Frame"] = {
         kind: "frame", shape: "rounded-rect",
-        x0: fx - b2 / 2, x1: fx + fw + b2 / 2, y0: fy - b2 / 2, y1: fy + fh + b2 / 2,
-        cx: cx, cy: cy, band: b2, gold: 0, orange: b2 * 0.50, blue: b2 * 0.36, radius: rad, gap: g2,
+        x0: fx - b2 / 2 + slimShift, x1: fx + fw + b2 / 2 - slimShift, y0: fy - b2 / 2 + slimShift, y1: fy + fh + b2 / 2 - slimShift,
+        cx: cx, cy: cy, band: slimTot, gold: 0, orange: oT, blue: bT, radius: rad, gap: g2,
         innerX0: fx - b2 / 2 + b2 * 0.86, innerX1: fx + fw + b2 / 2 - b2 * 0.86,
         innerY0: fy - b2 / 2 + b2 * 0.86, innerY1: fy + fh + b2 / 2 - b2 * 0.86,
         imageX0: cx - dw / 2, imageX1: cx + dw / 2, imageY0: cy - dh / 2, imageY1: cy + dh / 2
@@ -1026,15 +1030,15 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
        (안쪽 #0b3d91 파랑 + 바깥쪽 #f97316 주황, 1~5번 모든 VS 스타일 공통) + 은은한 주황 글로우 === */
     const FR_BLUE = "#0b3d91", FR_ORANGE = "#f97316";
     const OBx = fx - b2 / 2, OBy = fy - b2 / 2, OBw = fw + b2, OBh = fh + b2, OBr = rad + b2 / 2;
-    const oT = b2 * 0.50, gT = Math.max(1.2, b2 * 0.14), bT = b2 * 0.36;
+    const NBx = OBx + slimShift, NBy = OBy + slimShift, NBw = OBw - 2 * slimShift, NBh = OBh - 2 * slimShift, NBr = Math.max(2, OBr - slimShift);
     /* 1) 바깥 주황(#f97316) + 은은한 주황 글로우 */
     ctx.save();
     ctx.lineJoin = "round";
     ctx.lineWidth = oT;
     ctx.strokeStyle = FR_ORANGE;
-    ctx.shadowColor = "rgba(249,115,22,0.62)";
-    ctx.shadowBlur = side * 0.095;
-    drawRoundedRect(OBx + oT / 2, OBy + oT / 2, OBw - oT, OBh - oT, Math.max(2, OBr - oT / 2));
+    ctx.shadowColor = "rgba(249,115,22,0.55)";
+    ctx.shadowBlur = side * 0.075;
+    drawRoundedRect(NBx + oT / 2, NBy + oT / 2, NBw - oT, NBh - oT, Math.max(2, NBr - oT / 2));
     ctx.stroke();
     ctx.restore();
     /* 2) 가는 밝은 분리 틈 (slide 인트로 액자와 같은 흰 틈) */
@@ -1042,7 +1046,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     ctx.lineJoin = "round";
     ctx.lineWidth = gT;
     ctx.strokeStyle = "rgba(255,255,255,0.94)";
-    drawRoundedRect(OBx + oT + gT / 2, OBy + oT + gT / 2, OBw - 2 * oT - gT, OBh - 2 * oT - gT, Math.max(2, OBr - oT - gT / 2));
+    drawRoundedRect(NBx + oT + gT / 2, NBy + oT + gT / 2, NBw - 2 * oT - gT, NBh - 2 * oT - gT, Math.max(2, NBr - oT - gT / 2));
     ctx.stroke();
     ctx.restore();
     /* 3) 안쪽 파랑(#0b3d91) */
@@ -1050,7 +1054,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     ctx.lineJoin = "round";
     ctx.lineWidth = bT;
     ctx.strokeStyle = FR_BLUE;
-    drawRoundedRect(OBx + oT + gT + bT / 2, OBy + oT + gT + bT / 2, OBw - 2 * (oT + gT) - bT, OBh - 2 * (oT + gT) - bT, Math.max(2, OBr - oT - gT - bT / 2));
+    drawRoundedRect(NBx + oT + gT + bT / 2, NBy + oT + gT + bT / 2, NBw - 2 * (oT + gT) - bT, NBh - 2 * (oT + gT) - bT, Math.max(2, NBr - oT - gT - bT / 2));
     ctx.stroke();
     ctx.restore();
   }

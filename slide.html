@@ -1218,6 +1218,14 @@ body.is-ios-lite #secPhotos { margin-top: 8px; }
 body.is-ios-lite #secPhotos .roster-sync-bar { margin: 6px 0 10px !important; }
 body.is-ios-lite #secPhotos .panel-head { position: static !important; }
 </style>
+<style id="pk326Style">
+/* === 326차: 영상 편집 화면 선수 카드 썸네일 · 코칭스태프 썸네일 HK 이중 테두리 ~38% 슬림 ===
+   border 2→1px + padding +1px 로 안쪽 사진 크기는 325차와 동일(0.0px) · 바깥 주황 3→2px · 어두운 틈 1→.7px */
+.photo-card .thumb { border-width: 1px; padding: 3px; box-shadow: 0 0 0 .7px rgba(8,14,26,.88), 0 0 0 2px #f97316, 0 0 6px rgba(249,115,22,.32); }
+.staff-card .s-thumb.is-crest-sq,
+.staff-card .s-thumb.is-hk-white,
+.staff-card .s-thumb.is-staff-photo { border-width: 1px; padding: 4px; box-shadow: 0 0 0 .7px rgba(8,14,26,.88), 0 0 0 2px #f97316, 0 0 6px rgba(249,115,22,.32); }
+</style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
 <script>
@@ -5213,39 +5221,41 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
 
   /* 323차 3번: HK 이중 테두리 — 안쪽 파랑 #0b3d91 · 바깥쪽 주황 #f97316 (모든 카드·엠블럼 공통) */
   function drawHKDoubleBorder(ctx, x, y, w, h, r) {
+    /* 326차: 두께 ~38% 슬림 — 바깥 주황 5→3.1px · 어두운 틈 2→1.2px · 안쪽 파랑 4.5→2.8px (카드·사진 크기 그대로) */
     ctx.save();
-    // 바깥: 주황 #f97316 5px + 은은한 오렌지 빛
-    ctx.shadowColor = 'rgba(249, 115, 22, 0.58)';
-    ctx.shadowBlur = 14;
-    ctx.lineWidth = 5;
+    // 바깥: 주황 #f97316 3.1px + 은은한 오렌지 빛
+    ctx.shadowColor = 'rgba(249, 115, 22, 0.50)';
+    ctx.shadowBlur = 10;
+    ctx.lineWidth = 3.1;
     ctx.strokeStyle = '#f97316';
-    rrect(ctx, x + 2.5, y + 2.5, w - 5, h - 5, r);
+    rrect(ctx, x + 1.55, y + 1.55, w - 3.1, h - 3.1, r);
     ctx.stroke();
-    // 중간 2px 어두운 분리 틈
+    // 중간 1.2px 어두운 분리 틈
     ctx.shadowColor = 'transparent';
     ctx.shadowBlur = 0;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.2;
     ctx.strokeStyle = 'rgba(8, 14, 26, 0.92)';
-    rrect(ctx, x + 6, y + 6, w - 12, h - 12, Math.max(2, r - 3));
+    rrect(ctx, x + 3.7, y + 3.7, w - 7.4, h - 7.4, Math.max(2, r - 2));
     ctx.stroke();
-    // 안쪽: 파랑 #0b3d91 4.5px
-    ctx.lineWidth = 4.5;
+    // 안쪽: 파랑 #0b3d91 2.8px
+    ctx.lineWidth = 2.8;
     ctx.strokeStyle = '#0b3d91';
-    rrect(ctx, x + 9.25, y + 9.25, w - 18.5, h - 18.5, Math.max(2, r - 6));
+    rrect(ctx, x + 5.7, y + 5.7, w - 11.4, h - 11.4, Math.max(2, r - 4));
     ctx.stroke();
     ctx.restore();
   }
-  /* 324차 3번: 카드 상단 작은 엠블럼 타일(사각·원형 아이콘 모두) — 안쪽 #0b3d91 + 바깥쪽 #f97316 이중 테두리 */
+  /* 326차: 카드 상단 작은 엠블럼 이중 테두리 ~38% 슬림 — 바깥 주황·어두운 틈·안쪽 파랑 두께만 0.62배 */
   function emblemFrameThick(sz) {
     return {
-      o: Math.max(1.8, Math.min(4.2, sz * 0.042)),
-      g: Math.max(0.9, sz * 0.018),
-      b: Math.max(2.0, Math.min(4.8, sz * 0.048))
+      o: Math.max(1.1, Math.min(2.6, sz * 0.026)),
+      g: Math.max(0.55, sz * 0.011),
+      b: Math.max(1.25, Math.min(3.0, sz * 0.030))
     };
   }
   function emblemInnerInset(sz) {
-    var t = emblemFrameThick(sz);
-    return t.o + t.g + t.b + Math.max(1.2, sz * 0.028);
+    /* 326차: 안쪽 엠블럼이 들어가는 자리는 325차 두께 기준 그대로 유지(엠블럼 크기·위치 0.0px 변화) */
+    var oo = Math.max(1.8, Math.min(4.2, sz * 0.042)), og = Math.max(0.9, sz * 0.018), ob = Math.max(2.0, Math.min(4.8, sz * 0.048));
+    return oo + og + ob + Math.max(1.2, sz * 0.028);
   }
   function strokeSmallEmblemDouble(ctx, x, y, sz, r) {
     var t = emblemFrameThick(sz);
@@ -5277,8 +5287,9 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
     rrect(ctx, px, py, ps, ps, sqR);
     ctx.fillStyle = '#ffffff'; ctx.fill();
     ctx.restore();
-    var oW = Math.max(1.5, ps * 0.045), gapW = Math.max(0.7, ps * 0.018), blW = Math.max(1.3, ps * 0.042);
-    var inner = oW + gapW + blW;
+    /* 326차: 테두리 두께 ~38% 슬림 — 안쪽 사진 자리(inner)는 325차 두께 기준 그대로 유지(사진 크기 0.0px 변화) */
+    var oW = Math.max(0.95, ps * 0.028), gapW = Math.max(0.45, ps * 0.011), blW = Math.max(0.85, ps * 0.026);
+    var inner = Math.max(1.5, ps * 0.045) + Math.max(0.7, ps * 0.018) + Math.max(1.3, ps * 0.042);
     if (img) {
       var inset = inner + Math.max(0.9, ps * 0.022);
       ctx.save();
@@ -6639,18 +6650,19 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
     }
     /* 323차 2번: 사방 전체 이중 테두리 — 안쪽 파랑(#0b3d91) + 바깥쪽 주황(#f97316) + 은은한 주황 글로우 */
     var FRAME_BLUE = '#0b3d91', FRAME_ORANGE = '#f97316';
-    ctx.save(); /* 바깥: 주황 #f97316 5px + 은은한 주황 글로우 */
-    ctx.lineWidth = 5;
+    /* 326차: 액자 이중 테두리 ~37% 슬림 — 주황 5→3.1px · 흰 틈 1.5→1.0px · 파랑 4→2.5px (액자 282px·안쪽 클립 10.5px 그대로 0.0px) */
+    ctx.save(); /* 바깥: 주황 #f97316 3.1px + 은은한 주황 글로우 */
+    ctx.lineWidth = 3.1;
     ctx.strokeStyle = FRAME_ORANGE;
-    ctx.shadowColor = light ? 'rgba(249,115,22,0.40)' : 'rgba(249,115,22,0.58)';
-    ctx.shadowBlur = 16;
-    rrect(ctx, FX + 2.5, FY + 2.5, FW - 5, FH - 5, Math.max(2, FR - 1));
+    ctx.shadowColor = light ? 'rgba(249,115,22,0.36)' : 'rgba(249,115,22,0.52)';
+    ctx.shadowBlur = 11;
+    rrect(ctx, FX + 1.55, FY + 1.55, FW - 3.1, FH - 3.1, Math.max(2, FR - 1));
     ctx.stroke();
     ctx.restore();
-    ctx.save(); /* 안쪽: 파랑 #0b3d91 4px (바깥 주황과 1.5px 흰 틈) */
-    ctx.lineWidth = 4;
+    ctx.save(); /* 안쪽: 파랑 #0b3d91 2.5px (바깥 주황과 1.0px 흰 틈) */
+    ctx.lineWidth = 2.5;
     ctx.strokeStyle = FRAME_BLUE;
-    rrect(ctx, FX + 8.5, FY + 8.5, FW - 17, FH - 17, Math.max(2, FR - 4));
+    rrect(ctx, FX + 5.35, FY + 5.35, FW - 10.7, FH - 10.7, Math.max(2, FR - 4));
     ctx.stroke();
     ctx.restore();
     // 4) 아래 팀명 (2줄)
