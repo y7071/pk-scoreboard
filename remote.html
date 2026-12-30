@@ -4521,16 +4521,19 @@ body .mpanel .m-logo.home:not(.is-initial):not(.is-empty) img{border-radius:7px!
 #quickMatchOverlay .pkq-sig-emblem.has-img img{border-radius:clamp(4px,calc(var(--sig-eh,34px) * .18),9px)!important;object-fit:contain!important}
 </style>
 <style id="pk334Style">
-/* === 334차 2번: 방송 화면 우측 하단 슬로건(#sloganPanel) 영문 ↔ 한글 교대 페이드 ===
+/* === 334차 2번 + 335차 1·2·3번: 방송 화면 우측 하단 슬로건(#sloganPanel) 영문 ↔ 한글 교대 페이드 ===
    · 상태 A(영문 ONE TEAM ONE DREAM · 10초 유지): 기존 주황 바(--sgc, 기본 #f97316) 그대로
-   · 상태 B(한글 원팀 원드림 · 10초 유지): HK의 H 파랑 진파랑(#0b3d91) 바 + K 주황 계열 밝은 골드(#fde047) 글씨
-   · 전환: 0.6초 페이드아웃 → 0.2초 빈 시간 → 문구·배색 교체 → 0.6초 페이드인 (opacity만 사용 → 박스 폭·높이 0.0px 고정)
+   · 상태 B(한글 '하나의 팀, 하나의 꿈' · 10초 유지): HK의 H 파랑 진파랑(#0b3d91) 바 + K 주황 계열 밝은 골드(#fde047) 글씨
+   · 전환(335차 2번): 1.5초 페이드아웃 → 0.15초 빈 시간 → 문구·배색 교체 → 1.5초 페이드인 (opacity만 사용 → 박스 폭·높이 0.0px 고정)
+   · 글자 밸런스(335차 3번): 영문 11px(픽셀 잉크 높이 8.75px) / 한글 9.5px + 자간 0.5px(픽셀 잉크 높이 8.75px) · 좌우 패딩 25px/5px(로고 끝 21px 기준 5px/5px 대칭) · 상하 정중앙
    · 왼쪽 원형 보조 HK(#brHomeLogo)는 슬로건 박스 안에 그대로 유지 · 꺼짐/숨김 상태에선 pk334-* 클래스 없음 */
-#sloganPanel.pk334-alt{transition:opacity .6s ease!important}
+#sloganPanel.pk334-alt{transition:opacity 1.5s ease-in-out!important;padding:0 5px 0 25px!important} /* 335차 2번: 1.5초 페이드 · 335차 3번: 내용 폭 140px 유지(24+6=25+5=30) · 자유 영역(로고 오른쪽 끝 21px ↔ 안쪽 오른쪽 끝 171px) 좌우 5px/5px 대칭 */
 #sloganPanel.pk334-alt.pk334-fade{opacity:0!important}
 #sloganPanel.pk334-alt.pk334-en{background:var(--sgc,#f97316)!important;color:var(--sgt,#fff)!important}
 #sloganPanel.pk334-alt.pk334-ko{background:#0b3d91!important;color:#fde047!important;border-color:#fde047!important}
 #sloganPanel.pk334-alt.pk334-ko #sloganText{color:#fde047!important}
+#sloganPanel.pk334-alt #sloganText{font-size:11px!important;letter-spacing:0!important} /* 335차 3번: 영문 ONE TEAM ONE DREAM — 잉크 폭 ≈118px · 좌우 여백 ≈16px · 잘림 0px */
+#sloganPanel.pk334-alt.pk334-ko #sloganText{font-size:9.5px!important;letter-spacing:.5px!important} /* 335차 3번: 한글 '하나의 팀, 하나의 꿈' — 영문과 같은 잉크 높이(≈8.75px) · 자간 0.5px로 차지 폭 ≈85px */
 </style>
 </head>
 <body class="mode-remote">
@@ -8349,19 +8352,21 @@ function renderTicker(){
 window.__pkRefreshTicker = function(){ renderTicker(); };
 window.__pkRefreshTickerLogo = function(){ applyTickerStyles(); renderTicker(); };
 
-/* === 334차 2번: 우측 하단 슬로건(#sloganPanel) 영문 ↔ 한글 교대 페이드 (영문=주황 바 · 한글=진파랑 #0b3d91 바 + 골드 #fde047 글씨)
-   · 상태 A(ONE TEAM ONE DREAM) 10초 → 0.6초 페이드아웃 → 0.2초 빈 시간 → 문구·배색 교체 → 0.6초 페이드인 → 상태 B(원팀 원드림) 10초 … 무한 반복
-   · 기본 문구(ONE TEAM ONE DREAM / 원팀 원드림)일 때만 교대 · 사용자가 다른 문구로 바꾸면 기존처럼 그 문구만 고정 표시
-   · 박스 크기는 .br-stack 고정(172×24) 그대로 + opacity 전환만 → 폭·높이 변화 0px · 숨김(꺼짐) 상태에선 교대 정지·클래스 제거 */
+/* === 334차 2번 + 335차 1·2·3번: 우측 하단 슬로건(#sloganPanel) 영문 ↔ 한글 교대 페이드 (영문=주황 바 · 한글=진파랑 #0b3d91 바 + 골드 #fde047 글씨)
+   · 상태 A(ONE TEAM ONE DREAM) 10초 → 1.5초 페이드아웃 → 0.15초 빈 시간 → 문구·배색 교체 → 1.5초 페이드인 → 상태 B(하나의 팀, 하나의 꿈) 10초 … 무한 반복 (335차 1·2번)
+   · 기본 문구(ONE TEAM ONE DREAM / 원팀 원드림 / 하나의 팀, 하나의 꿈)일 때만 교대 · 사용자가 다른 문구로 바꾸면 기존처럼 그 문구만 고정 표시 (335차 1번)
+   · 박스 크기는 .br-stack 고정(172×24) 그대로 + opacity 전환만 → 폭·높이 변화 0px · 숨김(꺼짐) 상태에선 교대 정지·클래스 제거
+   · 글자 크기·좌우 여백(335차 3번)은 pk334Style의 .pk334-en / .pk334-ko #sloganText 규칙(영문 11px · 한글 9.5px/자간 .5px · 패딩 5px/5px 대칭)이 담당 */
 var PK334_SLOGAN_EN = "ONE TEAM ONE DREAM";
-var PK334_SLOGAN_KO = "원팀 원드림";
-var pk334SloganAltCfg = { holdMs: 10000, fadeMs: 600, gapMs: 200 }; /* 10초 유지 · 0.6초 페이드 · 0.2초 빈 시간 */
+var PK334_SLOGAN_KO = "하나의 팀, 하나의 꿈"; /* 335차 1번: 원팀 원드림 → 하나의 팀, 하나의 꿈 */
+var PK334_SLOGAN_KO_LEGACY = "원팀 원드림"; /* 335차 1번: 이전 기본 한글 문구도 기본값으로 인정 */
+var pk334SloganAltCfg = { holdMs: 10000, fadeMs: 1500, gapMs: 150 }; /* 335차 2번: 10초 유지 · 1.5초 페이드 · 0.15초 빈 시간 */
 var pk334SloganAlt = { on: false, state: "en", sig: "", timer: 0, swapTimer: 0 };
 window.__pkSloganAltCfg = pk334SloganAltCfg;
 window.__pkSloganAlt = pk334SloganAlt;
 function pk334SloganIsDefault(txt){
  const t = String(txt || "").replace(/\s+/g, " ").trim();
- return t.toUpperCase() === PK334_SLOGAN_EN || t === PK334_SLOGAN_KO;
+ return t.toUpperCase() === PK334_SLOGAN_EN || t === PK334_SLOGAN_KO || t === PK334_SLOGAN_KO_LEGACY; /* 335차 1번: 영문 · 하나의 팀, 하나의 꿈 · 이전 원팀 원드림 모두 기본값 */
 }
 function pk334SloganPaint(){
  const panel = document.getElementById("sloganPanel");
