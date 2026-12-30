@@ -4076,6 +4076,22 @@ body[data-hk-white="1"] .mpanel .m-logo.home:not(.is-initial):not(.is-empty){
 .evt-logo.is-sub-photo.is-sub-in{border-color:#4ade80}
 .evt-logo.is-sub-photo img{object-fit:cover;border-radius:50%}
 </style>
+<style id="pk332Style">
+/* === 332차: 점수판 · ⚡간편조작바 · 파주 HK 시그니처 바 왼쪽 '홈 대표 엠블럼' — 원형(50%) → 둥근 사각형 · 326차 초슬림 이중 테두리 그대로
+   · 바깥 상자 크기(점수판 36×36 · 간편조작바 --pkq-em · 시그니처 --sig-eh)와 326차 테두리 두께(파랑 1px → 틈 .7px → 주황 1.6px)는 0.0px 그대로
+   · 안쪽 사진만 50% 원형 → 같은 둥근 사각형 + object-fit:contain → 별 3개·하단 'HK축구센터 U-18' 글자 잘림 0 (모서리에 내용 없음)
+   · 오른쪽 어웨이 엠블럼(방패·원형)과 시그니처 바 오른쪽 원형 HK 배지(.pkq-sig-hkbadge)는 무변경 */
+/* 1) 점수판 HOME 엠블럼(3파일 공통) — 36×36 그대로 · 모서리 8px / 사진 7px (사진 28px의 25% = 잘림 0) */
+body .mpanel .m-logo.home:not(.is-initial):not(.is-empty){border-radius:8px!important}
+body .mpanel .m-logo.home:not(.is-initial):not(.is-empty) img{border-radius:7px!important;object-fit:contain!important}
+/* 2) ⚡ 간편조작바 홈 엠블럼 .pkq-emblem — 크기(--pkq-em) 비례 둥근 사각(34px→8px) · 사진도 비례(34px→6.1px) */
+#quickMatchOverlay .pkq-team:not(.away) .pkq-emblem:not(.is-initial){border-radius:clamp(5px,calc(var(--pkq-em,34px) * .235),12px)!important}
+#quickMatchOverlay .pkq-team:not(.away) .pkq-emblem:not(.is-initial) img{border-radius:clamp(4px,calc(var(--pkq-em,34px) * .18),9px)!important;object-fit:contain!important}
+/* 3) 시그니처 바 왼쪽 대표 엠블럼 — 원형 골드 테두리 → 둥근 사각 + 326차 초슬림 파랑/주황 이중 테두리(간편조작바 홈 엠블럼과 동일 수치)
+      border 1px #0b3d91 + padding 1px(안쪽 사진 eh-4px = 기존 30px 그대로) · 틈 .7px 어두운 링 → 주황 1.6px → 은은한 주황 글로우 6px */
+#quickMatchOverlay .pkq-sig-emblem.has-img{border-radius:clamp(5px,calc(var(--sig-eh,34px) * .235),12px)!important;border:1px solid #0b3d91!important;padding:1px!important;background:#fff!important;box-shadow:0 0 0 .7px rgba(8,14,26,.9),0 0 0 1.6px #f97316,0 0 6px rgba(249,115,22,.32)!important}
+#quickMatchOverlay .pkq-sig-emblem.has-img img{border-radius:clamp(4px,calc(var(--sig-eh,34px) * .18),9px)!important;object-fit:contain!important}
+</style>
 </head>
 <body class="mode-display">
 <div class="wrap">
