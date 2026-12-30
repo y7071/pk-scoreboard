@@ -4110,19 +4110,29 @@ body .mpanel .m-logo.home:not(.is-initial):not(.is-empty) img{border-radius:7px!
 #quickMatchOverlay .pkq-sig-emblem.has-img img{border-radius:clamp(4px,calc(var(--sig-eh,34px) * .18),9px)!important;object-fit:contain!important}
 </style>
 <style id="pk334Style">
-/* === 334차 2번 + 335차 1·2·3번: 방송 화면 우측 하단 슬로건(#sloganPanel) 영문 ↔ 한글 교대 페이드 ===
-   · 상태 A(영문 ONE TEAM ONE DREAM · 10초 유지): 기존 주황 바(--sgc, 기본 #f97316) 그대로
-   · 상태 B(한글 '하나의 팀, 하나의 꿈' · 10초 유지): HK의 H 파랑 진파랑(#0b3d91) 바 + K 주황 계열 밝은 골드(#fde047) 글씨
-   · 전환(335차 2번): 1.5초 페이드아웃 → 0.15초 빈 시간 → 문구·배색 교체 → 1.5초 페이드인 (opacity만 사용 → 박스 폭·높이 0.0px 고정)
-   · 글자 밸런스(335차 3번): 영문 11px(픽셀 잉크 높이 8.75px) / 한글 9.5px + 자간 0.5px(픽셀 잉크 높이 8.75px) · 좌우 패딩 25px/5px(로고 끝 21px 기준 5px/5px 대칭) · 상하 정중앙
-   · 왼쪽 원형 보조 HK(#brHomeLogo)는 슬로건 박스 안에 그대로 유지 · 꺼짐/숨김 상태에선 pk334-* 클래스 없음 */
-#sloganPanel.pk334-alt{transition:opacity 1.5s ease-in-out!important;padding:0 5px 0 25px!important} /* 335차 2번: 1.5초 페이드 · 335차 3번: 내용 폭 140px 유지(24+6=25+5=30) · 자유 영역(로고 오른쪽 끝 21px ↔ 안쪽 오른쪽 끝 171px) 좌우 5px/5px 대칭 */
-#sloganPanel.pk334-alt.pk334-fade{opacity:0!important}
-#sloganPanel.pk334-alt.pk334-en{background:var(--sgc,#f97316)!important;color:var(--sgt,#fff)!important}
-#sloganPanel.pk334-alt.pk334-ko{background:#0b3d91!important;color:#fde047!important;border-color:#fde047!important}
-#sloganPanel.pk334-alt.pk334-ko #sloganText{color:#fde047!important}
-#sloganPanel.pk334-alt #sloganText{font-size:11px!important;letter-spacing:0!important} /* 335차 3번: 영문 ONE TEAM ONE DREAM — 잉크 폭 ≈118px · 좌우 여백 ≈16px · 잘림 0px */
-#sloganPanel.pk334-alt.pk334-ko #sloganText{font-size:9.5px!important;letter-spacing:.5px!important} /* 335차 3번: 한글 '하나의 팀, 하나의 꿈' — 영문과 같은 잉크 높이(≈8.75px) · 자간 0.5px로 차지 폭 ≈85px */
+/* === 334차 2번 + 335차 1·2·3번 + 336차 1·2번: 방송 화면 우측 하단 슬로건(#sloganPanel) 영문 ↔ 한글 동시 크로스페이드 + 실측 자동 맞춤 ===
+   · 상태 A(영문 ONE TEAM ONE DREAM · 10초 유지): 주황 바(--sgc, 기본 #f97316) + 흰 글씨
+   · 상태 B(한글 '하나의 팀, 하나의 꿈' · 10초 유지): 진파랑(#0b3d91) 바 + 골드(#fde047) 글씨 + 골드 테두리
+   · 전환(336차 2번): 배경 2겹(.pk336-bg-en/.pk336-bg-ko) + 글자 2겹(#sloganText/#sloganTextKo)을 겹쳐 두고 opacity 0.9초 동시 크로스페이드 (gapMs 0 · 빈 시간 0초 · 박스 172×24 0.00px 고정)
+   · 글자 크기(336차 1번): 하드코딩 제거 → 실제 렌더 폰트(canvas.measureText + Range 실측)로 내용 폭 140px 안 좌우 6px 여백(최대 글자 폭 128px)에 맞는 최대 크기를 0.25px 단위로 자동 계산해 인라인 적용 (영문 11→6.5px · 한글 9.5→6.5px · 자간 0.3~0.5px)
+   · 왼쪽 원형 보조 HK(#brHomeLogo)는 z-index 2 맨 위 · opacity 1 항상 선명 · 꺼짐/숨김 상태에선 pk334-* 클래스 없음 */
+#sloganPanel.pk334-alt{transition:border-color .9s ease-in-out!important;padding:0 5px 0 25px!important} /* 336차: 내용 폭 140px 유지(24+6=25+5=30) · 테두리색 0.9초 동시 전환 */
+#sloganPanel.pk334-alt.pk334-en{color:var(--sgt,#fff)!important}
+#sloganPanel.pk334-alt.pk334-ko{color:#fde047!important;border-color:#fde047!important}
+/* 336차 2번: 배경 2겹 — EN 주황 바(그라데이션 유지) ↔ KO 진파랑 #0b3d91 바, opacity 0.9초 ease-in-out 동시 교차 */
+#sloganPanel .pk336-bg{position:absolute!important;left:0!important;top:0!important;right:0!important;bottom:0!important;border-radius:inherit!important;opacity:0;pointer-events:none!important;z-index:0!important;transition:opacity .9s ease-in-out!important}
+#sloganPanel.pk334-alt .pk336-bg-en{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 55%,rgba(0,0,0,.14)),var(--sgc,#f97316)!important}
+#sloganPanel.pk334-alt .pk336-bg-ko{background:#0b3d91!important}
+#sloganPanel.pk334-alt.pk334-en .pk336-bg-en{opacity:1!important}
+#sloganPanel.pk334-alt.pk334-ko .pk336-bg-ko{opacity:1!important}
+#sloganPanel:not(.pk334-alt) .pk336-bg{display:none!important} /* 교대 아님(커스텀 문구·숨김)일 때는 배경 레이어 즉시 감춤(파랑 잔상 페이드 0) */
+/* 336차 2번: 글자 2겹 — #sloganText(영문·흰색)는 기존 흐름 유지, #sloganTextKo(한글·골드)는 같은 내용 영역(140×22)에 겹친 절대 레이어 */
+#sloganTextKo{display:none!important}
+#sloganPanel.pk334-alt #sloganText{position:relative!important;z-index:1!important;opacity:1;transition:opacity .9s ease-in-out!important;color:var(--sgt,#fff)!important;text-shadow:none!important} /* 336차: 배경 2겹(z-index 0) 위에 글자(z-index 1), 로고(z-index 2) 아래로 확실히 올림 */
+#sloganPanel.pk334-alt #sloganTextKo{position:absolute!important;left:25px!important;right:5px!important;top:0!important;bottom:0!important;z-index:1!important;display:flex!important;align-items:center!important;justify-content:center!important;width:auto!important;max-width:none!important;height:auto!important;min-width:0!important;margin:0!important;padding:0!important;line-height:1!important;text-align:center!important;white-space:nowrap!important;text-indent:0!important;transform:none!important;overflow:hidden!important;text-overflow:clip!important;letter-spacing:.5px!important;font-size:var(--slogan-fs,10px)!important;color:#fde047!important;opacity:0;pointer-events:none!important;transition:opacity .9s ease-in-out!important}
+#sloganPanel.pk334-alt.pk334-ko #sloganText{opacity:0!important}
+#sloganPanel.pk334-alt.pk334-ko #sloganTextKo{opacity:1!important}
+#sloganPanel.pk336-instant,#sloganPanel.pk336-instant .pk336-bg,#sloganPanel.pk336-instant #sloganText,#sloganPanel.pk336-instant #sloganTextKo{transition:none!important}
 </style>
 </head>
 <body class="mode-display">
@@ -4229,7 +4239,7 @@ body .mpanel .m-logo.home:not(.is-initial):not(.is-empty) img{border-radius:7px!
    <div class="off-ribbon" aria-hidden="true">방송 화면에 숨김 — 위 '슬로건'·'경기장' 버튼을 누르면 나타납니다</div>
    <div class="br-stack" id="brStack" data-theme="dark" role="group" aria-label="팀 슬로건·경기장 배지">
     <div class="panelholder br-row slogan-holder" id="sloganHolder">
-     <span class="slogan-panel br-item br-slogan" id="sloganPanel" data-theme="dark" aria-label="팀 슬로건"><span class="br-team-logo mini-team-logo" id="brHomeLogo" aria-hidden="true"></span><span class="slogan-txt" id="sloganText">ONE TEAM ONE DREAM</span></span>
+     <span class="slogan-panel br-item br-slogan" id="sloganPanel" data-theme="dark" aria-label="팀 슬로건"><span class="pk336-bg pk336-bg-en" aria-hidden="true"></span><span class="pk336-bg pk336-bg-ko" aria-hidden="true"></span><span class="br-team-logo mini-team-logo" id="brHomeLogo" aria-hidden="true"></span><span class="slogan-txt" id="sloganText">ONE TEAM ONE DREAM</span><span class="pk336-ko-layer" id="sloganTextKo" aria-hidden="true">하나의 팀, 하나의 꿈</span></span>
     </div>
     <div class="panelholder br-row venue-holder" id="venueHolder">
      <span class="wpanel venue-panel br-item br-venue" id="venuePanel" data-theme="dark" aria-label="경기장 배지"><span class="venue-txt" id="venueText">파주 광탄 체육공원</span></span>
@@ -7757,31 +7767,144 @@ function renderTicker(){
 window.__pkRefreshTicker = function(){ renderTicker(); };
 window.__pkRefreshTickerLogo = function(){ applyTickerStyles(); renderTicker(); };
 
-/* === 334차 2번 + 335차 1·2·3번: 우측 하단 슬로건(#sloganPanel) 영문 ↔ 한글 교대 페이드 (영문=주황 바 · 한글=진파랑 #0b3d91 바 + 골드 #fde047 글씨)
-   · 상태 A(ONE TEAM ONE DREAM) 10초 → 1.5초 페이드아웃 → 0.15초 빈 시간 → 문구·배색 교체 → 1.5초 페이드인 → 상태 B(하나의 팀, 하나의 꿈) 10초 … 무한 반복 (335차 1·2번)
-   · 기본 문구(ONE TEAM ONE DREAM / 원팀 원드림 / 하나의 팀, 하나의 꿈)일 때만 교대 · 사용자가 다른 문구로 바꾸면 기존처럼 그 문구만 고정 표시 (335차 1번)
-   · 박스 크기는 .br-stack 고정(172×24) 그대로 + opacity 전환만 → 폭·높이 변화 0px · 숨김(꺼짐) 상태에선 교대 정지·클래스 제거
-   · 글자 크기·좌우 여백(335차 3번)은 pk334Style의 .pk334-en / .pk334-ko #sloganText 규칙(영문 11px · 한글 9.5px/자간 .5px · 패딩 5px/5px 대칭)이 담당 */
+/* === 334차 2번 + 335차 1·2·3번 + 336차 1·2번: 우측 하단 슬로건(#sloganPanel) 영문 ↔ 한글 동시 크로스페이드 + 실측 자동 맞춤 ===
+   · 상태 A(ONE TEAM ONE DREAM · 주황 바 --sgc + 흰 글씨) ↔ 상태 B(하나의 팀, 하나의 꿈 · 진파랑 #0b3d91 바 + 골드 #fde047 글씨) 10초 유지씩 무한 반복 (335차 1번)
+   · 336차 2번: 배경 2겹(.pk336-bg-en/.pk336-bg-ko) + 글자 2겹(#sloganText/#sloganTextKo) opacity 0.9초 동시 크로스페이드 (gapMs 0 · 빈 시간 0초 · fadeMs 900)
+   · 336차 1번: 하드코딩 글자 크기 제거 → 실제 렌더 폰트(canvas.measureText + Range 실측)로 내용 폭 안 좌우 6px 여백(최대 글자 폭 = 내용 폭 - 12px = 128px)에 맞는 최대 크기를 0.25px 단위로 자동 계산해 인라인 적용 · fonts.ready / resize / ResizeObserver 재측정
+   · 기본 문구(ONE TEAM ONE DREAM / 원팀 원드림 / 하나의 팀, 하나의 꿈)일 때만 교대 · 다른 문구로 바꾸면 기존처럼 그 문구만 고정 표시 (335차 1번)
+   · 박스 크기는 .br-stack 고정(172×24) 그대로 + opacity 전환만 → 폭·높이 변화 0px · 숨김(꺼짐) 상태에선 교대 정지·클래스 제거 */
 var PK334_SLOGAN_EN = "ONE TEAM ONE DREAM";
 var PK334_SLOGAN_KO = "하나의 팀, 하나의 꿈"; /* 335차 1번: 원팀 원드림 → 하나의 팀, 하나의 꿈 */
 var PK334_SLOGAN_KO_LEGACY = "원팀 원드림"; /* 335차 1번: 이전 기본 한글 문구도 기본값으로 인정 */
-var pk334SloganAltCfg = { holdMs: 10000, fadeMs: 1500, gapMs: 150 }; /* 335차 2번: 10초 유지 · 1.5초 페이드 · 0.15초 빈 시간 */
+var pk334SloganAltCfg = { holdMs: 10000, fadeMs: 900, gapMs: 0 }; /* 336차 2번: 10초 유지 · 0.9초 동시 크로스페이드 · 빈 시간 0초 */
 var pk334SloganAlt = { on: false, state: "en", sig: "", timer: 0, swapTimer: 0 };
+var pk336SloganFit = { en: null, ko: null, avail: 0, maxW: 128, at: 0 }; /* 336차 1번: 실측 자동 맞춤 결과 */
 window.__pkSloganAltCfg = pk334SloganAltCfg;
 window.__pkSloganAlt = pk334SloganAlt;
+window.__pk336SloganFit = pk336SloganFit;
 function pk334SloganIsDefault(txt){
  const t = String(txt || "").replace(/\s+/g, " ").trim();
  return t.toUpperCase() === PK334_SLOGAN_EN || t === PK334_SLOGAN_KO || t === PK334_SLOGAN_KO_LEGACY; /* 335차 1번: 영문 · 하나의 팀, 하나의 꿈 · 이전 원팀 원드림 모두 기본값 */
 }
-function pk334SloganPaint(){
+/* --- 336차 1번: 실측 자동 맞춤 (canvas.measureText + DOM Range 실측, computed font-family/weight/letter-spacing 반영) --- */
+var pk336FitCanvas = null;
+function pk336FitCtx(){
+ if (pk336FitCanvas !== null) return pk336FitCanvas;
+ try { pk336FitCanvas = document.createElement("canvas").getContext("2d"); } catch (e) { pk336FitCanvas = false; }
+ return pk336FitCanvas;
+}
+function pk336CanvasWidth(font, text, lsPx){
+ const ctx = pk336FitCtx();
+ if (!ctx) return 0;
+ ctx.font = font;
+ try { ctx.letterSpacing = (Math.round(lsPx * 100) / 100) + "px"; } catch (e) {}
+ try { return ctx.measureText(text).width; } catch (e) { return 0; }
+}
+function pk336RangeWidth(el){
+ try {
+  const r = document.createRange();
+  r.selectNodeContents(el);
+  const w = r.getBoundingClientRect().width;
+  return isFinite(w) ? w : 0;
+ } catch (e) { return 0; }
+}
+function pk336FitAvail(panel){
+ const cs = getComputedStyle(panel);
+ const w = panel.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+ return w > 0 ? Math.round(w * 100) / 100 : 0;
+}
+function pk336FitLayer(panel, el, upper, lower, lsFloor){
+ const cs = getComputedStyle(el);
+ const avail = pk336FitAvail(panel);
+ const maxW = Math.round((avail - 12) * 100) / 100; /* 336차 1번: 좌우 안전 여백 6px씩(현재 내용 140 - 12 = 128px) */
+ const text = el.textContent || "";
+ const family = cs.fontFamily || "sans-serif", weight = cs.fontWeight || "normal", style = cs.fontStyle || "normal";
+ const mkFont = function(fs){ return (style && style !== "normal" ? style + " " : "") + weight + " " + fs + "px " + family; };
+ const baseLs = (cs.letterSpacing === "normal" || !cs.letterSpacing) ? 0 : (parseFloat(cs.letterSpacing) || 0);
+ el.style.removeProperty("letter-spacing");
+ const lsList = [baseLs];
+ if (lsFloor !== null && baseLs > lsFloor + 0.001){ lsList.push(Math.max(lsFloor, 0.4)); if (lsFloor < 0.4) lsList.push(lsFloor); }
+ let res = null;
+ for (let li = 0; li < lsList.length && !res; li++){
+  const lsp = lsList[li];
+  if (lsp !== baseLs) el.style.setProperty("letter-spacing", lsp + "px", "important");
+  for (let fs = upper; fs >= lower - 0.001; fs = Math.round((fs - 0.25) * 100) / 100){
+   const cw = pk336CanvasWidth(mkFont(fs), text, lsp);
+   if (cw > maxW + 0.001) continue;
+   el.style.setProperty("font-size", fs + "px", "important");
+   const dw = pk336RangeWidth(el);
+   const sw = el.scrollWidth, clw = el.clientWidth;
+   if (dw <= maxW + 0.001 && sw <= clw){
+    res = { fs: fs, ls: lsp, canvasW: Math.round(cw * 100) / 100, domW: Math.round(dw * 100) / 100, scrollW: sw, clientW: clw, maxW: maxW, avail: avail, fits: true, font: mkFont(fs) };
+    break;
+   }
+  }
+ }
+ if (!res){
+  const lsp = lsList[lsList.length - 1];
+  if (lsp !== baseLs) el.style.setProperty("letter-spacing", lsp + "px", "important");
+  el.style.setProperty("font-size", lower + "px", "important");
+  res = { fs: lower, ls: lsp, canvasW: Math.round(pk336CanvasWidth(mkFont(lower), text, lsp) * 100) / 100, domW: Math.round(pk336RangeWidth(el) * 100) / 100, scrollW: el.scrollWidth, clientW: el.clientWidth, maxW: maxW, avail: avail, fits: false, font: mkFont(lower) };
+ }
+ return res;
+}
+function pk336FitSlogan(panel){
+ panel = panel || document.getElementById("sloganPanel");
+ if (!panel || !panel.classList.contains("pk334-alt")) return null;
+ const inner = document.getElementById("sloganText");
+ const innerKo = document.getElementById("sloganTextKo");
+ if (!inner || !innerKo) return null;
+ const avail = pk336FitAvail(panel);
+ if (!(avail > 0)) return null; /* 숨김(display:none) 상태 → 보일 때 재측정 */
+ if (inner.textContent !== PK334_SLOGAN_EN) inner.textContent = PK334_SLOGAN_EN;
+ if (innerKo.textContent !== PK334_SLOGAN_KO) innerKo.textContent = PK334_SLOGAN_KO;
+ pk336SloganFit.en = pk336FitLayer(panel, inner, 11, 6.5, null); /* 영문: 상한 11px → 하한 6.5px, 자간 0 */
+ pk336SloganFit.ko = pk336FitLayer(panel, innerKo, 9.5, 6.5, 0.3); /* 한글: 상한 9.5px → 하한 6.5px, 자간 0.5→0.3px */
+ pk336SloganFit.avail = avail;
+ pk336SloganFit.maxW = pk336SloganFit.en ? pk336SloganFit.en.maxW : Math.round((avail - 12) * 100) / 100;
+ pk336SloganFit.at = Date.now();
+ return pk336SloganFit;
+}
+window.__pk336FitSlogan = pk336FitSlogan;
+var pk336FitTimer = 0;
+function pk336ScheduleSloganFit(){
+ if (pk336FitTimer) clearTimeout(pk336FitTimer);
+ pk336FitTimer = setTimeout(function(){
+  pk336FitTimer = 0;
+  const p = document.getElementById("sloganPanel");
+  if (p && p.classList.contains("pk334-alt")) pk336FitSlogan(p);
+ }, 30);
+}
+window.__pk336ScheduleSloganFit = pk336ScheduleSloganFit;
+window.addEventListener("resize", pk336ScheduleSloganFit);
+window.addEventListener("orientationchange", pk336ScheduleSloganFit);
+if (document.fonts && document.fonts.ready && document.fonts.ready.then){
+ try { document.fonts.ready.then(function(){ pk336ScheduleSloganFit(); }); } catch (e) {}
+}
+if (typeof ResizeObserver === "function"){
+ try {
+  const pk336RO = new ResizeObserver(function(){ pk336ScheduleSloganFit(); });
+  const pk336Panel = document.getElementById("sloganPanel");
+  if (pk336Panel) pk336RO.observe(pk336Panel);
+ } catch (e) {}
+}
+function pk334SloganPaint(instant){
  const panel = document.getElementById("sloganPanel");
  const inner = document.getElementById("sloganText");
+ const innerKo = document.getElementById("sloganTextKo");
  if (!panel || !inner) return;
  const ko = pk334SloganAlt.state === "ko";
+ if (instant) panel.classList.add("pk336-instant");
  panel.classList.add("pk334-alt");
  panel.classList.toggle("pk334-en", !ko);
  panel.classList.toggle("pk334-ko", ko);
- inner.textContent = ko ? PK334_SLOGAN_KO : PK334_SLOGAN_EN;
+ if (inner.textContent !== PK334_SLOGAN_EN) inner.textContent = PK334_SLOGAN_EN;
+ if (innerKo && innerKo.textContent !== PK334_SLOGAN_KO) innerKo.textContent = PK334_SLOGAN_KO;
+ pk336FitSlogan(panel);
+ if (instant){
+  void panel.offsetWidth;
+  requestAnimationFrame(function(){ panel.classList.remove("pk336-instant"); });
+ }
 }
 function pk334SloganClearTimers(){
  if (pk334SloganAlt.timer){ clearTimeout(pk334SloganAlt.timer); pk334SloganAlt.timer = 0; }
@@ -7790,9 +7913,21 @@ function pk334SloganClearTimers(){
 function pk334SloganStop(){
  pk334SloganClearTimers();
  const panel = document.getElementById("sloganPanel");
- if (panel) panel.classList.remove("pk334-alt", "pk334-en", "pk334-ko", "pk334-fade");
  const inner = document.getElementById("sloganText");
- if (inner) inner.textContent = String(extra.sloganText || "").trim();
+ const innerKo = document.getElementById("sloganTextKo");
+ if (panel) panel.classList.remove("pk334-alt", "pk334-en", "pk334-ko", "pk334-fade", "pk336-instant");
+ if (inner){
+  const custom = String(extra.sloganText || "").trim();
+  if (inner.textContent !== custom) inner.textContent = custom;
+  inner.style.removeProperty("font-size");
+  inner.style.removeProperty("letter-spacing");
+ }
+ if (innerKo){
+  innerKo.textContent = "";
+  innerKo.style.removeProperty("font-size");
+  innerKo.style.removeProperty("letter-spacing");
+ }
+ if (inner && typeof fitBrLine === "function") fitBrLine(inner, "--slogan-fs", 14, 7.5); /* 336차: 교대 종료 후 커스텀 문구 크기 재맞춤 */
  pk334SloganAlt.on = false;
  pk334SloganAlt.state = "en";
  pk334SloganAlt.sig = "";
@@ -7800,20 +7935,9 @@ function pk334SloganStop(){
 function pk334SloganNext(){
  const panel = document.getElementById("sloganPanel");
  if (!panel || !pk334SloganAlt.on) return;
- panel.classList.add("pk334-fade");
- pk334SloganAlt.timer = setTimeout(function(){
-  pk334SloganAlt.timer = 0;
-  if (!pk334SloganAlt.on) return;
-  pk334SloganAlt.state = (pk334SloganAlt.state === "ko") ? "en" : "ko";
-  pk334SloganPaint();
-  pk334SloganAlt.swapTimer = setTimeout(function(){
-   pk334SloganAlt.swapTimer = 0;
-   if (!pk334SloganAlt.on) return;
-   const p = document.getElementById("sloganPanel");
-   if (p) p.classList.remove("pk334-fade");
-   pk334SloganAlt.timer = setTimeout(pk334SloganNext, pk334SloganAltCfg.holdMs);
-  }, pk334SloganAltCfg.gapMs);
- }, pk334SloganAltCfg.fadeMs);
+ pk334SloganAlt.state = (pk334SloganAlt.state === "ko") ? "en" : "ko";
+ pk334SloganPaint(false); /* 336차 2번: 배경·글자 2겹 opacity 0.9초 동시 크로스페이드 (빈 시간 0초) */
+ pk334SloganAlt.timer = setTimeout(pk334SloganNext, pk334SloganAltCfg.holdMs + pk334SloganAltCfg.fadeMs); /* 완전히 보인 뒤 10초 유지 + 0.9초 전환 간격 */
 }
 function pk334SyncSloganAlt(){
  const panel = document.getElementById("sloganPanel");
@@ -7830,11 +7954,10 @@ function pk334SyncSloganAlt(){
   pk334SloganAlt.on = true;
   pk334SloganAlt.sig = sig;
   pk334SloganAlt.state = "en";
-  panel.classList.remove("pk334-fade");
-  pk334SloganPaint();
+  pk334SloganPaint(true);
   pk334SloganAlt.timer = setTimeout(pk334SloganNext, pk334SloganAltCfg.holdMs);
  } else {
-  pk334SloganPaint();
+  pk334SloganPaint(false);
  }
 }
 window.__pkSloganAltSync = pk334SyncSloganAlt;
