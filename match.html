@@ -3927,6 +3927,20 @@ body.mode-remote .event-toast.is-goal-sparkle:not(.is-goal-notail) .evt-body{pad
 body.mode-remote .event-toast.is-goal-sparkle.is-goal-notail .evt-body{padding:3.4px 9.2px 3.4px 2.8px}
 body.mode-remote .event-toast.is-goal-sparkle.is-goal-notail.is-goal-notail-logo .evt-body{padding:3.4px 8.15px 3.4px 3.85px}
 </style>
+<style id="pk325Style">
+/* === 325차: 파주 HK 보조 유니폼(흰색) 한정 — 점수판 HOME 이름 막대에 안쪽 #0b3d91 + 바깥쪽 #f97316 이중 테두리 ===
+   왼쪽 HK 엠블럼의 이중 테두리와 같은 순서(바깥 주황 → 어두운 한 줄 → 안쪽 파랑). inset only 라 크기·글자 위치 100% 그대로 */
+body[data-hk-white="1"] .mpanel .m-name.home{
+ box-shadow:inset 0 0 0 1.8px #f97316,inset 0 0 0 2.6px rgba(8,14,26,.9),inset 0 0 0 4.2px #0b3d91,0 0 9px rgba(249,115,22,.4)!important;
+}
+/* 325차 추가: 같은 조건에서 홈 엠블럼(.m-logo.home)도 이중 테두리를 36px 박스 안쪽(inset)으로 — 바깥 시각 크기를 어웨이 엠블럼과 1:1(높이 36px)로.
+   기존 324차 아웃셋 링(바깥 42px + 두꺼운 글로우)이 점수판 프레임을 밀던 문제 수정. 이름 막대와 같은 순서: 바깥 주황 1.8px → 어두운 한 줄 0.8px → 안쪽 파랑 1.6px */
+body[data-hk-white="1"] .mpanel .m-logo.home:not(.is-initial):not(.is-empty){
+ border-width:0!important;
+ padding:4.2px!important;
+ box-shadow:inset 0 0 0 1.8px #f97316,inset 0 0 0 2.6px rgba(8,14,26,.9),inset 0 0 0 4.2px #0b3d91,0 0 6px rgba(249,115,22,.35)!important;
+}
+</style>
 </head>
 <body class="mode-display">
 <div class="wrap">
@@ -5810,6 +5824,7 @@ function renderMatch(){
  if (matchHomeNameEl) setMatchNameText(matchHomeNameEl, teamName("home"));
  if (matchAwayNameEl) setMatchNameText(matchAwayNameEl, teamName("away"));
  updateMatchTextClasses();
+ updateHkWhiteNameBar(); /* 325차: 팀 이름이 바뀌면(예: 파주 HK ↔ 다른 팀) 이름 막대 플래그 즉시 갱신 */
  if (matchHomeScoreEl) matchHomeScoreEl.textContent = String(match.homeScore);
  if (matchAwayScoreEl) matchAwayScoreEl.textContent = String(match.awayScore);
  if (matchPhaseEl) matchPhaseEl.textContent = PHASE_LABELS[match.phase] || PHASE_LABELS.first;
@@ -5837,6 +5852,16 @@ function contrastTextColor(hex){
  const L = hexLuminance(hex);
  /* 상대 휘도 0.4 초과(노랑·흰색·연두 등 밝은 색)면 어두운 글자, 그 이하는 흰 글자 */
  return L > 0.4 ? "#101720" : "#ffffff";
+}
+/* === 325차: 파주 HK + 홈 팀색 흰색(보조 유니폼)일 때만 점수판 HOME 이름 막대 이중 테두리 플래그 ===
+   homeName 에 HK 포함(대소문자 무시) AND homeColor 상대 휘도 >= 0.85(흰색·근흰색, 프리셋 흰색 #f5f7fa 포함) → body[data-hk-white="1"] */
+function updateHkWhiteNameBar(){
+ try {
+  var _nm = (typeof teamName === "function") ? String(teamName("home") || "") : "";
+  var _hc = (typeof match === "object" && match) ? normalizeHexColor(match.homeColor, DEFAULT_HOME_COLOR) : DEFAULT_HOME_COLOR;
+  var _on = /HK/i.test(_nm) && hexLuminance(_hc) >= 0.85;
+  if (document.body) document.body.dataset.hkWhite = _on ? "1" : "0";
+ } catch (_) {}
 }
 function applyTeamColors(){
  const hc = normalizeHexColor(match.homeColor, DEFAULT_HOME_COLOR);
@@ -5872,6 +5897,7 @@ function applyTeamColors(){
  document.body.dataset.acDark = _isVeryDark(ac) ? "1" : "0";
  document.body.dataset.homeColorText = hct;
  document.body.dataset.awayColorText = act;
+ updateHkWhiteNameBar(); /* 325차: 파주 HK + 흰색 팀색일 때만 이름 막대 이중 테두리 플래그 */
  /* 308차 8번: 팀색이 바뀌면 점수판 미니 방패 그라데이션도 즉시 갱신 */
  try {
   if (typeof applyMiniShield === "function"){
