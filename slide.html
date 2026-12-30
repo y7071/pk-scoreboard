@@ -109,10 +109,10 @@ label.btn { cursor: pointer; }
 /* 320차 1번·322차 3번: 사진 없는 선수 카드 썸네일 — 흰 칸 안 HK 엠블럼을 상하·좌우 완벽 정중앙(dx=0, dy=0)에 (flex 중앙 정렬 + object-fit contain + object-position center center) */
 .photo-card .thumb.is-hk-default { display: flex !important; align-items: center !important; justify-content: center !important; background: #ffffff; }
 .photo-card .thumb.is-hk-default img { object-fit: contain !important; object-position: center center !important; margin: 0 !important; padding: 0 !important; width: 100% !important; height: 100% !important; box-sizing: border-box; }
-/* 318차 5번·320차 1번: 코칭스태프 카드 썸네일 — 감독(사진 없음)은 대표 사각 엠블럼 · 그 외 코치는 흰 바탕 HK 정사각 카드 (둘 다 흰 사각 금테 틀) */
-.staff-card .s-thumb.is-crest-sq { background: #ffffff; border-color: rgba(250, 204, 21, .65); border-radius: 6px; padding: 3px; overflow: hidden; }
+/* 318차 5번·320차 1번·323차 3·5번: 코칭스태프 카드 썸네일 — 감독(사진 없음)은 대표 사각 엠블럼 · 그 외 코치는 흰 바탕 HK 정사각 카드 (둘 다 흰 사각 + 안쪽 파랑 #0b3d91 / 바깥쪽 주황 #f97316 이중 테두리) */
+.staff-card .s-thumb.is-crest-sq { background: #ffffff; border: 2px solid #0b3d91; border-radius: 6px; padding: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgba(8,14,26,.88), 0 0 0 3px #f97316, 0 0 10px rgba(249,115,22,.45); }
 .staff-card .s-thumb.is-crest-sq img { object-fit: contain; border-radius: 3px; }
-.staff-card .s-thumb.is-hk-white { background: #ffffff; border-color: rgba(250, 204, 21, .65); border-radius: 6px; padding: 3px; overflow: hidden; }
+.staff-card .s-thumb.is-hk-white { background: #ffffff; border: 2px solid #0b3d91; border-radius: 6px; padding: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgba(8,14,26,.88), 0 0 0 3px #f97316, 0 0 10px rgba(249,115,22,.45); }
 .staff-card .s-thumb.is-hk-white img { object-fit: contain; border-radius: 3px; }
 .photo-card .fields { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; min-width: 0; }
 .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -5207,13 +5207,14 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
     ctx.restore();
   }
 
+  /* 323차 3번: HK 이중 테두리 — 안쪽 파랑 #0b3d91 · 바깥쪽 주황 #f97316 (모든 카드·엠블럼 공통) */
   function drawHKDoubleBorder(ctx, x, y, w, h, r) {
     ctx.save();
-    // 바깥: 쨍한 주황 5px + 은은한 오렌지 빛
-    ctx.shadowColor = 'rgba(255, 107, 43, 0.58)';
+    // 바깥: 주황 #f97316 5px + 은은한 오렌지 빛
+    ctx.shadowColor = 'rgba(249, 115, 22, 0.58)';
     ctx.shadowBlur = 14;
     ctx.lineWidth = 5;
-    ctx.strokeStyle = '#ff6b2b';
+    ctx.strokeStyle = '#f97316';
     rrect(ctx, x + 2.5, y + 2.5, w - 5, h - 5, r);
     ctx.stroke();
     // 중간 2px 어두운 분리 틈
@@ -5223,10 +5224,50 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
     ctx.strokeStyle = 'rgba(8, 14, 26, 0.92)';
     rrect(ctx, x + 6, y + 6, w - 12, h - 12, Math.max(2, r - 3));
     ctx.stroke();
-    // 안쪽: 환한 블루 4.5px
+    // 안쪽: 파랑 #0b3d91 4.5px
     ctx.lineWidth = 4.5;
-    ctx.strokeStyle = '#60a5fa';
+    ctx.strokeStyle = '#0b3d91';
     rrect(ctx, x + 9.25, y + 9.25, w - 18.5, h - 18.5, Math.max(2, r - 6));
+    ctx.stroke();
+    ctx.restore();
+  }
+  /* 323차 3·5번: 코칭스태프 둥근 사각 흰 타일 + 안쪽 파랑 #0b3d91 / 바깥쪽 주황 #f97316 이중 테두리 (감독·수석코치·코치·골키퍼코치 4줄 통일) */
+  function drawStaffSquareDouble(ctx, px, py, ps, img) {
+    var sqR = Math.max(3, Math.round(ps * 0.16));
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.42)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+    rrect(ctx, px, py, ps, ps, sqR);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.restore();
+    var oW = Math.max(1.5, ps * 0.045), gapW = Math.max(0.7, ps * 0.018), blW = Math.max(1.3, ps * 0.042);
+    var inner = oW + gapW + blW;
+    if (img) {
+      var inset = inner + Math.max(0.9, ps * 0.022);
+      ctx.save();
+      rrect(ctx, px + inner, py + inner, ps - inner * 2, ps - inner * 2, Math.max(2, sqR - 2));
+      ctx.clip();
+      drawContainOrBox(ctx, img, px + inset, py + inset, ps - inset * 2, ps - inset * 2);
+      ctx.restore();
+    }
+    // 바깥쪽 주황 테두리 + 은은한 주황 글로우
+    ctx.save();
+    ctx.lineWidth = oW; ctx.strokeStyle = '#f97316';
+    ctx.shadowColor = 'rgba(249,115,22,0.55)'; ctx.shadowBlur = 5;
+    rrect(ctx, px + oW / 2, py + oW / 2, ps - oW, ps - oW, sqR);
+    ctx.stroke();
+    ctx.restore();
+    // 어두운 분리 틈
+    ctx.save();
+    ctx.lineWidth = gapW; ctx.strokeStyle = 'rgba(8,14,26,0.88)';
+    var gc = oW + gapW / 2;
+    rrect(ctx, px + gc, py + gc, ps - gc * 2, ps - gc * 2, Math.max(2, sqR - 1));
+    ctx.stroke();
+    ctx.restore();
+    // 안쪽 파랑 #0b3d91 테두리
+    ctx.save();
+    ctx.lineWidth = blW; ctx.strokeStyle = '#0b3d91';
+    var bc = oW + gapW + blW / 2;
+    rrect(ctx, px + bc, py + bc, ps - bc * 2, ps - bc * 2, Math.max(2, sqR - 2));
     ctx.stroke();
     ctx.restore();
   }
@@ -5911,51 +5952,14 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
           ctx.beginPath();
           ctx.arc(px + ps / 2, py + ps / 2, ps / 2, 0, Math.PI * 2);
           ctx.stroke();
-        } else if (isHeadCoach318 && crestSquare318) {
-          /* 감독: 대표 사각 엠블럼 100% 그대로 — 살짝 둥근 사각 흰 틀 + 골드 테두리 */
-          var sqR318 = Math.max(3, Math.round(ps * 0.16));
-          ctx.save();
-          rrect(ctx, px, py, ps, ps, sqR318);
-          ctx.fillStyle = '#ffffff'; ctx.fill();
-          ctx.restore();
-          ctx.save();
-          rrect(ctx, px, py, ps, ps, sqR318);
-          ctx.clip();
-          drawContainOrBox(ctx, crestSquare318, px + 2.5, py + 2.5, ps - 5, ps - 5);
-          ctx.restore();
-          ctx.lineWidth = 1.6;
-          ctx.strokeStyle = '#facc15';
-          rrect(ctx, px, py, ps, ps, sqR318);
-          ctx.stroke();
-        } else if (!isHeadCoach318 && crestWhite320) {
-          /* 320차 1번: 그 외 코치 — 흰 바탕 HK 정사각 카드를 감독과 같은 살짝 둥근 사각 흰 틀 + 골드 테두리 안에 */
-          var sqR320 = Math.max(3, Math.round(ps * 0.16));
-          ctx.save();
-          rrect(ctx, px, py, ps, ps, sqR320);
-          ctx.fillStyle = '#ffffff'; ctx.fill();
-          ctx.restore();
-          ctx.save();
-          rrect(ctx, px, py, ps, ps, sqR320);
-          ctx.clip();
-          drawContainOrBox(ctx, crestWhite320, px, py, ps, ps);
-          ctx.restore();
-          ctx.lineWidth = 1.6;
-          ctx.strokeStyle = '#facc15';
-          rrect(ctx, px, py, ps, ps, sqR320);
-          ctx.stroke();
+        } else if (isHeadCoach318) {
+          /* 323차 5번: 감독(함철권 등) — 수석코치·코치·골키퍼코치와 똑같은 둥근 사각 흰 타일 + 안쪽 파랑 / 바깥쪽 주황 이중 테두리, 안에 대표 독수리 방패 엠블럼 */
+          drawStaffSquareDouble(ctx, px, py, ps, crestSquare318 || teamLogo);
+        } else if (crestWhite320 || teamLogo) {
+          /* 323차 3·5번: 그 외 코치 — 같은 둥근 사각 흰 타일 + 이중 테두리, 안에 흰 바탕 HK 정사각 엠블럼(여백 2.5% 유지) */
+          drawStaffSquareDouble(ctx, px, py, ps, crestWhite320 || teamLogo);
         } else {
-          /* 안전 폴백(마크 미로드 시): 기존 팀 로고 원형 */
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(px + ps / 2, py + ps / 2, ps / 2, 0, Math.PI * 2);
-          ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.clip();
-          drawContainOrBox(ctx, teamLogo, px + 3, py + 3, ps - 6, ps - 6);
-          ctx.restore();
-          ctx.lineWidth = 1.6;
-          ctx.strokeStyle = '#facc15';
-          ctx.beginPath();
-          ctx.arc(px + ps / 2, py + ps / 2, ps / 2, 0, Math.PI * 2);
-          ctx.stroke();
+          drawStaffSquareDouble(ctx, px, py, ps, null);
         }
         tx += ps + 28;
       }
@@ -6555,36 +6559,23 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
     // 3) 320차 2번: 흰 둥근 사각 금테 액자 + 대표 사각 엠블럼 1 — 3별·방패·HK축구센터 U-18 100% 안 잘림 (원형 클리핑 제거)
     var FW = 282, FH = 282, FR = 16;
     var FX = CX - FW / 2, FY = CY - FH / 2;
-    /* 322차 2번: 흰 액자 뒤 은은한 후광 — 왼쪽 절반 파랑(#0b3d91 계열) · 오른쪽 절반 주황(#f97316) 투톤 소프트 글로우 */
+    /* 323차 2번: 흰 액자 뒤 은은한 주황 글로우(사방 전체) */
     ctx.save();
-    ctx.beginPath();
-    ctx.rect(FX - 70, FY - 70, FW / 2 + 70, FH + 140);
-    ctx.clip();
-    ctx.shadowColor = light ? 'rgba(11,61,145,0.30)' : 'rgba(37,99,235,0.46)';
-    ctx.shadowBlur = 44;
-    ctx.fillStyle = '#ffffff';
-    rrect(ctx, FX, FY, FW, FH, FR);
-    ctx.fill();
-    ctx.restore();
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(FX + FW / 2, FY - 70, FW / 2 + 70, FH + 140);
-    ctx.clip();
-    ctx.shadowColor = light ? 'rgba(249,115,22,0.35)' : 'rgba(249,115,22,0.46)';
-    ctx.shadowBlur = 44;
+    ctx.shadowColor = light ? 'rgba(249,115,22,0.38)' : 'rgba(249,115,22,0.52)';
+    ctx.shadowBlur = 40;
     ctx.fillStyle = '#ffffff';
     rrect(ctx, FX, FY, FW, FH, FR);
     ctx.fill();
     ctx.restore();
     if (emblemImg) {
       ctx.save();
-      rrect(ctx, FX + 3, FY + 3, FW - 6, FH - 6, Math.max(2, FR - 3));
+      rrect(ctx, FX + 10.5, FY + 10.5, FW - 21, FH - 21, Math.max(2, FR - 6));
       ctx.clip();
       var inkBox = emblemInkBox320(emblemImg);
       if (inkBox && inkBox.w > 2 && inkBox.h > 2) {
-        /* 320차 2번: 실제 잉크 경계 기준 사방 균등 22px 흰 여백으로 액자 정중앙 배치 — 3별·방패·HK축구센터 U-18 0px 잘림 */
-        var fp = 22;
-        var isc = Math.min((FW - fp * 2) / inkBox.w, (FH - fp * 2) / inkBox.h);
+        /* 320차 2번·322차 2번·323차 2번: 실제 잉크 경계 기준 사방 균등 흰 여백으로 액자 정중앙 배치 — 3별·방패·HK축구센터 U-18 0px 잘림 (322차 스캔선 자동 제거 유지) */
+        var fp = 15;
+        var isc = Math.min((FW - 21 - fp * 2) / inkBox.w, (FH - 21 - fp * 2) / inkBox.h);
         var idw = inkBox.w * isc, idh = inkBox.h * isc;
         ctx.drawImage(emblemImg, inkBox.x, inkBox.y, inkBox.w, inkBox.h, FX + (FW - idw) / 2, FY + (FH - idh) / 2, idw, idh);
       } else {
@@ -6595,54 +6586,24 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
     } else {
       ctx.save();
       ctx.fillStyle = light ? 'rgba(248,250,252,0.9)' : 'rgba(15,23,42,0.55)';
-      rrect(ctx, FX + 3, FY + 3, FW - 6, FH - 6, Math.max(2, FR - 3));
+      rrect(ctx, FX + 10.5, FY + 10.5, FW - 21, FH - 21, Math.max(2, FR - 6));
       ctx.fill();
       ctx.restore();
     }
-    // 3-b) 322차 2번: 파랑(#0b3d91) ↔ 주황(#f97316) 좌우 투톤 액자 테두리(4px) — 왼쪽 절반 파랑(H) · 오른쪽 절반 주황(K), 각각 은은한 같은 색 글로우
+    /* 323차 2번: 사방 전체 이중 테두리 — 안쪽 파랑(#0b3d91) + 바깥쪽 주황(#f97316) + 은은한 주황 글로우 */
     var FRAME_BLUE = '#0b3d91', FRAME_ORANGE = '#f97316';
-    ctx.save(); /* 왼쪽 절반 — 파랑 테두리 + 파랑 글로우 */
-    ctx.beginPath();
-    ctx.rect(FX - 30, FY - 30, FW / 2 + 30, FH + 60);
-    ctx.clip();
+    ctx.save(); /* 바깥: 주황 #f97316 5px + 은은한 주황 글로우 */
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = FRAME_ORANGE;
+    ctx.shadowColor = light ? 'rgba(249,115,22,0.40)' : 'rgba(249,115,22,0.58)';
+    ctx.shadowBlur = 16;
+    rrect(ctx, FX + 2.5, FY + 2.5, FW - 5, FH - 5, Math.max(2, FR - 1));
+    ctx.stroke();
+    ctx.restore();
+    ctx.save(); /* 안쪽: 파랑 #0b3d91 4px (바깥 주황과 1.5px 흰 틈) */
     ctx.lineWidth = 4;
     ctx.strokeStyle = FRAME_BLUE;
-    ctx.shadowColor = light ? 'rgba(11,61,145,0.40)' : 'rgba(37,99,235,0.62)';
-    ctx.shadowBlur = 14;
-    rrect(ctx, FX, FY, FW, FH, FR);
-    ctx.stroke();
-    ctx.restore();
-    ctx.save(); /* 오른쪽 절반 — 주황 테두리 + 주황 글로우 */
-    ctx.beginPath();
-    ctx.rect(FX + FW / 2, FY - 30, FW / 2 + 30, FH + 60);
-    ctx.clip();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = FRAME_ORANGE;
-    ctx.shadowColor = light ? 'rgba(249,115,22,0.45)' : 'rgba(249,115,22,0.62)';
-    ctx.shadowBlur = 14;
-    rrect(ctx, FX, FY, FW, FH, FR);
-    ctx.stroke();
-    ctx.restore();
-    /* 이음매 보정: 정중앙(CX)에서 칼같이 나뉜 4px 투톤을 하드 스톱 그라디언트로 한 번 더 덮어 이음매 없이 선명하게 */
-    var frameGrad = ctx.createLinearGradient(FX, 0, FX + FW, 0);
-    frameGrad.addColorStop(0, FRAME_BLUE); frameGrad.addColorStop(0.5, FRAME_BLUE);
-    frameGrad.addColorStop(0.5, FRAME_ORANGE); frameGrad.addColorStop(1, FRAME_ORANGE);
-    ctx.save();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = frameGrad;
-    rrect(ctx, FX, FY, FW, FH, FR);
-    ctx.stroke();
-    ctx.restore();
-    /* 안쪽 얇은 라인(1.5px)도 같은 좌우 투톤(은은하게) */
-    var frameGradIn = ctx.createLinearGradient(FX + 7.5, 0, FX + FW - 7.5, 0);
-    frameGradIn.addColorStop(0, light ? 'rgba(11,61,145,0.40)' : 'rgba(11,61,145,0.60)');
-    frameGradIn.addColorStop(0.5, light ? 'rgba(11,61,145,0.40)' : 'rgba(11,61,145,0.60)');
-    frameGradIn.addColorStop(0.5, light ? 'rgba(249,115,22,0.42)' : 'rgba(249,115,22,0.60)');
-    frameGradIn.addColorStop(1, light ? 'rgba(249,115,22,0.42)' : 'rgba(249,115,22,0.60)');
-    ctx.save();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = frameGradIn;
-    rrect(ctx, FX + 7.5, FY + 7.5, FW - 15, FH - 15, Math.max(2, FR - 5));
+    rrect(ctx, FX + 8.5, FY + 8.5, FW - 17, FH - 17, Math.max(2, FR - 4));
     ctx.stroke();
     ctx.restore();
     // 4) 아래 팀명 (2줄)

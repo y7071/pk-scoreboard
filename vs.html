@@ -314,7 +314,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       <span class="sync-pill" id="syncPill">● 불러오는 중</span>
     </div>
     <div class="top-btns">
-      <a class="tbtn" href="remote.html?v=200" id="backRemote">← 리모컨</a>
+      <a class="tbtn" href="remote.html?v=223" id="backRemote">← 리모컨</a>
     </div>
   </div>
 
@@ -475,6 +475,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     awayBadgeManual: "",
     homeColor: "#f97316",
     awayColor: "#2563eb",
+    awayShape: "shield",
     homeLogoSrc: "",
     awayLogoSrc: "",
     title: "2026 친선경기",
@@ -716,7 +717,30 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     ctx.stroke();
     ctx.restore();
   }
-  function drawFallbackShield(cx, cy, radius, color, badgeText, role) {
+  /* 323차 1번: 로고 없는 엠블럼 3종(방패=기본 · 원형 · 육각) 공용 경로 */
+  function _vsShapePath(shape, cx, topY, w, h) {
+    if (shape === "circle") {
+      ctx.beginPath();
+      ctx.ellipse(cx, topY + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+      ctx.closePath();
+      return;
+    }
+    if (shape === "hex") {
+      const midY = topY + h / 2, rx = w / 2, ry = h / 2;
+      const angs = [-90, -30, 30, 90, 150, 210];
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = angs[i] * Math.PI / 180;
+        const px = cx + rx * Math.cos(a), py = midY + ry * Math.sin(a);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      return;
+    }
+    _vsShieldPath(cx, topY, w, h);
+  }
+  function drawFallbackShield(cx, cy, radius, color, badgeText, role, shape) {
+    shape = (shape === "circle" || shape === "hex") ? shape : "shield";
     /* === 308·v208. 1번: 방패도 − 작게 / + 크게(_sideScale) 즉시 반영 + localStorage 저장값 그대로 렌더
        2번: 100% 기준 사진 로고(box 1.88r)와 '방패 본체(테두리 포함)' 시각 높이(1.88r)·광학 중심(cy)을 픽셀 단위로 대칭
        === 310·v210. 엠블럼 확대 ===
@@ -731,13 +755,15 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     const lum = _vsLuminance(col);
     const veryLight = lum > 0.62;
     const veryDark = lum < 0.10;
-    const w = radius * 1.95, h = radius * 2.22;
+    let w = radius * 1.95, h = radius * 2.22;
+    if (shape === "circle") { w = radius * 2.14; h = radius * 2.14; }
+    else if (shape === "hex") { w = radius * 1.92; h = radius * 2.22; }
     const topY = cy - h * 0.525;
     const cxS = cx;
     const bodyMidY = topY + h * 0.5; /* 319차: 방패 몸통 세로 중심 (별 제거로 몸통이 세로 공간을 온전히 채움) */
     if (role && window.__vsLastLayout) {
       /* 312·v212: 엠블럼 모양 맞춤 금테(방패 윤곽) — 방패 본체(_vsShieldPath) + 금테 두께(0.0775r)까지 감싼 사각형 */
-      window.__vsLastLayout[role] = { kind: "shield", x0: cxS - w / 2, x1: cxS + w / 2, y0: topY, y1: topY + h, bodyY0: topY, bodyY1: topY + h, w: w, h: h, bodyH: h, cx: cxS, cy: cy, frame: { shape: "shield", x0: cxS - w / 2 - radius * 0.0775, x1: cxS + w / 2 + radius * 0.0775, y0: topY - radius * 0.0775, y1: topY + h + radius * 0.0775, cx: cxS, cy: cy, w: w + radius * 0.155, h: h + radius * 0.155, glow: radius * 0.22 } };
+      window.__vsLastLayout[role] = { kind: shape, x0: cxS - w / 2, x1: cxS + w / 2, y0: topY, y1: topY + h, bodyY0: topY, bodyY1: topY + h, w: w, h: h, bodyH: h, cx: cxS, cy: cy, frame: { shape: shape, x0: cxS - w / 2 - radius * 0.0775, x1: cxS + w / 2 + radius * 0.0775, y0: topY - radius * 0.0775, y1: topY + h + radius * 0.0775, cx: cxS, cy: cy, w: w + radius * 0.155, h: h + radius * 0.155, glow: radius * 0.22 } };
     }
 
     /* 1) 드롭 섀도 + 바탕(팀 색) 그라데이션 */
@@ -745,7 +771,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     ctx.shadowColor = "rgba(0,0,0,0.7)";
     ctx.shadowBlur = radius * 0.30;
     ctx.shadowOffsetY = radius * 0.10;
-    _vsShieldPath(cxS, topY, w, h);
+    _vsShapePath(shape, cxS, topY, w, h);
     const baseGrad = ctx.createLinearGradient(cxS - w * 0.3, topY, cxS + w * 0.3, topY + h);
     baseGrad.addColorStop(0, lighten(col, 52));
     baseGrad.addColorStop(0.42, col);
@@ -756,7 +782,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
 
     /* 2) 방패 안쪽 광택·사선 하이라이트·안쪽 라인 */
     ctx.save();
-    _vsShieldPath(cxS, topY, w, h);
+    _vsShapePath(shape, cxS, topY, w, h);
     ctx.clip();
     let hl = ctx.createRadialGradient(cxS - w * 0.22, topY + h * 0.18, 2, cxS - w * 0.18, topY + h * 0.2, w * 0.85);
     hl.addColorStop(0, "rgba(255,255,255,0.42)");
@@ -785,7 +811,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     ctx.translate(cxS, topY + h * 0.5);
     ctx.scale(0.885, 0.90);
     ctx.translate(-cxS, -(topY + h * 0.5));
-    _vsShieldPath(cxS, topY, w, h);
+    _vsShapePath(shape, cxS, topY, w, h);
     ctx.restore();
     ctx.lineWidth = Math.max(1.5, radius * 0.018);
     ctx.strokeStyle = "rgba(255,255,255,0.24)";
@@ -794,12 +820,19 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
 
     /* 3) 이중 메탈릭 테두리: 바깥 금(골드) + 안쪽 은(실버) */
     const goldGrad = ctx.createLinearGradient(cxS - w * 0.5, topY, cxS + w * 0.5, topY + h);
-    if (veryDark || veryLight) {
+    if (veryDark) {
       goldGrad.addColorStop(0, "#fffbe6");
       goldGrad.addColorStop(0.24, "#ffe07a");
       goldGrad.addColorStop(0.5, "#c9951f");
       goldGrad.addColorStop(0.76, "#ffec9a");
       goldGrad.addColorStop(1, "#8f6a12");
+    } else if (veryLight) {
+      /* 323차 1번 대비 규칙: 흰/연한 팀색 → 어두운 크리스프 테두리 */
+      goldGrad.addColorStop(0, "#e2e8f0");
+      goldGrad.addColorStop(0.24, "#94a3b8");
+      goldGrad.addColorStop(0.5, "#0f172a");
+      goldGrad.addColorStop(0.76, "#64748b");
+      goldGrad.addColorStop(1, "#0f172a");
     } else {
       goldGrad.addColorStop(0, "#fff3c4");
       goldGrad.addColorStop(0.26, "#e9c25a");
@@ -810,7 +843,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     /* 312·v212. 방패 실루엣에 딱 맞는 금테 글로우 — 방패 윤곽(_vsShieldPath)을 그대로 따라가며
        크기(− 작게 / + 크게 = _sideScale → radius)와 함께 확대·축소된다(방패 밖으로 0px 삐져나옴) */
     ctx.save();
-    _vsShieldPath(cxS, topY, w, h);
+    _vsShapePath(shape, cxS, topY, w, h);
     ctx.lineJoin = "round";
     ctx.strokeStyle = _vsAccent();
     ctx.globalAlpha = 0.60;
@@ -820,7 +853,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     ctx.stroke();
     ctx.restore();
     ctx.save();
-    _vsShieldPath(cxS, topY, w, h);
+    _vsShapePath(shape, cxS, topY, w, h);
     ctx.lineJoin = "round";
     ctx.strokeStyle = "rgba(4,7,12,0.78)";
     ctx.lineWidth = radius * 0.155;
@@ -835,7 +868,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     ctx.translate(cxS, topY + h * 0.5);
     ctx.scale(0.865, 0.885);
     ctx.translate(-cxS, -(topY + h * 0.5));
-    _vsShieldPath(cxS, topY, w, h);
+    _vsShapePath(shape, cxS, topY, w, h);
     const silverGrad = ctx.createLinearGradient(cxS - w * 0.5, topY, cxS + w * 0.5, topY + h);
     silverGrad.addColorStop(0, "#ffffff");
     silverGrad.addColorStop(0.3, "#d8e2ee");
@@ -880,8 +913,9 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     const _ty = bodyMidY - _inkDy;
     const textFill = ctx.createLinearGradient(0, bodyMidY - fs * 0.55, 0, bodyMidY + fs * 0.55);
     if (veryLight) {
-      textFill.addColorStop(0, "#13233d");
-      textFill.addColorStop(1, "#06101f");
+      /* 323차 1번: 흰/연한 팀색 위 글자는 #0f172a */
+      textFill.addColorStop(0, "#0f172a");
+      textFill.addColorStop(1, "#0f172a");
     } else {
       textFill.addColorStop(0, "#ffffff");
       textFill.addColorStop(0.55, "#f2f6fb");
@@ -909,9 +943,9 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     ctx.restore();
   }
 
-  function drawLogo(cx, cy, radius, img, color, badgeText, role) {
+  function drawLogo(cx, cy, radius, img, color, badgeText, role, shape) {
     if (!img) {
-      drawFallbackShield(cx, cy, radius, color, badgeText, role);
+      drawFallbackShield(cx, cy, radius, color, badgeText, role, shape);
       return;
     }
     ctx.save();
@@ -1556,8 +1590,8 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     // home & away emblems
     const hBadge = (state.homeBadgeManual || "").trim() || smartBadgeText(state.homeName);
     const aBadge = (state.awayBadgeManual || "").trim() || smartBadgeText(state.awayName);
-    drawLogo(W * st.lx, H * st.cy, st.r, homeImg, state.homeColor, hBadge, "homeEmblem");
-    drawLogo(W * st.rx, H * st.cy, st.r, awayImg, state.awayColor, aBadge, "awayEmblem");
+    drawLogo(W * st.lx, H * st.cy, st.r, homeImg, state.homeColor, hBadge, "homeEmblem", "shield");
+    drawLogo(W * st.rx, H * st.cy, st.r, awayImg, state.awayColor, aBadge, "awayEmblem", state.awayShape || "shield");
 
     // home & away names
     drawTeamLabel(W * st.lx, H * st.ny, state.homeName, state.homeColor, st.nameBg, "homeLabel");
@@ -1616,6 +1650,10 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     if (latest.match) {
       if (latest.match.homeColor && latest.match.homeColor !== state.homeColor) { state.homeColor = latest.match.homeColor; changed = true; }
       if (latest.match.awayColor && latest.match.awayColor !== state.awayColor) { state.awayColor = latest.match.awayColor; changed = true; }
+      if (typeof latest.match.awayShape === "string") {
+        const _ash = (latest.match.awayShape === "circle" || latest.match.awayShape === "hex") ? latest.match.awayShape : "shield";
+        if (_ash !== state.awayShape) { state.awayShape = _ash; changed = true; }
+      }
       if (typeof latest.match.homeBadge === "string" && latest.match.homeBadge !== state.homeBadgeManual) { state.homeBadgeManual = latest.match.homeBadge; changed = true; }
       if (typeof latest.match.awayBadge === "string" && latest.match.awayBadge !== state.awayBadgeManual) { state.awayBadgeManual = latest.match.awayBadge; changed = true; }
       if (typeof latest.match.title === "string" && latest.match.title !== state.title) { state.title = latest.match.title; changed = true; }
@@ -1633,6 +1671,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
         localStorage.setItem("pk_vs_away_name", state.awayName);
         localStorage.setItem("pk_vs_home_color", state.homeColor);
         localStorage.setItem("pk_vs_away_color", state.awayColor);
+        localStorage.setItem("pk_away_shape_v1", state.awayShape || "shield");
         localStorage.setItem("pk_vs_home_badge", state.homeBadgeManual || "");
         localStorage.setItem("pk_vs_away_badge", state.awayBadgeManual || "");
         localStorage.setItem("pk_vs_title", state.title || "");
@@ -1757,6 +1796,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     const ab = localStorage.getItem("pk_vs_away_badge"); if (ab !== null) { state.awayBadgeManual = ab; if (awayBadgeInp) awayBadgeInp.value = ab; }
     const hc = localStorage.getItem("pk_vs_home_color"); if (hc) state.homeColor = hc;
     const ac = localStorage.getItem("pk_vs_away_color"); if (ac) state.awayColor = ac;
+    const ash = localStorage.getItem("pk_away_shape_v1"); if (ash === "circle" || ash === "hex" || ash === "shield") state.awayShape = ash;
     const tt = localStorage.getItem("pk_vs_title"); if (tt !== null) { state.title = tt; if (titleInp) titleInp.value = tt; }
     const vn = localStorage.getItem("pk_vs_venue"); if (vn !== null) { state.venue = vn; if (venueInp) venueInp.value = vn; }
   } catch (_) {}
