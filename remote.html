@@ -4458,7 +4458,9 @@ body[data-hk-white="1"] .mpanel .m-logo.home:not(.is-initial):not(.is-empty){
    5) 자막 NO.숫자만 밝은 주황(#fb923c) 포인트색 (선수 이름·득점!/경고/퇴장은 기존 흰색 유지) */
 #pkPanel #pkHomeLogo.is-hk-circle,
 #homeQuickLogo.is-hk-circle,
-.br-stack #brHomeLogo.is-hk-circle{
+.br-stack #brHomeLogo.is-hk-circle,
+#qmHomeLogo.is-hk-circle,
+#evHomeLogo.is-hk-circle{
  background:transparent!important;
  border:0!important;
  padding:0!important;
@@ -4467,7 +4469,9 @@ body[data-hk-white="1"] .mpanel .m-logo.home:not(.is-initial):not(.is-empty){
 }
 #pkPanel #pkHomeLogo.is-hk-circle img,
 #homeQuickLogo.is-hk-circle img,
-.br-stack #brHomeLogo.is-hk-circle img{
+.br-stack #brHomeLogo.is-hk-circle img,
+#qmHomeLogo.is-hk-circle img,
+#evHomeLogo.is-hk-circle img{
  width:100%!important;height:100%!important;object-fit:contain!important;display:block!important;border-radius:50%!important;
  filter:drop-shadow(0 0 1.5px rgba(255,255,255,.28))!important;
 }
@@ -6526,11 +6530,12 @@ function updateMatchControls(){
  if (qmHomeNameEl) qmHomeNameEl.textContent = teamName("home");
  if (qmAwayNameEl) qmAwayNameEl.textContent = teamName("away");
 function pk329MiniHkSlot(el){
- return !!el && (el.id === "pkHomeLogo" || el.id === "brHomeLogo" || el.id === "homeQuickLogo");
+ return !!el && (el.id === "pkHomeLogo" || el.id === "brHomeLogo" || el.id === "homeQuickLogo" || el.id === "qmHomeLogo" || el.id === "evHomeLogo"); /* 333차 2번: 점수 올리는 판·경고/골 올리는 판 홈팀 추가 */
 }
 function syncMiniTeamLogo(el, dataUrl, fallbackName){
  if (!el) return;
  /* 329차 2·3번: 승부차기 현황판(#pkHomeLogo) · 리모컨 승부차기 조작 줄(#homeQuickLogo) · 슬로건 막대(#brHomeLogo)
+    333차 2번: 일반 리모컨 점수 올리는 판(#qmHomeLogo) · 경고·골 올리는 판(#evHomeLogo) 홈팀도 같은 슬림 원형 HK 1겹
     홈팀 아이콘은 메인 엠블럼 대신 328차 슬림 원형 HK 보조 엠블럼(PK318_HK_CIRCLE) 1겹 — 투명 · border 0 · padding 0 · box-shadow 없음 */
  if (pk329MiniHkSlot(el) && typeof PK318_HK_CIRCLE === "string" && PK318_HK_CIRCLE){
   el.classList.remove("has-img", "is-2char", "is-3char", "is-initial");
@@ -10633,7 +10638,7 @@ function evSaveColors(bg, fg){
 /* === 34. 추가시간 1줄(5칸) · 하단 서랍 5칸 1줄(카드숨김 분리) · OUT→IN 자동 이동 === */
 (function(){
   function runV34(){
-    // 1) 추가시간 1줄: [ 추가시간 ] [ +1 ] [ +0 ] [ -1 ] [ 해제 ] (330차 2번 맞교환)
+    // 1) 추가시간 1줄: [ 추가시간 ] [ -1 ] [ +0 ] [ +1 ] [ 해제 ] (333차 1번: 일반 리모컨은 원래 순서로 복구 · 간편조작바는 [+1][+0][-1] 그대로)
     var bar = document.querySelector(".stop-full-bar");
     if (bar && !bar.dataset.v34Done) {
       var head = bar.querySelector(".stophead");
@@ -10644,9 +10649,9 @@ function evSaveColors(bg, fg){
       if (head && minusBtn && valEl && plusBtn && clearBtn) {
         bar.innerHTML = "";
         bar.appendChild(head);
-        bar.appendChild(plusBtn); /* 330차 2번: 추가시간 +1 ↔ -1 좌우 맞교환 */
+        bar.appendChild(minusBtn); /* 333차 1번: 330차 맞교환 되돌림 — 일반 리모컨 추가시간 [-1][+0][+1] 원래 순서 복구 */
         bar.appendChild(valEl);
-        bar.appendChild(minusBtn);
+        bar.appendChild(plusBtn);
         bar.appendChild(clearBtn);
         bar.classList.add("v34-one-row");
         bar.dataset.v34Done = "1";
@@ -10815,7 +10820,7 @@ function evSaveColors(bg, fg){
       var plusBtn = document.getElementById("matchStoppagePlus");
       var clearBtn = document.getElementById("matchStoppageClear");
       if (head && minusBtn && valEl && plusBtn && clearBtn) {
-        var order = [head, plusBtn, valEl, minusBtn, clearBtn]; /* 330차 2번: 추가시간 +1 ↔ -1 좌우 맞교환 */
+        var order = [head, minusBtn, valEl, plusBtn, clearBtn]; /* 333차 1번: 일반 리모컨 추가시간 원래 순서 [-1][+0][+1] 복구 */
         var need = bar.children.length !== 5 || order.some(function(el, i){ return bar.children[i] !== el; });
         if (need) {
           bar.innerHTML = "";
