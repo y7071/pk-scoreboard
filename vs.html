@@ -314,7 +314,7 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       <span class="sync-pill" id="syncPill">● 불러오는 중</span>
     </div>
     <div class="top-btns">
-      <a class="tbtn" href="remote.html?v=223" id="backRemote">← 리모컨</a>
+      <a class="tbtn" href="remote.html?v=224" id="backRemote">← 리모컨</a>
     </div>
   </div>
 
@@ -827,12 +827,12 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       goldGrad.addColorStop(0.76, "#ffec9a");
       goldGrad.addColorStop(1, "#8f6a12");
     } else if (veryLight) {
-      /* 323차 1번 대비 규칙: 흰/연한 팀색 → 어두운 크리스프 테두리 */
-      goldGrad.addColorStop(0, "#e2e8f0");
-      goldGrad.addColorStop(0.24, "#94a3b8");
-      goldGrad.addColorStop(0.5, "#0f172a");
-      goldGrad.addColorStop(0.76, "#64748b");
-      goldGrad.addColorStop(1, "#0f172a");
+      /* 324차 3번: 흰/연한 팀색 — 위쪽·오른쪽 어두운 검정 얼룩(#0f172a 정지점) 제거 → 균일하고 밝은 메탈릭 실버 테두리 (방패·원형·육각 공통) */
+      goldGrad.addColorStop(0, "#ffffff");
+      goldGrad.addColorStop(0.25, "#eef3f8");
+      goldGrad.addColorStop(0.5, "#d5dee9");
+      goldGrad.addColorStop(0.75, "#f3f7fb");
+      goldGrad.addColorStop(1, "#cdd8e4");
     } else {
       goldGrad.addColorStop(0, "#fff3c4");
       goldGrad.addColorStop(0.26, "#e9c25a");
@@ -1016,43 +1016,41 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
       L[role + "Frame"] = {
         kind: "frame", shape: "rounded-rect",
         x0: fx - b2 / 2, x1: fx + fw + b2 / 2, y0: fy - b2 / 2, y1: fy + fh + b2 / 2,
-        cx: cx, cy: cy, band: b2, gold: b2 * 0.66, radius: rad, gap: g2,
-        innerX0: fx - b2 / 2 + b2 * 0.83, innerX1: fx + fw + b2 / 2 - b2 * 0.83,
-        innerY0: fy - b2 / 2 + b2 * 0.83, innerY1: fy + fh + b2 / 2 - b2 * 0.83,
+        cx: cx, cy: cy, band: b2, gold: 0, orange: b2 * 0.50, blue: b2 * 0.36, radius: rad, gap: g2,
+        innerX0: fx - b2 / 2 + b2 * 0.86, innerX1: fx + fw + b2 / 2 - b2 * 0.86,
+        innerY0: fy - b2 / 2 + b2 * 0.86, innerY1: fy + fh + b2 / 2 - b2 * 0.86,
         imageX0: cx - dw / 2, imageX1: cx + dw / 2, imageY0: cy - dh / 2, imageY1: cy + dh / 2
       };
     }
-    const grad = ctx.createLinearGradient(fx, fy, fx + fw, fy + fh);
-    grad.addColorStop(0, "#fff6d2");
-    grad.addColorStop(0.24, "#f0cd6a");
-    grad.addColorStop(0.5, "#b08219");
-    grad.addColorStop(0.76, "#f6dd8a");
-    grad.addColorStop(1, "#7c5c11");
+    /* === 324차 3번: 사진 로고 엠블럼 프레임 — 골드 → slide.html 인트로 제목 액자와 같은 이중 테두리
+       (안쪽 #0b3d91 파랑 + 바깥쪽 #f97316 주황, 1~5번 모든 VS 스타일 공통) + 은은한 주황 글로우 === */
+    const FR_BLUE = "#0b3d91", FR_ORANGE = "#f97316";
+    const OBx = fx - b2 / 2, OBy = fy - b2 / 2, OBw = fw + b2, OBh = fh + b2, OBr = rad + b2 / 2;
+    const oT = b2 * 0.50, gT = Math.max(1.2, b2 * 0.14), bT = b2 * 0.36;
+    /* 1) 바깥 주황(#f97316) + 은은한 주황 글로우 */
     ctx.save();
-    /* 1) 스타일 강조색 은은한 글로우 */
-    drawRoundedRect(fx, fy, fw, fh, rad);
     ctx.lineJoin = "round";
-    ctx.strokeStyle = "rgba(255,255,255,0.10)";
-    ctx.lineWidth = Math.max(1, b2 * 0.06);
-    ctx.shadowColor = accent;
-    ctx.shadowBlur = side * 0.085;
+    ctx.lineWidth = oT;
+    ctx.strokeStyle = FR_ORANGE;
+    ctx.shadowColor = "rgba(249,115,22,0.62)";
+    ctx.shadowBlur = side * 0.095;
+    drawRoundedRect(OBx + oT / 2, OBy + oT / 2, OBw - oT, OBh - oT, Math.max(2, OBr - oT / 2));
     ctx.stroke();
-    /* 2) 바깥 어두운 테두리(금색을 감싸는 짙은 실루엣) — 바깥 끝이 테두리 바깥선 */
-    ctx.shadowColor = "transparent"; ctx.shadowBlur = 0;
-    ctx.strokeStyle = "rgba(4,7,12,0.86)";
-    ctx.lineWidth = b2;
+    ctx.restore();
+    /* 2) 가는 밝은 분리 틈 (slide 인트로 액자와 같은 흰 틈) */
+    ctx.save();
+    ctx.lineJoin = "round";
+    ctx.lineWidth = gT;
+    ctx.strokeStyle = "rgba(255,255,255,0.94)";
+    drawRoundedRect(OBx + oT + gT / 2, OBy + oT + gT / 2, OBw - 2 * oT - gT, OBh - 2 * oT - gT, Math.max(2, OBr - oT - gT / 2));
     ctx.stroke();
-    /* 3) 금색 메탈릭 테두리 */
-    ctx.strokeStyle = grad;
-    ctx.lineWidth = b2 * 0.66;
-    ctx.shadowColor = "rgba(0,0,0,0.45)";
-    ctx.shadowBlur = side * 0.035;
-    ctx.stroke();
-    /* 4) 안쪽 흰 하이라이트 실선 */
-    ctx.shadowColor = "transparent"; ctx.shadowBlur = 0;
-    drawRoundedRect(fx + b2 * 0.33, fy + b2 * 0.33, fw - b2 * 0.66, fh - b2 * 0.66, Math.max(2, rad - b2 * 0.33));
-    ctx.strokeStyle = "rgba(255,255,255,0.62)";
-    ctx.lineWidth = Math.max(1.2, side * 0.007);
+    ctx.restore();
+    /* 3) 안쪽 파랑(#0b3d91) */
+    ctx.save();
+    ctx.lineJoin = "round";
+    ctx.lineWidth = bT;
+    ctx.strokeStyle = FR_BLUE;
+    drawRoundedRect(OBx + oT + gT + bT / 2, OBy + oT + gT + bT / 2, OBw - 2 * (oT + gT) - bT, OBh - 2 * (oT + gT) - bT, Math.max(2, OBr - oT - gT - bT / 2));
     ctx.stroke();
     ctx.restore();
   }
@@ -1413,7 +1411,14 @@ body:not(.display-mode):not(.vs-ios-cast) .preview-card {
     ctx.shadowBlur = 12;
     ctx.fillStyle = opts.color || "#ffffff";
     const firstY = cyMid - (contentH - lineH) / 2;
-    for (let i = 0; i < lines.length; i++) ctx.fillText(lines[i], cx, firstY + i * lineH + 1);
+    for (let i = 0; i < lines.length; i++) {
+      /* 324차 4번: 실제 글자 잉크(actualBoundingBox) 중심이 정확히 cx(960)에 오도록 보정 — |dx| ≤ 1.0px */
+      const _mt = ctx.measureText(lines[i]);
+      const _abL = isFinite(_mt.actualBoundingBoxLeft) ? _mt.actualBoundingBoxLeft : 0;
+      const _abR = isFinite(_mt.actualBoundingBoxRight) ? _mt.actualBoundingBoxRight : _mt.width;
+      const _inkDx = (_abR - _abL) / 2;
+      ctx.fillText(lines[i], cx - _inkDx, firstY + i * lineH + 1);
+    }
     ctx.restore();
     const out = { kind: "pill", x0: px, x1: px + pillW, y0: py, y1: py + pillH, w: pillW, h: pillH, cx: cx, cy: cyMid, fs: fs, lines: lines };
     if (opts.role && window.__vsLastLayout) window.__vsLastLayout[opts.role] = out;

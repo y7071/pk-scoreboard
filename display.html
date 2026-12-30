@@ -3812,15 +3812,17 @@ html[data-only] .tk-holder{display:none!important}
 .tk-move{display:inline-flex;flex:none;white-space:nowrap;align-items:center;animation:tkScroll var(--tk-dur,40s) linear infinite;will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translate3d(0,0,0)}
 .tk-track{display:inline-flex;flex:none;white-space:nowrap;align-items:center}
 .tk-item{display:inline-flex;align-items:center;gap:calc(6px * var(--tk-scale,1));padding:0 calc(11px * var(--tk-scale,1));height:calc(40px * var(--tk-scale,1));font-size:calc(16px * var(--tk-scale,1));font-weight:800;color:#f1f5f9;line-height:1;letter-spacing:-.01em;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.85)}
-.tk-avatar{flex:none;width:calc(26px * var(--tk-scale,1));height:calc(26px * var(--tk-scale,1));border-radius:50%;overflow:hidden;background:#0f2033;border:calc(1.5px * var(--tk-scale,1)) solid #7ee2d1;display:inline-flex;align-items:center;justify-content:center;font-size:calc(12px * var(--tk-scale,1));font-weight:900;color:#fff;box-sizing:border-box}
+.tk-avatar{flex:none;width:calc(26px * var(--tk-scale,1));height:calc(26px * var(--tk-scale,1));border-radius:50%;overflow:hidden;background:#ffffff;border:calc(1.6px * var(--tk-scale,1)) solid #0b3d91;box-shadow:0 0 0 calc(.7px * var(--tk-scale,1)) rgba(8,14,26,.9),0 0 0 calc(2.1px * var(--tk-scale,1)) #f97316,0 0 calc(7px * var(--tk-scale,1)) rgba(249,115,22,.4);display:inline-flex;align-items:center;justify-content:center;font-size:calc(12px * var(--tk-scale,1));font-weight:900;color:#fff;box-sizing:border-box}
 .tk-avatar img{display:block;width:100%;height:100%;object-fit:cover}
 /* 314차 1번: ② 팀 엠블럼 구간 — 아바타(26px)보다 큰 34px 금테 엠블럼 */
 /* 323차 3번: 티커 ② 대표 사각 엠블럼 박스 — 안쪽 파랑(#0b3d91) + 바깥쪽 주황(#f97316) 이중 테두리 */
 .tk-emblem{flex:none;display:inline-flex;align-items:center;justify-content:center;width:calc(34px * var(--tk-scale,1));height:calc(34px * var(--tk-scale,1));border-radius:4px;overflow:hidden;background:#ffffff;border:calc(1.6px * var(--tk-scale,1)) solid #0b3d91;box-shadow:0 0 0 calc(.8px * var(--tk-scale,1)) rgba(8,14,26,.9),0 0 0 calc(2.4px * var(--tk-scale,1)) #f97316,0 0 calc(8px * var(--tk-scale,1)) rgba(249,115,22,.45),inset 0 0 0 1px rgba(0,0,0,.10);box-sizing:border-box;padding:calc(1.6px * var(--tk-scale,1))}
 .tk-emblem img{display:block;width:100%;height:100%;object-fit:contain}
 /* === 318차 3·5번: 하단 티커 — 사진 없는 선수·코치는 원형 HK 투톤링 / 사진 없는 감독은 대표 사각 엠블럼(사각 금테 틀) === */
-.tk-avatar.is-hk-emblem{width:calc(28px * var(--tk-scale,1));height:calc(28px * var(--tk-scale,1));background:transparent;border:0;border-radius:50%;overflow:visible;padding:0}
-.tk-avatar.is-hk-emblem img{width:100%;height:100%;object-fit:contain;display:block;border-radius:0}
+/* 324차: 28px 작은 티커에서도 안쪽 #0b3d91 파랑 링이 또렷하게 보이도록 CSS 이중 링(바깥 #f97316 2px + 안쪽 #0b3d91 2.2px inset) + 원본의 흰 원판만 확대 크롭 */
+.tk-avatar.is-hk-emblem{position:relative;width:calc(28px * var(--tk-scale,1));height:calc(28px * var(--tk-scale,1));background:#ffffff;border:calc(2px * var(--tk-scale,1)) solid #f97316;border-radius:50%;overflow:hidden;padding:0;box-sizing:border-box;box-shadow:0 0 calc(6px * var(--tk-scale,1)) rgba(249,115,22,.35)}
+.tk-avatar.is-hk-emblem img{width:141%;height:141%;max-width:none;flex:none;object-fit:contain;display:block;border-radius:0}
+.tk-avatar.is-hk-emblem::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:50%;box-shadow:inset 0 0 0 calc(2.2px * var(--tk-scale,1)) #0b3d91;pointer-events:none}
 /* 323차 3번: 티커 사진 없는 감독 사각 대표 엠블럼 — 안쪽 파랑 + 바깥쪽 주황 이중 테두리 */
 .tk-avatar.is-crest-sq{width:calc(26px * var(--tk-scale,1));height:calc(26px * var(--tk-scale,1));background:#ffffff;border:calc(1.4px * var(--tk-scale,1)) solid #0b3d91;border-radius:4px;padding:calc(1px * var(--tk-scale,1));overflow:hidden;box-shadow:0 0 0 calc(.7px * var(--tk-scale,1)) rgba(8,14,26,.9),0 0 0 calc(2px * var(--tk-scale,1)) #f97316}
 .tk-avatar.is-crest-sq img{width:100%;height:100%;object-fit:contain;display:block;border-radius:2px}
@@ -3919,6 +3921,31 @@ body.mode-remote .qm-score-split.v58-big-open .qm-side-head .mini-team-logo.is-i
  #pkEvPreview .pv-img.pv-initial .pv-char{font-size:7px}
 }
 </style>
+<style id="pk324Style">
+/* === 324차 === */
+/* 2번: 어웨이 줄 = 홈 로고 줄 1:1 미러 — 라벨 폭 고정(어웨이 3글자/홈 로고 4글자 텍스트 폭 차이로 열이 3px 밀리지 않게) + 같은 42px 미리보기 슬롯/정렬 */
+#matchDetails .mrow[aria-label="홈팀 로고"] > strong.mhead,
+#matchDetails .mrow[aria-label="어웨이팀 로고"] > strong.mhead{display:inline-block!important;width:50px!important;min-width:50px!important;max-width:50px!important;vertical-align:bottom!important;box-sizing:border-box!important}
+#matchAwayShapePreview{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex:0 0 42px!important;border-radius:50%!important;overflow:visible!important;background:#13202f!important;border:1.5px solid #4a6076!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.45)!important;align-self:flex-end!important;margin-bottom:0!important;vertical-align:bottom!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+#matchAwayShapePreview[hidden]{display:none!important}
+#matchAwayShapePreview .away-shape-ic{width:34px!important;height:34px!important}
+#matchAwayShapePreview .away-shape-ch{font-size:10.5px!important}
+/* 3번: 남은 HK 이중 테두리 자리 — 안쪽 #0b3d91 + 바깥쪽 #f97316 */
+body .mpanel .m-logo.home:not(.is-initial):not(.is-empty){border-color:#0b3d91!important;box-shadow:0 0 0 1px rgba(8,14,26,.9),0 0 0 2.6px #f97316,0 0 10px rgba(249,115,22,.45)!important}
+#pkPanel #pkHomeLogo.has-img{border-color:#0b3d91!important;box-shadow:0 0 0 1px rgba(8,14,26,.95),0 0 0 2px #f97316!important}
+.br-stack #brHomeLogo.has-img{border-color:#0b3d91!important;box-shadow:0 0 0 1px rgba(8,14,26,.95),0 0 0 2px #f97316!important}
+#homeQuickLogo.has-img,#qmHomeLogo.has-img,#evHomeLogo.has-img{border-color:#0b3d91!important;box-shadow:0 0 0 1px rgba(8,14,26,.95),0 0 0 2px #f97316!important}
+#quickMatchOverlay .pkq-team:not(.away) .pkq-emblem:not(.is-initial){border-color:#0b3d91!important;box-shadow:0 0 0 .8px rgba(8,14,26,.9),0 0 0 2.4px #f97316,0 0 10px rgba(249,115,22,.42)!important}
+#matchHomeLogoPreview{border:2px solid #0b3d91!important;padding:2px!important;box-shadow:0 0 0 1px rgba(8,14,26,.9),0 0 0 2.6px #f97316,0 0 10px rgba(249,115,22,.4)!important;box-sizing:border-box!important}
+/* 5번: 골 자막 실제 렌더 픽셀 좌우 여백 대칭 (|leftGap - rightGap| ≤ 1.0px) — 316~323차 골 애니메이션은 그대로 */
+.event-toast.is-goal-sparkle .evt-logo.is-crest-sq{width:28px;height:28px;margin:3.4px 6px;box-shadow:0 0 0 1px rgba(8,14,26,.9),0 0 0 2px #f97316,0 2px 8px rgba(0,0,0,.45)}
+.event-toast.is-goal-sparkle.is-goal-notail .evt-body{padding:3.4px 9.4px 3.4px 2.6px}
+.event-toast.is-goal-sparkle.is-goal-notail.is-goal-notail-logo .evt-body{padding:3.4px 8.7px 3.4px 3.3px}
+/* 리모컨 화면(body.mode-remote)은 폰트 래스터 폭이 미세하게 달라 실측 여백이 왼쪽으로 ~0.9px 치우침 → 리모컨 전용 0.55px/0.2px 보정 */
+body.mode-remote .event-toast.is-goal-sparkle:not(.is-goal-notail) .evt-body{padding:3.4px 5.45px 3.4px 6.55px}
+body.mode-remote .event-toast.is-goal-sparkle.is-goal-notail .evt-body{padding:3.4px 9.2px 3.4px 2.8px}
+body.mode-remote .event-toast.is-goal-sparkle.is-goal-notail.is-goal-notail-logo .evt-body{padding:3.4px 8.15px 3.4px 3.85px}
+</style>
 </head>
 <body class="mode-display">
 <div class="wrap">
@@ -3945,7 +3972,7 @@ body.mode-remote .qm-score-split.v58-big-open .qm-side-head .mini-team-logo.is-i
    <button type="button" class="tab-btn tab-pk" id="tabPk" data-tab="pk" role="tab" aria-selected="false" aria-controls="controls"><span class="tab-main">승부차기</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-vs" id="tabVs" data-tab="vs" role="tab" aria-selected="false" aria-controls="vsControls"><span class="tab-main">VS/하프타임 화면</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-extra" id="tabExtra" data-tab="extra" role="tab" aria-selected="false" aria-controls="extraControls"><span class="tab-main">위치·테마</span><span class="tab-sub">열기</span></button>
-   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=96" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
+   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=97" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
   </div>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
  </div>
@@ -4324,6 +4351,8 @@ body.mode-remote .qm-score-split.v58-big-open .qm-side-head .mini-team-logo.is-i
      <strong class="mhead">어웨이</strong>
      <label class="filebtn">사진 선택<input type="file" id="matchAwayLogoInput" accept="image/*"></label>
      <span class="logo-preview" id="matchAwayLogoPreview" hidden><img id="matchAwayLogoPreviewImg" alt="어웨이팀 로고 미리보기"></span>
+     <!-- 324차 2번: 홈 로고 줄 1:1 미러 — 사진이 없을 때는 현재 선택된 기본 모양(방패/원형/육각) 미리보기가 같은 자리에 -->
+     <span class="logo-preview away-shape-preview" id="matchAwayShapePreview" role="img" aria-label="어웨이 기본 엠블럼 미리보기"><span class="away-shape-ic"><span class="away-shape-ch"></span></span></span>
      <button type="button" class="applybtn" id="matchAwayLogoApply" aria-label="선택한 어웨이팀 로고를 방송 화면에 적용" disabled>적용</button>
      <button type="button" class="clearbtn" id="matchAwayLogoClear">지우기</button>
      <span class="logostate" id="matchAwayLogoState">없음</span>
@@ -4734,9 +4763,9 @@ body.mode-remote .qm-score-split.v58-big-open .qm-side-head .mini-team-logo.is-i
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px">
    <span style="font-size:12px;font-weight:800;color:#7ee2d1">⚽ 경기 전 VS 화면 (리모컨 자동 연동)</span>
-   <a href="vs.html?v=223" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
+   <a href="vs.html?v=224" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:#fff;background:#1b3148;border:1px solid #355678;padding:4px 9px;border-radius:999px;text-decoration:none;white-space:nowrap">크게 열기 ↗</a>
   </div>
-  <iframe id="vsFrame" data-src="vs.html?v=223" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
+  <iframe id="vsFrame" data-src="vs.html?v=224" title="경기 전 VS 화면" style="display:block;width:100%;height:76vh;min-height:520px;border:0;border-radius:10px;background:#0d141d"></iframe>
  </section>
 
 </div>
@@ -5635,6 +5664,7 @@ function renderAwayShapePicker(){
  });
  var stEl = document.getElementById("awayShapeState");
  if (stEl) stEl.textContent = (cur === "circle" ? "원형" : (cur === "hex" ? "육각" : "방패"));
+ try { renderAwayShapePreview(); } catch (_) {} /* 324차 2번: 모양·팀색 바뀌면 어웨이 줄 미리보기도 즉시 갱신 */
 }
 function pkSetAwayShape(shape){
  var sh = normalizeAwayShape(shape);
@@ -6112,6 +6142,32 @@ function renderLogoPreview(box, img, pending, applied){
 function renderLogoPreviews(){
  renderLogoPreview(matchHomeLogoPreviewBox, matchHomeLogoPreviewImg, pendingLogos.home, match.homeLogo);
  renderLogoPreview(matchAwayLogoPreviewBox, matchAwayLogoPreviewImg, pendingLogos.away, match.awayLogo);
+ renderAwayShapePreview(); /* 324차 2번: 어웨이 줄 — 사진 없으면 선택된 기본 모양(방패/원형/육각) 미리보기 */
+}
+/* === 324차 2번: 어웨이 줄 미리보기 슬롯 — 사진(대기/적용) 있으면 그 사진, 없으면 현재 선택된 기본 모양 SVG === */
+function renderAwayShapePreview(){
+ var box = document.getElementById("matchAwayShapePreview");
+ if (!box) return;
+ var hasPhoto = !!(pendingLogos.away || match.awayLogo);
+ box.hidden = hasPhoto;
+ if (hasPhoto) return;
+ var shape = pkAwayShape();
+ var st = pkShieldColorsForSide("away");
+ var nm = "";
+ try { nm = (typeof teamName === "function") ? teamName("away") : ""; } catch (_) {}
+ var chTxt = pkShapePreviewChar("away", nm);
+ var tc = pkShapeTextColors(st);
+ var ic = box.querySelector(".away-shape-ic");
+ if (!ic) return;
+ var sv = ic.querySelector("svg.away-shape-svg");
+ var svgHtml = window.__pkMiniShieldSvg("avslot_" + shape, st, shape).replace('class="pk-mshield"', 'class="away-shape-svg"');
+ if (sv) sv.outerHTML = svgHtml; else ic.insertAdjacentHTML("afterbegin", svgHtml);
+ var chEl = ic.querySelector(".away-shape-ch");
+ if (chEl){
+  if (chEl.textContent !== chTxt) chEl.textContent = chTxt;
+  chEl.style.color = tc.color;
+  chEl.style.webkitTextStrokeColor = tc.stroke;
+ }
 }
 function setMatchLogo(team, dataUrl){
  const key = team === "away" ? "awayLogo" : "homeLogo";
@@ -6930,7 +6986,7 @@ function setActiveTab(tab){
  if (tabVsBtn) tabVsBtn.setAttribute("aria-selected", String(activeTab === "vs"));
  if (tabSetupBtn) tabSetupBtn.setAttribute("aria-selected", String(activeTab === "setup"));
  if (activeTab === "setup"){ const _md = document.getElementById("matchDetails"); if (_md) _md.open = true; }
- if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=223"); }
+ if (activeTab === "vs"){ const _vf = document.getElementById("vsFrame"); if (_vf && !_vf.getAttribute("src")) _vf.setAttribute("src", _vf.getAttribute("data-src") || "vs.html?v=224"); }
  if (!isDisplayMode){
   if (matchHolderEl) matchHolderEl.classList.toggle("tab-off", activeTab !== "match");
   if (pkHolderEl) pkHolderEl.classList.toggle("tab-off", activeTab !== "pk");
@@ -7374,11 +7430,22 @@ function tickerItemsData(){
   });
  }
  const list = Array.isArray(window.__pkRosterList) ? window.__pkRosterList : [];
- list.forEach(function(p){
+ /* 324차 1번: ④ 선수 소개만 등번호 숫자 오름차순 정렬 (1 → 2 → 7 → 10 → 11 → 22) · ①→②→③→④ 순서와 코칭스태프 순서는 그대로 */
+ const _tkPlayers = [];
+ list.forEach(function(p, _idx){
   if (!p) return;
   const num = String(p.num || "").trim().slice(0, 6);
   if (!num) return;
-  out.push({ type: "player", num: num, name: String(p.name || "").trim().slice(0, 20), pos: String(p.pos || "").trim().slice(0, 14), photo: String(p.photo || "") });
+  const _digits = num.replace(/\D/g, "");
+  const _key = _digits ? parseInt(_digits, 10) : NaN;
+  _tkPlayers.push({ type: "player", num: num, name: String(p.name || "").trim().slice(0, 20), pos: String(p.pos || "").trim().slice(0, 14), photo: String(p.photo || ""), _idx: _idx, _key: isFinite(_key) ? _key : Infinity });
+ });
+ _tkPlayers.sort(function(a, b){
+  if (a._key !== b._key) return a._key - b._key;
+  return a._idx - b._idx;
+ });
+ _tkPlayers.forEach(function(pl){
+  out.push({ type: "player", num: pl.num, name: pl.name, pos: pl.pos, photo: pl.photo });
  });
  return out;
 }
@@ -8745,6 +8812,9 @@ function maybeShowEventToast(ev){
    evtTailEl.hidden = true;
   }
  }
+ /* 324차 4번: 우측 원형 HK 꼬리가 없는 원정 골(득점! ⚽) — 글자를 왼쪽 엠블럼 시각 경계와 토스트 오른쪽 테두리 안쪽 사이 정중앙에 */
+ eventToastEl.classList.toggle("is-goal-notail", isGoalEv && !isHomeGoal318);
+ eventToastEl.classList.toggle("is-goal-notail-logo", isGoalEv && !isHomeGoal318 && !evtLogoEl.hidden);
  if (evtMinEl) {
   evtMinEl.textContent = ev.min || "";
   evtMinEl.hidden = !ev.min;
@@ -9440,7 +9510,7 @@ renderScorecard();
 
  setTimeout(function(){ lastSnap = snapObj(); updateBtns(); }, 800);
 })();
-document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=96&t="+Date.now();}},true);
+document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=97&t="+Date.now();}},true);
 
 /* === 21. 등번호 자막(.event-toast) 전용 자동 대비 + 바탕색/팀이름색 설정 === */
 function evHexToRgb(hex){
@@ -11771,7 +11841,7 @@ function evSaveColors(bg, fg){
    ov.hidden = false;
    ov.style.display = "block";
    if (!fr.getAttribute("src")) {
-    fr.setAttribute("src", "vs.html?v=223&display=1");
+    fr.setAttribute("src", "vs.html?v=224&display=1");
     fr.addEventListener("load", function(){
      try { fr.contentWindow.postMessage(d, "*"); } catch (_) {}
     }, { once: true });

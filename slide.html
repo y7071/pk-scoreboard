@@ -104,8 +104,9 @@ label.btn { cursor: pointer; }
 .photo-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .photo-list:empty { margin-top: 0; }
 .photo-card { display: grid; grid-template-columns: 68px minmax(0, 1fr); column-gap: 10px; row-gap: 6px; align-items: stretch; background: #0f1a2e; border: 1px solid rgba(255, 255, 255, .09); border-radius: 14px; padding: 8px; }
-.photo-card .thumb { grid-row: 1 / span 2; width: 68px; min-height: 86px; border-radius: 10px; overflow: hidden; background: #0a1120; border: 1px solid rgba(255, 255, 255, .12); }
-.photo-card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* 324차 4번: 선수 카드 목록 편집 썸네일 — 영상에 나가는 카드와 똑같이 안쪽 #0b3d91 + 바깥쪽 #f97316 이중 테두리 (사진 있음·없음 모두) */
+.photo-card .thumb { grid-row: 1 / span 2; width: 68px; min-height: 86px; border-radius: 10px; overflow: hidden; background: #ffffff; border: 2px solid #0b3d91; padding: 2px; box-sizing: border-box; box-shadow: 0 0 0 1px rgba(8,14,26,.88), 0 0 0 3px #f97316, 0 0 10px rgba(249,115,22,.40); }
+.photo-card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 6px; }
 /* 320차 1번·322차 3번: 사진 없는 선수 카드 썸네일 — 흰 칸 안 HK 엠블럼을 상하·좌우 완벽 정중앙(dx=0, dy=0)에 (flex 중앙 정렬 + object-fit contain + object-position center center) */
 .photo-card .thumb.is-hk-default { display: flex !important; align-items: center !important; justify-content: center !important; background: #ffffff; }
 .photo-card .thumb.is-hk-default img { object-fit: contain !important; object-position: center center !important; margin: 0 !important; padding: 0 !important; width: 100% !important; height: 100% !important; box-sizing: border-box; }
@@ -114,6 +115,9 @@ label.btn { cursor: pointer; }
 .staff-card .s-thumb.is-crest-sq img { object-fit: contain; border-radius: 3px; }
 .staff-card .s-thumb.is-hk-white { background: #ffffff; border: 2px solid #0b3d91; border-radius: 6px; padding: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgba(8,14,26,.88), 0 0 0 3px #f97316, 0 0 10px rgba(249,115,22,.45); }
 .staff-card .s-thumb.is-hk-white img { object-fit: contain; border-radius: 3px; }
+/* 324차 3번: 사진 있는 코칭스태프(감독 함철권 등)도 원형/기본 틀 대신 똑같은 둥근 사각 흰 타일 + 안쪽 #0b3d91 / 바깥쪽 #f97316 이중 테두리 */
+.staff-card .s-thumb.is-staff-photo { background: #ffffff; border: 2px solid #0b3d91; border-radius: 6px; padding: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgba(8,14,26,.88), 0 0 0 3px #f97316, 0 0 10px rgba(249,115,22,.45); }
+.staff-card .s-thumb.is-staff-photo img { object-fit: cover; border-radius: 3px; }
 .photo-card .fields { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; min-width: 0; }
 .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .field > span { font-size: 11px; font-weight: 700; color: #93a4c0; padding-left: 2px; line-height: 1.2; }
@@ -5231,8 +5235,42 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
     ctx.stroke();
     ctx.restore();
   }
+  /* 324차 3번: 카드 상단 작은 엠블럼 타일(사각·원형 아이콘 모두) — 안쪽 #0b3d91 + 바깥쪽 #f97316 이중 테두리 */
+  function emblemFrameThick(sz) {
+    return {
+      o: Math.max(1.8, Math.min(4.2, sz * 0.042)),
+      g: Math.max(0.9, sz * 0.018),
+      b: Math.max(2.0, Math.min(4.8, sz * 0.048))
+    };
+  }
+  function emblemInnerInset(sz) {
+    var t = emblemFrameThick(sz);
+    return t.o + t.g + t.b + Math.max(1.2, sz * 0.028);
+  }
+  function strokeSmallEmblemDouble(ctx, x, y, sz, r) {
+    var t = emblemFrameThick(sz);
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = t.o; ctx.strokeStyle = '#f97316';
+    ctx.shadowColor = 'rgba(249,115,22,0.55)'; ctx.shadowBlur = Math.max(4, sz * 0.16);
+    rrect(ctx, x + t.o / 2, y + t.o / 2, sz - t.o, sz - t.o, r);
+    ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = t.g; ctx.strokeStyle = 'rgba(8,14,26,0.88)';
+    rrect(ctx, x + t.o + t.g / 2, y + t.o + t.g / 2, sz - 2 * t.o - t.g, sz - 2 * t.o - t.g, Math.max(2, r - t.o - t.g / 2));
+    ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = t.b; ctx.strokeStyle = '#0b3d91';
+    rrect(ctx, x + t.o + t.g + t.b / 2, y + t.o + t.g + t.b / 2, sz - 2 * (t.o + t.g) - t.b, sz - 2 * (t.o + t.g) - t.b, Math.max(2, r - t.o - t.g - t.b / 2));
+    ctx.stroke();
+    ctx.restore();
+  }
   /* 323차 3·5번: 코칭스태프 둥근 사각 흰 타일 + 안쪽 파랑 #0b3d91 / 바깥쪽 주황 #f97316 이중 테두리 (감독·수석코치·코치·골키퍼코치 4줄 통일) */
-  function drawStaffSquareDouble(ctx, px, py, ps, img) {
+  function drawStaffSquareDouble(ctx, px, py, ps, img, photoOpts) {
     var sqR = Math.max(3, Math.round(ps * 0.16));
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,0.42)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
@@ -5246,7 +5284,15 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
       ctx.save();
       rrect(ctx, px + inner, py + inner, ps - inner * 2, ps - inner * 2, Math.max(2, sqR - 2));
       ctx.clip();
-      drawContainOrBox(ctx, img, px + inset, py + inset, ps - inset * 2, ps - inset * 2);
+      if (photoOpts) {
+        /* 324차: 사진 있는 코칭스태프도 같은 둥근 사각 타일 안에 사진(cover) — 원형 클립 폐지 */
+        drawPhotoImage(ctx, img, px + inset, py + inset, ps - inset * 2, ps - inset * 2, 'cover',
+          (typeof photoOpts.scale === 'number' && isFinite(photoOpts.scale) ? photoOpts.scale : 100),
+          (typeof photoOpts.y === 'number' && isFinite(photoOpts.y) ? photoOpts.y : 18),
+          (typeof photoOpts.x === 'number' && isFinite(photoOpts.x) ? photoOpts.x : 50));
+      } else {
+        drawContainOrBox(ctx, img, px + inset, py + inset, ps - inset * 2, ps - inset * 2);
+      }
       ctx.restore();
     }
     // 바깥쪽 주황 테두리 + 은은한 주황 글로우
@@ -5399,22 +5445,21 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
         var ex0 = CX - totalEmW / 2;
         for (var aek = 0; aek < activeEmblems.length; aek++) {
           var aex = ex0 + aek * (eSz + eGap);
+          var aIn = emblemInnerInset(eSz);
           ctx.save();
-          ctx.shadowColor = 'rgba(250, 204, 21, 0.28)';
+          ctx.shadowColor = 'rgba(249, 115, 22, 0.30)';
           ctx.shadowBlur = 18;
           rrect(ctx, aex, ey, eSz, eSz, 16);
           ctx.fillStyle = '#ffffff';
           ctx.fill();
           ctx.restore();
           ctx.save();
-          rrect(ctx, aex, ey, eSz, eSz, 16);
+          rrect(ctx, aex + aIn, ey + aIn, eSz - aIn * 2, eSz - aIn * 2, Math.max(3, 16 - aIn * 0.5));
           ctx.clip();
-          drawContainOrBox(ctx, activeEmblems[aek], aex + 5, ey + 5, eSz - 10, eSz - 10);
+          drawContainOrBox(ctx, activeEmblems[aek], aex + aIn, ey + aIn, eSz - aIn * 2, eSz - aIn * 2);
           ctx.restore();
-          ctx.lineWidth = 2.2;
-          ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)';
-          rrect(ctx, aex, ey, eSz, eSz, 16);
-          ctx.stroke();
+          /* 324차 3번: 안쪽 #0b3d91 + 바깥쪽 #f97316 이중 테두리 */
+          strokeSmallEmblemDouble(ctx, aex, ey, eSz, 16);
         }
         ey += eSz + 24;
       }
@@ -5489,17 +5534,19 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
         var emStartX = CX - emTotalW / 2;
         for (var sek = 0; sek < activeEmblems.length; sek++) {
           var sex = emStartX + sek * (emSz + emGap);
+          var _inS = emblemInnerInset(emSz);
           ctx.save();
           rrect(ctx, sex, sy, emSz, emSz, 12);
           ctx.fillStyle = '#ffffff';
           ctx.fill();
-          ctx.clip();
-          drawContainOrBox(ctx, activeEmblems[sek], sex + 3, sy + 3, emSz - 6, emSz - 6);
           ctx.restore();
-          ctx.lineWidth = 1.6;
-          ctx.strokeStyle = 'rgba(250,204,21,0.5)';
-          rrect(ctx, sex, sy, emSz, emSz, 12);
-          ctx.stroke();
+          ctx.save();
+          rrect(ctx, sex + _inS, sy + _inS, emSz - _inS * 2, emSz - _inS * 2, Math.max(2, 12 - _inS * 0.5));
+          ctx.clip();
+          drawContainOrBox(ctx, activeEmblems[sek], sex + _inS, sy + _inS, emSz - _inS * 2, emSz - _inS * 2);
+          ctx.restore();
+          /* 324차 3번: 안쪽 #0b3d91 + 바깥쪽 #f97316 이중 테두리 */
+          strokeSmallEmblemDouble(ctx, sex, sy, emSz, 12);
         }
         sy += emSz + 12;
       }
@@ -5570,17 +5617,19 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
       var hEmX0 = CX - hEmTotalW / 2;
       for (var ek = 0; ek < activeEmblems.length; ek++) {
         var ex = hEmX0 + ek * (hEmSz + hEmGap);
+        var _inH = emblemInnerInset(hEmSz);
         ctx.save();
         rrect(ctx, ex, cy, hEmSz, hEmSz, 9);
         ctx.fillStyle = '#ffffff';
         ctx.fill();
-        ctx.clip();
-        drawContainOrBox(ctx, activeEmblems[ek], ex + 2, cy + 2, hEmSz - 4, hEmSz - 4);
         ctx.restore();
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = 'rgba(250,204,21,0.45)';
-        rrect(ctx, ex, cy, hEmSz, hEmSz, 9);
-        ctx.stroke();
+        ctx.save();
+        rrect(ctx, ex + _inH, cy + _inH, hEmSz - _inH * 2, hEmSz - _inH * 2, Math.max(2, 9 - _inH * 0.5));
+        ctx.clip();
+        drawContainOrBox(ctx, activeEmblems[ek], ex + _inH, cy + _inH, hEmSz - _inH * 2, hEmSz - _inH * 2);
+        ctx.restore();
+        /* 324차 3번: 안쪽 #0b3d91 + 바깥쪽 #f97316 이중 테두리 */
+        strokeSmallEmblemDouble(ctx, ex, cy, hEmSz, 9);
       }
       cy += hEmSz + 10;
     }
@@ -5866,13 +5915,18 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
       var tlX0 = CX - tlW / 2;
       for (var tk = 0; tk < topLogos.length; tk++) {
         var tkX = tlX0 + tk * (tlSz + tlGap);
+        var _inT = emblemInnerInset(tlSz);
         ctx.save();
         rrect(ctx, tkX, headY, tlSz, tlSz, 10);
-        ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.clip();
-        drawContainOrBox(ctx, topLogos[tk], tkX + 3, headY + 3, tlSz - 6, tlSz - 6);
+        ctx.fillStyle = '#ffffff'; ctx.fill();
         ctx.restore();
-        ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(250, 204, 21, 0.58)';
-        rrect(ctx, tkX, headY, tlSz, tlSz, 10); ctx.stroke();
+        ctx.save();
+        rrect(ctx, tkX + _inT, headY + _inT, tlSz - _inT * 2, tlSz - _inT * 2, Math.max(2, 10 - _inT * 0.5));
+        ctx.clip();
+        drawContainOrBox(ctx, topLogos[tk], tkX + _inT, headY + _inT, tlSz - _inT * 2, tlSz - _inT * 2);
+        ctx.restore();
+        /* 324차 3번: 안쪽 #0b3d91 + 바깥쪽 #f97316 이중 테두리 */
+        strokeSmallEmblemDouble(ctx, tkX, headY, tlSz, 10);
       }
       headY += tlSz + 14;
     }
@@ -5941,17 +5995,8 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
         var px = tx;
         var py = midY - ps / 2;
         if (pImg) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(px + ps / 2, py + ps / 2, ps / 2, 0, Math.PI * 2);
-          ctx.clip();
-          drawPhotoImage(ctx, pImg, px, py, ps, ps, 'cover', (typeof st.photoScale === 'number' && isFinite(st.photoScale) ? st.photoScale : 100), (typeof st.photoY === 'number' && isFinite(st.photoY) ? st.photoY : 18), (typeof st.photoX === 'number' && isFinite(st.photoX) ? st.photoX : 50));
-          ctx.restore();
-          ctx.lineWidth = 1.6;
-          ctx.strokeStyle = '#facc15';
-          ctx.beginPath();
-          ctx.arc(px + ps / 2, py + ps / 2, ps / 2, 0, Math.PI * 2);
-          ctx.stroke();
+          /* 324차: 사진 있는 코칭스태프(감독 함철권 등)도 원형 클립·금색 원 대신 no-photo 행과 똑같은 둥근 사각 흰 타일 + 안쪽 #0b3d91 / 바깥쪽 #f97316 이중 테두리 안에 사진 */
+          drawStaffSquareDouble(ctx, px, py, ps, pImg, { scale: st.photoScale, y: st.photoY, x: st.photoX });
         } else if (isHeadCoach318) {
           /* 323차 5번: 감독(함철권 등) — 수석코치·코치·골키퍼코치와 똑같은 둥근 사각 흰 타일 + 안쪽 파랑 / 바깥쪽 주황 이중 테두리, 안에 대표 독수리 방패 엠블럼 */
           drawStaffSquareDouble(ctx, px, py, ps, crestSquare318 || teamLogo);
@@ -6066,6 +6111,8 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
         var im = document.createElement('img');
         if (st.dataUrl) {
           im.src = st.dataUrl; im.alt = '코칭스태프 사진';
+          /* 324차 3번: 사진 있는 스태프도 no-photo 와 같은 둥근 사각 흰 타일 + 이중 테두리 */
+          thm.classList.add('is-staff-photo');
         } else if (hk318IsHeadCoachRole(resolveFieldVal(st.roleMode, st.roleCustom, st.role))) {
           /* 318차 5번: 사진 없는 감독 → 대표 사각 엠블럼(사각 흰 틀) */
           thm.classList.add('is-crest-sq');
