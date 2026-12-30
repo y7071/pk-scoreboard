@@ -4520,6 +4520,18 @@ body .mpanel .m-logo.home:not(.is-initial):not(.is-empty) img{border-radius:7px!
 #quickMatchOverlay .pkq-sig-emblem.has-img{border-radius:clamp(5px,calc(var(--sig-eh,34px) * .235),12px)!important;border:1px solid #0b3d91!important;padding:1px!important;background:#fff!important;box-shadow:0 0 0 .7px rgba(8,14,26,.9),0 0 0 1.6px #f97316,0 0 6px rgba(249,115,22,.32)!important}
 #quickMatchOverlay .pkq-sig-emblem.has-img img{border-radius:clamp(4px,calc(var(--sig-eh,34px) * .18),9px)!important;object-fit:contain!important}
 </style>
+<style id="pk334Style">
+/* === 334차 2번: 방송 화면 우측 하단 슬로건(#sloganPanel) 영문 ↔ 한글 교대 페이드 ===
+   · 상태 A(영문 ONE TEAM ONE DREAM · 10초 유지): 기존 주황 바(--sgc, 기본 #f97316) 그대로
+   · 상태 B(한글 원팀 원드림 · 10초 유지): HK의 H 파랑 진파랑(#0b3d91) 바 + K 주황 계열 밝은 골드(#fde047) 글씨
+   · 전환: 0.6초 페이드아웃 → 0.2초 빈 시간 → 문구·배색 교체 → 0.6초 페이드인 (opacity만 사용 → 박스 폭·높이 0.0px 고정)
+   · 왼쪽 원형 보조 HK(#brHomeLogo)는 슬로건 박스 안에 그대로 유지 · 꺼짐/숨김 상태에선 pk334-* 클래스 없음 */
+#sloganPanel.pk334-alt{transition:opacity .6s ease!important}
+#sloganPanel.pk334-alt.pk334-fade{opacity:0!important}
+#sloganPanel.pk334-alt.pk334-en{background:var(--sgc,#f97316)!important;color:var(--sgt,#fff)!important}
+#sloganPanel.pk334-alt.pk334-ko{background:#0b3d91!important;color:#fde047!important;border-color:#fde047!important}
+#sloganPanel.pk334-alt.pk334-ko #sloganText{color:#fde047!important}
+</style>
 </head>
 <body class="mode-remote">
 <div class="wrap">
@@ -7328,6 +7340,7 @@ function renderSlogan(){
  document.body.dataset.sloganTextColor = contrastTextColor(color);
  updateBundleUI();
  fitBrLine(inner, "--slogan-fs", 14, 7.5);
+ if (typeof pk334SyncSloganAlt === "function") pk334SyncSloganAlt(); /* 334차 2번: 영문↔한글 교대 페이드 시작·갱신 */
 }
 function setExtraVisibility(target, visible){
  if (target === "clock") extra.clockVisible = visible === true;
@@ -7700,6 +7713,7 @@ function applyVisibilityUI(){
  document.body.dataset.celebrateVisible = celebrate.visible ? "1" : "0";
  positionCelebrateHolder();
  fitAllNames();
+ if (typeof pk334SyncSloganAlt === "function") pk334SyncSloganAlt(); /* 334차 2번: 슬로건 보임/숨김에 맞춰 영문↔한글 교대 시작·정지 */
 }
 function toggleVisibility(target){
  if (isDisplayMode) return;
@@ -8251,13 +8265,13 @@ function buildTickerTrackHtml(items){
   } else if (it.type === "intro"){
    inner = '<span class="tk-text">' + tkEsc(it.text) + '</span>';
   } else if (it.type === "staff"){
-   /* 318차 5번: 사진 있으면 얼굴 · 감독(사진 없음)은 대표 사각 엠블럼 · 그 외 코치(사진 없음)는 원형 HK 투톤링 */
-   var staffAvatar318 = it.photo ? tickerPhotoAvatarHtml(it.photo) : (pk318IsHeadCoachRole(it.role) ? tickerCrestSquareAvatarHtml() : tickerHkCircleAvatarHtml());
-   inner = staffAvatar318 + '<span class="tk-text">' + (it.role ? '<span class="tk-role">' + tkEsc(it.role) + '</span>' : '') + tkEsc(it.name) + '</span>';
+   /* 334차 1번: 사진 있는 코칭스태프만 얼굴 사진 · 사진 없는 코칭스태프(감독 포함)는 HK 엠블럼 없이 직책+이름만 */
+   var staffAvatar334 = it.photo ? tickerPhotoAvatarHtml(it.photo) : "";
+   inner = staffAvatar334 + '<span class="tk-text">' + (it.role ? '<span class="tk-role">' + tkEsc(it.role) + '</span>' : '') + tkEsc(it.name) + '</span>';
   } else {
-   /* 318차 3번: 사진 있는 선수는 자기 사진 · 사진 없는 선수는 원형 HK 투톤링 마크 */
-   var playerAvatar318 = it.photo ? tickerPhotoAvatarHtml(it.photo) : tickerHkCircleAvatarHtml();
-   inner = playerAvatar318 + '<span class="tk-text"><span class="tk-num">' + tkEsc(it.num) + '</span>' + tkEsc(it.name) + (it.pos ? '<span class="tk-pos">(' + tkEsc(it.pos) + ')</span>' : '') + '</span>';
+   /* 334차 1번: 사진 있는 선수만 얼굴 사진 · 사진 없는 선수는 HK 엠블럼 없이 등번호+이름+(포지션)만 */
+   var playerAvatar334 = it.photo ? tickerPhotoAvatarHtml(it.photo) : "";
+   inner = playerAvatar334 + '<span class="tk-text"><span class="tk-num">' + tkEsc(it.num) + '</span>' + tkEsc(it.name) + (it.pos ? '<span class="tk-pos">(' + tkEsc(it.pos) + ')</span>' : '') + '</span>';
   }
   parts.push('<span class="tk-item">' + inner + '</span><span class="tk-sep" aria-hidden="true">·</span>');
  });
@@ -8334,6 +8348,86 @@ function renderTicker(){
 }
 window.__pkRefreshTicker = function(){ renderTicker(); };
 window.__pkRefreshTickerLogo = function(){ applyTickerStyles(); renderTicker(); };
+
+/* === 334차 2번: 우측 하단 슬로건(#sloganPanel) 영문 ↔ 한글 교대 페이드 (영문=주황 바 · 한글=진파랑 #0b3d91 바 + 골드 #fde047 글씨)
+   · 상태 A(ONE TEAM ONE DREAM) 10초 → 0.6초 페이드아웃 → 0.2초 빈 시간 → 문구·배색 교체 → 0.6초 페이드인 → 상태 B(원팀 원드림) 10초 … 무한 반복
+   · 기본 문구(ONE TEAM ONE DREAM / 원팀 원드림)일 때만 교대 · 사용자가 다른 문구로 바꾸면 기존처럼 그 문구만 고정 표시
+   · 박스 크기는 .br-stack 고정(172×24) 그대로 + opacity 전환만 → 폭·높이 변화 0px · 숨김(꺼짐) 상태에선 교대 정지·클래스 제거 */
+var PK334_SLOGAN_EN = "ONE TEAM ONE DREAM";
+var PK334_SLOGAN_KO = "원팀 원드림";
+var pk334SloganAltCfg = { holdMs: 10000, fadeMs: 600, gapMs: 200 }; /* 10초 유지 · 0.6초 페이드 · 0.2초 빈 시간 */
+var pk334SloganAlt = { on: false, state: "en", sig: "", timer: 0, swapTimer: 0 };
+window.__pkSloganAltCfg = pk334SloganAltCfg;
+window.__pkSloganAlt = pk334SloganAlt;
+function pk334SloganIsDefault(txt){
+ const t = String(txt || "").replace(/\s+/g, " ").trim();
+ return t.toUpperCase() === PK334_SLOGAN_EN || t === PK334_SLOGAN_KO;
+}
+function pk334SloganPaint(){
+ const panel = document.getElementById("sloganPanel");
+ const inner = document.getElementById("sloganText");
+ if (!panel || !inner) return;
+ const ko = pk334SloganAlt.state === "ko";
+ panel.classList.add("pk334-alt");
+ panel.classList.toggle("pk334-en", !ko);
+ panel.classList.toggle("pk334-ko", ko);
+ inner.textContent = ko ? PK334_SLOGAN_KO : PK334_SLOGAN_EN;
+}
+function pk334SloganClearTimers(){
+ if (pk334SloganAlt.timer){ clearTimeout(pk334SloganAlt.timer); pk334SloganAlt.timer = 0; }
+ if (pk334SloganAlt.swapTimer){ clearTimeout(pk334SloganAlt.swapTimer); pk334SloganAlt.swapTimer = 0; }
+}
+function pk334SloganStop(){
+ pk334SloganClearTimers();
+ const panel = document.getElementById("sloganPanel");
+ if (panel) panel.classList.remove("pk334-alt", "pk334-en", "pk334-ko", "pk334-fade");
+ const inner = document.getElementById("sloganText");
+ if (inner) inner.textContent = String(extra.sloganText || "").trim();
+ pk334SloganAlt.on = false;
+ pk334SloganAlt.state = "en";
+ pk334SloganAlt.sig = "";
+}
+function pk334SloganNext(){
+ const panel = document.getElementById("sloganPanel");
+ if (!panel || !pk334SloganAlt.on) return;
+ panel.classList.add("pk334-fade");
+ pk334SloganAlt.timer = setTimeout(function(){
+  pk334SloganAlt.timer = 0;
+  if (!pk334SloganAlt.on) return;
+  pk334SloganAlt.state = (pk334SloganAlt.state === "ko") ? "en" : "ko";
+  pk334SloganPaint();
+  pk334SloganAlt.swapTimer = setTimeout(function(){
+   pk334SloganAlt.swapTimer = 0;
+   if (!pk334SloganAlt.on) return;
+   const p = document.getElementById("sloganPanel");
+   if (p) p.classList.remove("pk334-fade");
+   pk334SloganAlt.timer = setTimeout(pk334SloganNext, pk334SloganAltCfg.holdMs);
+  }, pk334SloganAltCfg.gapMs);
+ }, pk334SloganAltCfg.fadeMs);
+}
+function pk334SyncSloganAlt(){
+ const panel = document.getElementById("sloganPanel");
+ if (!panel) return;
+ const txt = String(extra.sloganText || "").replace(/\s+/g, " ").trim();
+ const active = extra.sloganVisible === true && !!txt && pk334SloganIsDefault(txt);
+ if (!active){
+  if (pk334SloganAlt.on || panel.classList.contains("pk334-alt")) pk334SloganStop();
+  return;
+ }
+ const sig = txt.toUpperCase() + "|" + String(extra.sloganColor || "");
+ if (!pk334SloganAlt.on || pk334SloganAlt.sig !== sig){
+  pk334SloganClearTimers();
+  pk334SloganAlt.on = true;
+  pk334SloganAlt.sig = sig;
+  pk334SloganAlt.state = "en";
+  panel.classList.remove("pk334-fade");
+  pk334SloganPaint();
+  pk334SloganAlt.timer = setTimeout(pk334SloganNext, pk334SloganAltCfg.holdMs);
+ } else {
+  pk334SloganPaint();
+ }
+}
+window.__pkSloganAltSync = pk334SyncSloganAlt;
 
 /* === 314차 2번: 맨 앞 멘트 [적용] 버튼 상태 — 저장·전송된 멘트와 같으면 초록 '✓ 적용됨', 글자를 고치면 즉시 '적용'(파랑)으로 복귀 === */
 function updateTkApplyState(){
