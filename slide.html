@@ -1226,6 +1226,107 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
 .staff-card .s-thumb.is-hk-white,
 .staff-card .s-thumb.is-staff-photo { border-width: 1px; padding: 4px; box-shadow: 0 0 0 .7px rgba(8,14,26,.88), 0 0 0 2px #f97316, 0 0 6px rgba(249,115,22,.32); }
 </style>
+
+
+<style id="pk327Style">
+/* === 327차: 영상 편집 코칭스태프·선수 카드 ⠿ 순서 이동 → [▲][▼] 한 칸 이동 버튼(썸네일 아래 나란히) + 이동 카드 0.8초 주황 하이라이트 ===
+   326차 슬림 이중 테두리(.thumb · .s-thumb 1px/pad · 사진 크기)는 건드리지 않고 버튼 줄만 바꾼다. */
+/* 선수 카드: .card-actions 첫 칸(72px, 썸네일 바로 아래)에 ▲ ▼ 두 버튼 나란히 */
+.photo-card .card-actions > .move-pair {
+  grid-column: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  width: 72px !important;
+  min-width: 72px !important;
+  height: 34px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+.photo-card .card-actions > .move-pair > .move-btn {
+  flex: 1 1 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 34px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(56, 189, 248, .55) !important;
+  background: #1e3a5f !important;
+  color: #e0f2fe !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  cursor: pointer !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+  box-sizing: border-box !important;
+}
+.photo-card .card-actions > .move-pair > .move-btn:active:not(:disabled) {
+  background: #38bdf8 !important;
+  border-color: #38bdf8 !important;
+  color: #082f49 !important;
+}
+.photo-card .card-actions > .move-pair > .move-btn:disabled {
+  opacity: .28 !important;
+  cursor: default !important;
+}
+/* 코칭스태프: 썸네일 아래 76px 안에 ▲ ▼ 나란히 */
+.staff-card .s-thumb-actions.move-pair {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  width: 100% !important;
+}
+.staff-card .s-thumb-actions.move-pair > .s-move-btn {
+  flex: 1 1 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 27px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(56, 189, 248, .55) !important;
+  background: #1e3a5f !important;
+  color: #e0f2fe !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  cursor: pointer !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+  box-sizing: border-box !important;
+}
+.staff-card .s-thumb-actions.move-pair > .s-move-btn:active:not(:disabled) {
+  background: #38bdf8 !important;
+  border-color: #38bdf8 !important;
+  color: #082f49 !important;
+}
+.staff-card .s-thumb-actions.move-pair > .s-move-btn:disabled {
+  opacity: .28 !important;
+  cursor: default !important;
+}
+/* 이동한 카드에 0.8초 동안 주황(#f97316) 테두리 + 빛 — JS가 붙였다가 800ms 뒤 뗀다 */
+#photoList .photo-card.is-move-flash,
+#staffList .staff-card.is-move-flash {
+  border-color: #f97316 !important;
+  box-shadow: 0 0 0 2px #f97316, 0 0 18px 5px rgba(249, 115, 22, .85) !important;
+  outline: 2px solid rgba(249, 115, 22, .55) !important;
+  outline-offset: 1px !important;
+  transition: none !important;
+}
+</style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
 <script>
@@ -2977,18 +3078,28 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
       var actions = document.createElement('div');
       actions.className = 'card-actions';
 
-      var dragHandle = document.createElement('button');
-      dragHandle.type = 'button';
-      dragHandle.className = 'drag-handle';
-      dragHandle.textContent = '⠿ 순서 이동';
-      dragHandle.setAttribute('aria-label', (idx + 1) + '번 선수 드래그로 순서 이동');
-      on(dragHandle, 'pointerdown', function (ev) {
-        if (state.photos.length < 2) return;
-        if (ev.button && ev.button !== 0) return;
-        ev.preventDefault();
-        startPhotoDrag(ev, li, p.id);
-      });
-      actions.appendChild(dragHandle);
+      /* 327차: ⠿ 순서 이동(드래그) → 썸네일 아래 [▲][▼] 한 칸 이동 버튼 2개 나란히 */
+      var movePair = document.createElement('div');
+      movePair.className = 'move-pair';
+      var mvUpBtn = document.createElement('button');
+      mvUpBtn.type = 'button';
+      mvUpBtn.className = 'move-btn move-up';
+      mvUpBtn.textContent = '▲';
+      mvUpBtn.title = '위로 한 칸';
+      mvUpBtn.setAttribute('aria-label', (idx + 1) + '번 선수 위로 한 칸 이동');
+      mvUpBtn.disabled = idx === 0 || n < 2;
+      on(mvUpBtn, 'click', function (ev) { ev.stopPropagation(); movePhoto(p.id, -1); });
+      var mvDownBtn = document.createElement('button');
+      mvDownBtn.type = 'button';
+      mvDownBtn.className = 'move-btn move-down';
+      mvDownBtn.textContent = '▼';
+      mvDownBtn.title = '아래로 한 칸';
+      mvDownBtn.setAttribute('aria-label', (idx + 1) + '번 선수 아래로 한 칸 이동');
+      mvDownBtn.disabled = idx === n - 1 || n < 2;
+      on(mvDownBtn, 'click', function (ev) { ev.stopPropagation(); movePhoto(p.id, 1); });
+      movePair.appendChild(mvUpBtn);
+      movePair.appendChild(mvDownBtn);
+      actions.appendChild(movePair);
 
       var rpInp = document.createElement('input');
       rpInp.type = 'file';
@@ -3035,24 +3146,6 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
         else schedulePlayerLivePreview();
       });
       actions.appendChild(clrPhBtn);
-
-      var upBtn = document.createElement('button');
-      upBtn.type = 'button';
-      upBtn.className = 'icon-btn up';
-      upBtn.textContent = '▲';
-      upBtn.title = '위로';
-      upBtn.setAttribute('aria-label', (idx + 1) + '번 선수 위로 이동');
-      upBtn.disabled = idx === 0;
-      on(upBtn, 'click', function () { movePhoto(p.id, -1); });
-
-      var downBtn = document.createElement('button');
-      downBtn.type = 'button';
-      downBtn.className = 'icon-btn down';
-      downBtn.textContent = '▼';
-      downBtn.title = '아래로';
-      downBtn.setAttribute('aria-label', (idx + 1) + '번 선수 아래로 이동');
-      downBtn.disabled = idx === n - 1;
-      on(downBtn, 'click', function () { movePhoto(p.id, 1); });
 
       var delBtn = document.createElement('button');
       delBtn.type = 'button';
@@ -3169,6 +3262,30 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
     scrollTimer = window.requestAnimationFrame(autoScrollStep);
   }
 
+  /* 327차: 방금 옮긴 카드를 화면 가운데로 따라가게 하고 0.8초 주황(#f97316) 하이라이트 */
+  function pk327FollowMovedCard(cardEl) {
+    if (!cardEl) return;
+    try {
+      cardEl.classList.remove('is-move-flash');
+      void cardEl.offsetWidth;
+      cardEl.classList.add('is-move-flash');
+    } catch (e) {}
+    clearTimeout(cardEl.__pk327FlashTimer);
+    cardEl.__pk327FlashTimer = setTimeout(function () {
+      try { cardEl.classList.remove('is-move-flash'); } catch (e) {}
+    }, 800);
+    try {
+      if (cardEl.scrollIntoView) cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (e) {
+      try { cardEl.scrollIntoView(); } catch (e2) {}
+    }
+  }
+  function pk327FindCard(listEl, sel, id) {
+    if (!listEl) return null;
+    var cards = listEl.querySelectorAll(sel);
+    for (var c = 0; c < cards.length; c++) { if (cards[c].dataset && cards[c].dataset.id === id) return cards[c]; }
+    return null;
+  }
   function movePhoto(id, dir) {
     var i = -1;
     for (var k = 0; k < state.photos.length; k++) if (state.photos[k].id === id) { i = k; break; }
@@ -3180,6 +3297,8 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
     state.photos[j] = tmp;
     renderPhotoList();
     scheduleSave();
+    saveNow();
+    pk327FollowMovedCard(pk327FindCard(el.photoList, '.photo-card[data-id]', id));
   }
   function removePhoto(id) {
     var before = state.photos.length;
@@ -6114,6 +6233,7 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
     state.staff.forEach(function (st, idx) {
       var li = document.createElement('li');
       li.className = 'staff-card' + (st.hidden ? ' is-hidden-card' : '');
+      li.dataset.id = st.id;
 
       var thm = document.createElement('div');
       function paintStaffThumb318() {
@@ -6254,29 +6374,48 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
       var sCol = document.createElement('div');
       sCol.className = 's-thumb-col';
       sCol.appendChild(thm);
+      /* 327차: ⠿ 순서 이동 → 썸네일 아래 [▲][▼] 한 칸 이동 버튼 2개 나란히 */
       var sAct = document.createElement('div');
-      sAct.className = 's-thumb-actions';
-      var sMoveBtn = document.createElement('button');
-      sMoveBtn.type = 'button';
-      sMoveBtn.className = 's-mini-btn s-move-btn';
-      sMoveBtn.textContent = '⠿ 순서 이동';
-      sMoveBtn.title = '누르면 다음 순서와 자리 바꿈';
-      on(sMoveBtn, 'click', function (ev) {
-        ev.stopPropagation();
-        if (state.staff.length < 2) return;
-        var nextIdx = (idx + 1) % state.staff.length;
-        var tmpS = state.staff[idx];
-        state.staff[idx] = state.staff[nextIdx];
-        state.staff[nextIdx] = tmpS;
-        scheduleSave();
-        renderStaffList();
-        schedulePlayerLivePreview();
-      });
-      sAct.appendChild(sMoveBtn);
+      sAct.className = 's-thumb-actions move-pair';
+      var sUpBtn = document.createElement('button');
+      sUpBtn.type = 'button';
+      sUpBtn.className = 's-mini-btn s-move-btn s-move-up';
+      sUpBtn.textContent = '▲';
+      sUpBtn.title = '위로 한 칸';
+      sUpBtn.setAttribute('aria-label', (idx + 1) + '번 코칭스태프 위로 한 칸 이동');
+      sUpBtn.disabled = idx === 0 || state.staff.length < 2;
+      on(sUpBtn, 'click', function (ev) { ev.stopPropagation(); moveStaff(st.id, -1); });
+      var sDownBtn = document.createElement('button');
+      sDownBtn.type = 'button';
+      sDownBtn.className = 's-mini-btn s-move-btn s-move-down';
+      sDownBtn.textContent = '▼';
+      sDownBtn.title = '아래로 한 칸';
+      sDownBtn.setAttribute('aria-label', (idx + 1) + '번 코칭스태프 아래로 한 칸 이동');
+      sDownBtn.disabled = idx === state.staff.length - 1 || state.staff.length < 2;
+      on(sDownBtn, 'click', function (ev) { ev.stopPropagation(); moveStaff(st.id, 1); });
+      sAct.appendChild(sUpBtn);
+      sAct.appendChild(sDownBtn);
       sCol.appendChild(sAct);
       li.appendChild(sCol); li.appendChild(fl);
       list.appendChild(li);
     });
+  }
+  /* 327차: 코칭스태프 한 칸 위/아래 이동 + 따라가기·하이라이트 + 즉시 저장 */
+  function moveStaff(id, dir) {
+    if (!Array.isArray(state.staff)) return;
+    var i = -1;
+    for (var k = 0; k < state.staff.length; k++) if (state.staff[k].id === id) { i = k; break; }
+    if (i < 0) return;
+    var j = i + dir;
+    if (j < 0 || j >= state.staff.length) return;
+    var tmpS = state.staff[i];
+    state.staff[i] = state.staff[j];
+    state.staff[j] = tmpS;
+    scheduleSave();
+    saveNow();
+    renderStaffList();
+    schedulePlayerLivePreview();
+    pk327FollowMovedCard(pk327FindCard(document.getElementById('staffList'), '.staff-card[data-id]', id));
   }
   function bindStaffUi() {
     var addBtn = document.getElementById('addStaffBtn');
