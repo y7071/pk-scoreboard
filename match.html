@@ -4068,6 +4068,14 @@ body[data-hk-white="1"] .mpanel .m-logo.home:not(.is-initial):not(.is-empty){
 /* 3번(match.html 전용): 슬로건 막대 로고 슬롯 — display/remote 와 같은 자리(왼쪽 4px · 16px)에 놓이도록 기본 위치 규칙 보강 */
 .br-stack .br-team-logo{position:absolute!important;left:4px!important;top:50%!important;transform:translateY(-50%)!important;width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;box-sizing:border-box!important;z-index:2!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
 </style>
+<style id="pk331Style">
+/* === 331차: 사진 있는 홈 선수 교체 자막 — 어웨이 교체(방패)와 똑같이 [왼쪽 얼굴 사진(윗줄+아랫줄 세로 중앙) | 오른쪽 영역: 윗줄(1' 팀명) / 아랫줄(OUT… ▲ IN…)]
+   · evt-logo 슬롯(46×46 · align-self:center · margin 5px 4px 5px 8px)을 그대로 사용 → 1'은 얼굴 사진 오른쪽(팀명 왼쪽, left:0 in .evt-top) · 팀명 정중앙 유지
+   · 얼굴 사진은 기존 교체 사진과 같은 2px 원형 테두리 색(OUT 빨강 #f87171 · IN 초록 #4ade80) 유지 · 안쪽 얼굴 36px(어웨이 방패와 같은 슬롯 기하) */
+.evt-logo.is-sub-photo{border-color:#f87171;background:#0f172a;padding:2px}
+.evt-logo.is-sub-photo.is-sub-in{border-color:#4ade80}
+.evt-logo.is-sub-photo img{object-fit:cover;border-radius:50%}
+</style>
 </head>
 <body class="mode-display">
 <div class="wrap">
@@ -8898,7 +8906,7 @@ function maybeShowEventToast(ev){
  const _subTeamLogo = ev.side === "away" ? (match.awayLogo || "") : (match.homeLogo || "");
  /* 328차 1번: 파주 HK(홈) 선수 교체 — 사진 없는 선수(또는 기본 '선수 교체' 문구)는 경고·퇴장과 같은 슬림 원형 HK 이중 링 */
  const _homeSubHk328 = ev.kind === "sub" && ev.side !== "away" && !_subHasPhoto;
- if (evtLogoEl) { evtLogoEl.classList.remove("is-crest-sq"); evtLogoEl.classList.remove("is-hk-circle"); }
+ if (evtLogoEl) { evtLogoEl.classList.remove("is-crest-sq"); evtLogoEl.classList.remove("is-hk-circle"); evtLogoEl.classList.remove("is-sub-photo"); evtLogoEl.classList.remove("is-sub-in"); }
  /* 321차 2번: 파주 HK(홈) 경고·퇴장 — 사진 있는 선수는 얼굴 우선(아래 일반 분기), 사진 없는 선수만 원형 HK 투톤링 엠블럼 (상대팀은 별 없는 미니 방패 유지) */
  const isHomeCard321 = (ev.kind === "yellow" || ev.kind === "red") && ev.side !== "away";
  const _homeCardHk321 = isHomeCard321 && !(pkEvPlayer && pkEvPlayer.photo);
@@ -8928,7 +8936,14 @@ function maybeShowEventToast(ev){
   }
   if (evtIconEl) { evtIconEl.classList.remove("is-ring"); evtIconEl.hidden = true; }
  } else if (ev.kind === "sub" && _subHasPhoto) {
-  if (evtLogoEl) evtLogoEl.hidden = true;
+  /* 331차: 사진 있는 홈 선수 교체 — 어웨이 교체(방패)와 똑같이 [왼쪽 얼굴 사진(윗줄+아랫줄 세로 중앙) | 오른쪽 영역: 윗줄(1' 팀명) / 아랫줄(OUT… ▲ IN…)] · OUT 사진 우선, 없으면 IN 사진 */
+  const _subLeftP = (_subOutP && _subOutP.photo) ? _subOutP : _subInP;
+  if (evtLogoEl && evtLogoImgEl && _subLeftP && _subLeftP.photo) {
+   evtLogoImgEl.src = _subLeftP.photo;
+   evtLogoEl.classList.add("is-sub-photo");
+   evtLogoEl.classList.toggle("is-sub-in", !(_subOutP && _subOutP.photo));
+   evtLogoEl.hidden = false;
+  } else if (evtLogoEl) evtLogoEl.hidden = true;
   if (evtIconEl) { evtIconEl.classList.remove("is-ring"); evtIconEl.hidden = true; }
  } else if (ev.kind === "sub" && _subTeamLogo && evtLogoEl && evtLogoImgEl) {
   evtLogoImgEl.src = _subTeamLogo;
@@ -9029,13 +9044,7 @@ function maybeShowEventToast(ev){
    } else {
     const pkOutP = (ev.side !== "away" && ev.out && window.__pkLookupRoster) ? window.__pkLookupRoster(ev.out) : null;
     const pkInP = (ev.side !== "away" && ev.inn && window.__pkLookupRoster) ? window.__pkLookupRoster(ev.inn) : null;
-    if (pkOutP && pkOutP.photo) {
-     const oImg = document.createElement("img");
-     oImg.src = pkOutP.photo;
-     oImg.alt = "";
-     oImg.className = "evt-sub-photo is-out";
-     evtMainEl.appendChild(oImg);
-    }
+    /* 331차: OUT 선수 사진은 왼쪽 evt-logo 슬롯(얼굴 사진)으로 이동 — 아랫줄에는 글자만 (어웨이 교체와 같은 구조) */
     const outSp = document.createElement("span");
     outSp.className = "evt-out";
     if (ev.out) { outSp.appendChild(document.createTextNode("▼ OUT ")); const outNum = document.createElement("span"); outNum.className = "pk-ev-num"; outNum.textContent = ev.out; outSp.appendChild(outNum); if (pkOutP && pkOutP.name) outSp.appendChild(document.createTextNode(" " + pkOutP.name)); } else outSp.textContent = "▼ OUT";
@@ -9048,7 +9057,8 @@ function maybeShowEventToast(ev){
     evtMainEl.appendChild(outSp);
     evtMainEl.appendChild(sepSp);
     evtMainEl.appendChild(inSp);
-    if (pkInP && pkInP.photo) {
+    /* 331차: IN 선수 사진은 OUT 사진이 없을 때 왼쪽 얼굴 사진으로 표시 — 둘 다 있으면 기존처럼 오른쪽 끝 */
+    if (pkInP && pkInP.photo && pkOutP && pkOutP.photo) {
      const iImg = document.createElement("img");
      iImg.src = pkInP.photo;
      iImg.alt = "";
@@ -11645,10 +11655,12 @@ function evSaveColors(bg, fg){
         var op = lookup(side, oV);
         var ip = lookup(side, iV);
         var _pvSubLogo = (typeof match !== "undefined" && match) ? (side === "away" ? (match.awayLogo || "") : (match.homeLogo || "")) : "";
-        if (op && op.photo) {
-          var oi = document.createElement("img"); oi.src = op.photo; oi.className = "pv-img is-out"; oi.alt = "";
+        /* 331차: 사진 있는 홈 교체 미리보기도 어웨이처럼 왼쪽 얼굴 사진 | 오른쪽 글자 영역 — OUT 사진 우선, 없으면 IN 사진 */
+        var _pvSubLeft = (op && op.photo) ? { src: op.photo, cls: "pv-img is-out" } : ((ip && ip.photo) ? { src: ip.photo, cls: "pv-img is-in" } : null);
+        if (_pvSubLeft) {
+          var oi = document.createElement("img"); oi.src = _pvSubLeft.src; oi.className = _pvSubLeft.cls; oi.alt = "";
           pvEl.appendChild(oi);
-        } else if (!(ip && ip.photo)) {
+        } else {
           if (side !== "away") {
             /* 328차 1번: 홈 선수 교체 미리보기도 사진 없는 선수는 슬림 원형 HK (본 자막과 동일) */
             var shk = document.createElement("img"); shk.src = PK318_HK_CIRCLE; shk.className = "pv-img is-hk-circle"; shk.alt = "";
@@ -11675,7 +11687,7 @@ function evSaveColors(bg, fg){
         }
         tw.appendChild(tt); tw.appendChild(tm);
         pvEl.appendChild(tw);
-        if (ip && ip.photo) {
+        if (ip && ip.photo && op && op.photo) {
           var ii = document.createElement("img"); ii.src = ip.photo; ii.className = "pv-img is-in"; ii.alt = "";
           pvEl.appendChild(ii);
         }
