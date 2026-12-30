@@ -6703,8 +6703,17 @@ function clearStoppage(){
  commitLocalChange();
  showNotice("추가시간을 해제했습니다.");
 }
-function toggleMatchTimer(){
+function toggleMatchTimer(skipConfirm){ /* 330차 1번: 정지 버튼만 자체 확인창 — 시작은 확인창 없이 즉시(휘슬 직후 바로 시작) · 확인 후 skipConfirm=true 로 재호출 */
  if (isDisplayMode) return;
+ if (skipConfirm !== true && typeof window.__pkAskConfirm === "function" && match.clock && match.clock.running){
+  window.__pkAskConfirm(
+   "경기 시계를 정지할까요?",
+   "진행 중인 경기 시계를 멈춥니다.",
+   function(){ toggleMatchTimer(true); },
+   "정지"
+  );
+  return;
+ }
  const c = match.clock;
  if (c.running){
   c.elapsedSec = Math.min(MAX_CLOCK_SEC, Math.round(clockElapsedSec(c, Date.now()) * 10) / 10);
@@ -10598,7 +10607,7 @@ function evSaveColors(bg, fg){
 /* === 34. 추가시간 1줄(5칸) · 하단 서랍 5칸 1줄(카드숨김 분리) · OUT→IN 자동 이동 === */
 (function(){
   function runV34(){
-    // 1) 추가시간 1줄: [ 추가시간 ] [ -1 ] [ +0 ] [ +1 ] [ 해제 ]
+    // 1) 추가시간 1줄: [ 추가시간 ] [ +1 ] [ +0 ] [ -1 ] [ 해제 ] (330차 2번 맞교환)
     var bar = document.querySelector(".stop-full-bar");
     if (bar && !bar.dataset.v34Done) {
       var head = bar.querySelector(".stophead");
@@ -10609,9 +10618,9 @@ function evSaveColors(bg, fg){
       if (head && minusBtn && valEl && plusBtn && clearBtn) {
         bar.innerHTML = "";
         bar.appendChild(head);
-        bar.appendChild(minusBtn);
+        bar.appendChild(plusBtn); /* 330차 2번: 추가시간 +1 ↔ -1 좌우 맞교환 */
         bar.appendChild(valEl);
-        bar.appendChild(plusBtn);
+        bar.appendChild(minusBtn);
         bar.appendChild(clearBtn);
         bar.classList.add("v34-one-row");
         bar.dataset.v34Done = "1";
@@ -10780,7 +10789,7 @@ function evSaveColors(bg, fg){
       var plusBtn = document.getElementById("matchStoppagePlus");
       var clearBtn = document.getElementById("matchStoppageClear");
       if (head && minusBtn && valEl && plusBtn && clearBtn) {
-        var order = [head, minusBtn, valEl, plusBtn, clearBtn];
+        var order = [head, plusBtn, valEl, minusBtn, clearBtn]; /* 330차 2번: 추가시간 +1 ↔ -1 좌우 맞교환 */
         var need = bar.children.length !== 5 || order.some(function(el, i){ return bar.children[i] !== el; });
         if (need) {
           bar.innerHTML = "";
@@ -13202,7 +13211,7 @@ function evSaveColors(bg, fg){
      <button type="button" class="pkq-step plus" data-pkq="awayPlus" aria-label="원정팀 점수 1 더하기">+</button>
     </section>
    </div>
-   <!-- v200 2줄 + 3줄: 왼쪽 [전반▾][00:00][▶ 시작][초기화][−][%][+] / [추가시간][−1][+0][+1][해제] · 오른쪽 세로 2칸 [화면 초기화] -->
+   <!-- v200 2줄 + 3줄: 왼쪽 [전반▾][00:00][▶ 시작][초기화][−][%][+] / [추가시간][+1][+0][−1][해제] · 오른쪽 세로 2칸 [화면 초기화] -->
    <div class="pkq-row pkq-row-mid">
     <div class="pkq-mid-left">
      <section class="pkq-center" aria-label="경기 상태와 타이머">
@@ -13231,12 +13240,12 @@ function evSaveColors(bg, fg){
         <button type="button" class="pkq-zbtn" id="quickZoomIn" aria-label="초간단바 확대">+</button>
        </div>
       </div>
-      <!-- v200 3번째 줄: [추가시간][−1][+0][+1][해제] — 오른쪽 끝선이 위 [−][%][+]의 + 오른쪽 선과 0.0px 일치 -->
+      <!-- v200 3번째 줄: [추가시간][+1][+0][−1][해제] (330차 2번 맞교환) — 오른쪽 끝선이 위 [−][%][+]의 + 오른쪽 선과 0.0px 일치 -->
       <div class="pkq-extra" role="group" aria-label="추가시간 및 경기 종료 분">
        <span class="pkq-x pkq-xhead" aria-hidden="true">추가시간</span>
-       <button type="button" class="pkq-x pkq-stopbtn" data-pkq="stopMinus" aria-label="추가시간 1분 빼기">−1</button>
-       <span class="pkq-x pkq-stopval" data-pkq="stopVal" aria-live="polite">+0</span>
        <button type="button" class="pkq-x pkq-stopbtn plus" data-pkq="stopPlus" aria-label="추가시간 1분 더하기">+1</button>
+       <span class="pkq-x pkq-stopval" data-pkq="stopVal" aria-live="polite">+0</span>
+       <button type="button" class="pkq-x pkq-stopbtn" data-pkq="stopMinus" aria-label="추가시간 1분 빼기">−1</button>
        <button type="button" class="pkq-x pkq-stopclear" data-pkq="stopClear" aria-label="추가시간 0으로 해제">해제</button>
        <label class="pkq-x pkq-endmin" aria-label="경기 종료 몇 분 전부터 10분 전 배너를 표시할지 입력 (비우거나 0이면 끔)">
         <span class="pkq-em-txt">종료</span>
