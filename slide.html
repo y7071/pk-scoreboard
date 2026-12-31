@@ -6956,59 +6956,14 @@ function pk357SetPrevLogo(img, src) {
     ctx.fill();
     ctx.restore();
 
-    var LCX = PX + PW / 2, LCY = PY + PH / 2; /* 428, 367 */
+    /* 362차: 왼쪽 액자 안쪽 — 바로 아래 코칭스태프 컷 왼쪽 카드와 1:1 동일한 방식.
+       흰 바탕 위에 메인 HK 엠블럼을 여백 6px만 두고 꽉 차게(drawContainOrBox PX+6, PY+6, PW-12, PH-12).
+       기존의 금빛 후광·이중 링(178/162)·4방향 점·작은 흰 플라크(252px)·236px 엠블럼은 제거. */
     ctx.save();
     rrect(ctx, PX, PY, PW, PH, PR);
     ctx.clip();
-    /* 은은한 금빛 후광 */
-    var lHalo = ctx.createRadialGradient(LCX, LCY, 26, LCX, LCY, 198);
-    lHalo.addColorStop(0, 'rgba(250,204,21,0.26)');
-    lHalo.addColorStop(0.55, 'rgba(249,115,22,0.10)');
-    lHalo.addColorStop(1, 'rgba(250,204,21,0)');
-    ctx.fillStyle = lHalo;
-    ctx.fillRect(PX, PY, PW, PH);
-    /* 359차 1칸 컷의 금빛 링 2겹 + 4방향 점 — 액자 안쪽으로 축소해 그대로 유지(액자 밖으로 나가지 않음) */
-    var L_RING_OUT = 178, L_RING_IN = 162;
-    ctx.save();
-    ctx.strokeStyle = 'rgba(250,204,21,0.42)';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(LCX, LCY, L_RING_OUT, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = 'rgba(249,115,22,0.55)';
-    ctx.lineWidth = 2.6;
-    ctx.shadowColor = 'rgba(249,115,22,0.35)'; ctx.shadowBlur = 8;
-    ctx.beginPath(); ctx.arc(LCX, LCY, L_RING_IN, 0, Math.PI * 2); ctx.stroke();
-    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
-    ctx.fillStyle = 'rgba(249,115,22,0.88)';
-    for (var qa = 0; qa < 4; qa++) {
-      var ang = -Math.PI / 2 + qa * Math.PI / 2;
-      ctx.beginPath(); ctx.arc(LCX + Math.cos(ang) * L_RING_OUT, LCY + Math.sin(ang) * L_RING_OUT, 3.6, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.restore();
-    /* 메인 HK 엠블럼 — 액자 정중앙, 둥근 사각 흰 플라크(252px · 모서리 22 · 얇은 금테) 안에 236px로 배치 */
-    var lPl = 252, lBox = 236;
-    ctx.save();
-    ctx.shadowColor = 'rgba(15,23,42,0.20)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
-    rrect(ctx, LCX - lPl / 2, LCY - lPl / 2, lPl, lPl, 22);
-    ctx.fillStyle = '#ffffff';
-    ctx.fill();
-    ctx.restore();
-    ctx.save();
-    rrect(ctx, LCX - lPl / 2, LCY - lPl / 2, lPl, lPl, 22);
-    ctx.clip();
-    if (emblemImg) {
-      drawContainOrBox(ctx, emblemImg, LCX - lBox / 2, LCY - lBox / 2, lBox, lBox);
-    } else {
-      ctx.fillStyle = 'rgba(248,250,252,0.92)';
-      ctx.fillRect(LCX - lPl / 2, LCY - lPl / 2, lPl, lPl);
-    }
-    ctx.restore();
-    ctx.save();
-    ctx.lineWidth = 2.4;
-    ctx.strokeStyle = 'rgba(250,204,21,0.85)';
-    ctx.shadowColor = 'rgba(249,115,22,0.30)'; ctx.shadowBlur = 8;
-    rrect(ctx, LCX - lPl / 2 + 1.2, LCY - lPl / 2 + 1.2, lPl - 2.4, lPl - 2.4, 21);
-    ctx.stroke();
-    ctx.restore();
+    var leftLogo = emblemImg || emblem2Img || null;
+    if (leftLogo) drawContainOrBox(ctx, leftLogo, PX + 6, PY + 6, PW - 12, PH - 12);
     ctx.restore();
     drawHKDoubleBorder(ctx, PX, PY, PW, PH, PR);
 
