@@ -1444,7 +1444,7 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
           <span class="player-live-target" id="playerLiveTarget"></span>
         </div>
         <div class="player-live-frame">
-          <canvas id="playerLiveCanvas" width="640" height="360" aria-label="실시간 통합 미리보기"></canvas>
+          <canvas id="playerLiveCanvas" width="1280" height="720" aria-label="실시간 통합 미리보기"></canvas>
         </div>
       </div>
       <div class="size-drawer-bar">
@@ -5228,6 +5228,7 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
   //  · fit='cover'   (칸에 꽉 채우기): 사진 칸을 가득 채우고 넘치는 부분은 잘라낸다 (세로 사진은 위쪽 28% 기준)
   //  · scalePct (70~130): CSS transform: scale(k) (transform-origin: 50% 50%) 와 동일하게 사진 칸 중심 기준으로 확대·축소
   function drawPhotoImage(ctx, img, x, y, w, h, fit, scalePct, photoYPct, photoXPct) {
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     var iw = img.naturalWidth || img.width || 0;
     var ih = img.naturalHeight || img.height || 0;
     if (!iw || !ih) return false;
@@ -5467,6 +5468,7 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
     var coy = Math.max(-60, Math.min(60, Number(state.cardOffsetY) || 0));
 
     ctx.save();
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.translate(640, 367 + coy);
     ctx.scale(cs, cs);
     ctx.translate(-640, -367);
@@ -5972,6 +5974,7 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
     else if (topMode === 'emblem2') { if (em2) topLogos.push(em2); }
 
     ctx.save();
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.translate(640, 367 + coy);
     ctx.scale(cs, cs);
     ctx.translate(-640, -367);
@@ -6197,6 +6200,7 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
   }
 
   function drawContainOrBox(ctx, img, x, y, w, h) {
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     var iw = img.naturalWidth || img.width || 0;
     var ih = img.naturalHeight || img.height || 0;
     if (!iw || !ih) return;
@@ -6460,9 +6464,10 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
             getPreviewImg(HK320_WHITE_SQ, function (hkWh) {
               var ctx = cv.getContext('2d');
               if (!ctx) return;
+              if (cv.width !== 1280 || cv.height !== 720) { cv.width = 1280; cv.height = 720; }
               ctx.clearRect(0, 0, cv.width, cv.height);
               var th = paletteForBg(state.theme);
-              ctx.save(); ctx.scale(0.5, 0.5);
+              ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
               drawSlideBg(ctx, th);
               drawStaffSlide(ctx, visStaff, th, imgMap, [e1, e2].filter(Boolean), null, { sq: hkSq, white: hkWh });
               ctx.restore();
@@ -6507,7 +6512,7 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
                   getPreviewImg(HK320_WHITE_SQ, function (hkWh) {
                     ctx.clearRect(0, 0, canvas.width, canvas.height);
                     var th2 = paletteForBg(state.theme);
-                    ctx.save(); ctx.scale(0.5, 0.5);
+                    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
                     drawSlideBg(ctx, th2);
                     drawStaffSlide(ctx, visStaff, th2, imgMap, [e1, e2], lc, { sq: hkSq, white: hkWh });
                     ctx.restore();
@@ -6534,7 +6539,7 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
     if (!p) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       var thEmpty = paletteForBg(state.theme);
-      ctx.save(); ctx.scale(0.5, 0.5);
+      ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       drawSlideBg(ctx, thEmpty);
       drawPlayerSlide(ctx, { photo: { num: '10', name: '홍길동', pos: 'FW', grade: '3학년', height: '178cm', foot: '양발', prevTeam: '파주중학교', motto: '끝까지 뛰자' } }, thEmpty, null, [], null);
       ctx.restore();
@@ -6553,7 +6558,7 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
           getPreviewImg(p.prevLogo || '', function (plImg) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             var th = paletteForBg(state.theme);
-            ctx.save(); ctx.scale(0.5, 0.5);
+            ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
             drawSlideBg(ctx, th);
             drawPlayerSlide(ctx, { photo: p }, th, pImg, [e1, e2].filter(Boolean), plImg);
             ctx.restore();
@@ -6721,6 +6726,7 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
   }
   function drawTeamLogoSlide(ctx, th, emblemImg) {
     // === 297·v197. 팀 로고 단독 컷 — 1장 통짜 화면 정중앙에 팀 엠블럼 1 크게 + 은은한 후광 + 아래 팀명·슬로건 ===
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     var light = state.bgColor ? isLightColor(state.bgColor) : (state.theme === 'white');
     var CX = 640, CY = 278; /* 320차 2번: 둥근 사각 금테 액자(282px)가 바깥 골드 링·아래 팀명과 여유 있게 놓이도록 중심 4px 상향 */
     // 1) 은은한 후광
@@ -6847,6 +6853,7 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
   function drawSlideCanvas(ctx, slide, images, themeName, alpha) {
     var th = paletteForBg(themeName);
     ctx.save();
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     drawSlideBg(ctx, th);
     if (slide.kind === 'video') { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 1280, 720); }
@@ -7893,16 +7900,18 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
           var img = new Image();
           img.onload = function () {
             try {
-              var maxD = 320;
+              var maxD = 512;
               var s = Math.min(1, maxD / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
               var cw = Math.max(1, Math.round((img.naturalWidth || maxD) * s));
               var ch = Math.max(1, Math.round((img.naturalHeight || maxD) * s));
               var c = document.createElement('canvas');
               c.width = cw; c.height = ch;
-              c.getContext('2d').drawImage(img, 0, 0, cw, ch);
+              var c351 = c.getContext('2d');
+              if (c351) { c351.imageSmoothingEnabled = true; c351.imageSmoothingQuality = 'high'; c351.drawImage(img, 0, 0, cw, ch); }
               state[fieldKey] = c.toDataURL('image/png');
               syncSettings();
               scheduleSave();
+              pk351UpgradeLegacyEmblems();
               showNotice(label + '을 적용했어요.', 'ok');
             } catch (e) {
               state[fieldKey] = String(reader.result || '');
@@ -8140,6 +8149,7 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
       if (typeof renderStaffList === 'function') renderStaffList();
       renderPhotoList();
       renderMusicList();
+      pk351UpgradeLegacyEmblems();
       document.body.dataset.ready = '1';
       document.body.dataset.idb = dbReady ? 'ok' : 'none';
       // 복원한 곡 중 길이 정보가 없는 곡은 백그라운드에서 읽어 표시
@@ -8259,6 +8269,7 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
       var dctx = dst.getContext("2d");
       if (dctx) {
         dctx.clearRect(0, 0, dst.width, dst.height);
+        dctx.imageSmoothingEnabled = true; dctx.imageSmoothingQuality = 'high';
         try { dctx.drawImage(src, 0, 0, dst.width, dst.height); } catch (e) {}
       }
     }
@@ -8322,6 +8333,74 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
   }, { passive: true });
 })();
 
+  /* 351차: 예전에 320px 저해상도로 저장된 내장 파주 HK 엠블럼(왼쪽 사각 대표 엠블럼·오른쪽 HK)은
+     다시 올리지 않아도 내장 512×512 원본으로 자동 교체.
+     저장본이 512px 미만이고, 64×64 로 줄여 비교한 평균 픽셀차가 28 이하(같은 엠블럼 계열)일 때만 바꾸며
+     사용자가 올린 다른 팀 엠블럼·고해상도 원본은 건드리지 않는다. */
+  function pk351EmblemPic(img, zoom) {
+    try {
+      var S = 64;
+      var c = document.createElement('canvas'); c.width = S; c.height = S;
+      var x = c.getContext('2d', { willReadFrequently: true });
+      if (!x) return null;
+      x.fillStyle = '#ffffff'; x.fillRect(0, 0, S, S);
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      var iw = img.naturalWidth || img.width || 0, ih = img.naturalHeight || img.height || 0;
+      if (!iw || !ih) return null;
+      var zm = (typeof zoom === 'number' && zoom > 0) ? zoom : 1;
+      var sc = Math.min(S / iw, S / ih) * zm, dw = iw * sc, dh = ih * sc;
+      x.drawImage(img, (S - dw) / 2, (S - dh) / 2, dw, dh);
+      return x.getImageData(0, 0, S, S).data;
+    } catch (e) { return null; }
+  }
+  function pk351EmblemMad(a, b) {
+    var sum = 0, n = 0;
+    for (var i = 0; i < a.length; i += 4) {
+      sum += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
+      n += 3;
+    }
+    return n ? sum / n : 255;
+  }
+  function pk351UpgradeLegacyEmblem(key, builtinUrl) {
+    var cur = state[key];
+    if (!cur || cur === builtinUrl || cur.indexOf('data:image') !== 0) return;
+    var imgCur = new Image(), imgRef = new Image();
+    var pending = 2, okCur = false, okRef = false;
+    function finish() {
+      if (pending <= 0) return;
+      pending -= 1;
+      if (pending > 0 || !okCur || !okRef) return;
+      if (Math.max(imgCur.naturalWidth || 0, imgCur.naturalHeight || 0) >= 512) return;
+      var a = pk351EmblemPic(imgCur), b = pk351EmblemPic(imgRef);
+      if (!a || !b) return;
+      /* 여백·크롭이 조금 다른 옛 저장본도 잡도록 0.90~1.33배 확대·축소해 가장 닮은 값을 쓴다 */
+      var best = pk351EmblemMad(a, b);
+      var zooms = [1.05, 1.10, 1.15, 1.20, 1.26, 1.33, 0.95, 0.90];
+      for (var zi = 0; zi < zooms.length && best > 28; zi++) {
+        var az = pk351EmblemPic(imgCur, zooms[zi]);
+        if (az) { var mz = pk351EmblemMad(az, b); if (mz < best) best = mz; }
+      }
+      if (best > 28) return;
+      if (state[key] !== cur) return;
+      state[key] = builtinUrl;
+      syncSettings();
+      scheduleSave();
+    }
+    imgCur.onload = function () { okCur = true; finish(); };
+    imgCur.onerror = function () { pending = 0; };
+    imgRef.onload = function () { okRef = true; finish(); };
+    imgRef.onerror = function () { pending = 0; };
+    imgRef.src = builtinUrl;
+    imgCur.src = cur;
+  }
+  function pk351UpgradeLegacyEmblems() {
+    try {
+      pk351UpgradeLegacyEmblem('emblemDataUrl', HK318_CREST_SQ);
+      pk351UpgradeLegacyEmblem('emblem2DataUrl', HK320_WHITE_SQ);
+    } catch (e) {}
+  }
+  window.__pk351Emblem = { mad: pk351EmblemMad, upgrade: pk351UpgradeLegacyEmblems };
+
   window.__pkGetSlideState = function () { return state; };
   window.__pkApplyPulledRoster = function (items, emblems) {
     if (Array.isArray(items) && items.length) {
@@ -8368,6 +8447,7 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
     if (typeof schedulePreview === 'function') { try { schedulePreview(); } catch (e) {} }
     if (typeof drawMainPreview === 'function') { try { drawMainPreview(); } catch (e) {} }
     scheduleSave();
+    pk351UpgradeLegacyEmblems();
   };
 })();
 
