@@ -200,7 +200,8 @@ body{font-family:Arial,"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","
 .m-name.away{text-align:center;justify-content:center;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%,rgba(0,0,0,.16)),var(--ac);color:var(--act)}
 .m-accent{display:none}
 .m-scores{flex:none;display:flex;gap:4px;align-items:center}
-.m-score{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-width:1.55em;padding:2px 6px 1px;border-radius:7px;font-size:22px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
+/* 359차 4번: 점수칸 좌우 폭 고정(1.55→1.85em) — 한 자리·두 자리 점수 모두 같은 폭이라 홈·어웨이 이름 막대가 좌우 1:1 대칭 */
+.m-score{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-width:1.85em;padding:2px 6px 1px;border-radius:7px;font-size:22px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
 .m-status{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:5px;width:100%;max-width:100%;margin:-1px auto 0;padding:0;border-radius:0;font-size:14px;line-height:1;font-weight:900;position:relative;z-index:2;background:transparent;border:0}
 .m-timerbadge{grid-column:2;justify-self:center;flex:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:6px;padding:3.5px 10px 3px;border-radius:9px;white-space:nowrap}
 .m-round{grid-column:1;justify-self:end;align-self:center;flex:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:3px 7px;border-radius:6px;font-size:.72em;line-height:1;font-weight:900;letter-spacing:0;white-space:nowrap;background:linear-gradient(180deg,#ffd75e,#f0a500);color:#2a1a00;border:1px solid #65c9b8;box-shadow:none}
@@ -1222,7 +1223,7 @@ html.mode-display .pk-holder{width:min(640px,calc(100vw - 16px))!important}
 /* 17. 슬로건 좌측 끝 홈팀 로고 고정 + 슬로건·경기장명 상하좌우 정중앙 정렬 */
 .br-stack .slogan-panel{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:0 7px 0 24px!important;height:24px!important;min-height:24px!important;max-height:24px!important;line-height:1!important;box-sizing:border-box!important;overflow:hidden!important}
 .br-stack .venue-panel{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:0 8px!important;height:24px!important;min-height:24px!important;max-height:24px!important;line-height:1!important;box-sizing:border-box!important;overflow:hidden!important}
-.br-stack .br-team-logo{position:absolute!important;left:4px!important;top:50%!important;transform:translateY(-50%)!important;width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;border-radius:50%!important;border:1.5px solid rgba(255,255,255,.85)!important;background:rgba(15,32,51,.92)!important;color:#fff!important;font-size:9px!important;font-weight:900!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;padding:0!important;box-sizing:border-box!important;z-index:2!important}
+.br-stack .br-team-logo{position:absolute!important;left:2.5px!important;top:50%!important;transform:translateY(-50%)!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;border-radius:50%!important;border:1.5px solid rgba(255,255,255,.85)!important;background:rgba(15,32,51,.92)!important;color:#fff!important;font-size:9px!important;font-weight:900!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;padding:0!important;box-sizing:border-box!important;z-index:2!important}
 .br-stack .br-team-logo.has-img{background:#fff!important}
 .br-stack .br-team-logo img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
 .br-stack .slogan-txt,.br-stack .venue-txt{display:block!important;width:100%!important;text-align:center!important;letter-spacing:.02em!important;text-indent:0!important;line-height:1.1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;transform:translateY(-.5px)!important}
@@ -4336,11 +4337,24 @@ body[data-hk-white="1"] .mpanel .m-logo.home:not(.is-initial):not(.is-empty){
    원칙: 바깥 상자 크기·안쪽 사진/글자 크기는 325차와 동일(0.0px) — 줄어든 border 폭만큼 padding 으로 보정하고,
    바깥 주황 링·어두운 틈(box-shadow) 두께만 0.62배로 얇게. 색·순서(안쪽 파랑) → 어두운 틈 → (바깥 주황) 그대로 */
 /* 1) 점수판 HOME 엠블럼(주 유니폼·다른 팀 포함): border 2→1px + padding 2→3px(안쪽 사진 28px 그대로) · 틈 1→.7px · 주황 2.6→1.7px */
+/* 359차 4번: 홈 엠블럼(사진) — 바깥 주황 링이 상자 밖으로 1.7px 뻗어 어웨이 엠블럼(방패 1.61px·원형 1.70px·육각 2.43px 상자 안쪽 여백)과
+   좌우 여백이 3.3px 달라 보이던 것. 흰 타일·링을 상자 안쪽 2.0px(32.0×32.0) ::before 로 그리고 링 두께 1.3/0.4/0.7px →
+   홈·어웨이 실제 보이는 바깥 끝 좌우 여백 차이 방패 0.39px · 원형 0.30px · 육각 0.43px (3종 모두 ≤0.5px).
+   바깥 상자 36px·이름 막대 위치 0.0px 무변경, 안쪽 사진 28→27.2px */
 body .mpanel .m-logo.home:not(.is-initial):not(.is-empty){
- border-width:1px!important;
- padding:3px!important;
- box-shadow:0 0 0 .7px rgba(8,14,26,.9),0 0 0 1.7px #f97316,0 0 7px rgba(249,115,22,.36)!important;
+ position:relative!important;
+ border-width:0!important;
+ padding:4.4px!important;
+ background:transparent!important;
+ box-shadow:0 0 7px rgba(249,115,22,.36)!important;
 }
+body .mpanel .m-logo.home:not(.is-initial):not(.is-empty)::before{
+ content:""; position:absolute; left:2px; top:2px; right:2px; bottom:2px; border-radius:7px;
+ background:#fff;
+ box-shadow:inset 0 0 0 1.3px #f97316,inset 0 0 0 1.7px rgba(8,14,26,.9),inset 0 0 0 2.4px #0b3d91;
+ z-index:0; pointer-events:none;
+}
+body .mpanel .m-logo.home:not(.is-initial):not(.is-empty) img{position:relative!important;z-index:1!important}
 /* 2) 파주 HK 흰색(보조 유니폼) 이름 막대 — inset 링 1.8/0.8/1.6 → 1.1/0.5/1.0px (합 4.2→2.6px, 글자 위치 그대로) */
 /* 354차: 안쪽 이중 테두리 2.6 → 1.5px 슬림(주황 0.8 + 어두운 틈 0.2 + 남색 0.5) — '축' 자 위·아래가 테두리에 닿지 않게 여백 확보(글자 크기 --name-fs·위치 그대로) */
 body[data-hk-white="1"] .mpanel .m-name.home{
@@ -4348,10 +4362,16 @@ body[data-hk-white="1"] .mpanel .m-name.home{
 }
 /* 3) 파주 HK 흰색(보조 유니폼) HOME 엠블럼 — inset 링 1.1/0.5/1.0px, padding 4.2px 그대로(안쪽 엠블럼 27.6px 그대로) */
 /* 354차: 이름 막대와 같은 1.5px 슬림(0.8 + 0.2 + 0.5) — 크기 36×36px·padding 4.2px(안쪽 27.6px) 변화 0px */
+/* 359차 4번: 흰 유니폼 링도 상자 안쪽 2.0px 타일(::before 공통)에 354차 두께(0.8/0.2/0.5) 그대로 · 안쪽 사진 27.6px 그대로 */
 body[data-hk-white="1"] .mpanel .m-logo.home:not(.is-initial):not(.is-empty){
  border-width:0!important;
  padding:4.2px!important;
- box-shadow:inset 0 0 0 0.8px #f97316,inset 0 0 0 1px rgba(8,14,26,.9),inset 0 0 0 1.5px #0b3d91,0 0 4px rgba(249,115,22,.24)!important;
+ background:transparent!important;
+ box-shadow:0 0 4px rgba(249,115,22,.24)!important;
+}
+body[data-hk-white="1"] .mpanel .m-logo.home:not(.is-initial):not(.is-empty)::before{
+ background:#fff!important;
+ box-shadow:inset 0 0 0 0.8px #f97316,inset 0 0 0 1px rgba(8,14,26,.9),inset 0 0 0 1.5px #0b3d91!important;
 }
 /* 4) 승부차기 #pkHomeLogo · 슬로건 #brHomeLogo · 간편조작바/간편점수/자막헤더 미니 로고(16~18px) — 틈 1→.5px · 주황 2→1.1px */
 #pkPanel #pkHomeLogo.has-img,
@@ -4503,11 +4523,11 @@ body .mpanel .m-logo.home:not(.is-initial):not(.is-empty) img{border-radius:7px!
 <style id="pk334Style">
 /* === 334차 2번 + 335차 1·2·3번 + 336차 1·2번: 방송 화면 우측 하단 슬로건(#sloganPanel) 영문 ↔ 한글 동시 크로스페이드 + 실측 자동 맞춤 ===
    · 상태 A(영문 ONE TEAM ONE DREAM · 10초 유지): 주황 바(--sgc, 기본 #f97316) + 흰 글씨
-   · 상태 B(한글 '하나의 팀, 하나의 꿈' · 10초 유지): 진파랑(#0b3d91) 바 + 골드(#fde047) 글씨 + 골드 테두리
+   · 상태 B(한글 '하나의 팀 하나의 꿈' · 10초 유지): 진파랑(#0b3d91) 바 + 골드(#fde047) 글씨 + 골드 테두리
    · 전환(336차 2번): 배경 2겹(.pk336-bg-en/.pk336-bg-ko) + 글자 2겹(#sloganText/#sloganTextKo)을 겹쳐 두고 opacity 0.9초 동시 크로스페이드 (gapMs 0 · 빈 시간 0초 · 박스 172×24 0.00px 고정)
    · 글자 크기(336차 1번): 하드코딩 제거 → 실제 렌더 폰트(canvas.measureText + Range 실측)로 내용 폭 140px 안 좌우 6px 여백(최대 글자 폭 128px)에 맞는 최대 크기를 0.25px 단위로 자동 계산해 인라인 적용 (영문 11→6.5px · 한글 9.5→6.5px · 자간 0.3~0.5px)
    · 왼쪽 원형 보조 HK(#brHomeLogo)는 z-index 2 맨 위 · opacity 1 항상 선명 · 꺼짐/숨김 상태에선 pk334-* 클래스 없음 */
-#sloganPanel.pk334-alt{transition:border-color .9s ease-in-out!important;padding:0 5px 0 25px!important} /* 336차: 내용 폭 140px 유지(24+6=25+5=30) · 테두리색 0.9초 동시 전환 */
+#sloganPanel.pk334-alt{transition:border-color .9s ease-in-out!important;padding:0 5px 0 26px!important} /* 359차 1번: 로고 20px → 왼쪽 26px·오른쪽 5px (내용 폭 139px 자동 재계산) · 테두리색 0.9초 동시 전환 */
 #sloganPanel.pk334-alt.pk334-en{color:var(--sgt,#fff)!important}
 #sloganPanel.pk334-alt.pk334-ko{color:#fde047!important;border-color:#fde047!important}
 /* 336차 2번: 배경 2겹 — EN 주황 바(그라데이션 유지) ↔ KO 진파랑 #0b3d91 바, opacity 0.9초 ease-in-out 동시 교차 */
@@ -4519,8 +4539,10 @@ body .mpanel .m-logo.home:not(.is-initial):not(.is-empty) img{border-radius:7px!
 #sloganPanel:not(.pk334-alt) .pk336-bg{display:none!important} /* 교대 아님(커스텀 문구·숨김)일 때는 배경 레이어 즉시 감춤(파랑 잔상 페이드 0) */
 /* 336차 2번: 글자 2겹 — #sloganText(영문·흰색)는 기존 흐름 유지, #sloganTextKo(한글·골드)는 같은 내용 영역(140×22)에 겹친 절대 레이어 */
 #sloganTextKo{display:none!important}
-#sloganPanel.pk334-alt #sloganText{position:relative!important;z-index:1!important;opacity:1;transition:opacity .9s ease-in-out!important;color:var(--sgt,#fff)!important;text-shadow:none!important} /* 336차: 배경 2겹(z-index 0) 위에 글자(z-index 1), 로고(z-index 2) 아래로 확실히 올림 */
-#sloganPanel.pk334-alt #sloganTextKo{position:absolute!important;left:25px!important;right:5px!important;top:0!important;bottom:0!important;z-index:1!important;display:flex!important;align-items:center!important;justify-content:center!important;width:auto!important;max-width:none!important;height:auto!important;min-width:0!important;margin:0!important;padding:0!important;line-height:1!important;text-align:center!important;white-space:nowrap!important;text-indent:0!important;transform:none!important;overflow:hidden!important;text-overflow:clip!important;letter-spacing:.5px!important;font-size:var(--slogan-fs,10px)!important;color:#fde047!important;opacity:0;pointer-events:none!important;transition:opacity .9s ease-in-out!important}
+/* 359차 2번: 영문 레이어 transform:none 고정(translateY(-.5px) 잔재 차단) — 한글 레이어와 잉크 상·하·중심 0.0px */
+#sloganPanel.pk334-alt #sloganText{position:relative!important;z-index:1!important;opacity:1;transition:opacity .9s ease-in-out!important;color:var(--sgt,#fff)!important;text-shadow:none!important;transform:none!important} /* 336차: 배경 2겹(z-index 0) 위에 글자(z-index 1), 로고(z-index 2) 아래로 확실히 올림 */
+/* 359차 2번: 한글 레이어를 0.5px 아래로 — 영문(Arial 11px)·한글(Noto Sans KR 9.5px) 폰트 메트릭 차이로 한글이 0.5px 높이 보이던 것 보정 (잉크 상·하·중심 0.0px) */
+#sloganPanel.pk334-alt #sloganTextKo{position:absolute!important;left:26px!important;right:5px!important;top:0!important;bottom:0!important;z-index:1!important;display:flex!important;align-items:center!important;justify-content:center!important;width:auto!important;max-width:none!important;height:auto!important;min-width:0!important;margin:0!important;padding:0!important;line-height:1!important;text-align:center!important;white-space:nowrap!important;text-indent:0!important;transform:translateY(0.5px)!important;overflow:hidden!important;text-overflow:clip!important;letter-spacing:.5px!important;font-size:var(--slogan-fs,10px)!important;color:#fde047!important;opacity:0;pointer-events:none!important;transition:opacity .9s ease-in-out!important}
 #sloganPanel.pk334-alt.pk334-ko #sloganText{opacity:0!important}
 #sloganPanel.pk334-alt.pk334-ko #sloganTextKo{opacity:1!important}
 #sloganPanel.pk336-instant,#sloganPanel.pk336-instant .pk336-bg,#sloganPanel.pk336-instant #sloganText,#sloganPanel.pk336-instant #sloganTextKo{transition:none!important}
@@ -4883,7 +4905,7 @@ body .event-toast.is-goal-sparkle{pointer-events:auto;cursor:pointer}
    <div class="off-ribbon" aria-hidden="true">방송 화면에 숨김 — 위 '슬로건'·'경기장' 버튼을 누르면 나타납니다</div>
    <div class="br-stack" id="brStack" data-theme="dark" role="group" aria-label="팀 슬로건·경기장 배지">
     <div class="panelholder br-row slogan-holder" id="sloganHolder">
-     <span class="slogan-panel br-item br-slogan" id="sloganPanel" data-theme="dark" aria-label="팀 슬로건"><span class="pk336-bg pk336-bg-en" aria-hidden="true"></span><span class="pk336-bg pk336-bg-ko" aria-hidden="true"></span><span class="br-team-logo mini-team-logo" id="brHomeLogo" aria-hidden="true"></span><span class="slogan-txt" id="sloganText">ONE TEAM ONE DREAM</span><span class="pk336-ko-layer" id="sloganTextKo" aria-hidden="true">하나의 팀, 하나의 꿈</span></span>
+     <span class="slogan-panel br-item br-slogan" id="sloganPanel" data-theme="dark" aria-label="팀 슬로건"><span class="pk336-bg pk336-bg-en" aria-hidden="true"></span><span class="pk336-bg pk336-bg-ko" aria-hidden="true"></span><span class="br-team-logo mini-team-logo" id="brHomeLogo" aria-hidden="true"></span><span class="slogan-txt" id="sloganText">ONE TEAM ONE DREAM</span><span class="pk336-ko-layer" id="sloganTextKo" aria-hidden="true">하나의 팀 하나의 꿈</span></span>
     </div>
     <div class="panelholder br-row venue-holder" id="venueHolder">
      <span class="wpanel venue-panel br-item br-venue" id="venuePanel" data-theme="dark" aria-label="경기장 배지"><span class="venue-txt" id="venueText">파주 광탄 체육공원</span></span>
@@ -6470,9 +6492,9 @@ window.__pkShapeSvgCore = function(uid, st, shape, cls){
  shape = normalizeAwayShape(shape);
  var veryDark = st.lum < 0.14;
  var veryLight = st.lum > 0.74;
- var rc = veryDark ? ["#fffbe6","#ffe07a","#c9951f","#ffec9a","#8f6a12"]
+ var rc = veryDark ? ["#fffbe6","#ffe58a","#f5ca45","#ffefad","#f2cc52"] /* 359차 3번: 어두운 #8f6a12 제거 → 360° 밝은 금빛 */
         : (veryLight ? ["#dbe4ef","#64748b","#0f172a","#94a3b8","#0f172a"]
-                     : ["#fff3c4","#e9c25a","#b08219","#f4d982","#7c5c11"]);
+                     : ["#fff7d6","#f6d97a","#e5b93c","#fae69c","#ecc957"]); /* 359차 3번: #b08219·#7c5c11 어두운 스톱 제거 → 360° 밝고 선명한 금빛 */
  var inStroke = veryLight ? 'stroke="rgba(15,23,42,0.55)"' : 'stroke="url(#' + uid + '_in)"';
  var innerTf = (shape === "shield") ? 'transform="translate(20 24) scale(0.83 0.85) translate(-20 -24)"' : 'transform="translate(20 23.55) scale(0.83) translate(-20 -23.55)"';
  return '<svg class="' + cls + '" data-uid="' + uid + '" data-shape="' + shape + '" viewBox="2.15 4.15 35.7 39.2" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">'
@@ -6486,8 +6508,7 @@ window.__pkShapeSvgCore = function(uid, st, shape, cls){
   + pkShapeElem(shape, 'fill="url(#' + uid + '_base)" stroke="url(#' + uid + '_rim)" stroke-width="2.7" stroke-linejoin="round"')
   + pkShapeElem(shape, 'fill="none" ' + inStroke + ' stroke-width="0.75" stroke-linejoin="round" ' + innerTf + ' opacity="0.9"')
   + '<g clip-path="url(#' + uid + '_clip)">'
-  + '<ellipse cx="14" cy="15" rx="11" ry="6" fill="rgba(255,255,255,0.18)" transform="rotate(-24 14 15)"/>'
-  + '<path d="M6.8 10.2Q13.6 7.5 19.4 7.4L19.4 19.8Q13.4 18.9 7.2 16.6Z" fill="rgba(255,255,255,0.14)"/>'
+  + '<ellipse cx="20" cy="15.5" rx="12.5" ry="5.5" fill="rgba(255,255,255,0.12)"/>' /* 359차 3번: 한쪽 편향 광택 제거 → 좌우 대칭 은은한 상단 광택 */
   + '</g>'
   + '</svg>';
 };
@@ -8768,14 +8789,15 @@ setTimeout(pk339UpdateCornerRail, 0);
 setTimeout(pk339UpdateCornerRail, 300);
 
 /* === 334차 2번 + 335차 1·2·3번 + 336차 1·2번: 우측 하단 슬로건(#sloganPanel) 영문 ↔ 한글 동시 크로스페이드 + 실측 자동 맞춤 ===
-   · 상태 A(ONE TEAM ONE DREAM · 주황 바 --sgc + 흰 글씨) ↔ 상태 B(하나의 팀, 하나의 꿈 · 진파랑 #0b3d91 바 + 골드 #fde047 글씨) 10초 유지씩 무한 반복 (335차 1번)
+   · 상태 A(ONE TEAM ONE DREAM · 주황 바 --sgc + 흰 글씨) ↔ 상태 B(하나의 팀 하나의 꿈 · 진파랑 #0b3d91 바 + 골드 #fde047 글씨) 10초 유지씩 무한 반복 (335차 1번)
    · 336차 2번: 배경 2겹(.pk336-bg-en/.pk336-bg-ko) + 글자 2겹(#sloganText/#sloganTextKo) opacity 0.9초 동시 크로스페이드 (gapMs 0 · 빈 시간 0초 · fadeMs 900)
    · 336차 1번: 하드코딩 글자 크기 제거 → 실제 렌더 폰트(canvas.measureText + Range 실측)로 내용 폭 안 좌우 6px 여백(최대 글자 폭 = 내용 폭 - 12px = 128px)에 맞는 최대 크기를 0.25px 단위로 자동 계산해 인라인 적용 · fonts.ready / resize / ResizeObserver 재측정
-   · 기본 문구(ONE TEAM ONE DREAM / 원팀 원드림 / 하나의 팀, 하나의 꿈)일 때만 교대 · 다른 문구로 바꾸면 기존처럼 그 문구만 고정 표시 (335차 1번)
+   · 기본 문구(ONE TEAM ONE DREAM / 원팀 원드림 / 하나의 팀 하나의 꿈 / 이전 쉼표 버전)일 때만 교대 · 다른 문구로 바꾸면 기존처럼 그 문구만 고정 표시 (335차 1번)
    · 박스 크기는 .br-stack 고정(172×24) 그대로 + opacity 전환만 → 폭·높이 변화 0px · 숨김(꺼짐) 상태에선 교대 정지·클래스 제거 */
 var PK334_SLOGAN_EN = "ONE TEAM ONE DREAM";
-var PK334_SLOGAN_KO = "하나의 팀, 하나의 꿈"; /* 335차 1번: 원팀 원드림 → 하나의 팀, 하나의 꿈 */
+var PK334_SLOGAN_KO = "하나의 팀 하나의 꿈"; /* 359차 2번: 쉼표 제거 (335차 1번: 원팀 원드림 → 하나의 팀 하나의 꿈) */
 var PK334_SLOGAN_KO_LEGACY = "원팀 원드림"; /* 335차 1번: 이전 기본 한글 문구도 기본값으로 인정 */
+var PK334_SLOGAN_KO_LEGACY_COMMA = "하나의 팀, 하나의 꿈"; /* 359차 2번: 이전 쉼표 버전도 기본값으로 인정 → 저장된 값도 자동 교대 유지 */
 var pk334SloganAltCfg = { holdMs: 10000, fadeMs: 900, gapMs: 0 }; /* 336차 2번: 10초 유지 · 0.9초 동시 크로스페이드 · 빈 시간 0초 */
 var pk334SloganAlt = { on: false, state: "en", sig: "", timer: 0, swapTimer: 0 };
 var pk336SloganFit = { en: null, ko: null, avail: 0, maxW: 128, at: 0 }; /* 336차 1번: 실측 자동 맞춤 결과 */
@@ -8784,7 +8806,7 @@ window.__pkSloganAlt = pk334SloganAlt;
 window.__pk336SloganFit = pk336SloganFit;
 function pk334SloganIsDefault(txt){
  const t = String(txt || "").replace(/\s+/g, " ").trim();
- return t.toUpperCase() === PK334_SLOGAN_EN || t === PK334_SLOGAN_KO || t === PK334_SLOGAN_KO_LEGACY; /* 335차 1번: 영문 · 하나의 팀, 하나의 꿈 · 이전 원팀 원드림 모두 기본값 */
+ return t.toUpperCase() === PK334_SLOGAN_EN || t === PK334_SLOGAN_KO || t === PK334_SLOGAN_KO_LEGACY || t === PK334_SLOGAN_KO_LEGACY_COMMA; /* 359차 2번: 영문 · 하나의 팀 하나의 꿈 · 이전 쉼표/원팀 원드림 모두 기본값 */
 }
 /* --- 336차 1번: 실측 자동 맞춤 (canvas.measureText + DOM Range 실측, computed font-family/weight/letter-spacing 반영) --- */
 var pk336FitCanvas = null;
