@@ -4311,6 +4311,16 @@ body.mode-remote #visBar.v339-open > .vis-toggle.v339-wide{grid-column:1 / -1!im
  font-size:9.5px;font-weight:900;letter-spacing:.25px;line-height:1;color:#ecda8b;background:rgba(44,46,33,.92);border:1px solid rgba(226,196,105,.66);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pkGoalProCard .pk340-foot{position:relative;z-index:1;font-size:7.5px;font-weight:900;letter-spacing:1.25px;line-height:1;color:#cdae55;white-space:nowrap}
 /* 어웨이 골 — 팀색 포인트(테두리·틴트·팀명) · 파주 HK 듀얼 엠블럼 / ONE TEAM ONE DREAM 미노출 */
+/* === 344차: 골 자막 ↔ 1:1 프로 선수 카드 빈 시간 0초 · 0.5초 동시 크로스페이드 교체 (같은 자리 단독 10.0초) ===
+   · 5.3초(비행 5.8s 종료 0.5초 전) 교체 시작: 한 rAF 루프에서 자막 opacity 1→0 / 카드 opacity 0→1 동시 선형(0.5초) → 합 항상 정확히 1.0 (빈 프레임 0)
+   · 자막은 안착한 그 자리에 멈춘 채 페이드아웃, 카드는 같은 cx·bottom(자막 아래 끝)에 자막 폭 연동 1:1 정사각으로 페이드인
+   · 5.8초 자막 hidden → 카드만 단독 정확히 10.0초 → 0.4초 페이드아웃 → hidden · 탭/숨김은 둘 다 즉시 닫힘 */
+#pkGoalProCard.pk344-xfade .pk340-card{transform:translateX(-50%) translateY(0) scale(var(--pk340-s,1));opacity:0;transition:none}
+#pkGoalProCard.pk344-xfade.is-in .pk340-card{transform:translateX(-50%) translateY(0) scale(var(--pk340-s,1));opacity:1;pointer-events:auto;cursor:pointer;transition:none}
+#pkGoalProCard.pk344-xfade.is-leaving .pk340-card{opacity:0;transform:translateX(-50%) translateY(6px) scale(calc(var(--pk340-s,1) * .96));transition:opacity .4s ease,transform .4s ease}
+body .event-toast.pk344-xfading{animation:none!important;transition:none!important;pointer-events:none!important}
+body .event-toast.pk344-xfading.is-goal-sparkle{transform:translate(var(--ev-tx0,calc(-50% + var(--ev-x,0px))),calc(var(--ev-ty0,var(--ev-y,0px)) + 50% * (1 - var(--ev-s0,1)))) scale(var(--ev-s0,1)) rotate(360deg)}
+body .event-toast.is-goal-sparkle{pointer-events:auto;cursor:pointer}
 </style>
 </head>
 <body class="mode-display">
@@ -9804,6 +9814,7 @@ function getCurrentMatchMinLabel(){
 function hideEventToast(){
  if (!eventToastEl) return;
  clearTimeout(evToastTimer);
+ if (typeof pk344OnHideEventToast === "function" && pk344OnHideEventToast()) return; /* 344차: 골 자막·프로 카드 탭/숨김 → 둘 다 즉시 hidden */
  if (typeof pk340HideGoalCard === "function") pk340HideGoalCard(); /* 340차: 골 프로 선수 카드도 자막과 함께 0.4초 동시 퇴장 */
  /* v199: 툭 끊기지 않고 0.45초 동안 천천히 작아지며(scale 0.82) 흐려져 퇴장 */
  eventToastEl.classList.add("is-hiding");
@@ -10064,10 +10075,14 @@ function maybeShowEventToast(ev){
  }
  clearTimeout(evToastTimer);
  const durMs = Math.min(30, Math.max(1, Number(ev.dur) || 5)) * 1000;
- /* 340차: 골 자막은 하단 착지(4.25초) 순간부터 정확히 10.0초 함께 유지 = 14.25초 (경고·퇴장·교체는 기존 그대로) */
+ /* 344차: 골은 5.3s 캡처 → 5.3~5.8s 0.5초 동시 크로스페이드 → 자막 hidden → 카드 단독 정확히 10.0초 → 0.4초 퇴장 (경고·퇴장·교체는 기존 그대로) */
  const __toastMs = (ev.kind === "goal") ? Math.max(durMs, (window.PK340_LAND_MS || 4250) + (window.PK340_HOLD_MS || 10000)) : durMs;
- if (typeof pk340OnToastShown === "function") pk340OnToastShown(ev); /* 340차: 착지 순간 프로 선수 카드 예약 · 다른 이벤트/숨김 시 이전 카드 즉시 정리 */
- evToastTimer = setTimeout(hideEventToast, __toastMs);
+ if (ev.kind === "goal" && typeof pk344ScheduleGoal === "function") {
+  pk344ScheduleGoal(ev); /* 344차: 골 자막 ↔ 1:1 프로 선수 카드 빈 시간 0초 · 0.5초 동시 크로스페이드 · 같은 자리 단독 10.0초 */
+ } else {
+  if (typeof pk340OnToastShown === "function") pk340OnToastShown(ev); /* 340차: 다른 이벤트/숨김 시 이전 카드 즉시 정리 */
+  evToastTimer = setTimeout(hideEventToast, __toastMs);
+ }
 }
 function isRemoteModeOnly(){
  return document.body && document.body.classList.contains("mode-remote");
@@ -13972,6 +13987,14 @@ var PK340_GAP_RENDER = 8;      /* 342차: 화면에서 좌·우 정사각 사이
 var PK340_MIN_W = 170;         /* 342차: 가독성 최소 카드 폭(px) */
 var PK340_MAX_VW = 0.93;       /* 342차: 뷰포트 최대 폭 93% */
 var PK340_MAX_VH = 0.25;       /* 342차: 뷰포트 최대 높이 25% */
+/* === 344차: 골 자막 ↔ 1:1 프로 선수 카드 빈 시간 0초 · 0.5초 동시 크로스페이드 교체 (같은 자리 단독 10.0초) ===
+   · 5.3s(기존 pkGoalToastFly 5.8s 종료 0.5초 전) 교체 시작 → 0.5s 선형 동시 크로스페이드 → 5.8s 자막 hidden → 카드 단독 10.0s → 0.4s 퇴장 */
+var PK344_SWAP_MS = 5300;      /* 344차: 교체 시작 — 골 자막이 하단에 안착해 충분히 보인 뒤(5.8s 비행 종료 0.5초 전) */
+var PK344_XFADE_MS = 500;      /* 344차: 빈 시간 0초 · 0.5초 동시 크로스페이드(자막 1→0 / 카드 0→1 선형) */
+var PK344_HOLD_MS = 10000;     /* 344차: 자막 hidden 후 프로 카드 단독 정확히 10.0초 */
+var PK344_LEAVE_MS = 400;      /* 344차: 카드 0.4초 페이드아웃 → hidden */
+var PK344_FLY_END_MS = PK344_SWAP_MS + PK344_XFADE_MS; /* 5800 = pkGoalToastFly 5.8s 종료 = 자막 퇴장 완료 */
+var pk344 = { active: null, phase: "idle", anchor: null, swapTimer: null, toastTimer: null, holdTimer: null, leaveTimer: null, token: 0, xf: { raf: 0, t0: 0, dur: 0 } };
 var pk340El = null, pk340ShowTimer = null, pk340SyncTimer = null, pk340LeaveTimer = null, pk340Shown = false, pk340Seq = 0;
 
 function pk340Esc(v){
@@ -14274,15 +14297,20 @@ function pk340ToastWidth(){
  if (r.width > 0 && r.height > 0) return r.width;
  return toast.offsetWidth || 0;
 }
+/* 344차: 카드 폭 기준 = 교체 직전 캡처한 자막 렌더 폭(anchor.width) 우선 · 없으면 현재 자막 폭 */
+function pk344BaseWidth(){
+ if (pk344.anchor && pk344.anchor.width > 0) return pk344.anchor.width;
+ return pk340ToastWidth();
+}
 function pk340ComputeScale(){
  var docEl = document.documentElement;
  var vw = window.innerWidth || (docEl ? docEl.clientWidth : 0) || 0;
  var vh = window.innerHeight || (docEl ? docEl.clientHeight : 0) || 0;
  if (!(vw > 0) || !(vh > 0)) return 1;
- /* 342차: 카드 전체 폭 = 안착한 골 자막의 실제 렌더링 폭(toastRect.width) 에 좌우 flush 자동 연동
+ /* 342차: 카드 전체 폭 = 안착한 골 자막의 실제 렌더링 폭에 좌우 flush 자동 연동
     · 렌더 카드 폭 W = 360×s + 8(화면 고정 틈) · 카드 높이 H = 180×s = (W − 8) / 2 (1:1 정사각 두 개)
     · 가독성 최소 폭 170px · 뷰포트 최대 폭 93vw · 최대 높이 25vh → W ≤ min(93vw, 0.5×vh + 8) */
- var tw = pk340ToastWidth();
+ var tw = pk344BaseWidth();
  if (!(tw > 0)) tw = PK340_MIN_W;
  var maxW = Math.min(vw * PK340_MAX_VW, vh * PK340_MAX_VH * 2 + PK340_GAP_RENDER);
  var W = Math.min(maxW, Math.max(PK340_MIN_W, tw));
@@ -14297,8 +14325,15 @@ function pk340ApplyScale(s){
  pk340El.style.setProperty("--pk340-gap", (Math.round((PK340_GAP_RENDER / s) * 1000) / 1000) + "px");
  return s;
 }
+function pk344Round2(v){ return Math.round(Number(v) * 100) / 100; }
 function pk340SyncPosition(){
  if (!pk340El || pk340El.hidden) return;
+ /* 344차: 같은 자리 고정 — 교체 직전 캡처한 자막의 가로 중심(cx) · 아래 끝(bottom)에 그대로 */
+ if (pk344.anchor && pk344.anchor.width > 0){
+  pk340El.style.left = pk344Round2(pk344.anchor.cx) + "px";
+  pk340El.style.bottom = pk344Round2(pk344.anchor.bottom) + "px";
+  return;
+ }
  var toast = document.getElementById("eventToast");
  if (!toast) return;
  var r = toast.getBoundingClientRect();
@@ -14314,40 +14349,83 @@ function pk340CancelTimers(){
  if (pk340ShowTimer){ clearTimeout(pk340ShowTimer); pk340ShowTimer = null; }
  if (pk340SyncTimer){ clearTimeout(pk340SyncTimer); pk340SyncTimer = null; }
 }
-function pk340ShowGoalCard(ev){
+function pk344ClearXf(){
+ if (pk344.xf && pk344.xf.raf){ try { cancelAnimationFrame(pk344.xf.raf); } catch (_) {} }
+ pk344.xf = { raf: 0, t0: 0, dur: 0 };
+ var t = document.getElementById("eventToast");
+ if (t) t.style.opacity = "";
+ if (pk340El){ var c = pk340El.querySelector(".pk340-card"); if (c) c.style.opacity = ""; }
+}
+function pk344ClearTimers(){
+ if (pk344.swapTimer){ clearTimeout(pk344.swapTimer); pk344.swapTimer = null; }
+ if (pk344.toastTimer){ clearTimeout(pk344.toastTimer); pk344.toastTimer = null; }
+ if (pk344.holdTimer){ clearTimeout(pk344.holdTimer); pk344.holdTimer = null; }
+ if (pk344.leaveTimer){ clearTimeout(pk344.leaveTimer); pk344.leaveTimer = null; }
+ pk344ClearXf();
+}
+function pk344UnfadeToast(){
+ var t = document.getElementById("eventToast");
+ if (t) t.classList.remove("pk344-xfading");
+}
+function pk344Reset(){
+ pk344ClearTimers();
+ pk344.token++;
+ pk344.active = null; pk344.anchor = null; pk344.phase = "idle";
+ pk344UnfadeToast();
+}
+/* 344차: 카드 표시 — 교체 직전 캡처한 anchor(가로 중심·아래 끝·폭)가 있으면 그 자리에, 없으면 지금 자막 자리에서 실측 */
+function pk340ShowGoalCard(ev, xfade){
  pk340ShowTimer = null;
  if (!ev || ev.kind !== "goal") return;
  /* 341차: 리모컨에서도 골 프로 선수 카드 표시(기존 mode-remote 조기 return 제거) */
- /* 342차: 자막 폭 연동 배율(--pk340-s · --pk340-gap)을 숨김 상태에서 먼저 확정 → 첫 프레임부터 정확한 크기(전환·깜빡임 0)
-    · 좁아진 1:1 정사각(180×180) 안에서 자동 축소 실측이 되도록 보이게 한 뒤 카드 구성(첫 프레임 opacity 0) */
  var wrap = pk340Els(); if (!wrap) return;
  if (pk340LeaveTimer){ clearTimeout(pk340LeaveTimer); pk340LeaveTimer = null; }
+ var docEl = document.documentElement;
+ var vh = window.innerHeight || (docEl ? docEl.clientHeight : 0) || 0;
+ if (!(pk344.anchor && pk344.anchor.width > 0)){
+  var t0 = document.getElementById("eventToast");
+  if (t0 && !t0.hidden){
+   var r0 = t0.getBoundingClientRect();
+   if (r0.width > 0 && r0.height > 0) pk344.anchor = { cx: (r0.left + r0.right) / 2, bottom: vh - r0.bottom, width: r0.width };
+  }
+ }
+ if (!(pk344.anchor && pk344.anchor.width > 0)){
+  var isRm = !!(document.body && document.body.classList.contains("mode-remote"));
+  pk344.anchor = { cx: (window.innerWidth || 0) / 2, bottom: isRm ? 10 : 20, width: PK340_MIN_W };
+ }
+ /* 342차: 자막 폭 연동 배율(--pk340-s · --pk340-gap)을 숨김 상태에서 먼저 확정 → 첫 프레임부터 최종 크기(잘림 0px)
+    344차: 등장은 같은 자리에서 0.5초 선형 크로스페이드(opacity 0→1) — 위로 튀어오르는 translateY 없음 */
  wrap.classList.remove("is-leaving");
  wrap.classList.remove("is-in");
+ wrap.classList.add("pk344-xfade");
  wrap.hidden = true;
  pk340ApplyScale(pk340ComputeScale());
  wrap.hidden = false;
  wrap.setAttribute("aria-hidden", "false");
- try { pk340BuildCard(ev); } catch (_) { wrap.hidden = true; wrap.setAttribute("aria-hidden", "true"); return; }
+ try { pk340BuildCard(ev); } catch (_) { wrap.hidden = true; wrap.setAttribute("aria-hidden", "true"); wrap.classList.remove("pk344-xfade"); return; }
  wrap = pk340El || wrap;
- /* 341차·342차: 첫 프레임부터 자막 폭 연동 배율(--pk340-s · --pk340-gap)로 등장 — 배율 1.0→축소 전환으로 카드가 화면 밖으로 삐져나오던 것 방지(잘림 0px) */
  pk340ApplyScale(pk340ComputeScale());
  pk340SyncPosition();
  void wrap.offsetWidth;
+ var cardEl = wrap.querySelector(".pk340-card");
+ if (cardEl) cardEl.style.opacity = xfade ? "0" : ""; /* 344차: 크로스페이드 등장은 opacity 0 에서 rAF 루프로 0→1 */
  wrap.classList.add("is-in");
  pk340Shown = true;
- if (pk340SyncTimer) clearTimeout(pk340SyncTimer);
- pk340SyncTimer = setTimeout(function(){ pk340SyncTimer = null; pk340SyncPosition(); }, 1700); /* 비행 애니메이션 5.8s 종료 직후 위치 재확인 */
 }
 function pk340HideGoalCard(immediate){
  pk340CancelTimers();
+ pk344ClearTimers();
+ pk344.token++;
+ pk344.active = null; pk344.anchor = null; pk344.phase = "idle";
+ pk344UnfadeToast();
  if (pk340LeaveTimer){ clearTimeout(pk340LeaveTimer); pk340LeaveTimer = null; }
  if (!pk340El){ pk340Shown = false; return; }
- if (!pk340Shown && pk340El.hidden) return;
+ if (!pk340Shown && pk340El.hidden){ pk340El.classList.remove("is-in"); pk340El.classList.remove("is-leaving"); pk340El.classList.remove("pk344-xfade"); return; }
  pk340Shown = false;
  if (immediate){
   pk340El.classList.remove("is-in");
   pk340El.classList.remove("is-leaving");
+  pk340El.classList.remove("pk344-xfade");
   pk340El.hidden = true;
   pk340El.setAttribute("aria-hidden", "true");
   return;
@@ -14360,25 +14438,144 @@ function pk340HideGoalCard(immediate){
   pk340El.hidden = true;
   pk340El.setAttribute("aria-hidden", "true");
   pk340El.classList.remove("is-leaving");
+  pk340El.classList.remove("pk344-xfade");
  }, 430);
 }
+/* 344차: 골이 아닌 새 이벤트(경고·퇴장·교체)가 뜨면 이전 골 크로스페이드/카드 단독 표시를 깔끔히 정리 (기존 5초 자막은 그대로) */
 function pk340OnToastShown(ev){
- pk340CancelTimers();
  pk340HideGoalCard(true);
  if (!ev || ev.kind !== "goal") return;
- /* 341차: 리모컨에서도 골 프로 선수 카드 예약(기존 mode-remote 조기 return 제거) */
- var snap = ev;
- pk340ShowTimer = setTimeout(function(){ pk340ShowTimer = null; pk340ShowGoalCard(snap); }, PK340_LAND_MS);
+ pk344ScheduleGoal(ev);
+}
+/* 344차 골 타임라인 시작 (t=0, 골 자막 표시 직후):
+   0s 비행 5.8s 그대로 → 5.3s 교체 시작(캡처) → 5.3~5.8s 0.5s 동시 크로스페이드 → 5.8s 자막 hidden → 카드 단독 10.0s → 0.4s 퇴장 */
+function pk344ScheduleGoal(ev){
+ if (!ev || ev.kind !== "goal") return;
+ pk344Reset();
+ pk340CancelTimers();
+ pk340HideGoalCard(true);
+ var token = pk344.token;
+ pk344.active = ev;
+ pk344.phase = "toast";
+ pk344.swapTimer = setTimeout(function(){ pk344.swapTimer = null; pk344BeginSwap(token); }, PK344_SWAP_MS);
+}
+function pk344BeginSwap(token){
+ if (token !== pk344.token || !pk344.active) return;
+ var ev = pk344.active;
+ var toast = document.getElementById("eventToast");
+ if (!toast || toast.hidden){ pk344Reset(); return; }
+ var docEl = document.documentElement;
+ var vh = window.innerHeight || (docEl ? docEl.clientHeight : 0) || 0;
+ var r = toast.getBoundingClientRect();
+ if (!(r.width > 0) || !(r.height > 0)){ pk344Reset(); return; }
+ /* 교체 직전 안착한 자막의 실제 cx(가로 중심) · bottom(아래 끝) · width(렌더 폭) 캡처 */
+ pk344.anchor = { cx: (r.left + r.right) / 2, bottom: vh - r.bottom, width: r.width };
+ pk344.phase = "xfade";
+ /* 카드: 같은 cx·bottom에 자막 폭 연동 1:1 정사각으로 opacity 0→1 (0.5s 선형) */
+ pk340ShowGoalCard(ev, true);
+ if (!pk340Shown || !pk340El){ pk344Reset(); return; }
+ /* 자막: 안착한 그 자리에 멈춘 채 opacity 1→0 (0.5s 선형) — animation:none 으로 비행 정지, 같은 루프에서 동시 진행 */
+ toast.style.opacity = "1";
+ toast.classList.add("pk344-xfading");
+ pk344StartCrossfade(token);
+ pk344.toastTimer = setTimeout(function(){ pk344.toastTimer = null; pk344EndSwap(token); }, PK344_XFADE_MS);
+}
+/* 344차: 한 rAF 루프에서 자막 opacity = 1−u · 카드 opacity = u (0.5s 선형) → 두 opacity 합 항상 정확히 1.0 (빈 프레임 0) */
+function pk344StartCrossfade(token){
+ var toast = document.getElementById("eventToast");
+ var card = pk340El ? pk340El.querySelector(".pk340-card") : null;
+ if (!toast || !card){ pk344Reset(); return; }
+ var t0 = performance.now();
+ var dur = PK344_XFADE_MS;
+ pk344.xf = { raf: 0, t0: t0, dur: dur };
+ toast.style.opacity = "1";
+ card.style.opacity = "0";
+ function step(){
+  if (token !== pk344.token || pk344.phase !== "xfade" || !pk344.xf) return;
+  var u = (performance.now() - t0) / dur;
+  if (u < 0) u = 0; if (u > 1) u = 1;
+  toast.style.opacity = String(1 - u);
+  card.style.opacity = String(u);
+  if (u < 1) pk344.xf.raf = requestAnimationFrame(step);
+  else pk344.xf.raf = 0;
+ }
+ pk344.xf.raf = requestAnimationFrame(step);
+}
+function pk344EndSwap(token){
+ if (token !== pk344.token) return;
+ if (pk344.xf && pk344.xf.raf){ try { cancelAnimationFrame(pk344.xf.raf); } catch (_) {} }
+ pk344.xf = { raf: 0, t0: 0, dur: 0 };
+ var toast = document.getElementById("eventToast");
+ if (toast){ toast.style.opacity = ""; toast.classList.remove("pk344-xfading"); toast.hidden = true; }
+ if (pk340El){ var c = pk340El.querySelector(".pk340-card"); if (c) c.style.opacity = ""; }
+ pk344.phase = "card";
+ pk344.holdTimer = setTimeout(function(){ pk344.holdTimer = null; pk344LeaveCard(token); }, PK344_HOLD_MS);
+}
+function pk344LeaveCard(token){
+ if (token !== pk344.token) return;
+ if (!pk340El || !pk340Shown){ pk344Reset(); return; }
+ pk344.phase = "leaving";
+ pk340Shown = false;
+ pk340El.classList.remove("is-in");
+ pk340El.classList.add("is-leaving");
+ pk344.leaveTimer = setTimeout(function(){
+  pk344.leaveTimer = null;
+  if (token !== pk344.token) return;
+  if (pk340El){
+   pk340El.hidden = true;
+   pk340El.setAttribute("aria-hidden", "true");
+   pk340El.classList.remove("is-leaving");
+   pk340El.classList.remove("pk344-xfade");
+  }
+  pk344.token++;
+  pk344.active = null; pk344.anchor = null; pk344.phase = "idle";
+ }, PK344_LEAVE_MS + 30);
+}
+/* 344차: 탭/숨김(hide)·초기화로 hideEventToast()가 불릴 때, 골 자막·프로 카드가 살아 있으면 둘 다 즉시 hidden */
+function pk344OnHideEventToast(){
+ var cardShown = !!(pk340El && !pk340El.hidden);
+ if (pk344.phase === "idle" && !pk344.active && !cardShown) return false;
+ pk344ClearTimers();
+ pk344.token++;
+ pk344.active = null; pk344.anchor = null; pk344.phase = "idle";
+ pk340CancelTimers();
+ if (pk340LeaveTimer){ clearTimeout(pk340LeaveTimer); pk340LeaveTimer = null; }
+ var t = document.getElementById("eventToast");
+ if (t){ t.classList.remove("pk344-xfading"); t.classList.remove("is-hiding"); t.hidden = true; }
+ if (pk340El){
+  pk340El.classList.remove("is-in"); pk340El.classList.remove("is-leaving"); pk340El.classList.remove("pk344-xfade");
+  pk340El.hidden = true; pk340El.setAttribute("aria-hidden", "true");
+ }
+ pk340Shown = false;
+ return true;
+}
+function pk344WireToastTap(){
+ var t = document.getElementById("eventToast");
+ if (!t || t.getAttribute("data-pk344-tap") === "1") return;
+ t.setAttribute("data-pk344-tap", "1");
+ t.addEventListener("click", function(e){
+  var live = (pk344.phase !== "idle") || !!(pk340El && !pk340El.hidden);
+  if (!live) return;
+  if (e && e.stopPropagation) e.stopPropagation();
+  try { if (typeof hideEventToast === "function") hideEventToast(); } catch (_) {}
+ });
 }
 window.__pk340 = {
- cfg: { landMs: PK340_LAND_MS, holdMs: PK340_HOLD_MS, gapPx: PK340_GAP_PX, baseW: 368, baseH: PK340_BASE_H, baseSq: PK340_BASE_SQ, gapRender: PK340_GAP_RENDER, minW: PK340_MIN_W, maxVw: PK340_MAX_VW, maxVh: PK340_MAX_VH },
+ cfg: { landMs: PK340_LAND_MS, holdMs: PK340_HOLD_MS, gapPx: PK340_GAP_PX, baseW: 368, baseH: PK340_BASE_H, baseSq: PK340_BASE_SQ, gapRender: PK340_GAP_RENDER, minW: PK340_MIN_W, maxVw: PK340_MAX_VW, maxVh: PK340_MAX_VH,
+  swapMs: PK344_SWAP_MS, xfadeMs: PK344_XFADE_MS, soloHoldMs: PK344_HOLD_MS, leaveMs: PK344_LEAVE_MS, flyEndMs: PK344_FLY_END_MS },
  toastW: pk340ToastWidth, applyScale: pk340ApplyScale,
  lookup: pk340Lookup, build: pk340BuildCard, show: pk340ShowGoalCard, hide: pk340HideGoalCard,
  sync: pk340SyncPosition, onToastShown: pk340OnToastShown, scale: pk340ComputeScale,
  state: function(){
-  return { shown: pk340Shown, pending: !!pk340ShowTimer, wrapHidden: pk340El ? pk340El.hidden : null, hasCard: !!pk340El, landMs: PK340_LAND_MS, holdMs: PK340_HOLD_MS };
+  return { shown: pk340Shown, pending: !!pk340ShowTimer, wrapHidden: pk340El ? pk340El.hidden : null, hasCard: !!pk340El, landMs: PK340_LAND_MS, holdMs: PK340_HOLD_MS,
+   phase: pk344.phase, active: !!pk344.active, anchor: pk344.anchor ? { cx: pk344.anchor.cx, bottom: pk344.anchor.bottom, width: pk344.anchor.width } : null,
+   swapMs: PK344_SWAP_MS, xfadeMs: PK344_XFADE_MS, soloHoldMs: PK344_HOLD_MS, leaveMs: PK344_LEAVE_MS, flyEndMs: PK344_FLY_END_MS };
  }
 };
+window.pk344ScheduleGoal = pk344ScheduleGoal;
+window.pk344OnHideEventToast = pk344OnHideEventToast;
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pk344WireToastTap);
+else pk344WireToastTap();
 window.addEventListener("resize", function(){ pk340SyncPosition(); });
 window.addEventListener("orientationchange", function(){ pk340SyncPosition(); });
 if (window.visualViewport) window.visualViewport.addEventListener("resize", function(){ pk340SyncPosition(); });
