@@ -4327,6 +4327,26 @@ body.mode-remote #visBar.v339-open > .vis-toggle.v339-wide{grid-column:1 / -1!im
 body .event-toast.pk344-xfading{animation:none!important;transition:none!important;pointer-events:none!important}
 body .event-toast.pk344-xfading.is-goal-sparkle{transform:translate(var(--ev-tx0,calc(-50% + var(--ev-x,0px))),calc(var(--ev-ty0,var(--ev-y,0px)) + 50% * (1 - var(--ev-s0,1)))) scale(var(--ev-s0,1)) rotate(360deg)}
 body .event-toast.is-goal-sparkle{pointer-events:auto;cursor:pointer}
+/* === 352차: 골 프로 카드 slide.html 스타일 통일 ===
+   · (전체 카드 공통 pk352-top) 큰 등번호 워터마크를 홈·어웨이·글자 적은 카드 모두 우측 상단으로 통일 —
+     right:10px · top:4px · 37px · letter-spacing:-1.5px · transform:none · 0.18 톤 유지(홈 골드 / 어웨이 아이스블루)
+   · (홈 풀 프로필 pk352-full) 듀얼 엠블럼 20px/간격 8px 유지 · 상하 간격·비율을 slide.html(404×390) 비례에 맞춰 조정 */
+#pkGoalProCard.pk352-top .pk340-wm{right:10px;top:4px;font-size:37px;letter-spacing:-1.5px;transform:none}
+/* 홈팀(카드 .is-away 아님) 오른쪽 정보 패널 바탕 = 균일 단색 rgba(11,19,34,.94) (우측 코너 흐림/밝아짐 0%)
+   어웨이 팀 카드 바탕 = 그라데이션·코너 밝아짐 없는 100% 균일한 어두운 팀색 단색 (JS가 --pk352-away-bg 설정 · 베이스에 팀색 24% 혼합 · alpha .94) */
+#pkGoalProCard .pk340-card:not(.is-away) .pk340-right{background-image:none;background-color:rgba(11,19,34,.94)}
+#pkGoalProCard .pk340-card.is-away .pk340-right{background-image:none;background-color:var(--pk352-away-bg,#101a2c)}
+#pkGoalProCard.pk352-full .pk340-right{gap:4px;padding:6px 8px 6px}
+#pkGoalProCard.pk352-full .pk340-right::before{content:"";display:block;flex:0 0 auto;height:4px}
+#pkGoalProCard.pk352-full .pk340-title{font-size:6.5px;letter-spacing:.6px}
+#pkGoalProCard.pk352-full .pk340-no{font-size:12px}
+#pkGoalProCard.pk352-full .pk340-name{font-size:24px}
+#pkGoalProCard.pk352-full .pk340-pill{height:15px;font-size:9px;padding:0 5px}
+#pkGoalProCard.pk352-full .pk340-prev{height:13px;gap:3px}
+#pkGoalProCard.pk352-full .pk340-prev-lbl{font-size:8.5px}
+#pkGoalProCard.pk352-full .pk340-prev-logo{width:13px;height:13px;padding:1.2px}
+#pkGoalProCard.pk352-full .pk340-prev-team{font-size:9.5px;max-width:90px}
+#pkGoalProCard.pk352-full .pk340-motto{height:17px;padding:0 9px;font-size:8.5px}
 </style>
 </head>
 <body class="mode-display">
@@ -14114,7 +14134,8 @@ function pk340FitName(){
  var el = document.getElementById("pk340Name"), right = document.getElementById("pk340Right");
  if (!el || !right || el.hidden) return;
  var avail = pk340ContentW(right);
- var fs = 26; el.style.fontSize = fs + "px";
+ var pk352FullName = false; try { var pk352Wn = document.getElementById("pkGoalProCard"); pk352FullName = !!(pk352Wn && pk352Wn.classList.contains("pk352-full")); } catch (_) {}
+ var fs = pk352FullName ? 24 : 26; el.style.fontSize = fs + "px";
  var guard = 0;
  while (guard++ < 24 && fs > 12 && pk340FitWidth(el) > avail){ fs -= 0.5; el.style.fontSize = fs + "px"; }
 }
@@ -14124,11 +14145,13 @@ function pk340FitPills(){
  var avail = pk340ContentW(right);
  var items = Array.prototype.slice.call(pills.querySelectorAll(".pk340-pill")).filter(function(p){ return !p.hidden; });
  if (!items.length) return;
- var fs = 10, pad = 7;
+ var pk352FullPill = false; try { var pk352Wp = document.getElementById("pkGoalProCard"); pk352FullPill = !!(pk352Wp && pk352Wp.classList.contains("pk352-full")); } catch (_) {}
+ var fs = pk352FullPill ? 9 : 10, pad = pk352FullPill ? 5 : 7;
+ var pk352MinPill = pk352FullPill ? 7 : 7.5;
  items.forEach(function(p){ p.style.fontSize = fs + "px"; p.style.padding = "0 " + pad + "px"; });
  function totalW(){ var w = 0; items.forEach(function(p, i){ w += p.offsetWidth + (i ? 3 : 0); }); return w; }
  var guard = 0;
- while (guard++ < 16 && fs > 7.5 && totalW() > avail){
+ while (guard++ < 16 && fs > pk352MinPill && totalW() > avail){
   fs -= 0.25;
   if (fs <= 9 && pad > 4) pad = 4;
   items.forEach(function(p){ p.style.fontSize = fs + "px"; p.style.padding = "0 " + pad + "px"; });
@@ -14138,7 +14161,8 @@ function pk340FitPills(){
 function pk340FitTitle(){
  var el = document.getElementById("pk340Title");
  if (!el || el.hidden) return;
- var avail = 160, fs = 7.5, ls = 0.85;
+ var pk352FullTitle = false; try { var pk352Wt = document.getElementById("pkGoalProCard"); pk352FullTitle = !!(pk352Wt && pk352Wt.classList.contains("pk352-full")); } catch (_) {}
+ var avail = 160, fs = pk352FullTitle ? 6.5 : 7.5, ls = pk352FullTitle ? 0.6 : 0.85;
  el.style.fontSize = fs + "px"; el.style.letterSpacing = ls + "px";
  var guard = 0;
  while (guard++ < 40 && pk340FitWidth(el) > avail){
@@ -14162,12 +14186,13 @@ function pk340FitPrev(){
  if (!row || row.hidden) return;
  var lbl = document.getElementById("pk340PrevLbl"), team = document.getElementById("pk340PrevTeam"), logo = document.getElementById("pk340PrevLogo");
  if (!team || team.hidden) return;
- var avail = 158, fsL = 9.5, fsT = 10;
+ var pk352FullPrev = false; try { var pk352Wv = document.getElementById("pkGoalProCard"); pk352FullPrev = !!(pk352Wv && pk352Wv.classList.contains("pk352-full")); } catch (_) {}
+ var avail = 158, fsL = pk352FullPrev ? 8.5 : 9.5, fsT = pk352FullPrev ? 9.5 : 10;
  function apply(){ if (lbl) lbl.style.fontSize = fsL + "px"; team.style.fontSize = fsT + "px"; }
  apply();
  function totalW(){
   var w = (lbl ? lbl.offsetWidth : 0) + 3.5;
-  if (logo && !logo.hidden) w += 15 + 3.5;
+  if (logo && !logo.hidden) w += (logo.offsetWidth || 15) + 3.5;
   var pm = team.style.maxWidth; team.style.maxWidth = "none";
   w += team.offsetWidth || team.scrollWidth || 0;
   team.style.maxWidth = pm;
@@ -14216,6 +14241,38 @@ function pk340PlaceWm(){
  if (!(s > 0)) s = 1;
  var rb = right.getBoundingClientRect();
  if (!(rb.width > 0) || !(rb.height > 0)) return;
+ /* === 352차: 큰 등번호 워터마크를 모든 카드(홈 풀 프로필·어웨이·글자 적은 홈) 우측 상단으로 통일 배치 ===
+    · CSS .pk352-top .pk340-wm (right:10px · top:4px · 37px · transform:none) · 모든 글자·엠블럼·칩과 여백 ≥2px 확보되도록 최대 16회 자동 축소(최소 24px) */
+ if (wrap && wrap.classList.contains("pk352-top")){
+  wm.style.top = ""; wm.style.fontSize = ""; wm.style.right = ""; wm.style.display = "";
+  function pk352Box(el){
+   if (!el || el.hidden) return null;
+   var r = el.getBoundingClientRect();
+   if (!(r.width > 0) || !(r.height > 0)) return null;
+   return { l: (r.left - rb.left) / s, t: (r.top - rb.top) / s, r: (r.right - rb.left) / s, b: (r.bottom - rb.top) / s };
+  }
+  var pk352Obs = [];
+  var pk352Ids = ["pk340Top", "pk340Dual", "pk340Title", "pk340AwayTeam", "pk340No", "pk340Name", "pk340Pills", "pk340Prev", "pk340Motto", "pk340FootTxt"];
+  for (var pi = 0; pi < pk352Ids.length; pi++){
+   var pb = pk352Box(document.getElementById(pk352Ids[pi]));
+   if (pb) pk352Obs.push(pb);
+  }
+  var fsW = parseFloat(getComputedStyle(wm).fontSize) || 37, guardW = 0;
+  while (guardW++ < 16){
+   var wr = pk352Box(wm);
+   if (!wr) break;
+   var minSep = 999;
+   for (var oi = 0; oi < pk352Obs.length; oi++){
+    var ob = pk352Obs[oi];
+    var sep = Math.max(ob.l - wr.r, wr.l - ob.r, ob.t - wr.b, wr.t - ob.b);
+    if (sep < minSep) minSep = sep;
+   }
+   if (minSep >= 2) break;
+   if (fsW <= 24) break;
+   fsW -= 1; wm.style.fontSize = fsW + "px";
+  }
+  return;
+ }
  var rcs = getComputedStyle(right);
  var baseW = right.offsetWidth || 180, baseH = right.offsetHeight || 180;
  function box(el){
@@ -14405,6 +14462,10 @@ function pk340BuildCard(ev){
   wrap.style.setProperty("--pk340-accent", st.light);
   /* === 347차: 어웨이 워터마크 — 어두운 초록·파랑 배경 위 팀색 파랑 0.18은 거의 안 보임 → 밝은 아이스블루 0.18 (홈 골드 0.18과 같은 시각 존재감) === */
   wrap.style.setProperty("--pk340-wm", "rgba(226,240,255,.18)");
+  /* 352차: 어웨이도 그라데이션·코너 밝아짐 없는 100% 균일한 어두운 팀색 단색 (베이스 rgba(11,19,34)에 팀색 24% 혼합 · alpha .94) */
+  var pk352Mix = 0.24;
+  var pk352Ar = Math.round(11 * (1 - pk352Mix) + rgb.r * pk352Mix), pk352Ag = Math.round(19 * (1 - pk352Mix) + rgb.g * pk352Mix), pk352Ab = Math.round(34 * (1 - pk352Mix) + rgb.b * pk352Mix);
+  wrap.style.setProperty("--pk352-away-bg", "rgba(" + pk352Ar + "," + pk352Ag + "," + pk352Ab + ",.94)");
   var awayLogo = ((typeof match === "object" && match) ? String(match.awayLogo || "") : "").trim();
   if (awayLogo){
    var awrap = document.createElement("div"); awrap.className = "pk340-awayshape";
@@ -14427,6 +14488,12 @@ function pk340BuildCard(ev){
   pk340SetText("pk340No", numTxtAway(ev) ? ("NO. " + numTxtAway(ev)) : "");
   pk340SetText("pk340Name", String(ev.name || ev.nm || "").trim() || "득점!");
  }
+ /* 352차: 큰 등번호 워터마크는 홈·어웨이·글자 적은 카드 모두 우측 상단 통일(pk352-top) · 홈 풀 프로필(칩·전 소속·좌우명)만 slide.html 비례 배치(pk352-full) */
+ var pk352Wrap = pk340El || document.getElementById("pkGoalProCard");
+ var pk352Full = !isAway && !!(document.querySelector("#pk340Pills .pk340-pill:not([hidden])") || !document.getElementById("pk340Prev").hidden || !document.getElementById("pk340Motto").hidden);
+ var pk352WmEl = document.getElementById("pk340Wm");
+ var pk352Top = !!(pk352WmEl && !pk352WmEl.hidden && String(pk352WmEl.textContent || "").trim());
+ if (pk352Wrap){ pk352Wrap.classList.toggle("pk352-full", pk352Full); pk352Wrap.classList.toggle("pk352-top", pk352Top); }
  pk340FitName();
  pk340FitPills();
  pk340FitTitle();
