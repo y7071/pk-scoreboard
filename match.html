@@ -4245,8 +4245,11 @@ body.mode-remote #visBar.v339-open > .vis-toggle.v339-wide{grid-column:1 / -1!im
 #wmControls .wnamecol > strong{white-space:nowrap!important;line-height:1.15!important}
 /* 04 장면 B(128×72) 듀얼 엠블럼 38×38 · 좌우 대칭 4면 황금 밸런스
    · 위: 테두리 1.5 + 여백 7 = 8.5px (인라인 주황선 안쪽 5px 여유) · 엠블럼 38×38 동일 크기 · 엠블럼 틈 12px
-   · 좌우: (128 − 38 − 12 − 38) / 2 = 20px 좌우 완전 대칭 · 엠블럼↔문구 박스 5px · 문구 박스 14px · 아래 6.5px(테두리 안쪽 5px, 문구 잉크 기준 8.9px) */
-#pkWmBar .pkwm-dual{height:38px!important;min-height:38px!important;max-height:38px!important;margin:7px 0 0!important;gap:12px!important}
+   · 좌우: (128 − 38 − 12 − 38) / 2 = 20px 좌우 완전 대칭 · 엠블럼↔문구 박스 5px · 문구 박스 14px · 아래 6.5px(테두리 안쪽 5px, 문구 잉크 기준 8.9px)
+   === 348차: 실제 보이는 바깥선(주황 링) 기준 좌우 1:1 정중앙 ===
+   · 왼쪽 사각 엠블럼은 주황 링이 box-shadow 1.6px 바깥 돌출 · 오른쪽 원형 링은 이미지 안쪽(≈0.6px) → 347차 실측 좌 17.42px vs 우 19.52px (2.10px 왼쪽 치우침)
+   · .pkwm-dual padding-left:2px → 듀얼 그룹 전체 +1.0px 이동(정수 픽셀 · 선명도 유지) · 실측 좌 18.42px · 우 18.52px (오차 0.10px ≤ 0.5px) · 엠블럼 크기 38×38 · 틈 12px · 문구 정중앙 유지 */
+#pkWmBar .pkwm-dual{height:38px!important;min-height:38px!important;max-height:38px!important;margin:7px 0 0!important;gap:12px!important;padding:0 0 0 2px!important}
 #pkWmBar .pkwm-emblem.pkwm-main{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}
 #pkWmBar .pkwm-emblem.pkwm-circle{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}
 #pkWmBar .pkwm-slogan{height:14px!important;min-height:14px!important;max-height:14px!important;margin:5px 0 0!important}
