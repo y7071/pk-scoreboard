@@ -5399,6 +5399,40 @@ body .event-toast.is-goal-sparkle{pointer-events:auto;cursor:pointer}
     </span>
    </div>
   </div>
+   <div class="ewctl" id="ewControls" role="group" aria-label="경기 종료 임박 배너 설정">
+    <div class="ew-head"><strong>경기 종료 임박</strong><span class="celstate" id="ewState">대기</span></div>
+    <div class="ew-btns" role="group" aria-label="경기 종료 임박 미리보기·보이기 숨기기">
+     <button type="button" class="pillbtn ew-btn" id="ewPrevBtn" aria-pressed="false" aria-label="경기 종료 임박 배너 미리보기 켜기 또는 끄기">미리보기</button>
+     <button type="button" class="pillbtn ew-btn" id="ewHideBtn" aria-pressed="false" aria-label="경기 종료 임박 배너 숨기기 또는 보이기">숨기기</button>
+    </div>
+    <div class="ew-live is-off" id="ewLiveStrip" role="img" aria-label="경기 종료 임박 배너 리모컨 실시간 미리보기">
+     <span class="ew-live-l1"><span class="ew-live-l1in">경기 종료 임박!</span></span>
+     <span class="ew-live-rem">남은 시간</span>
+     <span class="ew-live-bar"><span id="ewLiveBarFill"></span></span>
+     <span class="ew-live-time"><span class="ew-live-tin"><span class="ew-live-main" id="ewLiveMain">--:--</span><span class="ew-live-cc" id="ewLiveCc">.--</span></span></span>
+    </div>
+    <div class="widgetctl widgetctl-compact" role="group" aria-label="경기 종료 임박 위치·크기">
+     <div class="wgrid">
+      <div class="wnamecol"><strong>경기<br>종료 임박</strong><span class="countlabel" id="ewZoomLabel" aria-live="polite">100%</span><button type="button" class="w-undo-btn" id="ewUndoBtn" disabled>↩ 직전 (0)</button></div>
+      <div class="wzoomcol">
+       <button type="button" id="ewZoomIn" aria-label="경기 종료 임박 크기 확대">+</button>
+       <button type="button" id="ewZoomOut" aria-label="경기 종료 임박 크기 축소">−</button>
+      </div>
+      <div class="dpad" role="group" aria-label="경기 종료 임박 위치 이동">
+       <button type="button" class="movebtn up" id="ewMoveUp" aria-label="경기 종료 임박 위로 이동">▲</button>
+       <button type="button" class="movebtn left" id="ewMoveLeft" aria-label="경기 종료 임박 왼쪽으로 이동">◀</button>
+       <button type="button" class="movebtn down" id="ewMoveDown" aria-label="경기 종료 임박 아래로 이동">▼</button>
+       <button type="button" class="movebtn right" id="ewMoveRight" aria-label="경기 종료 임박 오른쪽으로 이동">▶</button>
+      </div>
+      <div class="wbtncol">
+       <button type="button" class="clearbtn" id="ewPosReset">위치 초기화</button>
+       <button type="button" class="clearbtn" id="ewZoomReset">크기 초기화</button>
+       <button type="button" class="clearbtn" id="ewBothReset">위치·크기 초기화</button>
+      </div>
+     </div>
+    </div>
+    <div class="pk343-xy" id="ewXY" aria-live="off" data-x="0" data-y="0">X 0 · Y 0</div>
+   </div>
   <div class="ytctl" id="ytControls" role="group" aria-label="유튜브 채널 사진(좌측 하단) 설정">
    <div class="whead"><strong>유튜브 채널 사진</strong><span class="celstate" id="ytState">숨김</span></div>
    <div class="mrow" role="group" aria-label="유튜브 채널 사진 선택">
@@ -5651,38 +5685,6 @@ body .event-toast.is-goal-sparkle{pointer-events:auto;cursor:pointer}
    </div>
    <div class="pk343-xy" id="wmXY" aria-live="off" data-x="0" data-y="0">X 0 · Y 0</div>
   </div>
-   <div class="ewctl" id="ewControls" role="group" aria-label="경기 종료 임박 배너 설정">
-    <div class="ew-head"><strong>경기 종료 임박</strong><span class="celstate" id="ewState">대기</span></div>
-    <div class="ew-btns" role="group" aria-label="경기 종료 임박 미리보기·보이기 숨기기">
-     <button type="button" class="pillbtn ew-btn" id="ewPrevBtn" aria-pressed="false" aria-label="경기 종료 임박 배너 미리보기 켜기 또는 끄기">미리보기</button>
-     <button type="button" class="pillbtn ew-btn" id="ewHideBtn" aria-pressed="false" aria-label="경기 종료 임박 배너 숨기기 또는 보이기">숨기기</button>
-    </div>
-    <div class="ew-live is-off" id="ewLiveStrip" role="img" aria-label="경기 종료 임박 배너 리모컨 실시간 미리보기">
-     <span class="ew-live-l1">경기 종료 임박!</span>
-     <span class="ew-live-r2"><span class="ew-live-bar"><span id="ewLiveBarFill"></span></span><span class="ew-live-time"><span id="ewLiveMain">--:--</span><span class="ew-live-cc" id="ewLiveCc">.--</span></span></span>
-    </div>
-    <div class="widgetctl widgetctl-compact" role="group" aria-label="경기 종료 임박 위치·크기">
-     <div class="wgrid">
-      <div class="wnamecol"><strong>경기<br>종료 임박</strong><span class="countlabel" id="ewZoomLabel" aria-live="polite">100%</span><button type="button" class="w-undo-btn" id="ewUndoBtn" disabled>↩ 직전 (0)</button></div>
-      <div class="wzoomcol">
-       <button type="button" id="ewZoomIn" aria-label="경기 종료 임박 크기 확대">+</button>
-       <button type="button" id="ewZoomOut" aria-label="경기 종료 임박 크기 축소">−</button>
-      </div>
-      <div class="dpad" role="group" aria-label="경기 종료 임박 위치 이동">
-       <button type="button" class="movebtn up" id="ewMoveUp" aria-label="경기 종료 임박 위로 이동">▲</button>
-       <button type="button" class="movebtn left" id="ewMoveLeft" aria-label="경기 종료 임박 왼쪽으로 이동">◀</button>
-       <button type="button" class="movebtn down" id="ewMoveDown" aria-label="경기 종료 임박 아래로 이동">▼</button>
-       <button type="button" class="movebtn right" id="ewMoveRight" aria-label="경기 종료 임박 오른쪽으로 이동">▶</button>
-      </div>
-      <div class="wbtncol">
-       <button type="button" class="clearbtn" id="ewPosReset">위치 초기화</button>
-       <button type="button" class="clearbtn" id="ewZoomReset">크기 초기화</button>
-       <button type="button" class="clearbtn" id="ewBothReset">위치·크기 초기화</button>
-      </div>
-     </div>
-    </div>
-    <div class="pk343-xy" id="ewXY" aria-live="off" data-x="0" data-y="0">X 0 · Y 0</div>
-   </div>
 <div class="vs-pos-card" id="vsPosCard">
    <h4><span>VS화면 크기·위치 (방송화면)</span><span id="vsPosVal" style="color:#7ee2d1;font-size:11px">100%</span></h4>
    <div class="vs-pos-grid">
@@ -15294,18 +15296,18 @@ function evSaveColors(bg, fg){
 <style id="pk-endwarn-style">
 /* === 302. 경기 종료 10분 전 배너(방송) · 리모컨 종료 [ ] 분 입력칸 === */
 /* === 303. (보강) MM:SS 칸 상하좌우 정중앙·글자 확대, 진행 바 16px, 다음 경기 예정 시간, 가리기 토글 === */
-#pkEndWarnBanner{position:fixed;left:0;top:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 10px 5px;border-radius:10px;border:2px solid #ffe066;background:linear-gradient(180deg,#ff3830,#c31414);color:#fff;font-family:Arial,"Noto Sans KR",sans-serif;text-align:center;white-space:nowrap;pointer-events:none;box-sizing:border-box;overflow:hidden;box-shadow:0 0 16px rgba(255,60,45,.8),inset 0 0 10px rgba(255,235,150,.3)}
+#pkEndWarnBanner{position:fixed;left:0;top:0;z-index:8;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;row-gap:calc(var(--pew-fs1,14px) * 0.1975);align-content:center;align-items:center;max-width:340px;padding:calc(var(--pew-fs1,14px) * 0.1274) 10px calc(var(--pew-fs1,14px) * 0.1274);border-radius:10px;border:2px solid #ffe066;background:linear-gradient(180deg,#ff3830,#c31414);color:#fff;font-family:Arial,"Noto Sans KR",sans-serif;text-align:center;white-space:nowrap;pointer-events:none;box-sizing:border-box;overflow:hidden;box-shadow:0 0 16px rgba(255,60,45,.8),inset 0 0 10px rgba(255,235,150,.3)}
 #pkEndWarnBanner.is-urgent{animation:pkEndWarnBlink .9s steps(1,end) infinite}
 #pkEndWarnBanner[hidden]{display:none!important}
-#pkEndWarnBanner .pew-line1{display:block;width:100%;font-size:var(--pew-fs1,14px);font-weight:700;line-height:1.02;letter-spacing:-.01em;color:#ffffff;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.6)}
-#pkEndWarnBanner .pew-l1in{display:inline-block;line-height:1.02;transform:translate(0.025em,0.054em)}
-#pkEndWarnBanner .pew-row2{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box}
-#pkEndWarnBanner .pew-time{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-width:2.95em;height:1.5em;padding:0 7px;border:1.5px solid #0f172a;border-radius:4px;background:#0b1220;color:#fff3a8;font-size:var(--pew-fs2,15px);font-weight:700;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),inset 0 1px 2px rgba(0,0,0,.85);box-sizing:border-box}
-/* 363차: MM:SS.cc — .pew-tin 안 .pew-main(MM:SS) + .pew-cc(.00, 0.72em 골드) 베이스라인 정렬 · 실측 잉크 정중앙 보정 translate(0.013em,0.149em) */
-#pkEndWarnBanner .pew-tin{display:inline-flex;align-items:baseline;justify-content:center;line-height:1;transform:translate(0.013em,0.149em)}
+#pkEndWarnBanner .pew-line1{grid-column:1;grid-row:1;display:block;width:100%;min-width:0;font-size:var(--pew-fs1,14px);font-weight:700;line-height:1.02;letter-spacing:-.01em;color:#ffffff;text-align:center;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#pkEndWarnBanner .pew-l1in{display:inline-block;line-height:1.02;transform:translate(0.022em,0.128em)}
+#pkEndWarnBanner .pew-remlabel{grid-column:2;grid-row:1;justify-self:center;display:block;font-size:var(--pew-fsL,10.5px);font-weight:700;line-height:1;letter-spacing:-.01em;color:#fff3a8;text-align:center;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.7);transform:translate(-0.033em,0.143em)}
+#pkEndWarnBanner .pew-time{grid-column:2;grid-row:2;justify-self:center;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-width:2.95em;height:1.42em;padding:0 7px;border:1.5px solid #0f172a;border-radius:5px;background:#0b1220;color:#fff3a8;font-size:var(--pew-fs2,18.5px);font-weight:700;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),inset 0 1px 2px rgba(0,0,0,.85);box-sizing:border-box}
+/* 363차: MM:SS.cc — .pew-tin 안 .pew-main(MM:SS) + .pew-cc(.00, 0.72em 골드) 베이스라인 정렬 · 실측 잉크 정중앙 보정 translate(0.012em,0.106em) */
+#pkEndWarnBanner .pew-tin{display:inline-flex;align-items:baseline;justify-content:center;line-height:1;transform:translate(0.012em,0.105em)}
 #pkEndWarnBanner .pew-main{display:inline-block;line-height:1;letter-spacing:.02em;white-space:nowrap}
 #pkEndWarnBanner .pew-cc{display:inline-block;min-width:1.39em;font-size:.72em;font-weight:600;line-height:1;letter-spacing:.01em;color:#ffd76a;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
-#pkEndWarnBanner .pew-bar{position:relative;flex:1 1 auto;min-width:0;height:16px;border-radius:999px;background:#0b1220;border:1.5px solid #0f172a;box-sizing:border-box;overflow:hidden;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),inset 0 0 3px rgba(0,0,0,.9)}
+#pkEndWarnBanner .pew-bar{grid-column:1;grid-row:2;width:100%;position:relative;flex:1 1 auto;min-width:0;height:calc(var(--pew-fs2,18.5px) * 1.42);border-radius:999px;background:#0b1220;border:1.5px solid #0f172a;box-sizing:border-box;overflow:hidden;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),inset 0 0 3px rgba(0,0,0,.9)}
 #pkEndWarnBanner .pew-bar-fill{display:block;height:100%;width:100%;border-radius:999px;min-width:4px;background:linear-gradient(180deg,#ffc24d 0%,#ffa000 55%,#d98600 100%);box-shadow:0 0 6px rgba(255,160,0,.85);transition:width .4s linear, background .4s linear, box-shadow .4s linear}
 @keyframes pkEndWarnBlink{
  0%,49.99%{background:linear-gradient(180deg,#ff3830,#c31414);border-color:#fff7b0;box-shadow:0 0 22px rgba(255,70,45,.98),inset 0 0 14px rgba(255,240,150,.5)}
@@ -15683,7 +15685,7 @@ html[data-only] #pkNextMatch{display:none!important}
     bannerEl = document.createElement("div");
     bannerEl.id = "pkEndWarnBanner";
     bannerEl.hidden = true;
-    bannerEl.innerHTML = '<span class="pew-line1" id="pkEndWarnLine1"><span class="pew-l1in" id="pkEndWarnL1In">경기 종료 임박!</span></span><span class="pew-row2"><span class="pew-bar" aria-hidden="true"><span class="pew-bar-fill" id="pkEndWarnBarFill"></span></span><span class="pew-time" id="pkEndWarnTime"><span class="pew-tin" id="pkEndWarnTin"><span class="pew-main" id="pkEndWarnMain">10:00</span><span class="pew-cc" id="pkEndWarnCc">.00</span></span></span></span>';
+    bannerEl.innerHTML = '<span class="pew-line1" id="pkEndWarnLine1"><span class="pew-l1in" id="pkEndWarnL1In">경기 종료 임박!</span></span><span class="pew-remlabel" id="pkEndWarnRemLabel">남은 시간</span><span class="pew-bar" aria-hidden="true"><span class="pew-bar-fill" id="pkEndWarnBarFill"></span></span><span class="pew-time" id="pkEndWarnTime"><span class="pew-tin" id="pkEndWarnTin"><span class="pew-main" id="pkEndWarnMain">10:00</span><span class="pew-cc" id="pkEndWarnCc">.00</span></span></span>';
     document.body.appendChild(bannerEl);
     nextEl = document.createElement("div");
     nextEl.id = "pkNextMatch";
@@ -15694,9 +15696,13 @@ html[data-only] #pkNextMatch{display:none!important}
   }
   function setBannerFont(fs1){
     var f1 = Math.max(10, Math.min(22, fs1));
-    var f2 = Math.max(10.5, Math.min(20, f1 * 1.02));
+    /* 304차: MM:SS 칸을 크게(1.20배, 최대 20px) — 배너 높이에 비례해 --pew-fs2로 설정 */
+    var f2 = Math.max(12, Math.min(20, f1 * 1.20));
+    /* 305차: 타이머 위 '남은 시간' 라벨 — 비례 축소(8.5~13px) */
+    var fL = Math.max(8.5, Math.min(13, f1 * 0.78));
     bannerEl.style.setProperty("--pew-fs1", (Math.round(f1 * 10) / 10) + "px");
     bannerEl.style.setProperty("--pew-fs2", (Math.round(f2 * 10) / 10) + "px");
+    bannerEl.style.setProperty("--pew-fsL", (Math.round(fL * 10) / 10) + "px");
   }
   function setNextFontFit(f){
     if (!nextEl) return;
@@ -15823,13 +15829,13 @@ html[data-only] #pkNextMatch{display:none!important}
         barFill.style.background = "linear-gradient(180deg, rgb(" + _chi.join(",") + ") 0%, rgb(" + _cc.join(",") + ") 55%, rgb(" + _clo.join(",") + ") 100%)";
         barFill.style.boxShadow = "0 0 6px rgba(" + _cc[0] + "," + _cc[1] + "," + _cc[2] + ",.85)";
       }
-      /* 슬림 배너: 메인 팀 점수판 바(.m-bar)와 같은 높이·세로 위치에 맞춤 (303차: 두꺼운 진행 바+큰 MM:SS 칸에 맞춰 50px → 53px) */
+      /* 슬림 배너: 메인 팀 점수판 바(.m-bar)와 같은 높이·세로 위치에 맞춤 (303차: 두꺼운 진행 바+큰 MM:SS 칸에 맞춰 50px → 53px / 304차: MM:SS 확대에 맞춰 56px, 점수판이 축소된 화면에서는 최소 52px) */
       var barEl = scoreEl.querySelector ? scoreEl.querySelector(".m-bar") : null;
       var barR = (barEl && barEl.getBoundingClientRect().width > 0) ? barEl.getBoundingClientRect() : sr;
-      var slimH = Math.round(Math.max(48, Math.min(barR.height + 9, sr.height * 0.68)));
-      /* 배너 폭: 점수판과 시계 사이 빈 공간을 넓게 차지(최대 640px, 가운데 정렬) — 막대 그래프가 길게 보임 */
-      var slimW = Math.round(Math.min(availAll, 640));
-      if (slimW < 120){ bannerEl.hidden = true; showBanner = false; bannerW = 0; }
+      var slimH = Math.round(Math.max(52, Math.min(barR.height + 12, sr.height * 0.68)));
+      /* 배너 폭: 305차 — 점수판과 시계 사이 빈 공간의 약 68%(최대 340px, 304차 400px·78%에서 축소)로 조금 더 줄이되, 2단 배치(왼쪽 '경기 종료 임박!+진행 바' | 오른쪽 '남은 시간'+MM:SS 칸)가 겹치지 않도록 최소 160px는 보장 — 어느 화면에서도 가운데 정렬 */
+      var slimW = Math.round(Math.min(availAll, Math.min(340, Math.max(160, availAll * 0.68))));
+      if (slimW < 126){ bannerEl.hidden = true; showBanner = false; bannerW = 0; }
       else {
         bannerEl.style.width = slimW + "px";
         bannerEl.style.height = slimH + "px";
@@ -15838,8 +15844,9 @@ html[data-only] #pkNextMatch{display:none!important}
         var baseFs = Math.max(11, slimH * 0.28);
         var fs = baseFs;
         setBannerFont(fs);
+        var l1Meas = document.getElementById("pkEndWarnLine1");
         var guard = 0;
-        while (bannerEl.scrollWidth > bannerEl.clientWidth + 1 && fs > 10 && guard++ < 12){
+        while ((bannerEl.scrollWidth > bannerEl.clientWidth + 1 || (l1Meas && l1Meas.scrollWidth > l1Meas.clientWidth + 1)) && fs > 10 && guard++ < 12){
           fs = Math.max(10, fs * 0.92);
           setBannerFont(fs);
         }
@@ -16943,16 +16950,20 @@ body.mode-remote .ewctl{padding:4px 6px;margin:3px 0;border-radius:8px}
 #ewControls #ewPrevBtn[aria-pressed="true"]{background:linear-gradient(180deg,#ff7a45,#dc3d1c);color:#fff;border-color:#ffb088;box-shadow:0 0 0 1.5px rgba(255,176,136,.75),0 0 12px rgba(255,90,40,.6)}
 #ewControls #ewHideBtn.is-off{background:linear-gradient(180deg,#b45309,#92400e);color:#fef3c7;border-color:#fbbf24;box-shadow:0 0 0 1px rgba(251,191,36,.55)}
 #ewControls #ewHideBtn.is-idle{opacity:.55}
-/* 리모컨 실시간 미니 배너 (방송 배너와 같은 빨강·금테 · 0.01초 카운터) */
-#ewControls .ew-live{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 8px 5px;margin:0 0 5px;border-radius:8px;border:1.5px solid #ffe066;background:linear-gradient(180deg,#ff3830,#c31414);color:#fff;box-shadow:0 0 10px rgba(255,60,45,.45);overflow:hidden;box-sizing:border-box;transition:opacity .2s ease,filter .2s ease}
+/* 364차: 리모컨 실시간 미니 배너 — 방송 화면 #pkEndWarnBanner 와 1:1 동일한 2단 그리드 (좌: '경기 종료 임박!'+진행 바 / 우: '남은 시간'+MM:SS.cc) · 340×56 · 0.01초 카운터 */
+/*   364차 정렬 보강: column-gap 10px · padding 좌우 10px · 진행 바 높이 = 타이머 박스 높이(1.42em×fs2) · row-gap calc(var(--ew-fs1,15.7px) * 0.1975) · 상하 padding calc(var(--ew-fs1,15.7px) * 0.1274)/calc(var(--ew-fs1,15.7px) * 0.1274) */
+#ewControls .ew-live{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;row-gap:calc(var(--ew-fs1,15.7px) * 0.1975);align-content:center;align-items:center;width:340px;max-width:100%;height:56px;padding:calc(var(--ew-fs1,15.7px) * 0.1274) 10px calc(var(--ew-fs1,15.7px) * 0.1274);margin:0 auto 5px;border-radius:10px;border:2px solid #ffe066;background:linear-gradient(180deg,#ff3830,#c31414);color:#fff;font-family:Arial,"Noto Sans KR",sans-serif;text-align:center;white-space:nowrap;box-shadow:0 0 16px rgba(255,60,45,.8),inset 0 0 10px rgba(255,235,150,.3);overflow:hidden;box-sizing:border-box;transition:opacity .2s ease,filter .2s ease}
 #ewControls .ew-live.is-off{opacity:.4;filter:grayscale(.6)}
-#ewControls .ew-live.is-preview{box-shadow:0 0 0 1.5px rgba(255,220,140,.9),0 0 14px rgba(255,90,40,.75)}
-#ewControls .ew-live-l1{display:block;font-size:14px;font-weight:700;line-height:1.1;letter-spacing:-.01em;color:#fff;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-#ewControls .ew-live-r2{display:flex;align-items:center;gap:6px;width:100%}
-#ewControls .ew-live-bar{flex:1 1 auto;min-width:0;height:12px;border-radius:999px;background:#0b1220;border:1.5px solid #0f172a;overflow:hidden;box-sizing:border-box;box-shadow:0 0 0 1px rgba(255,255,255,.55)}
-#ewControls .ew-live-bar>span{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(180deg,#ffc24d 0%,#ffa000 55%,#d98600 100%)}
-#ewControls .ew-live-time{flex:0 0 auto;display:inline-flex;align-items:baseline;justify-content:center;min-width:86px;padding:2px 7px;border-radius:5px;background:#0b1220;border:1.5px solid #0f172a;color:#fff3a8;font-size:15px;font-weight:700;line-height:1.1;letter-spacing:.02em;font-variant-numeric:tabular-nums;box-sizing:border-box;white-space:nowrap}
-#ewControls .ew-live-cc{font-size:.72em;font-weight:600;color:#ffd76a;letter-spacing:.01em}
+#ewControls .ew-live.is-preview{box-shadow:0 0 0 1.5px rgba(255,220,140,.9),0 0 14px rgba(255,90,40,.75),inset 0 0 10px rgba(255,235,150,.3)}
+#ewControls .ew-live-l1{grid-column:1;grid-row:1;display:block;width:100%;min-width:0;font-size:var(--ew-fs1,15.7px);font-weight:700;line-height:1.02;letter-spacing:-.01em;color:#ffffff;text-align:center;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#ewControls .ew-live-l1in{display:inline-block;line-height:1.02;transform:translate(0.022em,0.128em)}
+#ewControls .ew-live-rem{grid-column:2;grid-row:1;justify-self:center;display:block;font-size:var(--ew-fsL,12.2px);font-weight:700;line-height:1;letter-spacing:-.01em;color:#fff3a8;text-align:center;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.7);transform:translate(-0.033em,0.143em)}
+#ewControls .ew-live-bar{grid-column:1;grid-row:2;width:100%;position:relative;min-width:0;height:calc(var(--ew-fs2,18.8px) * 1.42);border-radius:999px;background:#0b1220;border:1.5px solid #0f172a;box-sizing:border-box;overflow:hidden;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),inset 0 0 3px rgba(0,0,0,.9)}
+#ewControls .ew-live-bar>span{display:block;height:100%;width:0%;border-radius:999px;min-width:4px;background:linear-gradient(180deg,#ffc24d 0%,#ffa000 55%,#d98600 100%);box-shadow:0 0 6px rgba(255,160,0,.85)}
+#ewControls .ew-live-time{grid-column:2;grid-row:2;justify-self:center;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-width:2.95em;height:1.42em;padding:0 7px;border:1.5px solid #0f172a;border-radius:5px;background:#0b1220;color:#fff3a8;font-size:var(--ew-fs2,18.8px);font-weight:700;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),inset 0 1px 2px rgba(0,0,0,.85);box-sizing:border-box;white-space:nowrap}
+#ewControls .ew-live-tin{display:inline-flex;align-items:baseline;justify-content:center;line-height:1;transform:translate(0.012em,0.105em)}
+#ewControls .ew-live-main{display:inline-block;line-height:1;letter-spacing:.02em;white-space:nowrap}
+#ewControls .ew-live-cc{display:inline-block;min-width:1.39em;font-size:.72em;font-weight:600;line-height:1;letter-spacing:.01em;color:#ffd76a;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
 #ewControls .ew-live.is-off .ew-live-time{color:#cbd5e1}
 #ewControls .ew-live.is-off .ew-live-cc{color:#94a3b8}
 </style>

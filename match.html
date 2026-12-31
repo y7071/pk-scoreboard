@@ -13493,18 +13493,18 @@ function evSaveColors(bg, fg){
 <style id="pk-endwarn-style">
 /* === 302. 경기 종료 10분 전 배너(방송) · 리모컨 종료 [ ] 분 입력칸 === */
 /* === 303. (보강) MM:SS 칸 상하좌우 정중앙·글자 확대, 진행 바 16px, 다음 경기 예정 시간, 가리기 토글 === */
-#pkEndWarnBanner{position:fixed;left:0;top:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 10px 5px;border-radius:10px;border:2px solid #ffe066;background:linear-gradient(180deg,#ff3830,#c31414);color:#fff;font-family:Arial,"Noto Sans KR",sans-serif;text-align:center;white-space:nowrap;pointer-events:none;box-sizing:border-box;overflow:hidden;box-shadow:0 0 16px rgba(255,60,45,.8),inset 0 0 10px rgba(255,235,150,.3)}
+#pkEndWarnBanner{position:fixed;left:0;top:0;z-index:8;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;row-gap:calc(var(--pew-fs1,14px) * 0.1975);align-content:center;align-items:center;max-width:340px;padding:calc(var(--pew-fs1,14px) * 0.1274) 10px calc(var(--pew-fs1,14px) * 0.1274);border-radius:10px;border:2px solid #ffe066;background:linear-gradient(180deg,#ff3830,#c31414);color:#fff;font-family:Arial,"Noto Sans KR",sans-serif;text-align:center;white-space:nowrap;pointer-events:none;box-sizing:border-box;overflow:hidden;box-shadow:0 0 16px rgba(255,60,45,.8),inset 0 0 10px rgba(255,235,150,.3)}
 #pkEndWarnBanner.is-urgent{animation:pkEndWarnBlink .9s steps(1,end) infinite}
 #pkEndWarnBanner[hidden]{display:none!important}
-#pkEndWarnBanner .pew-line1{display:block;width:100%;font-size:var(--pew-fs1,14px);font-weight:700;line-height:1.02;letter-spacing:-.01em;color:#ffffff;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.6)}
-#pkEndWarnBanner .pew-l1in{display:inline-block;line-height:1.02;transform:translate(0.025em,0.054em)}
-#pkEndWarnBanner .pew-row2{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box}
-#pkEndWarnBanner .pew-time{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-width:2.95em;height:1.5em;padding:0 7px;border:1.5px solid #0f172a;border-radius:4px;background:#0b1220;color:#fff3a8;font-size:var(--pew-fs2,15px);font-weight:700;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),inset 0 1px 2px rgba(0,0,0,.85);box-sizing:border-box}
-/* 363차: MM:SS.cc — .pew-tin 안 .pew-main(MM:SS) + .pew-cc(.00, 0.72em 골드) 베이스라인 정렬 · 실측 잉크 정중앙 보정 translate(0.013em,0.149em) */
-#pkEndWarnBanner .pew-tin{display:inline-flex;align-items:baseline;justify-content:center;line-height:1;transform:translate(0.013em,0.149em)}
+#pkEndWarnBanner .pew-line1{grid-column:1;grid-row:1;display:block;width:100%;min-width:0;font-size:var(--pew-fs1,14px);font-weight:700;line-height:1.02;letter-spacing:-.01em;color:#ffffff;text-align:center;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#pkEndWarnBanner .pew-l1in{display:inline-block;line-height:1.02;transform:translate(0.022em,0.128em)}
+#pkEndWarnBanner .pew-remlabel{grid-column:2;grid-row:1;justify-self:center;display:block;font-size:var(--pew-fsL,10.5px);font-weight:700;line-height:1;letter-spacing:-.01em;color:#fff3a8;text-align:center;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.7);transform:translate(-0.033em,0.143em)}
+#pkEndWarnBanner .pew-time{grid-column:2;grid-row:2;justify-self:center;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-width:2.95em;height:1.42em;padding:0 7px;border:1.5px solid #0f172a;border-radius:5px;background:#0b1220;color:#fff3a8;font-size:var(--pew-fs2,18.5px);font-weight:700;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),inset 0 1px 2px rgba(0,0,0,.85);box-sizing:border-box}
+/* 363차: MM:SS.cc — .pew-tin 안 .pew-main(MM:SS) + .pew-cc(.00, 0.72em 골드) 베이스라인 정렬 · 실측 잉크 정중앙 보정 translate(0.012em,0.106em) */
+#pkEndWarnBanner .pew-tin{display:inline-flex;align-items:baseline;justify-content:center;line-height:1;transform:translate(0.012em,0.105em)}
 #pkEndWarnBanner .pew-main{display:inline-block;line-height:1;letter-spacing:.02em;white-space:nowrap}
 #pkEndWarnBanner .pew-cc{display:inline-block;min-width:1.39em;font-size:.72em;font-weight:600;line-height:1;letter-spacing:.01em;color:#ffd76a;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
-#pkEndWarnBanner .pew-bar{position:relative;flex:1 1 auto;min-width:0;height:16px;border-radius:999px;background:#0b1220;border:1.5px solid #0f172a;box-sizing:border-box;overflow:hidden;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),inset 0 0 3px rgba(0,0,0,.9)}
+#pkEndWarnBanner .pew-bar{grid-column:1;grid-row:2;width:100%;position:relative;flex:1 1 auto;min-width:0;height:calc(var(--pew-fs2,18.5px) * 1.42);border-radius:999px;background:#0b1220;border:1.5px solid #0f172a;box-sizing:border-box;overflow:hidden;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),inset 0 0 3px rgba(0,0,0,.9)}
 #pkEndWarnBanner .pew-bar-fill{display:block;height:100%;width:100%;border-radius:999px;min-width:4px;background:linear-gradient(180deg,#ffc24d 0%,#ffa000 55%,#d98600 100%);box-shadow:0 0 6px rgba(255,160,0,.85);transition:width .4s linear, background .4s linear, box-shadow .4s linear}
 @keyframes pkEndWarnBlink{
  0%,49.99%{background:linear-gradient(180deg,#ff3830,#c31414);border-color:#fff7b0;box-shadow:0 0 22px rgba(255,70,45,.98),inset 0 0 14px rgba(255,240,150,.5)}
@@ -13882,7 +13882,7 @@ html[data-only] #pkNextMatch{display:none!important}
     bannerEl = document.createElement("div");
     bannerEl.id = "pkEndWarnBanner";
     bannerEl.hidden = true;
-    bannerEl.innerHTML = '<span class="pew-line1" id="pkEndWarnLine1"><span class="pew-l1in" id="pkEndWarnL1In">경기 종료 임박!</span></span><span class="pew-row2"><span class="pew-bar" aria-hidden="true"><span class="pew-bar-fill" id="pkEndWarnBarFill"></span></span><span class="pew-time" id="pkEndWarnTime"><span class="pew-tin" id="pkEndWarnTin"><span class="pew-main" id="pkEndWarnMain">10:00</span><span class="pew-cc" id="pkEndWarnCc">.00</span></span></span></span>';
+    bannerEl.innerHTML = '<span class="pew-line1" id="pkEndWarnLine1"><span class="pew-l1in" id="pkEndWarnL1In">경기 종료 임박!</span></span><span class="pew-remlabel" id="pkEndWarnRemLabel">남은 시간</span><span class="pew-bar" aria-hidden="true"><span class="pew-bar-fill" id="pkEndWarnBarFill"></span></span><span class="pew-time" id="pkEndWarnTime"><span class="pew-tin" id="pkEndWarnTin"><span class="pew-main" id="pkEndWarnMain">10:00</span><span class="pew-cc" id="pkEndWarnCc">.00</span></span></span>';
     document.body.appendChild(bannerEl);
     nextEl = document.createElement("div");
     nextEl.id = "pkNextMatch";
@@ -13893,9 +13893,13 @@ html[data-only] #pkNextMatch{display:none!important}
   }
   function setBannerFont(fs1){
     var f1 = Math.max(10, Math.min(22, fs1));
-    var f2 = Math.max(10.5, Math.min(20, f1 * 1.02));
+    /* 304차: MM:SS 칸을 크게(1.20배, 최대 20px) — 배너 높이에 비례해 --pew-fs2로 설정 */
+    var f2 = Math.max(12, Math.min(20, f1 * 1.20));
+    /* 305차: 타이머 위 '남은 시간' 라벨 — 비례 축소(8.5~13px) */
+    var fL = Math.max(8.5, Math.min(13, f1 * 0.78));
     bannerEl.style.setProperty("--pew-fs1", (Math.round(f1 * 10) / 10) + "px");
     bannerEl.style.setProperty("--pew-fs2", (Math.round(f2 * 10) / 10) + "px");
+    bannerEl.style.setProperty("--pew-fsL", (Math.round(fL * 10) / 10) + "px");
   }
   function setNextFontFit(f){
     if (!nextEl) return;
@@ -14022,13 +14026,13 @@ html[data-only] #pkNextMatch{display:none!important}
         barFill.style.background = "linear-gradient(180deg, rgb(" + _chi.join(",") + ") 0%, rgb(" + _cc.join(",") + ") 55%, rgb(" + _clo.join(",") + ") 100%)";
         barFill.style.boxShadow = "0 0 6px rgba(" + _cc[0] + "," + _cc[1] + "," + _cc[2] + ",.85)";
       }
-      /* 슬림 배너: 메인 팀 점수판 바(.m-bar)와 같은 높이·세로 위치에 맞춤 (303차: 두꺼운 진행 바+큰 MM:SS 칸에 맞춰 50px → 53px) */
+      /* 슬림 배너: 메인 팀 점수판 바(.m-bar)와 같은 높이·세로 위치에 맞춤 (303차: 두꺼운 진행 바+큰 MM:SS 칸에 맞춰 50px → 53px / 304차: MM:SS 확대에 맞춰 56px, 점수판이 축소된 화면에서는 최소 52px) */
       var barEl = scoreEl.querySelector ? scoreEl.querySelector(".m-bar") : null;
       var barR = (barEl && barEl.getBoundingClientRect().width > 0) ? barEl.getBoundingClientRect() : sr;
-      var slimH = Math.round(Math.max(48, Math.min(barR.height + 9, sr.height * 0.68)));
-      /* 배너 폭: 점수판과 시계 사이 빈 공간을 넓게 차지(최대 640px, 가운데 정렬) — 막대 그래프가 길게 보임 */
-      var slimW = Math.round(Math.min(availAll, 640));
-      if (slimW < 120){ bannerEl.hidden = true; showBanner = false; bannerW = 0; }
+      var slimH = Math.round(Math.max(52, Math.min(barR.height + 12, sr.height * 0.68)));
+      /* 배너 폭: 305차 — 점수판과 시계 사이 빈 공간의 약 68%(최대 340px, 304차 400px·78%에서 축소)로 조금 더 줄이되, 2단 배치(왼쪽 '경기 종료 임박!+진행 바' | 오른쪽 '남은 시간'+MM:SS 칸)가 겹치지 않도록 최소 160px는 보장 — 어느 화면에서도 가운데 정렬 */
+      var slimW = Math.round(Math.min(availAll, Math.min(340, Math.max(160, availAll * 0.68))));
+      if (slimW < 126){ bannerEl.hidden = true; showBanner = false; bannerW = 0; }
       else {
         bannerEl.style.width = slimW + "px";
         bannerEl.style.height = slimH + "px";
@@ -14037,8 +14041,9 @@ html[data-only] #pkNextMatch{display:none!important}
         var baseFs = Math.max(11, slimH * 0.28);
         var fs = baseFs;
         setBannerFont(fs);
+        var l1Meas = document.getElementById("pkEndWarnLine1");
         var guard = 0;
-        while (bannerEl.scrollWidth > bannerEl.clientWidth + 1 && fs > 10 && guard++ < 12){
+        while ((bannerEl.scrollWidth > bannerEl.clientWidth + 1 || (l1Meas && l1Meas.scrollWidth > l1Meas.clientWidth + 1)) && fs > 10 && guard++ < 12){
           fs = Math.max(10, fs * 0.92);
           setBannerFont(fs);
         }
