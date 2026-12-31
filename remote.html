@@ -1234,6 +1234,17 @@ html.mode-display .pk-holder{width:min(640px,calc(100vw - 16px))!important}
 .layout-undo-btn:disabled{opacity:.9;border:1.5px solid rgba(125,211,252,.65);background:#1e3a5f;color:#e0f2fe;cursor:default;box-shadow:none}
 .layout-undo-btn:not(:disabled):active{background:rgba(56,189,248,.35);transform:scale(.98)}
 
+/* === 343차: 위치·테마 '정밀 이동' 스위치([일반 8px] ↔ [미세 1px]) + 3곳(백절불굴 워터마크 · 슬로건·경기장 · 실시간 시계) 현재 X / Y px 표시 === */
+.pk343-nudgebar{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:6px 8px;border-radius:10px;background:#16263a;border:1.5px solid #3b6ea5;box-shadow:0 0 0 1px rgba(56,189,248,.18)}
+.pk343-nlabel{display:flex;flex-direction:column;flex:none;line-height:1.12;font-size:12px;font-weight:900;color:#e8f1f8;white-space:nowrap}
+.pk343-nlabel span{margin-top:2px;font-size:9.5px;font-weight:800;color:#8fb3cf;white-space:nowrap}
+.pk343-nbtns{display:flex;flex:1;gap:5px;min-width:0}
+.pk343-nbtn{flex:1;min-width:0;padding:7px 4px;border-radius:8px;border:1.5px solid #43566a;background:#26313d;color:#c9d6e2;font-size:12.5px;font-weight:900;line-height:1.1;white-space:nowrap;touch-action:manipulation}
+.pk343-nbtn[aria-pressed="true"]{background:#0f766e;border-color:#5eead4;color:#ffffff;box-shadow:0 0 0 1px rgba(94,234,212,.45),0 0 10px rgba(94,234,212,.28)}
+.pk343-nbtn:active{transform:scale(.97)}
+.pk343-xy{display:flex;align-items:center;justify-content:center;margin-top:4px;padding:3px 6px;border-radius:7px;background:#0d1a29;border:1px solid #2c4a66;font-size:11.5px;font-weight:900;color:#7ee2d1;letter-spacing:.2px;font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap}
+.pk343-xy.is-locked{opacity:.5}
+
 /* 19. 승부차기 팀명 축소·OX 칸 확대 + 우하단 슬로건/경기장명 정중앙·우측 잘림 방지 */
 #pkPanel .team{grid-template-columns:minmax(132px,0.88fr) minmax(0,1.85fr) 38px!important;gap:6px!important}
 #pkPanel .teaminfo{min-width:0!important;width:100%!important}
@@ -4677,7 +4688,7 @@ body.mode-remote #visBar.v339-open > .vis-toggle.v339-wide{grid-column:1 / -1!im
    · 양쪽 모두 둥근 모서리 12px + 326차 초슬림 이중 테두리(안쪽 #0b3d91 파랑 + 바깥쪽 #f97316 주황)
    · 위치는 JS가 안착한 #eventToast 의 바로 위 8px · 가로 정중앙으로 실시간 계산(티커 ON/OFF·크기 변화 자동 추종) */
 #pkGoalProCard{position:fixed;left:50%;bottom:20px;width:0;height:0;z-index:41;pointer-events:none;--pk340-s:1;--pk340-gap:8px;
- --pk340-ring:#f97316;--pk340-rail:#0b3d91;--pk340-glow:rgba(246,190,72,.20);--pk340-tint:rgba(246,190,72,.07);--pk340-accent:#e6c76e;--pk340-wm:rgba(245,205,120,.11)}
+ --pk340-ring:#f97316;--pk340-rail:#0b3d91;--pk340-glow:rgba(246,190,72,.20);--pk340-tint:rgba(246,190,72,.07);--pk340-accent:#e6c76e;--pk340-wm:rgba(245,205,120,.24)}
 #pkGoalProCard[hidden]{display:none!important}
 #pkGoalProCard [hidden]{display:none!important}
 /* 341차: 리모컨(body.mode-remote)에서도 골 프로 선수 카드 표시 — 340차 미노출 규칙 제거 */
@@ -4704,8 +4715,6 @@ body.mode-remote #visBar.v339-open > .vis-toggle.v339-wide{grid-column:1 / -1!im
  background:radial-gradient(120% 165% at 86% 6%,var(--pk340-glow),rgba(0,0,0,0) 58%),linear-gradient(160deg,var(--pk340-tint) 0%,rgba(0,0,0,0) 74%),linear-gradient(155deg,#0b1730 0%,#0f1f42 58%,#0b1730 100%);
  border:2px solid var(--pk340-rail);box-shadow:0 0 0 1.1px rgba(6,12,24,.9),0 0 0 3.1px var(--pk340-ring),0 5px 16px rgba(0,0,0,.5),inset 0 0 22px rgba(4,9,20,.6)}
 #pkGoalProCard .pk340-wm{position:absolute;right:6px;top:-4px;font-size:46px;font-weight:900;line-height:1;letter-spacing:-2px;color:var(--pk340-wm);pointer-events:none;user-select:none;z-index:0}
-#pkGoalProCard .pk340-goal{position:absolute;right:4px;top:4px;z-index:2;display:inline-flex;align-items:center;gap:1.5px;height:15px;padding:0 5px 0 4px;border-radius:999px;
- font-size:7.5px;font-weight:900;letter-spacing:.3px;line-height:1;color:#ffe2a6;background:rgba(249,115,22,.24);border:1px solid var(--pk340-ring);box-shadow:0 0 8px rgba(249,115,22,.28)}
 #pkGoalProCard .pk340-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:5px;max-width:100%;min-width:0}
 #pkGoalProCard .pk340-dual{display:inline-flex;align-items:center;gap:3px;flex:none}
 #pkGoalProCard .pk340-dual img{display:block;width:20px;height:20px;border-radius:5px;background:#fff;padding:1.4px;object-fit:contain;border:1.2px solid var(--pk340-rail);box-shadow:0 0 0 .65px rgba(6,12,24,.85),0 0 0 1.75px var(--pk340-ring)}
@@ -4730,7 +4739,6 @@ body.mode-remote #visBar.v339-open > .vis-toggle.v339-wide{grid-column:1 / -1!im
  font-size:9.5px;font-weight:900;letter-spacing:.25px;line-height:1;color:#ecda8b;background:rgba(44,46,33,.92);border:1px solid rgba(226,196,105,.66);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pkGoalProCard .pk340-foot{position:relative;z-index:1;font-size:7.5px;font-weight:900;letter-spacing:1.25px;line-height:1;color:#cdae55;white-space:nowrap}
 /* 어웨이 골 — 팀색 포인트(테두리·틴트·팀명) · 파주 HK 듀얼 엠블럼 / ONE TEAM ONE DREAM 미노출 */
-#pkGoalProCard .pk340-card.is-away .pk340-goal{color:var(--pk340-accent);background:rgba(8,12,22,.46)}
 </style>
 </head>
 <body class="mode-remote">
@@ -4763,7 +4771,7 @@ body.mode-remote #visBar.v339-open > .vis-toggle.v339-wide{grid-column:1 / -1!im
    <button type="button" class="tab-btn tab-pk" id="tabPk" data-tab="pk" role="tab" aria-selected="false" aria-controls="controls"><span class="tab-main">승부차기</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-vs" id="tabVs" data-tab="vs" role="tab" aria-selected="false" aria-controls="vsControls"><span class="tab-main">VS/하프타임 화면</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-extra" id="tabExtra" data-tab="extra" role="tab" aria-selected="false" aria-controls="extraControls"><span class="tab-main">위치·테마</span><span class="tab-sub">열기</span></button>
-   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=98" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
+   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=100" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
   </div>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
  </div>
@@ -5247,6 +5255,13 @@ body.mode-remote #visBar.v339-open > .vis-toggle.v339-wide{grid-column:1 / -1!im
     <button type="button" class="theme-btn" id="themeLight" data-theme-btn="light" aria-pressed="false">클린 화이트</button>
    </div>
   </div>
+  <div class="pk343-nudgebar" id="pk343NudgeBar" role="group" aria-label="정밀 이동 단위 (백절불굴 워터마크 · 슬로건·경기장 · 실시간 시계)">
+   <div class="pk343-nlabel">정밀 이동<span>워터마크·슬로건·시계</span></div>
+   <div class="pk343-nbtns">
+    <button type="button" class="pk343-nbtn" id="pk343Step8" data-pk343-step="8" aria-pressed="true">일반 8px</button>
+    <button type="button" class="pk343-nbtn" id="pk343Step1" data-pk343-step="1" aria-pressed="false">미세 1px</button>
+   </div>
+  </div>
   <div class="celctl" id="celebrateControls" role="group" aria-label="상단 축하 배너 설정">
    <div class="whead"><strong>상단 축하 배너</strong><span class="celstate" id="celebrateState">숨김</span></div>
    <div class="mrow" role="group" aria-label="축하 배너 모양">
@@ -5499,6 +5514,7 @@ body.mode-remote #visBar.v339-open > .vis-toggle.v339-wide{grid-column:1 / -1!im
      <button type="button" id="clockLockView" aria-pressed="false">잠금</button>
     </div>
    </div>
+   <div class="pk343-xy" id="clockXY" aria-live="off" data-x="0" data-y="0">X 0 · Y 0</div>
   </div>
   <div class="widgetctl widgetctl-compact" role="group" aria-label="슬로건·경기장 묶음 위치·크기">
    <div class="wgrid">
@@ -5519,6 +5535,7 @@ body.mode-remote #visBar.v339-open > .vis-toggle.v339-wide{grid-column:1 / -1!im
      <button type="button" id="brLockView" aria-pressed="false">잠금</button>
     </div>
    </div>
+   <div class="pk343-xy" id="brXY" aria-live="off" data-x="0" data-y="0">X 0 · Y 0</div>
   </div>
   <div class="widgetctl widgetctl-compact" role="group" aria-label="등번호 자막 위치·크기">
    <div class="wgrid">
@@ -5579,6 +5596,7 @@ body.mode-remote #visBar.v339-open > .vis-toggle.v339-wide{grid-column:1 / -1!im
      <button type="button" id="wmLockView" aria-pressed="false">🔓 잠금 해제</button>
     </div>
    </div>
+   <div class="pk343-xy" id="wmXY" aria-live="off" data-x="0" data-y="0">X 0 · Y 0</div>
   </div>
 <div class="vs-pos-card" id="vsPosCard">
    <h4><span>VS화면 크기·위치 (방송화면)</span><span id="vsPosVal" style="color:#7ee2d1;font-size:11px">100%</span></h4>
@@ -8098,6 +8116,7 @@ function createPanelController(panel, viewState, ui){
    panel.style.transform = "none";
   }
   if (zoomLabel) zoomLabel.textContent = Math.round(viewState.scale * 100) + "%";
+  if (typeof pk343UpdateXY === "function") pk343UpdateXY();
  }
  function updateLockUI(){
   if (lockViewBtn){
@@ -8110,6 +8129,7 @@ function createPanelController(panel, viewState, ui){
    btn.classList.toggle("is-locked", !!viewState.locked);
    btn.setAttribute("aria-disabled", String(!!viewState.locked));
   });
+  if (typeof pk343UpdateXY === "function") pk343UpdateXY();
  }
  function cancelDrag(){
   if (dragState && dragState.moved){
@@ -8266,10 +8286,10 @@ function createPanelController(panel, viewState, ui){
   persistView();
   showNotice(resetMessage);
  });
- if (moveUpBtn) moveUpBtn.addEventListener("click", () => moveBy(0, -VIEW_MOVE_STEP));
- if (moveDownBtn) moveDownBtn.addEventListener("click", () => moveBy(0, VIEW_MOVE_STEP));
- if (moveLeftBtn) moveLeftBtn.addEventListener("click", () => moveBy(-VIEW_MOVE_STEP, 0));
- if (moveRightBtn) moveRightBtn.addEventListener("click", () => moveBy(VIEW_MOVE_STEP, 0));
+ if (moveUpBtn) moveUpBtn.addEventListener("click", () => moveBy(0, -((ui && typeof ui.moveStep === "function") ? ui.moveStep() : VIEW_MOVE_STEP)));
+ if (moveDownBtn) moveDownBtn.addEventListener("click", () => moveBy(0, ((ui && typeof ui.moveStep === "function") ? ui.moveStep() : VIEW_MOVE_STEP)));
+ if (moveLeftBtn) moveLeftBtn.addEventListener("click", () => moveBy(-((ui && typeof ui.moveStep === "function") ? ui.moveStep() : VIEW_MOVE_STEP), 0));
+ if (moveRightBtn) moveRightBtn.addEventListener("click", () => moveBy(((ui && typeof ui.moveStep === "function") ? ui.moveStep() : VIEW_MOVE_STEP), 0));
  if (moveResetBtn) moveResetBtn.addEventListener("click", resetPosition);
  return { applyPanelView: applyPanelView, updateLockUI: updateLockUI, cancelDrag: cancelDrag, cancelPinch: cancelPinch };
 }
@@ -8313,7 +8333,8 @@ const clockCtrl = createPanelController(clockPanelEl, cview, {
  moveRightBtn: document.getElementById("clockMoveRight"),
  moveResetBtn: document.getElementById("clockMoveReset"),
  resetMessage: "시계 크기를 초기화했습니다.",
- moveResetMessage: "시계 위치를 초기화했습니다."
+ moveResetMessage: "시계 위치를 초기화했습니다.",
+ moveStep: function(){ return (typeof pk343MoveStep === "function") ? pk343MoveStep() : VIEW_MOVE_STEP; }
 });
 const brCtrl = createPanelController(brStackEl, brview, {
  zoomLabel: document.getElementById("brZoomLabel"),
@@ -8327,7 +8348,8 @@ const brCtrl = createPanelController(brStackEl, brview, {
  moveRightBtn: document.getElementById("brMoveRight"),
  moveResetBtn: document.getElementById("brMoveReset"),
  resetMessage: "슬로건·경기장 묶음 크기를 초기화했습니다.",
- moveResetMessage: "슬로건·경기장 묶음 위치를 초기화했습니다."
+ moveResetMessage: "슬로건·경기장 묶음 위치를 초기화했습니다.",
+ moveStep: function(){ return (typeof pk343MoveStep === "function") ? pk343MoveStep() : VIEW_MOVE_STEP; }
 });
 const celCtrl = createPanelController(celebratePanelEl, celview, {
  zoomLabel: document.getElementById("celebrateZoomLabel"),
@@ -8865,6 +8887,7 @@ function pk337ApplyWmView(){
  }
  var zl = document.getElementById("wmZoomLabel");
  if (zl) zl.textContent = Math.round(clampWmScale(extra.wmScale)) + "%";
+ if (typeof pk343UpdateXY === "function") pk343UpdateXY();
  if (typeof pk337ScheduleWmFit === "function") pk337ScheduleWmFit(); /* 338차: 크기 변경 때마다 문구 재측정·재클램프 */
 }
 /* --- 장면 B 문구 실측 자동 맞춤 (canvas.measureText + DOM Range, computed font 반영) --- */
@@ -9073,6 +9096,7 @@ function pk338SyncWmLockUI(){
  var bar = document.getElementById("pkWmBar");
  if (bar) bar.classList.toggle("pkwm-locked", locked);
  document.body.dataset.wmLocked = locked ? "1" : "0";
+ if (typeof pk343UpdateXY === "function") pk343UpdateXY();
 }
 window.__pk338SyncWmLockUI = pk338SyncWmLockUI;
 (function(){
@@ -9115,10 +9139,10 @@ window.__pk338SyncWmLockUI = pk338SyncWmLockUI;
  if (zi) zi.addEventListener("click", function(){ wmZoom(PK337_WM_STEP); });
  if (zo) zo.addEventListener("click", function(){ wmZoom(-PK337_WM_STEP); });
  var mu = document.getElementById("wmMoveUp"), md = document.getElementById("wmMoveDown"), ml = document.getElementById("wmMoveLeft"), mr = document.getElementById("wmMoveRight");
- if (mu) mu.addEventListener("click", function(){ wmMove(0, -PK337_WM_MOVE); });
- if (md) md.addEventListener("click", function(){ wmMove(0, PK337_WM_MOVE); });
- if (ml) ml.addEventListener("click", function(){ wmMove(-PK337_WM_MOVE, 0); });
- if (mr) mr.addEventListener("click", function(){ wmMove(PK337_WM_MOVE, 0); });
+ if (mu) mu.addEventListener("click", function(){ wmMove(0, -(typeof pk343MoveStep === "function" ? pk343MoveStep() : PK337_WM_MOVE)); });
+ if (md) md.addEventListener("click", function(){ wmMove(0, (typeof pk343MoveStep === "function" ? pk343MoveStep() : PK337_WM_MOVE)); });
+ if (ml) ml.addEventListener("click", function(){ wmMove(-(typeof pk343MoveStep === "function" ? pk343MoveStep() : PK337_WM_MOVE), 0); });
+ if (mr) mr.addEventListener("click", function(){ wmMove((typeof pk343MoveStep === "function" ? pk343MoveStep() : PK337_WM_MOVE), 0); });
  var mz = document.getElementById("wmMoveReset"), zz = document.getElementById("wmZoomReset");
  if (mz) mz.addEventListener("click", function(){
   if (extra.wmLock === true){ showNotice("백절불굴 워터마크 위치·크기가 잠겨 있습니다. 잠금을 해제한 뒤 초기화해 주세요."); return; } /* 338차: 잠김 차단 */
@@ -11255,7 +11279,7 @@ renderScorecard();
 
  setTimeout(function(){ lastSnap = snapObj(); updateBtns(); }, 800);
 })();
-document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=98&t="+Date.now();}},true);
+document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=100&t="+Date.now();}},true);
 
 /* === 21. 등번호 자막(.event-toast) 전용 자동 대비 + 바탕색/팀이름색 설정 === */
 function evHexToRgb(hex){
@@ -15713,7 +15737,6 @@ function pk340Els(){
    '<div class="pk340-left" id="pk340Left"></div>' +
    '<div class="pk340-right" id="pk340Right">' +
     '<div class="pk340-wm" id="pk340Wm" aria-hidden="true"></div>' +
-    '<div class="pk340-goal" id="pk340GoalBadge"><span aria-hidden="true">⚽</span> GOAL!</div>' +
     '<div class="pk340-top" id="pk340Top">' +
      '<span class="pk340-dual" id="pk340Dual"><img id="pk340DualSq" alt="" decoding="async"><img id="pk340DualCirc" class="pk340-dual-circ" alt="" decoding="async"></span>' +
     '</div>' +
@@ -15909,7 +15932,7 @@ function pk340BuildCard(ev){
   if (photo){ li.className = "pk340-photo"; li.src = photo; }
   else { li.className = "pk340-crest"; li.src = pk340CrestSq(); }
   left.appendChild(li);
-  /* 상단 줄: 작은 듀얼 엠블럼(PK318_CREST_SQ + PK318_HK_CIRCLE) + PAJU HK FOOTBALL CENTER + 우측 ⚽ GOAL! 배지 */
+  /* 343차: 상단 줄 — 작은 듀얼 엠블럼(PK318_CREST_SQ + PK318_HK_CIRCLE) + PAJU HK FOOTBALL CENTER (343차: 우상단 골 배지 제거 — 큰 등번호 워터마크 가림 0px) */
   dual.hidden = false;
   document.getElementById("pk340DualSq").src = pk340CrestSq();
   document.getElementById("pk340DualCirc").src = pk340HkCircle();
@@ -15932,7 +15955,7 @@ function pk340BuildCard(ev){
   }
   pk340SetText("pk340Motto", pl.motto || "");
  } else {
-  /* 어웨이 골: 어웨이 팀색 포인트 테두리·배경 틴트 + 팀명 + NO.번호 + 선수 이름(없으면 득점!) + GOAL!
+  /* 343차: 어웨이 골 — 어웨이 팀색 포인트 테두리·배경 틴트 + 팀명 + NO.번호 + 선수 이름(없으면 득점!) (343차: 우상단 골 배지 제거)
      파주 HK 듀얼 엠블럼 / ONE TEAM ONE DREAM 미노출 */
   var team = String(ev.team || "").trim();
   if (!team){ try { team = (typeof teamName === "function") ? String(teamName("away") || "") : ""; } catch (_) {} }
@@ -15947,7 +15970,7 @@ function pk340BuildCard(ev){
   wrap.style.setProperty("--pk340-glow", "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + ",.34)");
   wrap.style.setProperty("--pk340-tint", "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + ",.44)");
   wrap.style.setProperty("--pk340-accent", st.light);
-  wrap.style.setProperty("--pk340-wm", "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + ",.14)");
+  wrap.style.setProperty("--pk340-wm", "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + ",.24)");
   var awayLogo = ((typeof match === "object" && match) ? String(match.awayLogo || "") : "").trim();
   if (awayLogo){
    var awrap = document.createElement("div"); awrap.className = "pk340-awayshape";
@@ -16095,5 +16118,67 @@ window.addEventListener("orientationchange", function(){ pk340SyncPosition(); })
 if (window.visualViewport) window.visualViewport.addEventListener("resize", function(){ pk340SyncPosition(); });
 </script>
 <!-- 272: removed VS->remote logo pull-back script -->
+
+<script id="pk343Script">
+/* === 343차: 위치·테마 '정밀 이동' 스위치([일반 8px] ↔ [미세 1px]) + 3곳(백절불굴 워터마크 · 슬로건·경기장 · 실시간 시계) 현재 X / Y px 표시 ===
+   · 스위치: 위치·테마 패널 상단 1탭 토글 · 기본 '일반 8px' · localStorage(pk_move_step_v1)로 새로고침 후에도 유지
+   · '미세 1px' ON: 위 3곳 ▲◀▼▶ 버튼 1탭 = 정확히 1px 이동 (일반 8px 일 때는 기존 8px 그대로 · 다른 위젯·크기 버튼·드래그는 그대로)
+   · 좌표 표시: 화살표 클릭 · 드래그 · 위치 초기화 · 되돌리기 · RTDB 수신 시 실시간 갱신 · 잠금(잠금장치) 중에는 흐림 표시 */
+var PK343_STEP_KEY = "pk_move_step_v1";
+var pk343MoveUnit = 8; /* 8(일반) 또는 1(미세) */
+function pk343ReadStep(){
+ try { var v = localStorage.getItem(PK343_STEP_KEY); if (v === "1") return 1; } catch (_) {}
+ return 8;
+}
+function pk343MoveStep(){ return pk343MoveUnit === 1 ? 1 : 8; }
+window.pk343MoveStep = pk343MoveStep;
+function pk343SyncSwitchUI(){
+ var on1 = pk343MoveUnit === 1;
+ var b8 = document.getElementById("pk343Step8"), b1 = document.getElementById("pk343Step1");
+ if (b8){ b8.setAttribute("aria-pressed", String(!on1)); b8.classList.toggle("is-on", !on1); }
+ if (b1){ b1.setAttribute("aria-pressed", String(on1)); b1.classList.toggle("is-on", on1); }
+ var bar = document.getElementById("pk343NudgeBar");
+ if (bar) bar.setAttribute("data-step", on1 ? "1" : "8");
+}
+function pk343SetStep(step){
+ pk343MoveUnit = (Number(step) === 1) ? 1 : 8;
+ try { localStorage.setItem(PK343_STEP_KEY, String(pk343MoveUnit)); } catch (_) {}
+ pk343SyncSwitchUI();
+ if (typeof showNotice === "function") showNotice(pk343MoveUnit === 1 ? "미세 1px 이동 — 화살표 1탭 = 1px" : "일반 8px 이동 — 화살표 1탭 = 8px");
+}
+window.pk343SetStep = pk343SetStep;
+function pk343Signed(v){ var n = Math.round(Number(v) || 0); return n > 0 ? ("+" + n) : String(n); }
+function pk343SetXY(id, x, y, locked){
+ var el = document.getElementById(id);
+ if (!el) return;
+ var rx = Math.round(Number(x) || 0), ry = Math.round(Number(y) || 0);
+ var txt = "X " + pk343Signed(rx) + " · Y " + pk343Signed(ry);
+ if (el.textContent !== txt) el.textContent = txt;
+ el.classList.toggle("is-locked", !!locked);
+ el.setAttribute("data-x", String(rx));
+ el.setAttribute("data-y", String(ry));
+}
+function pk343UpdateXY(){
+ try {
+  if (typeof cview === "object" && cview) pk343SetXY("clockXY", cview.tx, cview.ty, cview.locked === true);
+  if (typeof brview === "object" && brview) pk343SetXY("brXY", brview.tx, brview.ty, brview.locked === true);
+  if (typeof extra === "object" && extra) pk343SetXY("wmXY", extra.wmX, extra.wmY, extra.wmLock === true);
+ } catch (_) {}
+}
+window.pk343UpdateXY = pk343UpdateXY;
+(function(){
+ pk343MoveUnit = pk343ReadStep();
+ var bar = document.getElementById("pk343NudgeBar");
+ if (bar){
+  bar.addEventListener("click", function(e){
+   var b = e.target && e.target.closest ? e.target.closest("[data-pk343-step]") : null;
+   if (!b) return;
+   pk343SetStep(Number(b.getAttribute("data-pk343-step")) === 1 ? 1 : 8);
+  });
+ }
+ pk343SyncSwitchUI();
+ pk343UpdateXY();
+})();
+</script>
 </body>
 </html>
