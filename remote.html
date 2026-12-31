@@ -15296,7 +15296,8 @@ function evSaveColors(bg, fg){
 <style id="pk-endwarn-style">
 /* === 302. 경기 종료 10분 전 배너(방송) · 리모컨 종료 [ ] 분 입력칸 === */
 /* === 303. (보강) MM:SS 칸 상하좌우 정중앙·글자 확대, 진행 바 16px, 다음 경기 예정 시간, 가리기 토글 === */
-#pkEndWarnBanner{position:fixed;left:0;top:0;z-index:8;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;row-gap:calc(var(--pew-fs1,14px) * 0.1975);align-content:center;align-items:center;max-width:340px;padding:calc(var(--pew-fs1,14px) * 0.1274) 10px calc(var(--pew-fs1,14px) * 0.1274);border-radius:10px;border:2px solid #ffe066;background:linear-gradient(180deg,#ff3830,#c31414);color:#fff;font-family:Arial,"Noto Sans KR",sans-serif;text-align:center;white-space:nowrap;pointer-events:none;box-sizing:border-box;overflow:hidden;box-shadow:0 0 16px rgba(255,60,45,.8),inset 0 0 10px rgba(255,235,150,.3)}
+/* === 365차: 배너 최대 가로 폭 340px → 240px (콤팩트 황금 폭) — 글자 크기·그리드·1:1:1 여백·2행 정렬 유지, 리모컨 #ewLiveStrip 240×56 동일 === */
+#pkEndWarnBanner{position:fixed;left:0;top:0;z-index:8;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;row-gap:calc(var(--pew-fs1,14px) * 0.1975);align-content:center;align-items:center;max-width:240px;padding:calc(var(--pew-fs1,14px) * 0.1274) 10px calc(var(--pew-fs1,14px) * 0.1274);border-radius:10px;border:2px solid #ffe066;background:linear-gradient(180deg,#ff3830,#c31414);color:#fff;font-family:Arial,"Noto Sans KR",sans-serif;text-align:center;white-space:nowrap;pointer-events:none;box-sizing:border-box;overflow:hidden;box-shadow:0 0 16px rgba(255,60,45,.8),inset 0 0 10px rgba(255,235,150,.3)}
 #pkEndWarnBanner.is-urgent{animation:pkEndWarnBlink .9s steps(1,end) infinite}
 #pkEndWarnBanner[hidden]{display:none!important}
 #pkEndWarnBanner .pew-line1{grid-column:1;grid-row:1;display:block;width:100%;min-width:0;font-size:var(--pew-fs1,14px);font-weight:700;line-height:1.02;letter-spacing:-.01em;color:#ffffff;text-align:center;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.6)}
@@ -15833,8 +15834,8 @@ html[data-only] #pkNextMatch{display:none!important}
       var barEl = scoreEl.querySelector ? scoreEl.querySelector(".m-bar") : null;
       var barR = (barEl && barEl.getBoundingClientRect().width > 0) ? barEl.getBoundingClientRect() : sr;
       var slimH = Math.round(Math.max(52, Math.min(barR.height + 12, sr.height * 0.68)));
-      /* 배너 폭: 305차 — 점수판과 시계 사이 빈 공간의 약 68%(최대 340px, 304차 400px·78%에서 축소)로 조금 더 줄이되, 2단 배치(왼쪽 '경기 종료 임박!+진행 바' | 오른쪽 '남은 시간'+MM:SS 칸)가 겹치지 않도록 최소 160px는 보장 — 어느 화면에서도 가운데 정렬 */
-      var slimW = Math.round(Math.min(availAll, Math.min(340, Math.max(160, availAll * 0.68))));
+      /* 배너 폭: 305차 — 점수판과 시계 사이 빈 공간의 약 68%(최대 340px, 304차 400px·78%에서 축소)로 조금 더 줄이되, 365차 최대 240px(콤팩트 황금 폭)로, 2단 배치(왼쪽 '경기 종료 임박!+진행 바' | 오른쪽 '남은 시간'+MM:SS 칸)가 겹치지 않도록 최소 160px는 보장 — 어느 화면에서도 가운데 정렬 */
+      var slimW = Math.round(Math.min(availAll, Math.min(240, Math.max(160, availAll * 0.68))));
       if (slimW < 126){ bannerEl.hidden = true; showBanner = false; bannerW = 0; }
       else {
         bannerEl.style.width = slimW + "px";
@@ -16951,8 +16952,9 @@ body.mode-remote .ewctl{padding:4px 6px;margin:3px 0;border-radius:8px}
 #ewControls #ewHideBtn.is-off{background:linear-gradient(180deg,#b45309,#92400e);color:#fef3c7;border-color:#fbbf24;box-shadow:0 0 0 1px rgba(251,191,36,.55)}
 #ewControls #ewHideBtn.is-idle{opacity:.55}
 /* 364차: 리모컨 실시간 미니 배너 — 방송 화면 #pkEndWarnBanner 와 1:1 동일한 2단 그리드 (좌: '경기 종료 임박!'+진행 바 / 우: '남은 시간'+MM:SS.cc) · 340×56 · 0.01초 카운터 */
+/* 365차: 340×56 → 240×56 (방송 배너와 함께 콤팩트 황금 폭) — 폰트·2단 그리드·1:1:1 여백·2행 수평선·잉크 정중앙 유지 */
 /*   364차 정렬 보강: column-gap 10px · padding 좌우 10px · 진행 바 높이 = 타이머 박스 높이(1.42em×fs2) · row-gap calc(var(--ew-fs1,15.7px) * 0.1975) · 상하 padding calc(var(--ew-fs1,15.7px) * 0.1274)/calc(var(--ew-fs1,15.7px) * 0.1274) */
-#ewControls .ew-live{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;row-gap:calc(var(--ew-fs1,15.7px) * 0.1975);align-content:center;align-items:center;width:340px;max-width:100%;height:56px;padding:calc(var(--ew-fs1,15.7px) * 0.1274) 10px calc(var(--ew-fs1,15.7px) * 0.1274);margin:0 auto 5px;border-radius:10px;border:2px solid #ffe066;background:linear-gradient(180deg,#ff3830,#c31414);color:#fff;font-family:Arial,"Noto Sans KR",sans-serif;text-align:center;white-space:nowrap;box-shadow:0 0 16px rgba(255,60,45,.8),inset 0 0 10px rgba(255,235,150,.3);overflow:hidden;box-sizing:border-box;transition:opacity .2s ease,filter .2s ease}
+#ewControls .ew-live{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;row-gap:calc(var(--ew-fs1,15.7px) * 0.1975);align-content:center;align-items:center;width:240px;max-width:100%;height:56px;padding:calc(var(--ew-fs1,15.7px) * 0.1274) 10px calc(var(--ew-fs1,15.7px) * 0.1274);margin:0 auto 5px;border-radius:10px;border:2px solid #ffe066;background:linear-gradient(180deg,#ff3830,#c31414);color:#fff;font-family:Arial,"Noto Sans KR",sans-serif;text-align:center;white-space:nowrap;box-shadow:0 0 16px rgba(255,60,45,.8),inset 0 0 10px rgba(255,235,150,.3);overflow:hidden;box-sizing:border-box;transition:opacity .2s ease,filter .2s ease}
 #ewControls .ew-live.is-off{opacity:.4;filter:grayscale(.6)}
 #ewControls .ew-live.is-preview{box-shadow:0 0 0 1.5px rgba(255,220,140,.9),0 0 14px rgba(255,90,40,.75),inset 0 0 10px rgba(255,235,150,.3)}
 #ewControls .ew-live-l1{grid-column:1;grid-row:1;display:block;width:100%;min-width:0;font-size:var(--ew-fs1,15.7px);font-weight:700;line-height:1.02;letter-spacing:-.01em;color:#ffffff;text-align:center;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.6)}
