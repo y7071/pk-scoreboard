@@ -4293,7 +4293,7 @@ body.mode-remote #visBar.v339-open > .vis-toggle.v339-wide{grid-column:1 / -1!im
 #pkGoalProCard .pk340-pill.is-foot{background:#283142;color:#d5dde6;border:1px solid rgba(213,221,230,.24)}
 #pkGoalProCard .pk340-prev{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:3.5px;height:15px;max-width:100%}
 #pkGoalProCard .pk340-prev-lbl{font-size:9.5px;font-weight:900;letter-spacing:.1px;color:var(--pk340-accent);white-space:nowrap}
-#pkGoalProCard .pk340-prev-logo{flex:none;display:inline-flex;width:15px;height:15px;padding:1.4px;border-radius:4px;background:#fff;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+#pkGoalProCard .pk340-prev-logo{flex:none;display:inline-flex;width:15px;height:15px;padding:0.5px;border-radius:4px;background:#fff;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 #pkGoalProCard .pk340-prev-logo img{display:block;width:100%;height:100%;object-fit:contain}
 #pkGoalProCard .pk340-prev-team{font-size:10px;font-weight:800;color:#eef1f4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px}
 #pkGoalProCard .pk340-motto{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;height:19px;max-width:100%;padding:0 10px;border-radius:999px;
@@ -4327,7 +4327,7 @@ body .event-toast.is-goal-sparkle{pointer-events:auto;cursor:pointer}
 #pkGoalProCard.pk352-full .pk340-pill{height:15px;font-size:9px;padding:0 5px}
 #pkGoalProCard.pk352-full .pk340-prev{height:13px;gap:3px}
 #pkGoalProCard.pk352-full .pk340-prev-lbl{font-size:8.5px}
-#pkGoalProCard.pk352-full .pk340-prev-logo{width:13px;height:13px;padding:1.2px}
+#pkGoalProCard.pk352-full .pk340-prev-logo{width:13px;height:13px;padding:0.4px}
 #pkGoalProCard.pk352-full .pk340-prev-team{font-size:9.5px;max-width:90px}
 #pkGoalProCard.pk352-full .pk340-motto{height:17px;padding:0 9px;font-size:8.5px}
 /* === 354차: 어웨이 골 카드 — 팀명 18px 확대에 맞춘 세로 간격 ===
@@ -4389,7 +4389,7 @@ body .event-toast.is-goal-sparkle{pointer-events:auto;cursor:pointer}
    <button type="button" class="tab-btn tab-pk" id="tabPk" data-tab="pk" role="tab" aria-selected="false" aria-controls="controls"><span class="tab-main">승부차기</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-vs" id="tabVs" data-tab="vs" role="tab" aria-selected="false" aria-controls="vsControls"><span class="tab-main">VS/하프타임 화면</span><span class="tab-sub">열기</span></button>
    <button type="button" class="tab-btn tab-extra" id="tabExtra" data-tab="extra" role="tab" aria-selected="false" aria-controls="extraControls"><span class="tab-main">위치·테마</span><span class="tab-sub">열기</span></button>
-   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=102" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
+   <a class="tab-btn tab-video" id="openSlideLink" href="https://y7071.github.io/pk-scoreboard/slide.html?v=103" target="_blank" rel="noopener"><span class="tab-main">🎬 영상편집</span><span class="tab-sub">새 창</span></a>
   </div>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
  </div>
@@ -10700,7 +10700,7 @@ renderScorecard();
 
  setTimeout(function(){ lastSnap = snapObj(); updateBtns(); }, 800);
 })();
-document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=102&t="+Date.now();}},true);
+document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("#openSlideLink"):null;if(a){a.href="https://y7071.github.io/pk-scoreboard/slide.html?v=103&t="+Date.now();}},true);
 
 /* === 21. 등번호 자막(.event-toast) 전용 자동 대비 + 바탕색/팀이름색 설정 === */
 function evHexToRgb(hex){
@@ -14419,6 +14419,84 @@ function pk340PlaceWm(){
  var top = topBound + (availH - fs) / 2;
  wm.style.top = (Math.round((top - borderT) * 100) / 100) + "px";
 }
+/* === 357차: 전 소속팀 엠블럼 흰/투명 바깥 여백 자동 제거 (pk357TrimLogo) ===
+   - 픽셀(getImageData)에서 투명(alpha<20) 또는 거의 흰색(r,g,b 모두 >242) 바깥 여백의 바운딩 박스를 탐지
+   - 안전장치: 내용 영역이 원본의 <15%(내용이 너무 작음) 또는 >=98%(이미 꽉 참·전체 흰 그림)면 원본 그대로 사용
+   - 내용 크기의 ~3%만 숨 쉴 틈(미세 패딩)으로 남기고, 정사각 캔버스(220)에 contain + imageSmoothingQuality='high'
+     → 칸에 ~92~95% 꽉 차게 배치. 실패(교차 출처 taint 등) 시 null → 원본 그대로 안전 fallback */
+var pk357TrimMemo = {};
+var pk357TrimMemoN = 0;
+function pk357TrimLogo(img) {
+  try {
+    var w0 = (img && (img.naturalWidth || img.width)) || 0;
+    var h0 = (img && (img.naturalHeight || img.height)) || 0;
+    if (!w0 || !h0) return null;
+    var kin = Math.min(1, 512 / Math.max(w0, h0));
+    var w = Math.max(1, Math.round(w0 * kin)), h = Math.max(1, Math.round(h0 * kin));
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    var cx = c.getContext('2d', { willReadFrequently: true });
+    if (!cx) return null;
+    cx.drawImage(img, 0, 0, w, h);
+    var d = cx.getImageData(0, 0, w, h).data;
+    var x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (var y = 0; y < h; y++) {
+      var row = y * w * 4;
+      for (var x = 0; x < w; x++) {
+        var i = row + x * 4;
+        if (d[i + 3] < 20) continue;
+        if (d[i] > 242 && d[i + 1] > 242 && d[i + 2] > 242) continue;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    }
+    if (x1 < x0 || y1 < y0) return null;
+    var bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    var ratio = (bw * bh) / (w * h);
+    if (ratio < 0.15 || ratio >= 0.98) return null;
+    var pad = Math.max(1, Math.round(Math.max(bw, bh) * 0.03));
+    var sx = Math.max(0, x0 - pad), sy = Math.max(0, y0 - pad);
+    var ex = Math.min(w, x1 + 1 + pad), ey = Math.min(h, y1 + 1 + pad);
+    var sw = ex - sx, sh = ey - sy;
+    var SIDE = 220;
+    var out = document.createElement('canvas');
+    out.width = SIDE; out.height = SIDE;
+    var ox = out.getContext('2d');
+    if (!ox) return null;
+    ox.imageSmoothingEnabled = true; ox.imageSmoothingQuality = 'high';
+    var sc = Math.min(SIDE / sw, SIDE / sh);
+    var dw = sw * sc, dh = sh * sc;
+    ox.drawImage(c, sx, sy, sw, sh, (SIDE - dw) / 2, (SIDE - dh) / 2, dw, dh);
+    return { canvas: out, dataUrl: out.toDataURL('image/png'), srcW: w0, srcH: h0, bw: bw, bh: bh, ratio: ratio, side: SIDE };
+  } catch (e) { return null; }
+}
+function pk357TrimDataUrl(src, cb) {
+  if (!src) { cb(''); return; }
+  if (Object.prototype.hasOwnProperty.call(pk357TrimMemo, src)) { cb(pk357TrimMemo[src]); return; }
+  var im = new Image();
+  im.onload = function () {
+    var r = pk357TrimLogo(im);
+    var out = (r && r.dataUrl) ? r.dataUrl : '';
+    if (pk357TrimMemoN > 32) { pk357TrimMemo = {}; pk357TrimMemoN = 0; }
+    pk357TrimMemo[src] = out; pk357TrimMemoN++;
+    cb(out);
+  };
+  im.onerror = function () { cb(''); };
+  im.src = src;
+}
+function pk357SetPrevLogo(img, src) {
+  if (!img) return;
+  img.src = src;
+  try { img.setAttribute('data-pk357-src', src); } catch (_) {}
+  pk357TrimDataUrl(src, function (trimmed) {
+    try {
+      if (!trimmed || img.getAttribute('data-pk357-src') !== src) return;
+      img.src = trimmed;
+    } catch (_) {}
+  });
+}
 function pk340BuildCard(ev){
  var wrap = pk340Els();
  if (!wrap) return;
@@ -14437,7 +14515,7 @@ function pk340BuildCard(ev){
  var prevLogo = document.getElementById("pk340PrevLogo");
  var prevImg = document.getElementById("pk340PrevLogoImg");
  if (prevLogo) prevLogo.hidden = true;
- if (prevImg) prevImg.removeAttribute("src");
+ if (prevImg) { prevImg.removeAttribute("src"); prevImg.removeAttribute("data-pk357-src"); }
  ["pk340Name", "pk340Title", "pk340AwayTeam", "pk340PrevTeam", "pk340PrevLbl", "pk340FootTxt"].forEach(function(id){ var el = document.getElementById(id); if (el){ el.style.fontSize = ""; el.style.letterSpacing = ""; } });
  var pillEls = pills ? Array.prototype.slice.call(pills.querySelectorAll(".pk340-pill")) : [];
  pillEls.forEach(function(p){ p.style.fontSize = ""; p.style.padding = ""; });
@@ -14473,7 +14551,7 @@ function pk340BuildCard(ev){
   if (pTeam || pLogo){
    document.getElementById("pk340Prev").hidden = false;
    pk340SetText("pk340PrevTeam", pTeam);
-   if (pLogo && prevLogo && prevImg){ prevLogo.hidden = false; prevImg.src = pLogo; }
+   if (pLogo && prevLogo && prevImg){ prevLogo.hidden = false; pk357SetPrevLogo(prevImg, pLogo); }
   }
   pk340SetText("pk340Motto", pl.motto || "");
  } else {

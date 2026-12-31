@@ -443,7 +443,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 /* ===== 2026-12-23 추가: 전소속팀 로고 · 학년 · 주발 · 선수별 사진 Y 위치 · 영상 카드 미세 조정 ===== */
 .photo-card .prev-logo-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
 .photo-card .prev-logo-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 8px; border: 1px solid rgba(250, 204, 21, .45); background: rgba(250, 204, 21, .12); color: #fde047; font-size: 12px; font-weight: 800; cursor: pointer; }
-.photo-card .prev-logo-thumb { width: 24px; height: 24px; border-radius: 6px; background: #fff; padding: 2px; object-fit: contain; border: 1px solid rgba(255,255,255,.35); }
+.photo-card .prev-logo-thumb { width: 24px; height: 24px; border-radius: 6px; background: #fff; padding: 0.5px; object-fit: contain; border: 1px solid rgba(255,255,255,.35); }
 .photo-card .prev-logo-clear { padding: 4px 8px; border-radius: 7px; border: 1px solid rgba(248,113,113,.45); background: rgba(239,68,68,.16); color: #fca5a5; font-size: 11px; font-weight: 800; cursor: pointer; }
 .photo-card .photo-y-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
 .photo-card .photo-y-row span { font-size: 11px; color: #93a4c0; font-weight: 700; white-space: nowrap; }
@@ -453,7 +453,7 @@ body.mode-overlay .player-ctl.is-visible { opacity: 1 !important; pointer-events
 .s-info.is-design-a .s-a-grade { padding: 4px 10px; border-radius: 6px; background: rgba(56, 189, 248, .18); border: 1px solid rgba(56, 189, 248, .5); color: #bae6fd; font-size: 13.5px; font-weight: 800; line-height: 1.1; }
 .s-info.is-design-a .s-a-foot { padding: 4px 10px; border-radius: 6px; background: rgba(148, 163, 184, .18); border: 1px solid rgba(148, 163, 184, .42); color: #e2e8f0; font-size: 13.5px; font-weight: 800; line-height: 1.1; }
 .s-info.is-design-a .s-a-prev { display: flex; align-items: center; gap: 6px; }
-.s-info.is-design-a .s-a-prev-logo { width: 24px; height: 24px; border-radius: 6px; background: #fff; padding: 2px; object-fit: contain; flex: none; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.s-info.is-design-a .s-a-prev-logo { width: 24px; height: 24px; border-radius: 6px; background: #fff; padding: 0.5px; object-fit: contain; flex: none; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .slide .s-player-group { position: absolute; inset: 0; transform-origin: 640px 367px; transform: translateY(var(--card-offset-y, 0px)) scale(var(--card-scale, 1)); }
 
 /* ===== 2026-12-23 v13: 주장(C) · 포지션/학년/주발/키 선택·직접입력·숨김 · 코칭스태프 ===== */
@@ -2901,15 +2901,22 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
         rd.onload = function () {
           var im = new Image();
           im.onload = function () {
-            var side = 220;
-            var sc = Math.min(1, side / Math.max(im.naturalWidth || 1, im.naturalHeight || 1));
-            var tw = Math.max(1, Math.round((im.naturalWidth || 1) * sc));
-            var th = Math.max(1, Math.round((im.naturalHeight || 1) * sc));
-            var c = document.createElement('canvas');
-            c.width = tw; c.height = th;
-            var cx = c.getContext('2d');
-            if (cx) cx.drawImage(im, 0, 0, tw, th);
-            p.prevLogo = c.toDataURL('image/png');
+            /* 357차: 전 소속팀 로고의 흰/투명 바깥 여백을 자동 제거(pk357TrimLogo)해 정사각 220 칸에 ~92~95% 꽉 차게 저장.
+               실패(전체 흰 그림 · 내용 너무 작음 · 이미 꽉 참 · taint 등)면 옛 방식 그대로 220 안에 contain */
+            var tr357 = pk357TrimLogo(im);
+            if (tr357 && tr357.dataUrl) {
+              p.prevLogo = tr357.dataUrl;
+            } else {
+              var side = 220;
+              var sc = Math.min(1, side / Math.max(im.naturalWidth || 1, im.naturalHeight || 1));
+              var tw = Math.max(1, Math.round((im.naturalWidth || 1) * sc));
+              var th = Math.max(1, Math.round((im.naturalHeight || 1) * sc));
+              var c = document.createElement('canvas');
+              c.width = tw; c.height = th;
+              var cx = c.getContext('2d');
+              if (cx) cx.drawImage(im, 0, 0, tw, th);
+              p.prevLogo = c.toDataURL('image/png');
+            }
             scheduleSave();
             renderPhotoList(); if (typeof bindStaffUi === 'function' && !window.__staffUiBound) { window.__staffUiBound = true; bindStaffUi(); bindVideoClipsUi(); } else if (typeof renderStaffList === 'function') { renderStaffList(); }
             schedulePlayerLivePreview(p.id);
@@ -2924,6 +2931,8 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
         var plThumb = document.createElement('img');
         plThumb.className = 'prev-logo-thumb';
         plThumb.src = p.prevLogo;
+        /* 357차: 목록 썸네일도 흰 여백 자동 제거본으로 교체 (원본 유지 · 실패 시 원본 그대로) */
+        pk357TrimDataUrl(p.prevLogo, function (t357) { if (t357) { try { plThumb.src = t357; } catch (_) {} } });
         plThumb.alt = '전소속 로고';
         var plClear = document.createElement('button');
         plClear.type = 'button';
@@ -5869,12 +5878,26 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
       ctx.fillText('전 소속', pxCur, y + 12);
       pxCur += lblW + 8;
       if (hasPrevLogo) {
+        /* 357차: 이미 저장된 기존 로고도 그릴 때 자동 오토 트림 (이미지별 1회 캐시 · 실패 시 원본 그대로) */
+        var plSrc357 = prevLogoImg;
+        try {
+          var plC357 = prevLogoImg.__pk357Trim;
+          if (plC357 === undefined) {
+            var plR357 = pk357TrimLogo(prevLogoImg);
+            plC357 = (plR357 && plR357.canvas) ? plR357.canvas : null;
+            try { prevLogoImg.__pk357Trim = plC357; } catch (_) {}
+          }
+          if (plC357) plSrc357 = plC357;
+        } catch (_) {}
         ctx.save();
         rrect(ctx, pxCur, y, 24, 24, 6);
         ctx.fillStyle = '#ffffff';
         ctx.fill();
         ctx.clip();
-        drawContainOrBox(ctx, prevLogoImg, pxCur + 2, y + 2, 20, 20);
+        /* 357차: 트림본은 내용이 캔버스 ~94%를 채우므로 칸 안쪽 여백 2px→1px(그리기 20→22px).
+           트림 없이 원본을 쓰는 경우(이미 꽉 참·전체 흰 그림 등)는 옛 2px/20px 그대로 둬 둥근 모서리 잘림 없음 */
+        var plIn357 = plC357 ? 1 : 2;
+        drawContainOrBox(ctx, plSrc357, pxCur + plIn357, y + plIn357, 24 - plIn357 * 2, 24 - plIn357 * 2);
         ctx.restore();
         pxCur += 30;
       }
@@ -6199,6 +6222,84 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
     ctx.restore();
   }
 
+/* === 357차: 전 소속팀 엠블럼 흰/투명 바깥 여백 자동 제거 (pk357TrimLogo) ===
+   - 픽셀(getImageData)에서 투명(alpha<20) 또는 거의 흰색(r,g,b 모두 >242) 바깥 여백의 바운딩 박스를 탐지
+   - 안전장치: 내용 영역이 원본의 <15%(내용이 너무 작음) 또는 >=98%(이미 꽉 참·전체 흰 그림)면 원본 그대로 사용
+   - 내용 크기의 ~3%만 숨 쉴 틈(미세 패딩)으로 남기고, 정사각 캔버스(220)에 contain + imageSmoothingQuality='high'
+     → 칸에 ~92~95% 꽉 차게 배치. 실패(교차 출처 taint 등) 시 null → 원본 그대로 안전 fallback */
+var pk357TrimMemo = {};
+var pk357TrimMemoN = 0;
+function pk357TrimLogo(img) {
+  try {
+    var w0 = (img && (img.naturalWidth || img.width)) || 0;
+    var h0 = (img && (img.naturalHeight || img.height)) || 0;
+    if (!w0 || !h0) return null;
+    var kin = Math.min(1, 512 / Math.max(w0, h0));
+    var w = Math.max(1, Math.round(w0 * kin)), h = Math.max(1, Math.round(h0 * kin));
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    var cx = c.getContext('2d', { willReadFrequently: true });
+    if (!cx) return null;
+    cx.drawImage(img, 0, 0, w, h);
+    var d = cx.getImageData(0, 0, w, h).data;
+    var x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (var y = 0; y < h; y++) {
+      var row = y * w * 4;
+      for (var x = 0; x < w; x++) {
+        var i = row + x * 4;
+        if (d[i + 3] < 20) continue;
+        if (d[i] > 242 && d[i + 1] > 242 && d[i + 2] > 242) continue;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    }
+    if (x1 < x0 || y1 < y0) return null;
+    var bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    var ratio = (bw * bh) / (w * h);
+    if (ratio < 0.15 || ratio >= 0.98) return null;
+    var pad = Math.max(1, Math.round(Math.max(bw, bh) * 0.03));
+    var sx = Math.max(0, x0 - pad), sy = Math.max(0, y0 - pad);
+    var ex = Math.min(w, x1 + 1 + pad), ey = Math.min(h, y1 + 1 + pad);
+    var sw = ex - sx, sh = ey - sy;
+    var SIDE = 220;
+    var out = document.createElement('canvas');
+    out.width = SIDE; out.height = SIDE;
+    var ox = out.getContext('2d');
+    if (!ox) return null;
+    ox.imageSmoothingEnabled = true; ox.imageSmoothingQuality = 'high';
+    var sc = Math.min(SIDE / sw, SIDE / sh);
+    var dw = sw * sc, dh = sh * sc;
+    ox.drawImage(c, sx, sy, sw, sh, (SIDE - dw) / 2, (SIDE - dh) / 2, dw, dh);
+    return { canvas: out, dataUrl: out.toDataURL('image/png'), srcW: w0, srcH: h0, bw: bw, bh: bh, ratio: ratio, side: SIDE };
+  } catch (e) { return null; }
+}
+function pk357TrimDataUrl(src, cb) {
+  if (!src) { cb(''); return; }
+  if (Object.prototype.hasOwnProperty.call(pk357TrimMemo, src)) { cb(pk357TrimMemo[src]); return; }
+  var im = new Image();
+  im.onload = function () {
+    var r = pk357TrimLogo(im);
+    var out = (r && r.dataUrl) ? r.dataUrl : '';
+    if (pk357TrimMemoN > 32) { pk357TrimMemo = {}; pk357TrimMemoN = 0; }
+    pk357TrimMemo[src] = out; pk357TrimMemoN++;
+    cb(out);
+  };
+  im.onerror = function () { cb(''); };
+  im.src = src;
+}
+function pk357SetPrevLogo(img, src) {
+  if (!img) return;
+  img.src = src;
+  try { img.setAttribute('data-pk357-src', src); } catch (_) {}
+  pk357TrimDataUrl(src, function (trimmed) {
+    try {
+      if (!trimmed || img.getAttribute('data-pk357-src') !== src) return;
+      img.src = trimmed;
+    } catch (_) {}
+  });
+}
   function drawContainOrBox(ctx, img, x, y, w, h) {
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     var iw = img.naturalWidth || img.width || 0;
@@ -8401,6 +8502,7 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
   }
   window.__pk351Emblem = { mad: pk351EmblemMad, upgrade: pk351UpgradeLegacyEmblems };
 
+  window.__pk357 = { trim: pk357TrimLogo, dataUrl: pk357TrimDataUrl, preview: function (id) { updatePlayerLivePreview(id); } };
   window.__pkGetSlideState = function () { return state; };
   window.__pkApplyPulledRoster = function (items, emblems) {
     if (Array.isArray(items) && items.length) {
@@ -8583,12 +8685,17 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
       img.src = dataUrl;
     });
   }
-  function compressEmblem(dataUrl, maxBytesForPhoto) {
+  function compressEmblem(dataUrl, maxBytesForPhoto, trim357) {
     return new Promise(function (resolve) {
       if (!dataUrl) { resolve(''); return; }
       var img = new Image();
       img.onload = function () {
         try {
+          /* 357차: prevLogo 전용(trim357=true) — 서버에 올리기 전에 흰/투명 바깥 여백을 자동 제거한 캔버스로 압축 */
+          var srcE357 = img, swE357 = img.naturalWidth || 0, shE357 = img.naturalHeight || 0;
+          if (trim357) {
+            try { var trE357 = pk357TrimLogo(img); if (trE357 && trE357.canvas) { srcE357 = trE357.canvas; swE357 = trE357.canvas.width; shE357 = trE357.canvas.height; } } catch (_) {}
+          }
           var sizes = [120, 100, 84, 68, 56];
           var mimes = ['image/webp', 'image/jpeg'];
           var quals = [0.66, 0.50, 0.36];
@@ -8597,7 +8704,7 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
           for (var si = 0; si < sizes.length; si++) {
             var sz = sizes[si];
             c.width = sz; c.height = sz;
-            var sw = img.naturalWidth || sz, sh = img.naturalHeight || sz;
+            var sw = swE357 || sz, sh = shE357 || sz;
             var scale = Math.min(sz / sw, sz / sh);
             var dw = sw * scale, dh = sh * scale;
             var dx = (sz - dw) / 2, dy = (sz - dh) / 2;
@@ -8609,7 +8716,7 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
               } else {
                 ctx.clearRect(0, 0, sz, sz);
               }
-              ctx.drawImage(img, dx, dy, dw, dh);
+              ctx.drawImage(srcE357, dx, dy, dw, dh);
               for (var qi = 0; qi < quals.length; qi++) {
                 var out = c.toDataURL(mimes[mi], quals[qi]);
                 if (out && out.indexOf('data:') === 0 && utf8Len(out) <= maxBytesForPhoto) {
@@ -8837,7 +8944,7 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
               base.photo = thumb;
               if (utf8Len(JSON.stringify(base)) > MAX_PLAYER_BYTES) base.photo = '';
               if (!p.prevLogo) return '';
-              return compressEmblem(p.prevLogo, MAX_BYTES - 100);
+              return compressEmblem(p.prevLogo, MAX_BYTES - 100, true);
             }).then(function (ld) {
               if (ld) base.prevLogo = ld;
               if (base.num) {
