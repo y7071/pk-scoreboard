@@ -4578,6 +4578,28 @@ html.mode-display #pkWmBar{position:fixed!important;left:10px!important;bottom:4
 /* 리모컨 위치·테마 탭: 좌측 워터마크 칸(초기화 버튼 2개 → 2행 균등) */
 #extraControls .pk337-wmctl .wbtncol{grid-template-rows:repeat(2,1fr)!important}
 </style>
+<style id="pk338Style">
+/* === 338차: (추가) 손가락 드래그 보강 — #pkWmBar·자식 전부 touch-action:none · user-select:none · 자식 pointer-events:none(자식 이미지가 터치를 가로채지 못하게) · -webkit-user-drag:none */
+/* === 338차: ① 좌측 워터마크 잠금장치(wmLock) ② 파주 HK 듀얼 카드 'ONE TEAM ONE DREAM' 잘림 100% 완치(최대 108px + transform:scale 2차 클램프) ===
+   · 문구: 인라인 블록(자기 글자 폭 그대로) + 가로 정중앙 · transform-origin center center → 2차 scale 클램프 후에도 중심 dx 0
+   · 잠금: 리모컨 위치·테마 → 좌측 워터마크 칸 3줄 [위치 초기화][크기 초기화][🔓 잠금 해제 ↔ 🔒 잠김] · 잠김 시 나머지 버튼 disabled·흐림 */
+#pkWmBar #pkWmSloganText{display:inline-block!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;align-items:baseline!important;justify-content:flex-start!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;line-height:1!important;text-align:center!important;transform-origin:center center!important;will-change:transform!important}
+#extraControls .pk337-wmctl .wbtncol{grid-template-rows:repeat(3,1fr)!important}
+#wmControls #wmLockView{white-space:nowrap!important;font-weight:900!important}
+#wmControls #wmLockView[aria-pressed="true"]{background:linear-gradient(180deg,#7adccd,#4bb3a3)!important;color:#052622!important;box-shadow:0 0 0 1px rgba(159,230,217,.75)!important}
+#wmControls button.is-locked{opacity:.35!important;filter:grayscale(.65)!important;cursor:not-allowed!important;box-shadow:none!important}
+#wmControls button.is-locked:active{transform:none!important}
+#wmControls button:disabled{opacity:.35!important;filter:grayscale(.65)!important;cursor:not-allowed!important}
+#pkWmBar.pkwm-locked{cursor:default!important}
+#pkWmBar,#pkWmBar *{touch-action:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-user-drag:none!important;user-drag:none!important}
+#pkWmBar *{pointer-events:none!important}
+#pkWmBar img{pointer-events:none!important;-webkit-user-drag:none!important;user-drag:none!important;pointer-events:none!important}
+/* === 338차(추가 요청): 장면 B 듀얼 엠블럼 1:1 균형 확대 — 사각 대표 42×42 · 원형 HK 42×42(동일 높이) · 틈 11px · 듀얼 행 43px · 위 여백 3px · 좌우 15px씩 대칭 여백 · 아래 문구와 겹침 0 === */
+#pkWmBar .pkwm-dual{height:43px!important;min-height:43px!important;max-height:43px!important;margin:3px 0 0!important;gap:11px!important}
+#pkWmBar .pkwm-emblem.pkwm-main{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;border-radius:8px!important}
+#pkWmBar .pkwm-emblem.pkwm-circle{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important}
+#pkWmBar .pkwm-slogan{margin:2px 0 0!important}
+</style>
 </head>
 <body class="mode-remote">
 <div class="wrap">
@@ -5418,6 +5440,7 @@ html.mode-display #pkWmBar{position:fixed!important;left:10px!important;bottom:4
     <div class="wbtncol">
      <button type="button" class="clearbtn" id="wmMoveReset">위치 초기화</button>
      <button type="button" class="clearbtn" id="wmZoomReset">크기 초기화</button>
+     <button type="button" id="wmLockView" aria-pressed="false">🔓 잠금 해제</button>
     </div>
    </div>
   </div>
@@ -5600,7 +5623,7 @@ const match = {
  clock: { running: false, startedAt: 0, elapsedSec: 0 }
 };
 const vis = { pk: false, match: true };
-const extra = { clockVisible: true, venueVisible: true, venueName: DEFAULT_VENUE_NAME, sloganVisible: true, sloganText: DEFAULT_SLOGAN_TEXT, sloganColor: DEFAULT_SLOGAN_COLOR, ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0, ytVisible: true, tkOn: false, tkText: "", tkStaff: true, tks: 1, tky: 0, tksp: "normal", tkl: false, wmShow: true, wmScale: 100, wmX: 0, wmY: 0 };
+const extra = { clockVisible: true, venueVisible: true, venueName: DEFAULT_VENUE_NAME, sloganVisible: true, sloganText: DEFAULT_SLOGAN_TEXT, sloganColor: DEFAULT_SLOGAN_COLOR, ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0, ytVisible: true, tkOn: false, tkText: "", tkStaff: true, tks: 1, tky: 0, tksp: "normal", tkl: false, wmShow: true, wmScale: 100, wmX: 0, wmY: 0, wmLock: false };
 /* 상단 축하 배너: 처음에는 숨김, 문구·사진·모양은 [적용] 때만 방송으로 보낸다 */
 const celebrate = { visible: false, style: "banner", text: DEFAULT_CELEBRATE_TEXT, photo: "", photoPos: "left", bg: "", fg: "" };
 const CELEBRATE_PHOTO_POSITIONS = ["left", "top", "right"];
@@ -5827,7 +5850,8 @@ function buildInfoPayload(){
   wmv: extra.wmShow !== false,
   wms: clampWmScale(extra.wmScale),
   wmx: clampWmOffset(extra.wmX),
-  wmy: clampWmOffset(extra.wmY)
+  wmy: clampWmOffset(extra.wmY),
+  wml: extra.wmLock === true
  };
 }
 function saveState(){
@@ -8661,6 +8685,7 @@ function pk337ApplyWmView(){
  }
  var zl = document.getElementById("wmZoomLabel");
  if (zl) zl.textContent = Math.round(clampWmScale(extra.wmScale)) + "%";
+ if (typeof pk337ScheduleWmFit === "function") pk337ScheduleWmFit(); /* 338차: 크기 변경 때마다 문구 재측정·재클램프 */
 }
 /* --- 장면 B 문구 실측 자동 맞춤 (canvas.measureText + DOM Range, computed font 반영) --- */
 function pk337FitCtx(){
@@ -8668,6 +8693,32 @@ function pk337FitCtx(){
  try { pk337WmCanvas = document.createElement("canvas").getContext("2d"); } catch (e) { pk337WmCanvas = false; }
  return pk337WmCanvas;
 }
+var PK338_WM_MAX_W = 108, PK338_WM_FS_MAX = 9.5, PK338_WM_FS_MIN = 5.5, PK338_WM_FS_STEP = 0.25;
+var pk338WmClamp = { scale: 1, layoutW: 0, renderedW: 0, maxW: PK338_WM_MAX_W, clamped: false, at: 0 };
+window.__pk338WmClamp = pk338WmClamp;
+function pk338WmRangeW(el){
+ try { var r = document.createRange(); r.selectNodeContents(el); var b = r.getBoundingClientRect(); return isFinite(b.width) ? b.width : 0; } catch (e) { return 0; }
+}
+/* 2차 수학적 강제 클램프 — 실제 그려진 폭이 maxW(108px)를 넘으면 transform:scale(s), s = min(1, 108 / 실제폭) 로 즉시 강제 축소
+   → 폰트가 늦게 로드되거나 시스템 글자 확대·초광폭 폰트라도 실제 그려진 픽셀 폭 ≤ 108px · 좌우 여백 ≥ 10px · 잘림 0 보장 */
+function pk338ApplyWmTextClamp(el, maxW){
+ if (!el) return null;
+ var mw = (Number(maxW) > 0) ? Number(maxW) : PK338_WM_MAX_W;
+ el.style.removeProperty("transform");
+ var w = pk338WmRangeW(el);
+ if (!(w > 0)) return null;
+ var s = Math.min(1, mw / w);
+ if (s < 0.9999 && s > 0){
+  var s4 = Math.round(s * 10000) / 10000;
+  el.style.setProperty("transform", "scale(" + s4 + ")", "important");
+  var rw = pk338WmRangeW(el); /* transform 반영된 실제 그려진 폭 */
+  pk338WmClamp.scale = s4; pk338WmClamp.layoutW = Math.round(w * 100) / 100; pk338WmClamp.renderedW = Math.round((rw > 0 ? rw : w * s4) * 100) / 100; pk338WmClamp.clamped = true; pk338WmClamp.maxW = mw; pk338WmClamp.at = Date.now();
+ } else {
+  pk338WmClamp.scale = 1; pk338WmClamp.layoutW = Math.round(w * 100) / 100; pk338WmClamp.renderedW = Math.round(w * 100) / 100; pk338WmClamp.clamped = false; pk338WmClamp.maxW = mw; pk338WmClamp.at = Date.now();
+ }
+ return pk338WmClamp;
+}
+window.__pk338ApplyWmTextClamp = pk338ApplyWmTextClamp;
 function pk337FitWmSlogan(){
  var bar = document.getElementById("pkWmBar");
  var el = document.getElementById("pkWmSloganText");
@@ -8677,7 +8728,11 @@ function pk337FitWmSlogan(){
  var bcs = getComputedStyle(box);
  var avail = box.clientWidth - (parseFloat(bcs.paddingLeft) || 0) - (parseFloat(bcs.paddingRight) || 0);
  if (!(avail > 0)) return null;
- var maxW = Math.round((avail - 6) * 100) / 100; /* 좌우 안전 여백 3px씩 */
+ /* 338차: 128px 외곽 박스 안 좌우 최소 10px씩 안전 여백 → 최대 렌더 폭 108px (기존 118px → 108px) */
+ var maxW = Math.min(PK338_WM_MAX_W, Math.floor(avail * 100) / 100); /* 108px 고정 — 128px 박스 좌우 최소 10px 여백 */
+ el.style.removeProperty("transform");
+ el.style.removeProperty("font-size");
+ el.style.removeProperty("letter-spacing");
  var cs = getComputedStyle(el);
  var text = el.textContent || "";
  var family = cs.fontFamily || "sans-serif", weight = cs.fontWeight || "900", style = cs.fontStyle || "normal";
@@ -8689,24 +8744,20 @@ function pk337FitWmSlogan(){
   try { ctx.letterSpacing = (Math.round(lsPx * 100) / 100) + "px"; } catch (e) {}
   try { return ctx.measureText(text).width; } catch (e) { return 0; }
  };
- var rangeWidth = function(){
-  try { var r = document.createRange(); r.selectNodeContents(el); var b = r.getBoundingClientRect(); return isFinite(b.width) ? b.width : 0; } catch (e) { return 0; }
- };
  var baseLs = (cs.letterSpacing === "normal" || !cs.letterSpacing) ? 0 : (parseFloat(cs.letterSpacing) || 0);
- el.style.removeProperty("letter-spacing");
  var lsList = [baseLs];
  if (baseLs > 0.35 + 0.001) lsList.push(0.15); /* 넓은 폰트: 자간을 먼저 줄여 글자를 최대한 크게 */
  var res = null;
  for (var li = 0; li < lsList.length && !res; li++){
   var lsp = lsList[li];
   if (Math.abs(lsp - baseLs) > 0.001) el.style.setProperty("letter-spacing", lsp + "px", "important");
-  for (var fs = 12; fs >= 6 - 0.001; fs = Math.round((fs - 0.25) * 100) / 100){
+  for (var fs = PK338_WM_FS_MAX; fs >= PK338_WM_FS_MIN - 0.001; fs = Math.round((fs - PK338_WM_FS_STEP) * 100) / 100){
    var cw = widthOf(fs, lsp);
    if (cw > maxW + 0.001) continue;
    el.style.setProperty("font-size", fs + "px", "important");
-   var dw = rangeWidth();
-   if (dw <= maxW + 0.001 && el.scrollWidth <= el.clientWidth){
-    res = { fs: fs, ls: lsp, canvasW: Math.round(cw * 100) / 100, domW: Math.round(dw * 100) / 100, maxW: maxW, avail: avail, fits: true, scrollW: el.scrollWidth, clientW: el.clientWidth };
+   var dw = pk338WmRangeW(el);
+   if (dw > 0 && dw <= maxW + 0.001 && el.scrollWidth <= maxW + 0.001){
+    res = { fs: fs, ls: lsp, canvasW: Math.round(cw * 100) / 100, domW: Math.round(dw * 100) / 100, maxW: maxW, avail: avail, fitStage: "font-size", scrollW: el.scrollWidth, clientW: el.clientWidth };
     break;
    }
   }
@@ -8714,10 +8765,17 @@ function pk337FitWmSlogan(){
  if (!res){
   var lsp2 = lsList[lsList.length - 1];
   if (Math.abs(lsp2 - baseLs) > 0.001) el.style.setProperty("letter-spacing", lsp2 + "px", "important");
-  el.style.setProperty("font-size", "6px", "important");
-  res = { fs: 6, ls: lsp2, canvasW: Math.round(widthOf(6, lsp2) * 100) / 100, domW: Math.round(rangeWidth() * 100) / 100, maxW: maxW, avail: avail, fits: false, scrollW: el.scrollWidth, clientW: el.clientWidth };
+  el.style.setProperty("font-size", PK338_WM_FS_MIN + "px", "important");
+  res = { fs: PK338_WM_FS_MIN, ls: lsp2, canvasW: Math.round(widthOf(PK338_WM_FS_MIN, lsp2) * 100) / 100, domW: Math.round(pk338WmRangeW(el) * 100) / 100, maxW: maxW, avail: avail, fitStage: "clamp", scrollW: el.scrollWidth, clientW: el.clientWidth };
  }
+ var cl = pk338ApplyWmTextClamp(el, maxW);
+ if (cl){
+  res.scale = cl.scale; res.layoutW = cl.layoutW; res.renderedW = cl.renderedW; res.clamped = cl.clamped;
+  if (cl.clamped) res.fitStage = "clamp";
+ } else { res.scale = 1; res.layoutW = res.domW; res.renderedW = res.domW; res.clamped = false; }
+ res.fits = (res.renderedW > 0 && res.renderedW <= maxW + 0.001);
  pk337WmFit.fs = res.fs; pk337WmFit.ls = res.ls; pk337WmFit.domW = res.domW; pk337WmFit.maxW = res.maxW; pk337WmFit.avail = res.avail; pk337WmFit.fits = res.fits; pk337WmFit.at = Date.now();
+ pk337WmFit.scale = res.scale; pk337WmFit.renderedW = res.renderedW; pk337WmFit.layoutW = res.layoutW; pk337WmFit.clamped = res.clamped; pk337WmFit.fitStage = res.fitStage;
  return res;
 }
 window.__pk337FitWmSlogan = pk337FitWmSlogan;
@@ -8735,6 +8793,7 @@ window.addEventListener("orientationchange", pk337ScheduleWmFit);
 if (document.fonts && document.fonts.ready && document.fonts.ready.then){
  try { document.fonts.ready.then(function(){ pk337ScheduleWmFit(); }); } catch (e) {}
 }
+try { if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", pk337ScheduleWmFit); } catch (e) {} /* 338차: 폰트 늦게 로드되면 재측정 */
 if (typeof ResizeObserver === "function"){
  try {
   var pk337RO = new ResizeObserver(function(){ pk337ScheduleWmFit(); });
@@ -8813,8 +8872,41 @@ function pk337RenderWm(){
  if (st) st.textContent = show ? "보임" : "숨김";
  document.body.dataset.wmVisible = show ? "1" : "0";
  if (show) pk337SyncWmAlt(); else pk337WmStop();
+ if (typeof pk338SyncWmLockUI === "function") pk338SyncWmLockUI(); /* 338차: 잠금 UI(🔓 잠금 해제 ↔ 🔒 잠김 · 버튼 disabled) 동기화 */
 }
 window.__pk337RenderWm = pk337RenderWm;
+/* === 338차: 좌측 워터마크 잠금장치(wmLock) — 상태: extra.wmLock(기본 false) → buildInfoPayload info.wml → RTDB 실시간 동기화 ===
+   · 리모컨 [🔓 잠금 해제 ↔ 🔒 잠김] 토글은 항상 눌림 가능 · 잠기면 +/− · ▲◀▼▶ · 위치/크기 초기화 버튼 disabled(흐림) + 클릭 무시
+   · 방송 화면 #pkWmBar 손가락 1개 드래그 · 2개 핀치 완전 차단 · 화면 보임/숨김(wmVisBtn)과 교대 크로스페이드는 잠금과 무관하게 그대로 동작 */
+function pk338SyncWmLockUI(){
+ var locked = extra.wmLock === true;
+ var lb = document.getElementById("wmLockView");
+ if (lb){
+  lb.textContent = locked ? "🔒 잠김" : "🔓 잠금 해제";
+  lb.setAttribute("aria-pressed", String(locked));
+  lb.setAttribute("aria-label", locked ? "좌측 워터마크 위치·크기 잠김 — 눌러서 잠금 해제" : "좌측 워터마크 위치·크기 잠금 — 눌러서 잠그기");
+ }
+ ["wmZoomIn","wmZoomOut","wmMoveUp","wmMoveDown","wmMoveLeft","wmMoveRight","wmMoveReset","wmZoomReset"].forEach(function(id){
+  var b = document.getElementById(id);
+  if (b){ b.disabled = locked; b.classList.toggle("is-locked", locked); b.setAttribute("aria-disabled", String(locked)); }
+ });
+ var bar = document.getElementById("pkWmBar");
+ if (bar) bar.classList.toggle("pkwm-locked", locked);
+ document.body.dataset.wmLocked = locked ? "1" : "0";
+}
+window.__pk338SyncWmLockUI = pk338SyncWmLockUI;
+(function(){
+ var lb = document.getElementById("wmLockView");
+ if (!lb) return;
+ lb.addEventListener("click", function(){
+  if (isDisplayMode) return;
+  extra.wmLock = !(extra.wmLock === true);
+  pk338SyncWmLockUI();
+  commitLocalChange();
+  showNotice(extra.wmLock ? "좌측 워터마크 위치·크기를 잠갔습니다." : "좌측 워터마크 잠금을 해제했습니다.");
+ });
+ pk338SyncWmLockUI();
+})();
 /* --- 장면 B 엠블럼 이미지: 기존 내장 자산(PK318_CREST_SQ · PK318_HK_CIRCLE) 재사용(중복 용량 0) --- */
 (function(){
  var mainImg = document.getElementById("pkWmMainImg");
@@ -8827,11 +8919,13 @@ window.__pk337RenderWm = pk337RenderWm;
  var bar = document.getElementById("pkWmBar");
  function persistWm(){ if (isDisplayMode) saveState(); else commitLocalChange(); }
  function wmZoom(delta){
+  if (extra.wmLock === true){ showNotice("좌측 워터마크 위치·크기가 잠겨 있습니다. 잠금을 해제한 뒤 바꿔 주세요."); return; } /* 338차: 잠김 차단 */
   extra.wmScale = clampWmScale(clampWmScale(extra.wmScale) + delta);
   pk337ApplyWmView();
   persistWm();
  }
  function wmMove(dx, dy){
+  if (extra.wmLock === true){ showNotice("좌측 워터마크 위치·크기가 잠겨 있습니다. 잠금을 해제한 뒤 움직여 주세요."); return; } /* 338차: 잠김 차단 */
   extra.wmX = clampWmOffset(clampWmOffset(extra.wmX) + dx);
   extra.wmY = clampWmOffset(clampWmOffset(extra.wmY) + dy);
   pk337ApplyWmView();
@@ -8847,11 +8941,13 @@ window.__pk337RenderWm = pk337RenderWm;
  if (mr) mr.addEventListener("click", function(){ wmMove(PK337_WM_MOVE, 0); });
  var mz = document.getElementById("wmMoveReset"), zz = document.getElementById("wmZoomReset");
  if (mz) mz.addEventListener("click", function(){
+  if (extra.wmLock === true){ showNotice("좌측 워터마크 위치·크기가 잠겨 있습니다. 잠금을 해제한 뒤 초기화해 주세요."); return; } /* 338차: 잠김 차단 */
   extra.wmX = 0; extra.wmY = 0;
   pk337ApplyWmView(); persistWm();
   showNotice("좌측 워터마크 위치를 초기화했습니다.");
  });
  if (zz) zz.addEventListener("click", function(){
+  if (extra.wmLock === true){ showNotice("좌측 워터마크 위치·크기가 잠겨 있습니다. 잠금을 해제한 뒤 초기화해 주세요."); return; } /* 338차: 잠김 차단 */
   extra.wmScale = 100;
   pk337ApplyWmView(); persistWm();
   showNotice("좌측 워터마크 크기를 초기화했습니다.");
@@ -8859,17 +8955,28 @@ window.__pk337RenderWm = pk337RenderWm;
  var wmVisBtn = document.getElementById("wmVisBtn");
  if (wmVisBtn) wmVisBtn.addEventListener("click", function(){ setExtraVisibility("wm", !(extra.wmShow !== false)); });
  if (bar){
-  var drag = null, pinch = null, activeTouches = 0;
+  /* 338차(추가 제보 보강): 손가락 드래그 — 터치는 touchstart/touchmove/touchend 전담, 마우스·펜은 pointer 이벤트 전담(중복 처리 0)
+     · #pkWmBar touch-action:none · user-select:none · 자식 전부 pointer-events:none · 자식 이미지 draggable=false + dragstart 차단(고스트 드래그 방지)
+     · wmLock === true 이면 1개 드래그·2개 핀치 모두 100% 차단 */
+  var wmImgs = bar.querySelectorAll("img");
+  for (var wi = 0; wi < wmImgs.length; wi++){ try { wmImgs[wi].draggable = false; wmImgs[wi].setAttribute("draggable", "false"); } catch (err) {} }
+  bar.addEventListener("dragstart", function(e){ e.preventDefault(); });
+  bar.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  var drag = null, pinch = null;
   var DRAG_T = 6;
+  /* --- 마우스·펜: pointer 이벤트 (터치 pointer 는 아래 touch 이벤트로 일원화하므로 무시) --- */
   bar.addEventListener("pointerdown", function(e){
-   if (e.pointerType === "touch") activeTouches++;
+   if (e.pointerType === "touch") return;
+   if (extra.wmLock === true) return; /* 338차: 잠김이면 드래그 시작 무시 */
    if (e.pointerType === "mouse" && e.button !== 0) return;
-   if (activeTouches >= 2 || pinch) return;
-   drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, bx: clampWmOffset(extra.wmX), by: clampWmOffset(extra.wmY), moved: false };
+   if (pinch) return;
+   drag = { src: "pointer", id: e.pointerId, sx: e.clientX, sy: e.clientY, bx: clampWmOffset(extra.wmX), by: clampWmOffset(extra.wmY), moved: false };
+   if (e.cancelable) e.preventDefault();
   });
-  /* pointermove/pointerup 는 window 에서 받는다 — 첫 이동이 빠르게 요소 밖을 지나쳐도 드래그가 끊기지 않게 */
+  /* pointermove/pointerup 은 window 에서 받는다 — 첫 이동이 빠르게 요소 밖을 지나쳐도 드래그가 끊기지 않게 */
   window.addEventListener("pointermove", function(e){
-   if (!drag || e.pointerId !== drag.id) return;
+   if (!drag || drag.src !== "pointer" || e.pointerId !== drag.id) return;
+   if (extra.wmLock === true){ drag = null; bar.classList.remove("pkwm-dragging"); return; } /* 338차: 드래그 도중 잠기면 즉시 중단 */
    var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
    if (!drag.moved){
     if (Math.hypot(dx, dy) < DRAG_T) return;
@@ -8883,8 +8990,7 @@ window.__pk337RenderWm = pk337RenderWm;
    if (e.cancelable) e.preventDefault();
   });
   function endDrag(e){
-   if (e && e.pointerType === "touch" && activeTouches > 0) activeTouches--;
-   if (!drag || (e && e.pointerId !== drag.id)) return;
+   if (!drag || drag.src !== "pointer" || (e && e.pointerId !== drag.id)) return;
    try { if (drag.moved && bar.releasePointerCapture) bar.releasePointerCapture(drag.pointerId); } catch (err) {}
    var moved = drag.moved;
    drag = null;
@@ -8893,26 +8999,56 @@ window.__pk337RenderWm = pk337RenderWm;
   }
   window.addEventListener("pointerup", endDrag);
   window.addEventListener("pointercancel", endDrag);
+  /* --- 손가락: touch 이벤트 (1개 = 드래그 · 2개 = 핀치 확대/축소) --- */
   var tdist = function(t){ return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); };
+  function findTouch(list, id){ for (var i = 0; list && i < list.length; i++){ if (list[i].identifier === id) return list[i]; } return null; }
   bar.addEventListener("touchstart", function(e){
+   if (extra.wmLock === true) return; /* 338차: 잠김이면 드래그·핀치 시작 무시 */
    if (e.touches.length >= 2){
     drag = null;
     bar.classList.remove("pkwm-dragging");
     var d = tdist(e.touches);
     pinch = { d0: d > 0 ? d : 1, s0: clampWmScale(extra.wmScale) };
     if (e.cancelable) e.preventDefault();
+    return;
    }
+   var t0 = e.touches[0];
+   if (t0){
+    drag = { src: "touch", id: t0.identifier, sx: t0.clientX, sy: t0.clientY, bx: clampWmOffset(extra.wmX), by: clampWmOffset(extra.wmY), moved: false };
+   }
+   if (e.cancelable) e.preventDefault();
   }, { passive: false });
   bar.addEventListener("touchmove", function(e){
+   if (extra.wmLock === true){ drag = null; pinch = null; bar.classList.remove("pkwm-dragging"); return; } /* 338차: 도중 잠기면 즉시 중단 */
    if (pinch && e.touches.length >= 2){
     var d = tdist(e.touches);
     extra.wmScale = clampWmScale(pinch.s0 * (d / pinch.d0));
     pk337ApplyWmView();
     if (e.cancelable) e.preventDefault();
+    return;
    }
+   if (!drag || drag.src !== "touch") return;
+   var t = findTouch(e.touches, drag.id);
+   if (!t) return;
+   var dx = t.clientX - drag.sx, dy = t.clientY - drag.sy;
+   if (!drag.moved){
+    if (Math.hypot(dx, dy) < DRAG_T) return;
+    drag.moved = true;
+    bar.classList.add("pkwm-dragging");
+   }
+   extra.wmX = clampWmOffset(drag.bx + dx);
+   extra.wmY = clampWmOffset(drag.by + dy);
+   pk337ApplyWmView();
+   if (e.cancelable) e.preventDefault();
   }, { passive: false });
   function endTouch(e){
    if (pinch && (!e.touches || e.touches.length < 2)){ pinch = null; persistWm(); }
+   if (drag && drag.src === "touch" && (!e.touches || e.touches.length === 0 || !findTouch(e.touches, drag.id))){
+    var moved = drag.moved;
+    drag = null;
+    bar.classList.remove("pkwm-dragging");
+    if (moved) persistWm();
+   }
   }
   bar.addEventListener("touchend", endTouch);
   bar.addEventListener("touchcancel", endTouch);
@@ -9218,7 +9354,7 @@ function parseMatchState(raw){
 }
 function parseInfoState(raw){
  const m = (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : null;
- if (!m) return { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0, evs: 1, scs: 1, evx: 0, evy: 0, scx: 0, scy: 0, evl: false, scl: false, vsScale: 1, vsX: 0, vsY: 0, ytVisible: true, tkOn: false, tkText: "", tkStaff: true, tks: 1, tky: 0, tksp: "normal", tkl: false, wmShow: true, wmScale: 100, wmX: 0, wmY: 0 };
+ if (!m) return { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0, evs: 1, scs: 1, evx: 0, evy: 0, scx: 0, scy: 0, evl: false, scl: false, vsScale: 1, vsX: 0, vsY: 0, ytVisible: true, tkOn: false, tkText: "", tkStaff: true, tks: 1, tky: 0, tksp: "normal", tkl: false, wmShow: true, wmScale: 100, wmX: 0, wmY: 0, wmLock: false };
  const sloganText = typeof m.sg === "string" ? m.sg.replace(/\s+/g, " ").trim().slice(0, MAX_SLOGAN_CHARS) : DEFAULT_SLOGAN_TEXT;
  const celeText = typeof m.ct === "string" ? m.ct.replace(/\s+/g, " ").trim().slice(0, MAX_CELEBRATE_CHARS) : DEFAULT_CELEBRATE_TEXT;
  return {
@@ -9263,7 +9399,8 @@ function parseInfoState(raw){
   wmShow: m.wmv !== false,
   wmScale: clampWmScale(Number(m.wms) || 100),
   wmX: clampWmOffset(Number(m.wmx) || 0),
-  wmY: clampWmOffset(Number(m.wmy) || 0)
+  wmY: clampWmOffset(Number(m.wmy) || 0),
+  wmLock: m.wml === true
  };
 }
 function parseViewState(raw){
@@ -9302,7 +9439,7 @@ function parseSyncState(payload){
  rounds = Math.min(rounds, MAX_ROUNDS);
  const visRaw = (payload.vis && typeof payload.vis === "object" && !Array.isArray(payload.vis)) ? payload.vis : null;
  const visState = visRaw ? { pk: visRaw.pk === true, match: visRaw.match === true } : { pk: true, match: false };
- const infoState = (payload.info && typeof payload.info === "object" && !Array.isArray(payload.info)) ? parseInfoState(payload.info) : { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0, evs: 1, scs: 1, evx: 0, evy: 0, scx: 0, scy: 0, evl: false, scl: false, vsScale: 1, vsX: 0, vsY: 0, ytVisible: true, tkOn: false, tkText: "", tkStaff: true, tks: 1, tky: 0, tksp: "normal", tkl: false, wmShow: true, wmScale: 100, wmX: 0, wmY: 0 };
+ const infoState = (payload.info && typeof payload.info === "object" && !Array.isArray(payload.info)) ? parseInfoState(payload.info) : { clockVisible: false, venueVisible: false, venueName: "", sloganVisible: false, sloganText: "", sloganColor: DEFAULT_SLOGAN_COLOR, celeVisible: false, celeStyle: "banner", celeText: "", celePhoto: "", celeBg: "", celeFg: "", celePhotoPos: "left", ev: null, sc: "", hy: 0, hr: 0, ay: 0, ar: 0, evs: 1, scs: 1, evx: 0, evy: 0, scx: 0, scy: 0, evl: false, scl: false, vsScale: 1, vsX: 0, vsY: 0, ytVisible: true, tkOn: false, tkText: "", tkStaff: true, tks: 1, tky: 0, tksp: "normal", tkl: false, wmShow: true, wmScale: 100, wmX: 0, wmY: 0, wmLock: false };
  return {
   seq: Math.floor(seq),
   ts: Math.floor(ts),
@@ -9476,6 +9613,7 @@ function applySyncedState(s){
  extra.wmScale = clampWmScale(s.info.wmScale);
  extra.wmX = clampWmOffset(s.info.wmX);
  extra.wmY = clampWmOffset(s.info.wmY);
+ extra.wmLock = s.info.wmLock === true;
  if (s.info.ev) {
   extra.ev = s.info.ev;
   maybeShowEventToast(extra.ev);
@@ -9776,6 +9914,7 @@ function restoreSavedState(){
   extra.wmScale = clampWmScale(info.wmScale);
   extra.wmX = clampWmOffset(info.wmX);
   extra.wmY = clampWmOffset(info.wmY);
+  extra.wmLock = info.wmLock === true;
  }
  if (data.match && typeof data.match === "object" && !Array.isArray(data.match)){
   const parsed = parseMatchState(data.match);
