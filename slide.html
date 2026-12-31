@@ -8524,6 +8524,11 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
   var ROSTER_LS_KEY = 'pk_synced_roster_v1';
   var ROSTER_TIMEOUT_MS = 8000;
   var MAX_BYTES = 3850;
+  /* 353차: Firebase RTDB는 선수 1명 항목이 수십 KB여도 가볍다 — 옛 ntfy 4096바이트 한도 시절의 4KB 절단 가드가
+     선수 사진을 112px 저화질로 찌그러뜨리던 원인. 선수 사진은 360px 고화질 WebP로 올린다. */
+  var MAX_PHOTO_BYTES = 48000;        /* 353차: 선수 사진 1명 상한 (360×360 WebP q0.84 보통 12~30KB) */
+  var MAX_PLAYER_BYTES = 60000;       /* 353차: 선수 1명 항목(사진+전 소속 로고) 절단 가드 상한 (옛 4000) */
+  var MAX_STAFF_PHOTO_BYTES = 24000;  /* 353차: 코칭스태프 사진 상한 (옛 2200) */
   var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
               (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
@@ -8542,11 +8547,14 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
       var img = new Image();
       img.onload = function () {
         try {
-          var sizes = [112, 96, 80, 64];
+          /* 353차: 선수 사진 360px 고화질 — 180×180 골 프로 카드 액자에서도 선명하게 (옛 112px 저화질 대체) */
+          var sizes = [360, 300, 240, 180, 140];
           var mimes = ['image/webp', 'image/jpeg'];
-          var quals = [0.62, 0.50, 0.38];
+          var quals = [0.84, 0.74, 0.62, 0.50];
           var c = document.createElement('canvas');
           var ctx = c.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
           for (var si = 0; si < sizes.length; si++) {
             var sz = sizes[si];
             c.width = sz; c.height = sz;
@@ -8823,10 +8831,11 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
               photo: '',
               prevLogo: ''
             };
-            var avail = Math.max(0, MAX_BYTES - utf8Len(JSON.stringify(base)) - 12);
+            /* 353차: 선수 사진은 MAX_PHOTO_BYTES(48000) 예산 — 옛 4KB 절단 가드 상향 */
+            var avail = Math.max(0, MAX_PHOTO_BYTES - utf8Len(JSON.stringify(base)) - 12);
             return compressAvatar(p.dataUrl || '', avail).then(function (thumb) {
               base.photo = thumb;
-              if (utf8Len(JSON.stringify(base)) > 4000) base.photo = '';
+              if (utf8Len(JSON.stringify(base)) > MAX_PLAYER_BYTES) base.photo = '';
               if (!p.prevLogo) return '';
               return compressEmblem(p.prevLogo, MAX_BYTES - 100);
             }).then(function (ld) {
@@ -8872,7 +8881,7 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
               name: String(stf.name || '').trim().slice(0, 20),
               photo: ''
             };
-            return compressAvatar(stf.dataUrl || '', 2200).then(function (thumb) {
+            return compressAvatar(stf.dataUrl || '', MAX_STAFF_PHOTO_BYTES).then(function (thumb) {
               if (thumb) sbase.photo = thumb;
               rosterPayload.staff.push(sbase);
               localCache.staff.push(sbase);
