@@ -3737,7 +3737,10 @@ body.mode-remote.pk-tabs-collapsed #tabs{display:none!important}
 }
 /* === 314차 4번: ⚽ 골 자막 배너 — 글자 길이에 맞는 아담한 fit-content + 우측 360°(1바퀴) 회전 상승(0~0.65s) → 중앙 멈춤(0.65~1.25s) → 3.0초 매끄러운 축소 하강(1.25~4.25s) + 0.1875초×16회 빠른 금빛 깜빡임 → 티커 위 6px 안착(4.25~5.8s) → 0.45초 퇴장   [319차: 317차 3D 두근거림 펄스·호흡 펄스 제거 → 316차 매끄러운 하강 복원, 0.1875초×16 깜빡임은 유지]
    transform·opacity·box-shadow·filter만 사용해 레이아웃 밀림 0 · 316차 중앙 확대 배율(--ev-gs 가로 방송 2.65 / 가로 리모컨 2.0 / ≤560px 방송·리모컨 1.55) + 화면 폭 안전 상한(--ev-gcap, 319차 펄스 제거로 /1.12 여유 제거 — 316차와 동일) · 골(goal) 이벤트만 적용 === */
-.event-toast.is-goal-sparkle{--ev-gs:2.65;animation:pkGoalToastFly 5.8s linear backwards,pkGoalToastSparkle 5.8s linear backwards;transform-origin:center center!important}
+/* 355차: 골 자막 반짝임 제거 — 연속 깜빡임(pkGoalToastSparkle · brightness flash · 금빛 box-shadow 교차)만 빼고
+   부드러운 상승(0~0.65s) → 중앙(1.25s까지) → 매끄러운 하강(1.25~4.25s) → 안착(4.25~5.8s) pkGoalToastFly 5.8s 그대로.
+   점수판 득점 반짝임(.pk-goal-team pkGoalTeamPop)은 무변경 */
+.event-toast.is-goal-sparkle{--ev-gs:2.65;animation:pkGoalToastFly 5.8s linear backwards;transform-origin:center center!important}
 @media (max-width:560px){.event-toast.is-goal-sparkle{--ev-gs:1.55}}
 /* 리모컨 작은 미리보기 창에서도 골 자막이 화면 안에 들어오도록 배율 제한 */
 @media (min-width:561px){body.mode-remote .event-toast.is-goal-sparkle{--ev-gs:2.0;transform-origin:center center!important}}
@@ -3752,47 +3755,7 @@ body .event-toast.is-goal-sparkle{transform:translate(var(--ev-tx0,calc(-50% + v
  73.2759%{transform:translate(var(--ev-tx0,calc(-50% + var(--ev-x,0px))),calc(var(--ev-ty0,var(--ev-y,0px)) + 50% * (1 - var(--ev-s0,1)))) scale(var(--ev-s0,1)) rotate(360deg);opacity:1;animation-timing-function:linear}
  100%{transform:translate(var(--ev-tx0,calc(-50% + var(--ev-x,0px))),calc(var(--ev-ty0,var(--ev-y,0px)) + 50% * (1 - var(--ev-s0,1)))) scale(var(--ev-s0,1)) rotate(360deg);opacity:1}
 }
-@keyframes pkGoalToastSparkle{
- 0%{box-shadow:0 0 0 0 rgba(255,244,180,0),0 0 0 0 rgba(255,193,40,0),0 4px 16px rgba(0,0,0,.48),inset 0 0 0 rgba(255,250,220,0);filter:brightness(1)}
- 7.2414%{box-shadow:0 0 0 2px rgba(255,244,180,.72),0 0 18px 6px rgba(255,193,40,.62),0 4px 16px rgba(0,0,0,.48),inset 0 0 12px rgba(255,250,220,.30);filter:brightness(1.13)}
- 11.2069%{box-shadow:0 0 0 3px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.27);animation-timing-function:linear}
- 21.5517%{box-shadow:0 0 0 3px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.27);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 23.1681%{box-shadow:0 0 0 1.5px rgba(255,244,180,.30),0 0 7px 2px rgba(255,193,40,.22),0 4px 16px rgba(0,0,0,.48),inset 0 0 0 rgba(255,250,220,0);filter:brightness(1.03);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 24.7845%{box-shadow:0 0 0 3px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.27);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 26.4009%{box-shadow:0 0 0 1.5px rgba(255,244,180,.30),0 0 7px 2px rgba(255,193,40,.22),0 4px 16px rgba(0,0,0,.48),inset 0 0 0 rgba(255,250,220,0);filter:brightness(1.03);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 28.0172%{box-shadow:0 0 0 3px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.27);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 29.6336%{box-shadow:0 0 0 1.5px rgba(255,244,180,.30),0 0 7px 2px rgba(255,193,40,.22),0 4px 16px rgba(0,0,0,.48),inset 0 0 0 rgba(255,250,220,0);filter:brightness(1.03);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 31.25%{box-shadow:0 0 0 3px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.27);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 32.8664%{box-shadow:0 0 0 1.5px rgba(255,244,180,.30),0 0 7px 2px rgba(255,193,40,.22),0 4px 16px rgba(0,0,0,.48),inset 0 0 0 rgba(255,250,220,0);filter:brightness(1.03);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 34.4828%{box-shadow:0 0 0 3px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.27);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 36.0991%{box-shadow:0 0 0 1.5px rgba(255,244,180,.30),0 0 7px 2px rgba(255,193,40,.22),0 4px 16px rgba(0,0,0,.48),inset 0 0 0 rgba(255,250,220,0);filter:brightness(1.03);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 37.7155%{box-shadow:0 0 0 3px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.27);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 39.3319%{box-shadow:0 0 0 1.5px rgba(255,244,180,.30),0 0 7px 2px rgba(255,193,40,.22),0 4px 16px rgba(0,0,0,.48),inset 0 0 0 rgba(255,250,220,0);filter:brightness(1.03);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 40.9483%{box-shadow:0 0 0 3px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.27);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 42.5647%{box-shadow:0 0 0 1.5px rgba(255,244,180,.30),0 0 7px 2px rgba(255,193,40,.22),0 4px 16px rgba(0,0,0,.48),inset 0 0 0 rgba(255,250,220,0);filter:brightness(1.03);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 44.181%{box-shadow:0 0 0 3px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.27);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 45.7974%{box-shadow:0 0 0 1.5px rgba(255,244,180,.30),0 0 7px 2px rgba(255,193,40,.22),0 4px 16px rgba(0,0,0,.48),inset 0 0 0 rgba(255,250,220,0);filter:brightness(1.03);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 47.4138%{box-shadow:0 0 0 3px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.27);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 49.0302%{box-shadow:0 0 0 1.5px rgba(255,244,180,.30),0 0 7px 2px rgba(255,193,40,.22),0 4px 16px rgba(0,0,0,.48),inset 0 0 0 rgba(255,250,220,0);filter:brightness(1.03);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 50.6466%{box-shadow:0 0 0 3px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.27);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 52.2629%{box-shadow:0 0 0 1.5px rgba(255,244,180,.30),0 0 7px 2px rgba(255,193,40,.22),0 4px 16px rgba(0,0,0,.48),inset 0 0 0 rgba(255,250,220,0);filter:brightness(1.03);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 53.8793%{box-shadow:0 0 0 3px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.27);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 55.4957%{box-shadow:0 0 0 1.5px rgba(255,244,180,.30),0 0 7px 2px rgba(255,193,40,.22),0 4px 16px rgba(0,0,0,.48),inset 0 0 0 rgba(255,250,220,0);filter:brightness(1.03);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 57.1121%{box-shadow:0 0 0 3px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.27);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 58.7284%{box-shadow:0 0 0 1.5px rgba(255,244,180,.30),0 0 7px 2px rgba(255,193,40,.22),0 4px 16px rgba(0,0,0,.48),inset 0 0 0 rgba(255,250,220,0);filter:brightness(1.03);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 60.3448%{box-shadow:0 0 0 3px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.27);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 61.9612%{box-shadow:0 0 0 1.5px rgba(255,244,180,.30),0 0 7px 2px rgba(255,193,40,.22),0 4px 16px rgba(0,0,0,.48),inset 0 0 0 rgba(255,250,220,0);filter:brightness(1.03);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 63.5776%{box-shadow:0 0 0 3px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.27);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 65.194%{box-shadow:0 0 0 1.5px rgba(255,244,180,.30),0 0 7px 2px rgba(255,193,40,.22),0 4px 16px rgba(0,0,0,.48),inset 0 0 0 rgba(255,250,220,0);filter:brightness(1.03);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 66.8103%{box-shadow:0 0 0 3px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.27);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 68.4267%{box-shadow:0 0 0 1.5px rgba(255,244,180,.30),0 0 7px 2px rgba(255,193,40,.22),0 4px 16px rgba(0,0,0,.48),inset 0 0 0 rgba(255,250,220,0);filter:brightness(1.03);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 70.0431%{box-shadow:0 0 0 3px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.27);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 71.6595%{box-shadow:0 0 0 1.5px rgba(255,244,180,.30),0 0 7px 2px rgba(255,193,40,.22),0 4px 16px rgba(0,0,0,.48),inset 0 0 0 rgba(255,250,220,0);filter:brightness(1.03);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
- 73.2759%{box-shadow:0 0 0 3px rgba(255,244,180,.98),0 0 30px 10px rgba(255,193,40,.95),0 4px 16px rgba(0,0,0,.48),inset 0 0 20px rgba(255,250,220,.55);filter:brightness(1.27);animation-timing-function:cubic-bezier(.32,.08,.4,1)}
- 79.3103%{box-shadow:0 0 0 2px rgba(255,244,180,.72),0 0 18px 6px rgba(255,193,40,.62),0 4px 16px rgba(0,0,0,.48),inset 0 0 12px rgba(255,250,220,.30);filter:brightness(1.13);animation-timing-function:linear}
- 86.2069%{box-shadow:0 0 0 1px rgba(255,244,180,.32),0 0 9px 3px rgba(255,193,40,.25),0 4px 16px rgba(0,0,0,.48),inset 0 0 0 rgba(255,250,220,0);filter:brightness(1.05);animation-timing-function:linear}
- 100%{box-shadow:0 0 0 0 rgba(255,244,180,0),0 0 0 0 rgba(255,193,40,0),0 4px 16px rgba(0,0,0,.48),inset 0 0 0 rgba(255,250,220,0);filter:brightness(1)}
-}
+/* 355차: pkGoalToastSparkle 키프레임 블록 제거 — 0.1875초×16회 금빛 box-shadow 깜빡임 · filter:brightness 1.27 flash 없음. 골 자막은 pkGoalToastFly만으로 부드럽게 하강 */
 </style>
 <style>
 /* === 300·v199. 이벤트 자막 0.45초 퇴장(축소+흐려짐) · 유튜브 채널 사진(16:9) · 하단 무한 티커 · 경기 기록 요약 · 새 설정 칸 === */
@@ -4315,7 +4278,8 @@ body.mode-remote #visBar.v339-open > .vis-toggle.v339-wide{grid-column:1 / -1!im
 #pkGoalProCard .pk340-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:5px;max-width:100%;min-width:0}
 #pkGoalProCard .pk340-dual{display:inline-flex;align-items:center;gap:8px;flex:none}
 #pkGoalProCard .pk340-dual img{display:block;width:20px;height:20px;border-radius:5px;background:#fff;padding:1.4px;object-fit:contain;border:1.2px solid var(--pk340-rail);box-shadow:0 0 0 .65px rgba(6,12,24,.85),0 0 0 1.75px var(--pk340-ring)}
-#pkGoalProCard .pk340-dual img.pk340-dual-circ{border-radius:50%;padding:1px}
+/* 355차: 원형 보조 HK — 이미지 자체의 파랑·주황 원형 링만 보이도록 CSS 테두리(1.2px)·불빛 링(0.65/1.75px)·패딩(1px) 제거 → HK가 크고 또렷 */
+#pkGoalProCard .pk340-dual img.pk340-dual-circ{border-radius:50%;border:0;padding:0;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.45)}
 #pkGoalProCard .pk340-title{font-size:7.5px;font-weight:900;letter-spacing:.85px;line-height:1;color:var(--pk340-accent);white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 #pkGoalProCard .pk340-awayteam{font-size:18px;font-weight:900;letter-spacing:.2px;line-height:1.1;color:var(--pk340-accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 #pkGoalProCard .pk340-nameblk{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;max-width:100%}
@@ -4372,6 +4336,18 @@ body .event-toast.is-goal-sparkle{pointer-events:auto;cursor:pointer}
 #pkGoalProCard .pk340-card.is-away .pk340-right{gap:10px}
 #pkGoalProCard .pk340-card.is-away.pk354-away-no .pk340-right{gap:8px}
 #pkGoalProCard .pk340-card.is-away .pk340-nameblk{gap:7px}
+/* === 355차: 홈 글자 적은 골 카드 — 어웨이급 시원한 레이아웃 (홈 풀 프로필 pk352-full · 어웨이 카드는 1px도 변경 없음) ===
+   ① 번호만(pk355-home-no): 듀얼 24px · PAJU HK FOOTBALL CENTER ↔ 8px ↔ NO. 18 ↔ 7px ↔ 득점! ↔ 8px ↔ ONE TEAM ONE DREAM
+   ② 번호·이름 없음(pk355-home-none): 듀얼 26px · PAJU HK FOOTBALL CENTER ↔ 10px ↔ 큼직한 득점!(32px) ↔ 10px ↔ ONE TEAM ONE DREAM + 은은한 골드 구분선 */
+#pkGoalProCard.pk355-home-no .pk340-right{gap:8px}
+#pkGoalProCard.pk355-home-no .pk340-nameblk{gap:7px}
+#pkGoalProCard.pk355-home-no .pk340-dual{gap:8px}
+#pkGoalProCard.pk355-home-no .pk340-dual img{width:24px;height:24px}
+#pkGoalProCard.pk355-home-none .pk340-right{gap:10px}
+#pkGoalProCard.pk355-home-none .pk340-dual{gap:9px}
+#pkGoalProCard.pk355-home-none .pk340-dual img{width:26px;height:26px}
+#pkGoalProCard.pk355-home-none .pk340-name{font-size:32px;letter-spacing:-.6px}
+#pkGoalProCard.pk355-home-none .pk340-nameblk::after{content:"";position:absolute;left:50%;top:100%;margin-top:4px;transform:translateX(-50%);width:76px;height:1px;pointer-events:none;background:linear-gradient(90deg,rgba(226,196,105,0),rgba(226,196,105,.72) 50%,rgba(226,196,105,0))}
 </style>
 </head>
 <body class="mode-display">
@@ -14169,7 +14145,9 @@ function pk340FitName(){
  if (!el || !right || el.hidden) return;
  var avail = pk340ContentW(right);
  var pk352FullName = false; try { var pk352Wn = document.getElementById("pkGoalProCard"); pk352FullName = !!(pk352Wn && pk352Wn.classList.contains("pk352-full")); } catch (_) {}
- var fs = pk352FullName ? 24 : 26; el.style.fontSize = fs + "px";
+ /* 355차: 홈 번호·이름 없음(pk355-home-none)은 큼직한 득점! 32px · 풀 프로필 24px · 그 외 26px 그대로 */
+ var pk355NoneName = false; try { var pk355Nn = document.getElementById("pkGoalProCard"); pk355NoneName = !!(pk355Nn && pk355Nn.classList.contains("pk355-home-none")); } catch (_) {}
+ var fs = pk352FullName ? 24 : (pk355NoneName ? 32 : 26); el.style.fontSize = fs + "px";
  var guard = 0;
  while (guard++ < 24 && fs > 12 && pk340FitWidth(el) > avail){ fs -= 0.5; el.style.fontSize = fs + "px"; }
 }
@@ -14541,6 +14519,11 @@ function pk340BuildCard(ev){
  var pk352WmEl = document.getElementById("pk340Wm");
  var pk352Top = !!(pk352WmEl && !pk352WmEl.hidden && String(pk352WmEl.textContent || "").trim());
  if (pk352Wrap){ pk352Wrap.classList.toggle("pk352-full", pk352Full); pk352Wrap.classList.toggle("pk352-top", pk352Top); }
+ /* 355차: 홈 글자 적은 카드 분류 — 풀 프로필(pk352-full) 제외
+    · pk355-home-no = 번호만(명단에 없는 번호 · 이름 없음) · pk355-home-none = 번호·이름 없이 득점!만 */
+ var pk355HomeNo = !isAway && !pk352Full && !!numTxt && !name;
+ var pk355HomeNone = !isAway && !pk352Full && !numTxt && !name;
+ if (pk352Wrap){ pk352Wrap.classList.toggle("pk355-home-no", pk355HomeNo); pk352Wrap.classList.toggle("pk355-home-none", pk355HomeNone); }
  pk340FitName();
  pk340FitPills();
  pk340FitTitle();
