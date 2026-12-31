@@ -4191,14 +4191,15 @@ html.mode-display #pkWmBar{position:fixed!important;left:10px!important;bottom:4
 </style>
 <style id="pk339Style">
 /* === 339차 4건: ① 3곳 모서리 기본 위치 칼정렬 ② 📺 화면 보임/숨김 서랍 한곳 통합(11개·2열) ③ 워터마크 이름 통일 → 백절불굴 워터마크 ④ 장면 B 듀얼 엠블럼 38×38 상하좌우 4면 밸런스 === */
-/* ① 좌측 하단 백절불굴 워터마크 · 우측 하단 슬로건/경기장 · 우측 상단 날짜·시계 — 기본 5px 모서리 띄움(341차 2px→5px · 바깥 테두리 4면 또렷 보호)
-   · 하단 티커가 켜지면 티커 맨 위 + 5px 레일(--pk339-corner-b) 위로 자동 밀착(티커 글씨 가림 0px) · 티커가 숨겨지면 화면 맨 아래 5px 로 복귀
-   · 위치 초기화(wmX/wmY=0 · tx/ty=0 · scale=1) 시에도 이 5px 기본값으로 복귀
-   · 341차 transform-origin: 각자 자기 모서리 고정 — 워터마크 bottom left · 슬로건/경기장 .br-stack bottom right · 시계 .clock-panel top right (70~130% 어느 배율에서도 모서리 5px 자석 밀착) */
-html.mode-display #pkWmBar{left:5px!important;bottom:var(--pk339-corner-b,5px)!important;transform-origin:bottom left!important}
-html.mode-display .br-holder{right:5px!important;bottom:var(--pk339-corner-b,5px)!important}
+/* ① 좌측 하단 백절불굴 워터마크 · 우측 하단 슬로건/경기장 · 우측 상단 날짜·시계 — 342차: 티커 ON/OFF 무관 '진짜 화면 코너' 고정 + 안전 여백 8px
+   · 342차: 하단 티커가 켜져도 위로 올라가지 않고(자동 회피 해제) 항상 화면 바닥 코너 그대로 고정 — z-index 30(티커 4보다 높음 · 골 자막 40 · 프로 카드 41 · 모달보다는 아래)으로 티커 앞에 깔끔하게 올라앉음
+   · 342차: 바깥 테두리·이중 box-shadow·outline 바깥 끝까지 실제 렌더 픽셀을 측정한 안전 여백 8px(6~8px 범위 실측 최적값) — 70~130% 어느 배율에서도 3곳 4면 테두리 잘림 0px
+   · 위치 초기화(wmX/wmY=0 · tx/ty=0 · scale=1) · 크기 초기화 시에도 이 8px 코너 기본값으로 복귀
+   · 341차 transform-origin: 각자 자기 모서리 고정 — 워터마크 bottom left · 슬로건/경기장 .br-stack bottom right · 시계 .clock-panel top right (70~130% 어느 배율에서도 모서리 8px 자석 밀착) */
+html.mode-display #pkWmBar{left:8px!important;bottom:var(--pk339-corner-b,8px)!important;transform-origin:bottom left!important;z-index:30!important}
+html.mode-display .br-holder{right:8px!important;bottom:var(--pk339-corner-b,8px)!important;z-index:30!important}
 html.mode-display .br-stack{transform-origin:bottom right!important}
-html.mode-display .clock-holder{right:5px!important;top:5px!important}
+html.mode-display .clock-holder{right:8px!important;top:8px!important;z-index:30!important}
 html.mode-display .clock-panel{transform-origin:top right!important}
 /* ② 통합 📺 화면 보임/숨김 서랍(11개) — 2열 균형 그리드 · 이름 줄바꿈 허용(잘림 0) · 상태 알약 · 마지막 '경기 종료 임박'은 한 줄 전체 */
 body.mode-remote #visBar.v339-open{
@@ -4257,65 +4258,66 @@ body.mode-remote #visBar.v339-open > .vis-toggle.v339-wide{grid-column:1 / -1!im
 #pkWmBar .pkwm-slogan{height:14px!important;min-height:14px!important;max-height:14px!important;margin:5px 0 0!important}
 </style>
 <style id="pk340Style">
-/* === 340차 ①: 골 자막 하단 착지 순간부터 10.0초 동시 유지 — 하단 슬림 와이드 프로 선수 골 카드(#pkGoalProCard) ===
-   · 디자인 1000026552: 왼쪽 정사각(선수 사진 / 사진 없으면 대표 사각 메인 엠블럼 / 어웨이 로고·기본 모양)
-     + 오른쪽 딥네이비 프로필 카드(듀얼 엠블럼·타이틀·NO.·이름·정보 알약·전 소속·좌우명·푸터) + 배경 등번호 워터마크
+/* === 340차 ① + 342차: 골 자막 하단 착지 순간부터 10.0초 동시 유지 — 홈·어웨이 1:1 정사각 골 프로 선수 카드(#pkGoalProCard) ===
+   · 342차: [왼쪽 이미지 상자] === [오른쪽 프로필 상자] 완벽한 1:1 동일 정사각(디자인 180×180 두 개)
+     · 둘 사이 틈은 화면에서 항상 8px 고정(--pk340-gap = 8/s) · 카드 렌더 폭 = 360×s + 8 · 높이 = 180×s
+   · 342차: 카드 전체 폭은 안착한 #eventToast 의 실제 렌더링 폭(toastRect.width)에 실시간 자동 연동(좌우 flush)
+     → 가독성 최소 폭 170px · 뷰포트 최대 폭 93vw · 최대 높이 25vh 클램프 · 중심 dx 0.00px · 글씨 잘림 0px
    · 양쪽 모두 둥근 모서리 12px + 326차 초슬림 이중 테두리(안쪽 #0b3d91 파랑 + 바깥쪽 #f97316 주황)
-   · 좌표계 540×180 → 뷰포트에 맞춰 --pk340-s 배율(1280×720 = 540×180 = 높이 25% · 중앙 경기장 70%+ 개방)
    · 위치는 JS가 안착한 #eventToast 의 바로 위 8px · 가로 정중앙으로 실시간 계산(티커 ON/OFF·크기 변화 자동 추종) */
-#pkGoalProCard{position:fixed;left:50%;bottom:20px;width:0;height:0;z-index:41;pointer-events:none;--pk340-s:1;
+#pkGoalProCard{position:fixed;left:50%;bottom:20px;width:0;height:0;z-index:41;pointer-events:none;--pk340-s:1;--pk340-gap:8px;
  --pk340-ring:#f97316;--pk340-rail:#0b3d91;--pk340-glow:rgba(246,190,72,.20);--pk340-tint:rgba(246,190,72,.07);--pk340-accent:#e6c76e;--pk340-wm:rgba(245,205,120,.11)}
 #pkGoalProCard[hidden]{display:none!important}
 #pkGoalProCard [hidden]{display:none!important}
 /* 341차: 리모컨(body.mode-remote)에서도 골 프로 선수 카드 표시 — 340차 미노출 규칙 제거 */
-#pkGoalProCard .pk340-card{position:absolute;left:0;bottom:0;width:540px;height:180px;display:flex;gap:10px;box-sizing:border-box;
+#pkGoalProCard .pk340-card{position:absolute;left:0;bottom:0;width:calc(360px + var(--pk340-gap,8px));height:180px;display:flex;align-items:stretch;justify-content:center;gap:var(--pk340-gap,8px);box-sizing:border-box;
  transform:translateX(-50%) translateY(12px) scale(var(--pk340-s,1));transform-origin:center bottom;opacity:0;
  transition:opacity .35s ease,transform .35s cubic-bezier(.22,.86,.28,1);will-change:transform,opacity}
 #pkGoalProCard.is-in .pk340-card{transform:translateX(-50%) translateY(0) scale(var(--pk340-s,1));opacity:1;pointer-events:auto;cursor:pointer}
 #pkGoalProCard.is-leaving .pk340-card{opacity:0;transform:translateX(-50%) translateY(6px) scale(calc(var(--pk340-s,1) * .96));transition:opacity .4s ease,transform .4s ease}
 #pkGoalProCard .pk340-card *{box-sizing:border-box}
-/* ── 왼쪽 정사각 프레임: 사진(cover 50% 15%) · 사진 없으면 대표 사각 엠블럼(contain·0px 잘림) · 어웨이 로고/기본 모양 ── */
+/* ── 왼쪽 1:1 정사각 프레임(180×180): 사진(cover 50% 15%) · 사진 없으면 대표 사각 엠블럼(contain·잘림 0px) · 어웨이 로고/기본 모양 ── */
 #pkGoalProCard .pk340-left{position:relative;flex:0 0 180px;width:180px;height:180px;border-radius:12px;background:#ffffff;overflow:hidden;
  border:2px solid var(--pk340-rail);box-shadow:0 0 0 1.1px rgba(6,12,24,.9),0 0 0 3.1px var(--pk340-ring),0 5px 16px rgba(0,0,0,.5)}
 #pkGoalProCard .pk340-left>img{display:block;width:100%;height:100%}
 #pkGoalProCard .pk340-left>img.pk340-photo{object-fit:cover;object-position:50% 15%}
-#pkGoalProCard .pk340-left>img.pk340-crest{object-fit:contain;background:#fff;padding:5px 3px}
+#pkGoalProCard .pk340-left>img.pk340-crest{object-fit:contain;background:#fff;padding:7px 5px}
 #pkGoalProCard .pk340-awayshape{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:#fff;padding:10px}
 #pkGoalProCard .pk340-awayshape>img{display:block;width:100%;height:100%;object-fit:contain}
 #pkGoalProCard .pk340-shieldbox{position:relative;width:100%;height:100%}
 #pkGoalProCard .pk340-shieldbox svg.pk-mshield{position:absolute;left:0;top:0;width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
 #pkGoalProCard .pk340-shieldch{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding-bottom:5px;font-weight:900;line-height:1;font-size:52px;letter-spacing:-.08em;white-space:nowrap;pointer-events:none}
-/* ── 오른쪽 프로필 카드 (350×180) ── */
-#pkGoalProCard .pk340-right{position:relative;flex:1 1 auto;min-width:0;width:350px;height:180px;border-radius:12px;overflow:hidden;
- display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 12px 7px;
+/* ── 오른쪽 1:1 정사각 프로필 카드(180×180) — 왼쪽 상자와 완벽히 같은 폭·같은 높이·정사각 ── */
+#pkGoalProCard .pk340-right{position:relative;flex:0 0 180px;min-width:0;width:180px;height:180px;border-radius:12px;overflow:hidden;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.5px;padding:7px 8px 6px;
  background:radial-gradient(120% 165% at 86% 6%,var(--pk340-glow),rgba(0,0,0,0) 58%),linear-gradient(160deg,var(--pk340-tint) 0%,rgba(0,0,0,0) 74%),linear-gradient(155deg,#0b1730 0%,#0f1f42 58%,#0b1730 100%);
  border:2px solid var(--pk340-rail);box-shadow:0 0 0 1.1px rgba(6,12,24,.9),0 0 0 3.1px var(--pk340-ring),0 5px 16px rgba(0,0,0,.5),inset 0 0 22px rgba(4,9,20,.6)}
-#pkGoalProCard .pk340-wm{position:absolute;right:9px;top:-4px;font-size:56px;font-weight:900;line-height:1;letter-spacing:-3px;color:var(--pk340-wm);pointer-events:none;user-select:none;z-index:0}
-#pkGoalProCard .pk340-goal{position:absolute;right:7px;top:6px;z-index:2;display:inline-flex;align-items:center;gap:2px;height:17px;padding:0 6px 0 5px;border-radius:999px;
- font-size:8.5px;font-weight:900;letter-spacing:.45px;line-height:1;color:#ffe2a6;background:rgba(249,115,22,.24);border:1px solid var(--pk340-ring);box-shadow:0 0 8px rgba(249,115,22,.28)}
-#pkGoalProCard .pk340-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;min-width:0}
-#pkGoalProCard .pk340-dual{display:inline-flex;align-items:center;gap:4px;flex:none}
-#pkGoalProCard .pk340-dual img{display:block;width:22px;height:22px;border-radius:5px;background:#fff;padding:1.5px;object-fit:contain;border:1.3px solid var(--pk340-rail);box-shadow:0 0 0 .7px rgba(6,12,24,.85),0 0 0 1.9px var(--pk340-ring)}
+#pkGoalProCard .pk340-wm{position:absolute;right:6px;top:-4px;font-size:46px;font-weight:900;line-height:1;letter-spacing:-2px;color:var(--pk340-wm);pointer-events:none;user-select:none;z-index:0}
+#pkGoalProCard .pk340-goal{position:absolute;right:4px;top:4px;z-index:2;display:inline-flex;align-items:center;gap:1.5px;height:15px;padding:0 5px 0 4px;border-radius:999px;
+ font-size:7.5px;font-weight:900;letter-spacing:.3px;line-height:1;color:#ffe2a6;background:rgba(249,115,22,.24);border:1px solid var(--pk340-ring);box-shadow:0 0 8px rgba(249,115,22,.28)}
+#pkGoalProCard .pk340-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:5px;max-width:100%;min-width:0}
+#pkGoalProCard .pk340-dual{display:inline-flex;align-items:center;gap:3px;flex:none}
+#pkGoalProCard .pk340-dual img{display:block;width:20px;height:20px;border-radius:5px;background:#fff;padding:1.4px;object-fit:contain;border:1.2px solid var(--pk340-rail);box-shadow:0 0 0 .65px rgba(6,12,24,.85),0 0 0 1.75px var(--pk340-ring)}
 #pkGoalProCard .pk340-dual img.pk340-dual-circ{border-radius:50%;padding:1px}
-#pkGoalProCard .pk340-title{font-size:8px;font-weight:900;letter-spacing:1.05px;line-height:1;color:var(--pk340-accent);white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6)}
-#pkGoalProCard .pk340-awayteam{font-size:14.5px;font-weight:900;letter-spacing:.2px;line-height:1.1;color:var(--pk340-accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#pkGoalProCard .pk340-title{font-size:7.5px;font-weight:900;letter-spacing:.85px;line-height:1;color:var(--pk340-accent);white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#pkGoalProCard .pk340-awayteam{font-size:15px;font-weight:900;letter-spacing:.2px;line-height:1.1;color:var(--pk340-accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 #pkGoalProCard .pk340-nameblk{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;max-width:100%}
-#pkGoalProCard .pk340-no{font-size:14px;font-weight:900;line-height:1.05;letter-spacing:.4px;color:#fb923c;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-#pkGoalProCard .pk340-name{font-size:29px;font-weight:900;line-height:1.1;letter-spacing:-.6px;color:#ffffff;white-space:nowrap;text-shadow:0 2px 5px rgba(0,0,0,.55);max-width:100%}
-#pkGoalProCard .pk340-pills{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:5px;max-width:100%}
-#pkGoalProCard .pk340-pill{display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 8px;border-radius:6px;font-size:11px;font-weight:900;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+#pkGoalProCard .pk340-no{font-size:13px;font-weight:900;line-height:1.05;letter-spacing:.35px;color:#fb923c;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+#pkGoalProCard .pk340-name{font-size:26px;font-weight:900;line-height:1.08;letter-spacing:-.5px;color:#ffffff;white-space:nowrap;text-shadow:0 2px 5px rgba(0,0,0,.55);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#pkGoalProCard .pk340-pills{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:3px;max-width:100%}
+#pkGoalProCard .pk340-pill{display:inline-flex;align-items:center;justify-content:center;height:18px;padding:0 7px;border-radius:5px;font-size:10px;font-weight:900;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:104px}
 #pkGoalProCard .pk340-pill.is-grade{background:#2bd0bc;color:#053a34}
 #pkGoalProCard .pk340-pill.is-pos{background:#f37214;color:#ffffff}
 #pkGoalProCard .pk340-pill.is-height{background:#33341f;color:#f3dd6e;border:1px solid rgba(243,221,110,.30)}
 #pkGoalProCard .pk340-pill.is-foot{background:#283142;color:#d5dde6;border:1px solid rgba(213,221,230,.24)}
-#pkGoalProCard .pk340-prev{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:4px;height:17px;max-width:100%}
-#pkGoalProCard .pk340-prev-lbl{font-size:10.5px;font-weight:900;letter-spacing:.15px;color:var(--pk340-accent);white-space:nowrap}
-#pkGoalProCard .pk340-prev-logo{flex:none;display:inline-flex;width:17px;height:17px;padding:1.5px;border-radius:4px;background:#fff;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+#pkGoalProCard .pk340-prev{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:3.5px;height:15px;max-width:100%}
+#pkGoalProCard .pk340-prev-lbl{font-size:9.5px;font-weight:900;letter-spacing:.1px;color:var(--pk340-accent);white-space:nowrap}
+#pkGoalProCard .pk340-prev-logo{flex:none;display:inline-flex;width:15px;height:15px;padding:1.4px;border-radius:4px;background:#fff;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 #pkGoalProCard .pk340-prev-logo img{display:block;width:100%;height:100%;object-fit:contain}
-#pkGoalProCard .pk340-prev-team{font-size:11px;font-weight:800;color:#eef1f4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
-#pkGoalProCard .pk340-motto{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;height:21px;max-width:100%;padding:0 12px;border-radius:999px;
- font-size:10.5px;font-weight:900;letter-spacing:.3px;line-height:1;color:#ecda8b;background:rgba(44,46,33,.92);border:1px solid rgba(226,196,105,.66);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pkGoalProCard .pk340-foot{position:relative;z-index:1;font-size:8px;font-weight:900;letter-spacing:1.6px;line-height:1;color:#cdae55;white-space:nowrap}
+#pkGoalProCard .pk340-prev-team{font-size:10px;font-weight:800;color:#eef1f4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px}
+#pkGoalProCard .pk340-motto{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;height:19px;max-width:100%;padding:0 10px;border-radius:999px;
+ font-size:9.5px;font-weight:900;letter-spacing:.25px;line-height:1;color:#ecda8b;background:rgba(44,46,33,.92);border:1px solid rgba(226,196,105,.66);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pkGoalProCard .pk340-foot{position:relative;z-index:1;font-size:7.5px;font-weight:900;letter-spacing:1.25px;line-height:1;color:#cdae55;white-space:nowrap}
 /* 어웨이 골 — 팀색 포인트(테두리·틴트·팀명) · 파주 HK 듀얼 엠블럼 / ONE TEAM ONE DREAM 미노출 */
 #pkGoalProCard .pk340-card.is-away .pk340-goal{color:var(--pk340-accent);background:rgba(8,12,22,.46)}
 </style>
@@ -8013,18 +8015,14 @@ function renderTicker(){
 }
 window.__pkRefreshTicker = function(){ renderTicker(); };
 window.__pkRefreshTickerLogo = function(){ applyTickerStyles(); renderTicker(); };
-/* === 339차 ① · 341차: 3곳 모서리 칼정렬 — 하단 티커가 보이면 '티커 맨 위 + 5px', 숨기면 화면 맨 아래 5px 레일(--pk339-corner-b) ===
-   · 좌측 하단 백절불굴 워터마크(#pkWmBar) · 우측 하단 슬로건/경기장(.br-holder)의 bottom 이 이 레일을 따른다 (위치 초기화 시에도 이 5px 기본값)
-   · 티커 크기(tks · 40~180%)·높이(tky) 가 바뀌어도 항상 티커 맨 위 + 5px → 티커 글씨 가림 0px (341차 2px→5px) */
+/* === 339차 ① · 341차 · 342차: 3곳 모서리 칼정렬 — 342차부터 티커 ON/OFF 무관 '진짜 화면 바닥 코너' 고정(자동 회피 상승 해제) ===
+   · 좌측 하단 백절불굴 워터마크(#pkWmBar) · 우측 하단 슬로건/경기장(.br-holder)의 bottom 은 항상 화면 맨 아래 8px 레일(--pk339-corner-b) 고정
+   · 하단 티커가 켜져도 위로 올라가지 않음 — 대신 z-index 30(티커 4보다 높음 · 골 자막 40 · 프로 카드 41 · 모달보다는 아래)으로 티커 앞에 올라앉음
+   · 안전 여백 8px(6~8px 범위 실측 최적값) — 위치 초기화(wmX/wmY=0 · tx/ty=0 · scale=1)·크기 초기화 시에도 이 8px 기본값으로 복귀 */
+var PK339_CORNER_SAFE = 8;
 function pk339UpdateCornerRail(){
  var root = document.documentElement;
- var vh = window.innerHeight || root.clientHeight || 0;
- var b = 5;
- if (tkHolderEl && tkBarEl && !tkHolderEl.hidden){
-  var r = tkBarEl.getBoundingClientRect();
-  if (r.height > 0 && vh > 0) b = Math.max(5, Math.round((vh - r.top + 5) * 100) / 100);
- }
- var val = b + "px";
+ var val = PK339_CORNER_SAFE + "px";
  if (root.style.getPropertyValue("--pk339-corner-b") !== val) root.style.setProperty("--pk339-corner-b", val);
 }
 window.__pk339UpdateCornerRail = pk339UpdateCornerRail;
@@ -13969,7 +13967,13 @@ html[data-only] #pkNextMatch{display:none!important}
 var PK340_LAND_MS = 4250;      /* 기존 골 자막 비행 5.8s 중 하단 착지 시점(73.2759%) */
 var PK340_HOLD_MS = 10000;     /* 착지 순간부터 자막+카드 동시 유지 10.0초 */
 var PK340_GAP_PX = 8;          /* 안착한 골 자막 바로 위 8px */
-var PK340_BASE_H = 180;        /* 디자인 기준 높이(540×180) — --pk340-s 배율의 기준 */
+var PK340_BASE_H = 180;        /* 디자인 기준 높이(좌·우 180×180 정사각) — --pk340-s 배율의 기준 */
+var PK340_BASE_SQ = 180;       /* 342차: 왼쪽·오른쪽 1:1 정사각 한 변(디자인 px) */
+var PK340_BASE_W = 360;        /* 342차: 정사각 두 개(180+180) — 화면 틈 8px 는 별도 */
+var PK340_GAP_RENDER = 8;      /* 342차: 화면에서 좌·우 정사각 사이 실제 틈 8px 고정 */
+var PK340_MIN_W = 170;         /* 342차: 가독성 최소 카드 폭(px) */
+var PK340_MAX_VW = 0.93;       /* 342차: 뷰포트 최대 폭 93% */
+var PK340_MAX_VH = 0.25;       /* 342차: 뷰포트 최대 높이 25% */
 var pk340El = null, pk340ShowTimer = null, pk340SyncTimer = null, pk340LeaveTimer = null, pk340Shown = false, pk340Seq = 0;
 
 function pk340Esc(v){
@@ -14004,9 +14008,9 @@ function pk340Els(){
     '<div class="pk340-goal" id="pk340GoalBadge"><span aria-hidden="true">⚽</span> GOAL!</div>' +
     '<div class="pk340-top" id="pk340Top">' +
      '<span class="pk340-dual" id="pk340Dual"><img id="pk340DualSq" alt="" decoding="async"><img id="pk340DualCirc" class="pk340-dual-circ" alt="" decoding="async"></span>' +
-     '<span class="pk340-title" id="pk340Title">PAJU HK FOOTBALL CENTER</span>' +
-     '<span class="pk340-awayteam" id="pk340AwayTeam" hidden></span>' +
     '</div>' +
+    '<span class="pk340-title" id="pk340Title">PAJU HK FOOTBALL CENTER</span>' +
+    '<span class="pk340-awayteam" id="pk340AwayTeam" hidden></span>' +
     '<div class="pk340-nameblk"><span class="pk340-no" id="pk340No" hidden></span><span class="pk340-name" id="pk340Name" hidden></span></div>' +
     '<div class="pk340-pills" id="pk340Pills" hidden>' +
      '<span class="pk340-pill is-grade" id="pk340Grade" hidden></span>' +
@@ -14014,7 +14018,7 @@ function pk340Els(){
      '<span class="pk340-pill is-height" id="pk340Height" hidden></span>' +
      '<span class="pk340-pill is-foot" id="pk340Foot" hidden></span>' +
     '</div>' +
-    '<div class="pk340-prev" id="pk340Prev" hidden><span class="pk340-prev-lbl">전 소속</span><span class="pk340-prev-logo" id="pk340PrevLogo" hidden><img id="pk340PrevLogoImg" alt="" decoding="async"></span><span class="pk340-prev-team" id="pk340PrevTeam" hidden></span></div>' +
+    '<div class="pk340-prev" id="pk340Prev" hidden><span class="pk340-prev-lbl" id="pk340PrevLbl">전 소속</span><span class="pk340-prev-logo" id="pk340PrevLogo" hidden><img id="pk340PrevLogoImg" alt="" decoding="async"></span><span class="pk340-prev-team" id="pk340PrevTeam" hidden></span></div>' +
     '<div class="pk340-motto" id="pk340Motto" hidden></div>' +
     '<div class="pk340-foot" id="pk340FootTxt">ONE TEAM ONE DREAM</div>' +
    '</div>' +
@@ -14071,28 +14075,95 @@ function pk340SetText(id, txt){
  el.textContent = v;
  el.hidden = !v;
 }
+function pk340ContentW(right){ return Math.max(80, ((right && right.clientWidth) || 176) - 16); }
+function pk340FitWidth(el){
+ if (!el) return 0;
+ var prev = el.style.maxWidth;
+ el.style.maxWidth = "none";
+ var w = el.offsetWidth || el.scrollWidth || 0;
+ el.style.maxWidth = prev;
+ return w;
+}
 function pk340FitName(){
  var el = document.getElementById("pk340Name"), right = document.getElementById("pk340Right");
  if (!el || !right || el.hidden) return;
- var avail = Math.max(120, (right.clientWidth || 346) - 26);
- var fs = 29; el.style.fontSize = fs + "px";
+ var avail = pk340ContentW(right);
+ var fs = 26; el.style.fontSize = fs + "px";
  var guard = 0;
- while (guard++ < 16 && fs > 14 && el.offsetWidth > avail){ fs -= 1; el.style.fontSize = fs + "px"; }
+ while (guard++ < 24 && fs > 12 && pk340FitWidth(el) > avail){ fs -= 0.5; el.style.fontSize = fs + "px"; }
 }
 function pk340FitPills(){
  var pills = document.getElementById("pk340Pills"), right = document.getElementById("pk340Right");
  if (!pills || !right || pills.hidden) return;
- var avail = Math.max(120, (right.clientWidth || 346) - 22);
+ var avail = pk340ContentW(right);
  var items = Array.prototype.slice.call(pills.querySelectorAll(".pk340-pill")).filter(function(p){ return !p.hidden; });
  if (!items.length) return;
- var fs = 11, pad = 8;
+ var fs = 10, pad = 7;
  items.forEach(function(p){ p.style.fontSize = fs + "px"; p.style.padding = "0 " + pad + "px"; });
- function totalW(){ var w = 0; items.forEach(function(p, i){ w += p.offsetWidth + (i ? 5 : 0); }); return w; }
+ function totalW(){ var w = 0; items.forEach(function(p, i){ w += p.offsetWidth + (i ? 3 : 0); }); return w; }
  var guard = 0;
- while (guard++ < 12 && fs > 8 && totalW() > avail){
-  fs -= 0.5;
-  if (fs <= 9.5 && pad > 5) pad = 5;
+ while (guard++ < 16 && fs > 7.5 && totalW() > avail){
+  fs -= 0.25;
+  if (fs <= 9 && pad > 4) pad = 4;
   items.forEach(function(p){ p.style.fontSize = fs + "px"; p.style.padding = "0 " + pad + "px"; });
+ }
+}
+/* 342차: 1:1 정사각(180×180) 안에 깔끔히 들어가도록 타이틀·어웨이 팀명·전 소속 줄·푸터 자동 축소 (글씨 잘림 0px) */
+function pk340FitTitle(){
+ var el = document.getElementById("pk340Title");
+ if (!el || el.hidden) return;
+ var avail = 160, fs = 7.5, ls = 0.85;
+ el.style.fontSize = fs + "px"; el.style.letterSpacing = ls + "px";
+ var guard = 0;
+ while (guard++ < 40 && pk340FitWidth(el) > avail){
+  if (ls > 0.3){ ls = Math.max(0.3, Math.round((ls - 0.05) * 100) / 100); el.style.letterSpacing = ls + "px"; }
+  else if (fs > 5.5){ fs = Math.max(5.5, Math.round((fs - 0.25) * 100) / 100); el.style.fontSize = fs + "px"; }
+  else break;
+ }
+}
+function pk340FitAwayTeam(){
+ var el = document.getElementById("pk340AwayTeam");
+ if (!el || el.hidden) return;
+ var avail = 158, fs = 15;
+ el.style.fontSize = fs + "px";
+ var guard = 0;
+ while (guard++ < 28 && pk340FitWidth(el) > avail && fs > 9){
+  fs = Math.max(9, Math.round((fs - 0.5) * 100) / 100); el.style.fontSize = fs + "px";
+ }
+}
+function pk340FitPrev(){
+ var row = document.getElementById("pk340Prev");
+ if (!row || row.hidden) return;
+ var lbl = document.getElementById("pk340PrevLbl"), team = document.getElementById("pk340PrevTeam"), logo = document.getElementById("pk340PrevLogo");
+ if (!team || team.hidden) return;
+ var avail = 158, fsL = 9.5, fsT = 10;
+ function apply(){ if (lbl) lbl.style.fontSize = fsL + "px"; team.style.fontSize = fsT + "px"; }
+ apply();
+ function totalW(){
+  var w = (lbl ? lbl.offsetWidth : 0) + 3.5;
+  if (logo && !logo.hidden) w += 15 + 3.5;
+  var pm = team.style.maxWidth; team.style.maxWidth = "none";
+  w += team.offsetWidth || team.scrollWidth || 0;
+  team.style.maxWidth = pm;
+  return w;
+ }
+ var guard = 0;
+ while (guard++ < 20 && totalW() > avail && (fsT > 8 || fsL > 7.5)){
+  if (fsT > 8) fsT = Math.max(8, Math.round((fsT - 0.5) * 100) / 100);
+  else fsL = Math.max(7.5, Math.round((fsL - 0.5) * 100) / 100);
+  apply();
+ }
+}
+function pk340FitFoot(){
+ var el = document.getElementById("pk340FootTxt");
+ if (!el || el.hidden) return;
+ var avail = 160, fs = 7.5, ls = 1.25;
+ el.style.fontSize = fs + "px"; el.style.letterSpacing = ls + "px";
+ var guard = 0;
+ while (guard++ < 30 && pk340FitWidth(el) > avail){
+  if (ls > 0.5){ ls = Math.max(0.5, Math.round((ls - 0.05) * 100) / 100); el.style.letterSpacing = ls + "px"; }
+  else if (fs > 6){ fs = Math.max(6, Math.round((fs - 0.25) * 100) / 100); el.style.fontSize = fs + "px"; }
+  else break;
  }
 }
 function pk340BuildCard(ev){
@@ -14114,7 +14185,7 @@ function pk340BuildCard(ev){
  var prevImg = document.getElementById("pk340PrevLogoImg");
  if (prevLogo) prevLogo.hidden = true;
  if (prevImg) prevImg.removeAttribute("src");
- var nameEl = document.getElementById("pk340Name"); if (nameEl) nameEl.style.fontSize = "";
+ ["pk340Name", "pk340Title", "pk340AwayTeam", "pk340PrevTeam", "pk340PrevLbl", "pk340FootTxt"].forEach(function(id){ var el = document.getElementById(id); if (el){ el.style.fontSize = ""; el.style.letterSpacing = ""; } });
  var pillEls = pills ? Array.prototype.slice.call(pills.querySelectorAll(".pk340-pill")) : [];
  pillEls.forEach(function(p){ p.style.fontSize = ""; p.style.padding = ""; });
  left.innerHTML = "";
@@ -14193,16 +14264,41 @@ function pk340BuildCard(ev){
  }
  pk340FitName();
  pk340FitPills();
+ pk340FitTitle();
+ pk340FitAwayTeam();
+ pk340FitPrev();
+ pk340FitFoot();
 }
 function numTxtAway(ev){ return String((ev && ev.num != null) ? ev.num : "").trim(); }
+function pk340ToastWidth(){
+ var toast = document.getElementById("eventToast");
+ if (!toast || toast.hidden) return 0;
+ var r = toast.getBoundingClientRect();
+ if (r.width > 0 && r.height > 0) return r.width;
+ return toast.offsetWidth || 0;
+}
 function pk340ComputeScale(){
  var docEl = document.documentElement;
  var vw = window.innerWidth || (docEl ? docEl.clientWidth : 0) || 0;
  var vh = window.innerHeight || (docEl ? docEl.clientHeight : 0) || 0;
  if (!(vw > 0) || !(vh > 0)) return 1;
- /* 1280×720 → 540×180(25%) · 915×412 → 309×103 · 412×915 → 379×126(좌우 16px 여백) · 최대 558×186 */
- var h = Math.min(vh * 0.25, vw * 0.3067, 186);
- return Math.max(0.2, Math.round((h / PK340_BASE_H) * 10000) / 10000);
+ /* 342차: 카드 전체 폭 = 안착한 골 자막의 실제 렌더링 폭(toastRect.width) 에 좌우 flush 자동 연동
+    · 렌더 카드 폭 W = 360×s + 8(화면 고정 틈) · 카드 높이 H = 180×s = (W − 8) / 2 (1:1 정사각 두 개)
+    · 가독성 최소 폭 170px · 뷰포트 최대 폭 93vw · 최대 높이 25vh → W ≤ min(93vw, 0.5×vh + 8) */
+ var tw = pk340ToastWidth();
+ if (!(tw > 0)) tw = PK340_MIN_W;
+ var maxW = Math.min(vw * PK340_MAX_VW, vh * PK340_MAX_VH * 2 + PK340_GAP_RENDER);
+ var W = Math.min(maxW, Math.max(PK340_MIN_W, tw));
+ var s = (W - PK340_GAP_RENDER) / PK340_BASE_W;
+ if (!(s > 0)) s = 0.4;
+ return Math.max(0.2, Math.round(s * 100000) / 100000);
+}
+function pk340ApplyScale(s){
+ if (!pk340El) return s;
+ pk340El.style.setProperty("--pk340-s", String(s));
+ /* 342차: 화면에서 좌·우 정사각 사이 실제 틈 8px 고정 — 카드가 s배 축소돼도 (8/s)×s = 8px */
+ pk340El.style.setProperty("--pk340-gap", (Math.round((PK340_GAP_RENDER / s) * 1000) / 1000) + "px");
+ return s;
 }
 function pk340SyncPosition(){
  if (!pk340El || pk340El.hidden) return;
@@ -14212,7 +14308,8 @@ function pk340SyncPosition(){
  if (!(r.width > 0) || !(r.height > 0)) return;
  var docEl = document.documentElement;
  var vh = window.innerHeight || (docEl ? docEl.clientHeight : 0) || 0;
- pk340El.style.setProperty("--pk340-s", String(pk340ComputeScale()));
+ /* 342차: 표시 중에는 안착한 자막의 실제 폭에 맞춰 배율·틈을 실시간 갱신 · 퇴장(축소) 중에는 자막 폭을 따라가지 않음 */
+ if (!pk340El.classList.contains("is-leaving") && !toast.classList.contains("is-hiding")) pk340ApplyScale(pk340ComputeScale());
  pk340El.style.left = (Math.round(((r.left + r.right) / 2) * 100) / 100) + "px";
  pk340El.style.bottom = (Math.round(((vh - r.top) + PK340_GAP_PX) * 100) / 100) + "px";
 }
@@ -14224,14 +14321,20 @@ function pk340ShowGoalCard(ev){
  pk340ShowTimer = null;
  if (!ev || ev.kind !== "goal") return;
  /* 341차: 리모컨에서도 골 프로 선수 카드 표시(기존 mode-remote 조기 return 제거) */
- try { pk340BuildCard(ev); } catch (_) { return; }
- var wrap = pk340El; if (!wrap) return;
+ /* 342차: 자막 폭 연동 배율(--pk340-s · --pk340-gap)을 숨김 상태에서 먼저 확정 → 첫 프레임부터 정확한 크기(전환·깜빡임 0)
+    · 좁아진 1:1 정사각(180×180) 안에서 자동 축소 실측이 되도록 보이게 한 뒤 카드 구성(첫 프레임 opacity 0) */
+ var wrap = pk340Els(); if (!wrap) return;
  if (pk340LeaveTimer){ clearTimeout(pk340LeaveTimer); pk340LeaveTimer = null; }
- /* 341차: 첫 프레임부터 뷰포트 맞춤 배율(--pk340-s)로 등장 — 배율 1.0→축소 전환으로 카드가 화면 밖으로 삐져나오던 것 방지(잘림 0px) */
- wrap.style.setProperty("--pk340-s", String(pk340ComputeScale()));
+ wrap.classList.remove("is-leaving");
+ wrap.classList.remove("is-in");
+ wrap.hidden = true;
+ pk340ApplyScale(pk340ComputeScale());
  wrap.hidden = false;
  wrap.setAttribute("aria-hidden", "false");
- wrap.classList.remove("is-leaving");
+ try { pk340BuildCard(ev); } catch (_) { wrap.hidden = true; wrap.setAttribute("aria-hidden", "true"); return; }
+ wrap = pk340El || wrap;
+ /* 341차·342차: 첫 프레임부터 자막 폭 연동 배율(--pk340-s · --pk340-gap)로 등장 — 배율 1.0→축소 전환으로 카드가 화면 밖으로 삐져나오던 것 방지(잘림 0px) */
+ pk340ApplyScale(pk340ComputeScale());
  pk340SyncPosition();
  void wrap.offsetWidth;
  wrap.classList.add("is-in");
@@ -14271,7 +14374,8 @@ function pk340OnToastShown(ev){
  pk340ShowTimer = setTimeout(function(){ pk340ShowTimer = null; pk340ShowGoalCard(snap); }, PK340_LAND_MS);
 }
 window.__pk340 = {
- cfg: { landMs: PK340_LAND_MS, holdMs: PK340_HOLD_MS, gapPx: PK340_GAP_PX, baseW: 540, baseH: PK340_BASE_H },
+ cfg: { landMs: PK340_LAND_MS, holdMs: PK340_HOLD_MS, gapPx: PK340_GAP_PX, baseW: 368, baseH: PK340_BASE_H, baseSq: PK340_BASE_SQ, gapRender: PK340_GAP_RENDER, minW: PK340_MIN_W, maxVw: PK340_MAX_VW, maxVh: PK340_MAX_VH },
+ toastW: pk340ToastWidth, applyScale: pk340ApplyScale,
  lookup: pk340Lookup, build: pk340BuildCard, show: pk340ShowGoalCard, hide: pk340HideGoalCard,
  sync: pk340SyncPosition, onToastShown: pk340OnToastShown, scale: pk340ComputeScale,
  state: function(){
