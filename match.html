@@ -4331,6 +4331,15 @@ body .event-toast.is-goal-sparkle{pointer-events:auto;cursor:pointer}
 #pkGoalProCard.pk355-home-none .pk340-dual img{width:26px;height:26px}
 #pkGoalProCard.pk355-home-none .pk340-name{font-size:32px;letter-spacing:-.6px}
 #pkGoalProCard.pk355-home-none .pk340-nameblk::after{content:"";position:absolute;left:50%;top:100%;margin-top:4px;transform:translateX(-50%);width:76px;height:1px;pointer-events:none;background:linear-gradient(90deg,rgba(226,196,105,0),rgba(226,196,105,.72) 50%,rgba(226,196,105,0))}
+/* === 356차: 듀얼 엠블럼 좌우 바깥 높이 1:1 일치 ===
+   왼쪽 사각 메인 엠블럼은 box-shadow 바깥 링(0.65px + 1.75px var(--pk340-ring)) 때문에 실제 보이는 바깥 크기가
+   CSS 크기보다 +3.5px 큼(20→23.5 · 24→27.5 · 26→29.5).
+   오른쪽 원형 보조 HK는 355차의 border:0 · padding:0 · box-shadow:0 1px 3px 그대로 두고 크기만 +3.5px 확대해 바깥 높이·폭 1:1 일치.
+   margin:-1.75px로 레이아웃(플렉스) 상자 크기는 20/24/26px 그대로 유지 → 다른 글자·간격·세로 중앙 0.00px 무변경,
+   원형은 제자리 중심에서 좌우·위아래로 1.75px씩만 커져 듀얼 한 쌍의 시각적 중심이 카드 정중앙(90px)에 옴 */
+#pkGoalProCard .pk340-dual img.pk340-dual-circ{width:23.5px;height:23.5px;margin:-1.75px}
+#pkGoalProCard.pk355-home-no .pk340-dual img.pk340-dual-circ{width:27.5px;height:27.5px;margin:-1.75px}
+#pkGoalProCard.pk355-home-none .pk340-dual img.pk340-dual-circ{width:29.5px;height:29.5px;margin:-1.75px}
 </style>
 </head>
 <body class="mode-display">
