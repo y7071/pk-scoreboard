@@ -4277,6 +4277,7 @@ body.mode-remote #visBar.v339-open > .vis-toggle.v339-wide{grid-column:1 / -1!im
    · 양쪽 모두 둥근 모서리 12px + 326차 초슬림 이중 테두리(안쪽 #0b3d91 파랑 + 바깥쪽 #f97316 주황)
    · 위치는 JS가 안착한 #eventToast 의 바로 위 8px · 가로 정중앙으로 실시간 계산(티커 ON/OFF·크기 변화 자동 추종) */
 /* === 345차: 오른쪽 카드 시안성 — ① 상단 듀얼 엠블럼 간격 8px(180 기준) ② 배경 큰 등번호 워터마크 우측 가운데(top:50%;transform:translateY(-50%)) ③ 워터마크 진하기 0.24 → 0.18 (홈·어웨이 공통) === */
+/* === 346차: 배경 큰 등번호 워터마크를 빈 사각형 — 'PAJU HK FOOTBALL CENTER' 아래 · '오른발' 칩 위 · 이름 오른쪽 — 에 겹침 0px 정밀 배치 (top·font-size를 pk340PlaceWm()이 실측 후 계산 · right:6px 유지) === */
 #pkGoalProCard{position:fixed;left:50%;bottom:20px;width:0;height:0;z-index:41;pointer-events:none;--pk340-s:1;--pk340-gap:8px;
  --pk340-ring:#f97316;--pk340-rail:#0b3d91;--pk340-glow:rgba(246,190,72,.20);--pk340-tint:rgba(246,190,72,.07);--pk340-accent:#e6c76e;--pk340-wm:rgba(245,205,120,.18)}
 #pkGoalProCard[hidden]{display:none!important}
@@ -4304,7 +4305,7 @@ body.mode-remote #visBar.v339-open > .vis-toggle.v339-wide{grid-column:1 / -1!im
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.5px;padding:7px 8px 6px;
  background:radial-gradient(120% 165% at 86% 6%,var(--pk340-glow),rgba(0,0,0,0) 58%),linear-gradient(160deg,var(--pk340-tint) 0%,rgba(0,0,0,0) 74%),linear-gradient(155deg,#0b1730 0%,#0f1f42 58%,#0b1730 100%);
  border:2px solid var(--pk340-rail);box-shadow:0 0 0 1.1px rgba(6,12,24,.9),0 0 0 3.1px var(--pk340-ring),0 5px 16px rgba(0,0,0,.5),inset 0 0 22px rgba(4,9,20,.6)}
-#pkGoalProCard .pk340-wm{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:46px;font-weight:900;line-height:1;letter-spacing:-2px;color:var(--pk340-wm);pointer-events:none;user-select:none;z-index:0}
+#pkGoalProCard .pk340-wm{position:absolute;right:6px;top:47px;font-size:44.5px;font-weight:900;line-height:1;letter-spacing:-2px;color:var(--pk340-wm);pointer-events:none;user-select:none;z-index:0}
 #pkGoalProCard .pk340-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:5px;max-width:100%;min-width:0}
 #pkGoalProCard .pk340-dual{display:inline-flex;align-items:center;gap:8px;flex:none}
 #pkGoalProCard .pk340-dual img{display:block;width:20px;height:20px;border-radius:5px;background:#fff;padding:1.4px;object-fit:contain;border:1.2px solid var(--pk340-rail);box-shadow:0 0 0 .65px rgba(6,12,24,.85),0 0 0 1.75px var(--pk340-ring)}
@@ -14213,6 +14214,80 @@ function pk340FitFoot(){
   else break;
  }
 }
+/* === 346차: 배경 큰 등번호 워터마크(.pk340-wm)를 빈 사각형에 겹침 0px 정밀 배치 ===
+   · 빈 사각형 = 'PAJU HK FOOTBALL CENTER'(홈) 또는 어웨이 팀명(어웨이) 글자 상자 아래 +2px
+     ↔ 이름 블록 다음 첫 줄(칩 → 전 소속 → 좌우명 → 풋터) 위 −2px · 이름 글자 오른쪽 +1px ↔ 카드 안쪽 테두리 −6px(right:6px 그대로 · 180 기준 172)
+   · 180×180 내부 좌표를 실측(getBoundingClientRect ÷ --pk340-s)해 font-size(최대 46 · 두 자리 번호 폭에 맞춰 0.5px씩 미세 축소)와 top을 빈 공간 정중앙으로 계산
+   · 글자 잘림 0px · 빈 공간이 너무 좁으면(긴 이름) 최소 20px까지 줄이고 그래도 안 들어가면 숨김 */
+var PK346_WM_MAX = 46, PK346_WM_MIN = 20, PK346_WM_MARGIN = 2, PK346_WM_NAME_GAP = 1, PK346_WM_RIGHT = 6;
+function pk340PlaceWm(){
+ var right = document.getElementById("pk340Right"), wm = document.getElementById("pk340Wm");
+ if (!right || !wm) return;
+ wm.style.top = ""; wm.style.fontSize = ""; wm.style.display = "";
+ if (wm.hidden || !String(wm.textContent || "").trim()) return;
+ var wrap = pk340El || document.getElementById("pkGoalProCard");
+ var s = 1;
+ try { if (wrap) s = parseFloat(getComputedStyle(wrap).getPropertyValue("--pk340-s")) || 1; } catch (_) { s = 1; }
+ if (!(s > 0)) s = 1;
+ var rb = right.getBoundingClientRect();
+ if (!(rb.width > 0) || !(rb.height > 0)) return;
+ var rcs = getComputedStyle(right);
+ var baseW = right.offsetWidth || 180, baseH = right.offsetHeight || 180;
+ function box(el){
+  if (!el || el.hidden) return null;
+  var r = el.getBoundingClientRect();
+  if (!(r.width > 0) || !(r.height > 0)) return null;
+  return { l: (r.left - rb.left) / s, t: (r.top - rb.top) / s, r: (r.right - rb.left) / s, b: (r.bottom - rb.top) / s };
+ }
+ function tbox(el){
+  var b = box(el); if (!b) return null;
+  var tn = el.firstChild;
+  if (tn && tn.nodeType === 3 && String(tn.textContent || "").trim()){
+   try {
+    var rg = document.createRange(); rg.selectNodeContents(tn);
+    var rects = rg.getClientRects();
+    for (var i = 0; i < rects.length; i++){
+     var rr = rects[i];
+     b.l = Math.min(b.l, (rr.left - rb.left) / s); b.t = Math.min(b.t, (rr.top - rb.top) / s);
+     b.r = Math.max(b.r, (rr.right - rb.left) / s); b.b = Math.max(b.b, (rr.bottom - rb.top) / s);
+    }
+   } catch (_) {}
+  }
+  return b;
+ }
+ var titleB = tbox(document.getElementById("pk340Title"));
+ var awayB = tbox(document.getElementById("pk340AwayTeam"));
+ var nameB = tbox(document.getElementById("pk340Name"));
+ var pillsB = box(document.getElementById("pk340Pills"));
+ var prevB = box(document.getElementById("pk340Prev"));
+ var mottoB = box(document.getElementById("pk340Motto"));
+ var footB = tbox(document.getElementById("pk340FootTxt"));
+ var topB = box(document.getElementById("pk340Top"));
+ var borderT = parseFloat(rcs.borderTopWidth) || 0, borderR = parseFloat(rcs.borderRightWidth) || 0, padB = parseFloat(rcs.paddingBottom) || 0;
+ var upper = 0;
+ if (titleB) upper = Math.max(upper, titleB.b);
+ if (awayB) upper = Math.max(upper, awayB.b);
+ if (!(upper > 0) && topB) upper = topB.b;
+ var topBound = upper + PK346_WM_MARGIN;
+ var lowerTop = null;
+ [pillsB, prevB, mottoB, footB].forEach(function(b){ if (b && (lowerTop === null || b.t < lowerTop)) lowerTop = b.t; });
+ var bottomBound = (lowerTop !== null) ? (lowerTop - PK346_WM_MARGIN) : (baseH - borderR - padB - PK346_WM_MARGIN);
+ var nameR = nameB ? nameB.r : 0;
+ var leftBound = nameR + PK346_WM_NAME_GAP;
+ var wmRight = baseW - borderR - PK346_WM_RIGHT;
+ var availW = wmRight - leftBound, availH = bottomBound - topBound;
+ if (!(availW > 0) || !(availH > 0)){ wm.style.display = "none"; return; }
+ var fs = PK346_WM_MAX, w = 0, guard = 0;
+ while (guard++ < 80){
+  wm.style.fontSize = fs + "px";
+  w = wm.getBoundingClientRect().width / s;
+  if ((w <= availW + 0.01 && fs <= availH + 0.01) || fs <= PK346_WM_MIN) break;
+  fs = Math.max(PK346_WM_MIN, fs - 0.5);
+ }
+ if (w > availW + 0.01 || fs > availH + 0.01){ wm.style.display = "none"; return; }
+ var top = topBound + (availH - fs) / 2;
+ wm.style.top = (Math.round((top - borderT) * 100) / 100) + "px";
+}
 function pk340BuildCard(ev){
  var wrap = pk340Els();
  if (!wrap) return;
@@ -14315,6 +14390,7 @@ function pk340BuildCard(ev){
  pk340FitAwayTeam();
  pk340FitPrev();
  pk340FitFoot();
+ pk340PlaceWm();
 }
 function numTxtAway(ev){ return String((ev && ev.num != null) ? ev.num : "").trim(); }
 function pk340ToastWidth(){
