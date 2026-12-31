@@ -4319,7 +4319,8 @@ body .event-toast.is-goal-sparkle{pointer-events:auto;cursor:pointer}
    · (전체 카드 공통 pk352-top) 큰 등번호 워터마크를 홈·어웨이·글자 적은 카드 모두 우측 상단으로 통일 —
      right:10px · top:4px · 37px · letter-spacing:-1.5px · transform:none · 0.18 톤 유지(홈 골드 / 어웨이 아이스블루)
    · (홈 풀 프로필 pk352-full) 듀얼 엠블럼 20px/간격 8px 유지 · 상하 간격·비율을 slide.html(404×390) 비례에 맞춰 조정 */
-#pkGoalProCard.pk352-top .pk340-wm{right:10px;top:4px;font-size:37px;letter-spacing:-1.5px;transform:none}
+/* 361차 1번: 골 프로 카드 우상단 등번호 워터마크 — 37px → 26px · top:5px · right:7px (HK 원형 엠블럼·PAJU HK FOOTBALL CENTER 글자와 겹침 0px) */
+#pkGoalProCard.pk352-top .pk340-wm{right:7px;top:5px;font-size:26px;letter-spacing:-1.5px;transform:none}
 /* 홈팀(카드 .is-away 아님) 오른쪽 정보 패널 바탕 = 균일 단색 rgba(11,19,34,.94) (우측 코너 흐림/밝아짐 0%)
    어웨이 팀 카드 바탕 = 그라데이션·코너 밝아짐 없는 100% 균일한 어두운 팀색 단색 (JS가 --pk352-away-bg 설정 · 베이스에 팀색 24% 혼합 · alpha .94) */
 #pkGoalProCard .pk340-card:not(.is-away) .pk340-right{background-image:none;background-color:rgba(11,19,34,.94)}
@@ -6043,9 +6044,9 @@ window.__pkShapeSvgCore = function(uid, st, shape, cls){
  var veryDark = st.lum < 0.14;
  var veryLight = st.lum > 0.74;
  var rc = veryDark ? ["#fffbe6","#ffe58a","#f5ca45","#ffefad","#f2cc52"] /* 359차 3번: 어두운 #8f6a12 제거 → 360° 밝은 금빛 */
-        : (veryLight ? ["#dbe4ef","#64748b","#0f172a","#94a3b8","#0f172a"]
+        : (veryLight ? ["#f8fafc","#e2e8f0","#cbd5e1","#f1f5f9","#d8e2ec"] /* 361차 2번: 어두운 #0f172a(3·5번째)·#64748b 제거 → 360° 밝은 메탈 실버 */
                      : ["#fff7d6","#f6d97a","#e5b93c","#fae69c","#ecc957"]); /* 359차 3번: #b08219·#7c5c11 어두운 스톱 제거 → 360° 밝고 선명한 금빛 */
- var inStroke = veryLight ? 'stroke="rgba(15,23,42,0.55)"' : 'stroke="url(#' + uid + '_in)"';
+ var inStroke = veryLight ? 'stroke="rgba(51,65,85,0.45)"' : 'stroke="url(#' + uid + '_in)"'; /* 361차 2번: 어두운 남색(15,23,42,.55) → 은은한 슬레이트 실버 */
  var innerTf = (shape === "shield") ? 'transform="translate(20 24) scale(0.83 0.85) translate(-20 -24)"' : 'transform="translate(20 23.55) scale(0.83) translate(-20 -23.55)"';
  return '<svg class="' + cls + '" data-uid="' + uid + '" data-shape="' + shape + '" viewBox="2.15 4.15 35.7 39.2" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">'
   + '<defs>'
@@ -14285,7 +14286,7 @@ function pk340PlaceWm(){
    var pb = pk352Box(document.getElementById(pk352Ids[pi]));
    if (pb) pk352Obs.push(pb);
   }
-  var fsW = parseFloat(getComputedStyle(wm).fontSize) || 37, guardW = 0;
+  var fsW = parseFloat(getComputedStyle(wm).fontSize) || 26, guardW = 0; /* 361차 1번: 기본 26px (구 37px) */
   while (guardW++ < 16){
    var wr = pk352Box(wm);
    if (!wr) break;
