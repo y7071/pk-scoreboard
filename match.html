@@ -4259,8 +4259,9 @@ body.mode-remote #visBar.v339-open > .vis-toggle.v339-wide{grid-column:1 / -1!im
      → 가독성 최소 폭 170px · 뷰포트 최대 폭 93vw · 최대 높이 25vh 클램프 · 중심 dx 0.00px · 글씨 잘림 0px
    · 양쪽 모두 둥근 모서리 12px + 326차 초슬림 이중 테두리(안쪽 #0b3d91 파랑 + 바깥쪽 #f97316 주황)
    · 위치는 JS가 안착한 #eventToast 의 바로 위 8px · 가로 정중앙으로 실시간 계산(티커 ON/OFF·크기 변화 자동 추종) */
+/* === 345차: 오른쪽 카드 시안성 — ① 상단 듀얼 엠블럼 간격 8px(180 기준) ② 배경 큰 등번호 워터마크 우측 가운데(top:50%;transform:translateY(-50%)) ③ 워터마크 진하기 0.24 → 0.18 (홈·어웨이 공통) === */
 #pkGoalProCard{position:fixed;left:50%;bottom:20px;width:0;height:0;z-index:41;pointer-events:none;--pk340-s:1;--pk340-gap:8px;
- --pk340-ring:#f97316;--pk340-rail:#0b3d91;--pk340-glow:rgba(246,190,72,.20);--pk340-tint:rgba(246,190,72,.07);--pk340-accent:#e6c76e;--pk340-wm:rgba(245,205,120,.24)}
+ --pk340-ring:#f97316;--pk340-rail:#0b3d91;--pk340-glow:rgba(246,190,72,.20);--pk340-tint:rgba(246,190,72,.07);--pk340-accent:#e6c76e;--pk340-wm:rgba(245,205,120,.18)}
 #pkGoalProCard[hidden]{display:none!important}
 #pkGoalProCard [hidden]{display:none!important}
 /* 341차: 리모컨(body.mode-remote)에서도 골 프로 선수 카드 표시 — 340차 미노출 규칙 제거 */
@@ -4286,9 +4287,9 @@ body.mode-remote #visBar.v339-open > .vis-toggle.v339-wide{grid-column:1 / -1!im
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.5px;padding:7px 8px 6px;
  background:radial-gradient(120% 165% at 86% 6%,var(--pk340-glow),rgba(0,0,0,0) 58%),linear-gradient(160deg,var(--pk340-tint) 0%,rgba(0,0,0,0) 74%),linear-gradient(155deg,#0b1730 0%,#0f1f42 58%,#0b1730 100%);
  border:2px solid var(--pk340-rail);box-shadow:0 0 0 1.1px rgba(6,12,24,.9),0 0 0 3.1px var(--pk340-ring),0 5px 16px rgba(0,0,0,.5),inset 0 0 22px rgba(4,9,20,.6)}
-#pkGoalProCard .pk340-wm{position:absolute;right:6px;top:-4px;font-size:46px;font-weight:900;line-height:1;letter-spacing:-2px;color:var(--pk340-wm);pointer-events:none;user-select:none;z-index:0}
+#pkGoalProCard .pk340-wm{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:46px;font-weight:900;line-height:1;letter-spacing:-2px;color:var(--pk340-wm);pointer-events:none;user-select:none;z-index:0}
 #pkGoalProCard .pk340-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:5px;max-width:100%;min-width:0}
-#pkGoalProCard .pk340-dual{display:inline-flex;align-items:center;gap:3px;flex:none}
+#pkGoalProCard .pk340-dual{display:inline-flex;align-items:center;gap:8px;flex:none}
 #pkGoalProCard .pk340-dual img{display:block;width:20px;height:20px;border-radius:5px;background:#fff;padding:1.4px;object-fit:contain;border:1.2px solid var(--pk340-rail);box-shadow:0 0 0 .65px rgba(6,12,24,.85),0 0 0 1.75px var(--pk340-ring)}
 #pkGoalProCard .pk340-dual img.pk340-dual-circ{border-radius:50%;padding:1px}
 #pkGoalProCard .pk340-title{font-size:7.5px;font-weight:900;letter-spacing:.85px;line-height:1;color:var(--pk340-accent);white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6)}
@@ -14259,7 +14260,7 @@ function pk340BuildCard(ev){
   wrap.style.setProperty("--pk340-glow", "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + ",.34)");
   wrap.style.setProperty("--pk340-tint", "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + ",.44)");
   wrap.style.setProperty("--pk340-accent", st.light);
-  wrap.style.setProperty("--pk340-wm", "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + ",.24)");
+  wrap.style.setProperty("--pk340-wm", "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + ",.18)");
   var awayLogo = ((typeof match === "object" && match) ? String(match.awayLogo || "") : "").trim();
   if (awayLogo){
    var awrap = document.createElement("div"); awrap.className = "pk340-awayshape";
