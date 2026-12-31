@@ -1327,6 +1327,22 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
   transition: none !important;
 }
 </style>
+<style id="pk360Style">
+/* === 360차 4번: 팀 인트로 칸 바로 밑 '팀 로고 컷' 미리보기 칸 + 1280×720 큰 미리보기 모달 === */
+body.is-ios-lite #secTeamLogoPreview { display: none !important; }
+.teamlogo-preview-actions { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-top: 8px; }
+.teamlogo-preview-note { font-size: 12px; font-weight: 600; color: #8fa1bd; line-height: 1.45; word-break: keep-all; }
+.teamlogo-preview-frame { cursor: zoom-in; }
+.teamlogo-preview-overlay { position: fixed; inset: 0; z-index: 125; background: rgba(4, 7, 13, .9); display: flex; align-items: center; justify-content: center; padding: 12px; overflow-y: auto; }
+.teamlogo-preview-overlay[hidden] { display: none !important; }
+.teamlogo-preview-card { width: min(960px, 100%); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; background: linear-gradient(180deg, #131f36, #0f192c); border: 1px solid rgba(255, 255, 255, .14); border-radius: 18px; padding: 16px; box-shadow: 0 24px 60px rgba(0, 0, 0, .55); }
+.teamlogo-preview-title { font-size: 17px; font-weight: 900; color: #fff; letter-spacing: -.2px; }
+.teamlogo-preview-sub { margin: 6px 0 12px; font-size: 13px; line-height: 1.5; color: #a9b8d0; word-break: keep-all; }
+.teamlogo-preview-sub strong { color: #fdba74; }
+.teamlogo-preview-stage { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1.5px solid rgba(250, 204, 21, .38); background: #0a1220; box-shadow: 0 8px 22px rgba(0, 0, 0, .38); }
+.teamlogo-preview-stage canvas { width: 100%; height: 100%; display: block; }
+.teamlogo-preview-modal-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+</style>
 </head>
 <body data-theme="dark" data-loop="on" data-duration="3" data-ready="0">
 <script>
@@ -1432,6 +1448,28 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
             <input id="logoCutSecInput" type="number" inputmode="numeric" min="1" max="20" step="1" value="3" aria-label="팀 로고 단독 컷 시간(초)">
             <span>초</span>
           </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 360차 4번: 팀 인트로(시작 설명) 칸 바로 밑 — 팀 로고 컷 미리보기 (영상 저장 전에도 2칸 팀 로고 컷을 그대로 크게 확인) -->
+    <section class="panel teamlogo-preview-panel" id="secTeamLogoPreview">
+      <div class="panel-head">
+        <span class="step" style="background:linear-gradient(135deg,#f59e0b,#f97316)">팀</span>
+        <h2>팀 로고 컷 미리보기</h2>
+        <span class="count-badge" id="teamLogoPreviewBadge">2칸 방송 레이아웃</span>
+      </div>
+      <div class="player-live-wrap" style="margin:0;padding:0;border:0;background:transparent;">
+        <div class="player-live-head" style="margin-bottom:6px;">
+          <span class="intro-style-label">방송 화면 그대로 <span class="intro-preview-note">인트로 다음 · 코칭스태프 전에 나가는 첫 화면</span></span>
+          <span class="player-live-target" id="teamLogoPreviewTarget">팀 로고 컷</span>
+        </div>
+        <div class="player-live-frame teamlogo-preview-frame" id="teamLogoPreviewFrame" role="button" tabindex="0" aria-label="팀 로고 컷 미리보기 — 누르면 1280×720 크게 보기">
+          <canvas id="teamLogoLiveCanvas" width="1280" height="720" aria-label="팀 로고 컷 실시간 미리보기"></canvas>
+        </div>
+        <div class="teamlogo-preview-actions">
+          <button type="button" class="btn btn-primary" id="teamLogoPreviewOpenBtn">🔍 크게 미리보기 (1280×720)</button>
+          <span class="teamlogo-preview-note">누르면 영상에 저장될 그대로 크게 볼 수 있어요</span>
         </div>
       </div>
     </section>
@@ -1728,6 +1766,20 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
       <button type="button" class="pbtn" id="playerFs" aria-label="전체화면 전환">⛶</button>
       <button type="button" class="pbtn pbtn-exit" id="playerStop" aria-label="정지하고 나가기">⏹ 정지</button>
       <button type="button" class="pbtn pbtn-exit" id="playerClose" aria-label="닫기">✕</button>
+    </div>
+  </div>
+</div>
+
+<!-- 360차 4번: 팀 로고 컷 큰 미리보기 (1280×720) -->
+<div class="teamlogo-preview-overlay" id="teamLogoPreviewOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="teamLogoModalTitle" data-state="closed">
+  <div class="teamlogo-preview-card">
+    <div class="teamlogo-preview-title" id="teamLogoModalTitle">팀 로고 컷 미리보기</div>
+    <p class="teamlogo-preview-sub">지금 설정 그대로 <strong>영상에 저장될 팀 로고 컷</strong> 화면이에요. (1280×720 · 방송 화면 비율 그대로)</p>
+    <div class="teamlogo-preview-stage">
+      <canvas id="teamLogoModalCanvas" width="1280" height="720" aria-label="팀 로고 컷 큰 미리보기"></canvas>
+    </div>
+    <div class="teamlogo-preview-modal-actions">
+      <button type="button" class="btn btn-secondary" id="teamLogoPreviewCloseBtn">✕ 닫기</button>
     </div>
   </div>
 </div>
@@ -4105,13 +4157,13 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
     }
     var fps = 30;
     var candidates = [
-      { codec: "avc1.640028", hw: "no-preference", w: 1920, h: 1080, br: 14000000 },
-      { codec: "avc1.4D4028", hw: "no-preference", w: 1920, h: 1080, br: 14000000 },
-      { codec: "avc1.42E028", hw: "no-preference", w: 1920, h: 1080, br: 14000000 },
-      { codec: "avc1.42E01F", hw: "no-preference", w: 1280, h: 720, br: 10000000 },
-      { codec: "avc1.42001f", hw: "no-preference", w: 1280, h: 720, br: 10000000 },
-      { codec: "avc1.4D401F", hw: "no-preference", w: 1280, h: 720, br: 10000000 },
-      { codec: "avc1.42E01F", hw: "prefer-software", w: 1280, h: 720, br: 10000000 }
+      { codec: "avc1.640028", hw: "no-preference", w: 1920, h: 1080, br: 24000000 },
+      { codec: "avc1.4D4028", hw: "no-preference", w: 1920, h: 1080, br: 24000000 },
+      { codec: "avc1.42E028", hw: "no-preference", w: 1920, h: 1080, br: 24000000 },
+      { codec: "avc1.42E01F", hw: "no-preference", w: 1280, h: 720, br: 16000000 },
+      { codec: "avc1.42001f", hw: "no-preference", w: 1280, h: 720, br: 16000000 },
+      { codec: "avc1.4D401F", hw: "no-preference", w: 1280, h: 720, br: 16000000 },
+      { codec: "avc1.42E01F", hw: "prefer-software", w: 1280, h: 720, br: 16000000 }
     ];
     var vConfig = null;
     var clipMap = {};
@@ -4227,9 +4279,9 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
             var audioCfgP = wantAudio ? (function () {
               var sr0 = (bgmBuf && bgmBuf.sampleRate) || 44100;
               var tries = [
-                { codec: "mp4a.40.2", sampleRate: sr0, numberOfChannels: 2, bitrate: 128000 },
-                { codec: "mp4a.40.2", sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 },
-                { codec: "mp4a.40.2", sampleRate: 44100, numberOfChannels: 2, bitrate: 128000 },
+                { codec: "mp4a.40.2", sampleRate: sr0, numberOfChannels: 2, bitrate: 192000 },
+                { codec: "mp4a.40.2", sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 },
+                { codec: "mp4a.40.2", sampleRate: 44100, numberOfChannels: 2, bitrate: 192000 },
                 { codec: "mp4a.40.2", sampleRate: 48000, numberOfChannels: 1, bitrate: 96000 },
                 { codec: "mp4a.40.2", sampleRate: 44100, numberOfChannels: 1, bitrate: 96000 }
               ];
@@ -4638,11 +4690,16 @@ body.is-ios-lite #secPhotos .panel-head { position: static !important; }
       node.appendChild(lcv);
       var lCtx = lcv.getContext('2d');
       getPreviewImg(state.emblemDataUrl, function (lemb) {
-        if (!lCtx) return;
-        var thL = paletteForBg(state.theme);
-        lCtx.clearRect(0, 0, 1280, 720);
-        drawSlideBg(lCtx, thL);
-        drawTeamLogoSlide(lCtx, thL, lemb || null);
+        getPreviewImg(state.emblem2DataUrl, function (lemb2) {
+          getPreviewImg(HK320_WHITE_SQ, function (lhkWh) {
+            if (!lCtx) return;
+            var thL = paletteForBg(state.theme);
+            lCtx.clearRect(0, 0, 1280, 720);
+            drawSlideBg(lCtx, thL);
+            /* 360차 2번: 팀 로고 컷 2칸 — 메인 사각(엠블럼 1) + 보조 원형 HK(엠블럼 2, 없으면 흰 바탕 HK) */
+            drawTeamLogoSlide(lCtx, thL, lemb || null, lemb2 || null, lhkWh || null);
+          });
+        });
       });
       return node;
     }
@@ -6586,7 +6643,53 @@ function pk357SetPrevLogo(img, src) {
     });
   }
 
+  /* 360차 4번: 팀 로고 컷 미리보기 — 영상 저장 전에도 2칸 팀 로고 컷을 그대로 확인 (작은 실시간 썸네일 + 큰 1280×720 모달) */
+  function drawTeamLogoPreviewInto(canvas) {
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    getPreviewImg(state.emblemDataUrl, function (e1) {
+      getPreviewImg(state.emblem2DataUrl, function (e2) {
+        getPreviewImg(HK318_CREST_SQ, function (hkSq) {
+          getPreviewImg(HK320_WHITE_SQ, function (hkWh) {
+            if (canvas.width !== 1280 || canvas.height !== 720) { canvas.width = 1280; canvas.height = 720; }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            var th = paletteForBg(state.theme);
+            ctx.save();
+            ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+            drawSlideBg(ctx, th);
+            /* 미리보기: 앰블럼 1이 아직 없으면 내장 대표 엠블럼으로 예시를 보여준다(실제 영상에는 앰블럼 1 등록 시에만 나감) */
+            drawTeamLogoSlide(ctx, th, e1 || hkSq || null, e2 || null, hkWh || null);
+            ctx.restore();
+            try { canvas.dataset.painted = '1'; canvas.dataset.sample = e1 ? '0' : '1'; } catch (_) {}
+          });
+        });
+      });
+    });
+  }
+  function updateTeamLogoPreview() {
+    drawTeamLogoPreviewInto(document.getElementById('teamLogoLiveCanvas'));
+    var ov = document.getElementById('teamLogoPreviewOverlay');
+    if (ov && !ov.hidden) drawTeamLogoPreviewInto(document.getElementById('teamLogoModalCanvas'));
+    var tgt = document.getElementById('teamLogoPreviewTarget');
+    if (tgt) tgt.textContent = state.emblemDataUrl ? '팀 로고 컷 · 2칸 방송 레이아웃' : '예시 화면 (앰블럼 1을 등록하면 이 화면이 나가요)';
+  }
+  function openTeamLogoPreview() {
+    var ov = document.getElementById('teamLogoPreviewOverlay');
+    if (!ov) return;
+    ov.hidden = false;
+    ov.dataset.state = 'open';
+    drawTeamLogoPreviewInto(document.getElementById('teamLogoModalCanvas'));
+  }
+  function closeTeamLogoPreview() {
+    var ov = document.getElementById('teamLogoPreviewOverlay');
+    if (!ov) return;
+    ov.hidden = true;
+    ov.dataset.state = 'closed';
+  }
+
   function updatePlayerLivePreview(forceId) {
+    updateTeamLogoPreview();
     if (forceId) activePreviewPhotoId = forceId;
     var canvas = document.getElementById('playerLiveCanvas');
     if (!canvas) return;
@@ -6676,22 +6779,6 @@ function pk357SetPrevLogo(img, src) {
 
   function drawIntroSlide(ctx, slide, th) {
     var text = String(slide.text || '').replace(/\r\n?/g, '\n').trim();
-    // 상단 TEAM INTRO 알약
-    ctx.font = '800 24px ' + FONT_STACK;
-    setLetterSpacing(ctx, '7px');
-    var label = 'TEAM INTRO';
-    var lw = ctx.measureText(label).width;
-    var pw = lw + 66, ph = 52, px = 640 - pw / 2, py = 92;
-    var pg = ctx.createLinearGradient(px, 0, px + pw, 0);
-    pg.addColorStop(0, th.accent);
-    pg.addColorStop(1, th.accent2);
-    rrect(ctx, px, py, pw, ph, 26);
-    ctx.fillStyle = pg;
-    ctx.fill();
-    ctx.fillStyle = th.pillInk;
-    fillCenteredInPill(ctx, label, 640, py + ph / 2);
-    setLetterSpacing(ctx, '0px');
-
     // 글자 크기 자동 맞춤 (기본 크기를 고른 뒤 사용자가 고른 글자 크기 배율을 곱한다)
     var maxTextW = 1060, maxTextH = 360;
     var sizes = [84, 76, 68, 60, 52, 46, 40, 34, 30];
@@ -6711,6 +6798,26 @@ function pk357SetPrevLogo(img, src) {
     var totalH = lines.length * finalLineH;
     var centerY = 384;
     var firstY = centerY - totalH / 2 + finalLineH / 2;
+
+    // 360차 3번: 상단 TEAM INTRO 알약 — 359차 고정 y=92(제목 잉크와 149px 붕 뜸) → 제목 첫 줄 잉크 위 36px 황금 간격
+    //   (실측: 84px 폰트 잉크 상단 = 첫 줄 중심 firstY - fontSize*0.464 · 글자 크기·줄 수가 바뀌어도 간격 유지)
+    ctx.font = '800 24px ' + FONT_STACK;
+    setLetterSpacing(ctx, '7px');
+    var label = 'TEAM INTRO';
+    var lw = ctx.measureText(label).width;
+    var pw = lw + 66, ph = 52, px = 640 - pw / 2;
+    var titleInkTop = firstY - fontSize * 0.464;
+    var py = Math.max(24, Math.round(titleInkTop - 36 - ph));
+    var pg = ctx.createLinearGradient(px, 0, px + pw, 0);
+    pg.addColorStop(0, th.accent);
+    pg.addColorStop(1, th.accent2);
+    rrect(ctx, px, py, pw, ph, 26);
+    ctx.fillStyle = pg;
+    ctx.fill();
+    ctx.fillStyle = th.pillInk;
+    fillCenteredInPill(ctx, label, 640, py + ph / 2);
+    setLetterSpacing(ctx, '0px');
+
     ctx.font = '900 ' + fontSize + 'px ' + FONT_STACK;
     var introInk = state.introColor || (state.bgColor ? (isLightColor(state.bgColor) ? '#0f172a' : '#ffffff') : th.ink);
     ctx.fillStyle = introInk;
@@ -6825,129 +6932,173 @@ function pk357SetPrevLogo(img, src) {
     img.__inkBox320 = box;
     return box;
   }
-  function drawTeamLogoSlide(ctx, th, emblemImg) {
-    // === 297·v197. 팀 로고 단독 컷 — 1장 통짜 화면 정중앙에 팀 엠블럼 1 크게 + 은은한 후광 + 아래 팀명·슬로건 ===
+  /* 360차 2번: 팀 로고 컷 — 코칭스태프·선수 프로필과 0.0px 동일한 2칸 액자(좌 226,172 / 우 650,172 · 404×390 · 모서리 22 · HK 이중 테두리)
+     왼쪽: 흰 액자 + 메인 HK 엠블럼 정중앙(+ 은은한 금빛 후광·링 — 액자 안쪽에만 클립)
+     오른쪽: 딥 네이비 카드 + [메인 사각 + 보조 원형 HK] 듀얼 엠블럼 + PAJU HK / FOOTBALL CENTER / 골드선 / ONE TEAM ONE DREAM 알약 (좌우·상하 정중앙) */
+  function drawTeamLogoSlide(ctx, th, emblemImg, emblem2Img, hkWhiteImg) {
+    var cs = Math.max(0.7, Math.min(1.15, (Number(state.cardScale) || 100) / 100));
+    var coy = Math.max(-60, Math.min(60, Number(state.cardOffsetY) || 0));
+
+    ctx.save();
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    var light = state.bgColor ? isLightColor(state.bgColor) : (state.theme === 'white');
-    var CX = 640, CY = 278; /* 320차 2번: 둥근 사각 금테 액자(282px)가 바깥 골드 링·아래 팀명과 여유 있게 놓이도록 중심 4px 상향 */
-    // 1) 은은한 후광
+    ctx.translate(640, 367 + coy);
+    ctx.scale(cs, cs);
+    ctx.translate(-640, -367);
+
+    var PX = 226, PY = 172, PW = 404, PH = 390, PR = 22;
+    var IX = 650, IY = 172, IW = 404, IH = 390, IR = 22;
+
+    /* ── 1) 왼쪽 칸: 흰 액자(코칭스태프 왼쪽 큰 카드와 동일 좌표·모서리·그림자) ── */
     ctx.save();
-    var halo = ctx.createRadialGradient(CX, CY, 30, CX, CY, 355);
-    if (light) {
-      halo.addColorStop(0, 'rgba(249,115,22,0.20)');
-      halo.addColorStop(0.5, 'rgba(249,115,22,0.08)');
-      halo.addColorStop(1, 'rgba(249,115,22,0)');
-    } else {
-      halo.addColorStop(0, 'rgba(250,204,21,0.28)');
-      halo.addColorStop(0.5, 'rgba(249,115,22,0.11)');
-      halo.addColorStop(1, 'rgba(250,204,21,0)');
-    }
-    ctx.fillStyle = halo;
-    ctx.fillRect(CX - 360, CY - 360, 720, 720);
+    ctx.shadowColor = 'rgba(0,0,0,0.48)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 8;
+    rrect(ctx, PX, PY, PW, PH, PR);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
     ctx.restore();
-    // 2) 320차 2번: 바깥 장식 골드 원 2겹 + 4방향 점 (둥근 사각 액자(282px)의 네 모서리가 안쪽 링(198) 안에 여유 있게 들어오도록 반지름 조정)
-    var RING_OUT = 224, RING_IN = 198;
+
+    var LCX = PX + PW / 2, LCY = PY + PH / 2; /* 428, 367 */
     ctx.save();
-    ctx.strokeStyle = light ? 'rgba(249,115,22,0.22)' : 'rgba(250,204,21,0.22)';
+    rrect(ctx, PX, PY, PW, PH, PR);
+    ctx.clip();
+    /* 은은한 금빛 후광 */
+    var lHalo = ctx.createRadialGradient(LCX, LCY, 26, LCX, LCY, 198);
+    lHalo.addColorStop(0, 'rgba(250,204,21,0.26)');
+    lHalo.addColorStop(0.55, 'rgba(249,115,22,0.10)');
+    lHalo.addColorStop(1, 'rgba(250,204,21,0)');
+    ctx.fillStyle = lHalo;
+    ctx.fillRect(PX, PY, PW, PH);
+    /* 359차 1칸 컷의 금빛 링 2겹 + 4방향 점 — 액자 안쪽으로 축소해 그대로 유지(액자 밖으로 나가지 않음) */
+    var L_RING_OUT = 178, L_RING_IN = 162;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(250,204,21,0.42)';
     ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(CX, CY, RING_OUT, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = light ? 'rgba(249,115,22,0.6)' : 'rgba(250,204,21,0.6)';
-    ctx.lineWidth = 3.5;
-    ctx.beginPath(); ctx.arc(CX, CY, RING_IN, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = light ? 'rgba(249,115,22,0.9)' : 'rgba(250,204,21,0.9)';
+    ctx.beginPath(); ctx.arc(LCX, LCY, L_RING_OUT, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(249,115,22,0.55)';
+    ctx.lineWidth = 2.6;
+    ctx.shadowColor = 'rgba(249,115,22,0.35)'; ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.arc(LCX, LCY, L_RING_IN, 0, Math.PI * 2); ctx.stroke();
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(249,115,22,0.88)';
     for (var qa = 0; qa < 4; qa++) {
       var ang = -Math.PI / 2 + qa * Math.PI / 2;
-      ctx.beginPath(); ctx.arc(CX + Math.cos(ang) * RING_OUT, CY + Math.sin(ang) * RING_OUT, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(LCX + Math.cos(ang) * L_RING_OUT, LCY + Math.sin(ang) * L_RING_OUT, 3.6, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
-    // 3) 320차 2번: 흰 둥근 사각 금테 액자 + 대표 사각 엠블럼 1 — 3별·방패·HK축구센터 U-18 100% 안 잘림 (원형 클리핑 제거)
-    var FW = 282, FH = 282, FR = 16;
-    var FX = CX - FW / 2, FY = CY - FH / 2;
-    /* 323차 2번: 흰 액자 뒤 은은한 주황 글로우(사방 전체) */
+    /* 메인 HK 엠블럼 — 액자 정중앙, 둥근 사각 흰 플라크(252px · 모서리 22 · 얇은 금테) 안에 236px로 배치 */
+    var lPl = 252, lBox = 236;
     ctx.save();
-    ctx.shadowColor = light ? 'rgba(249,115,22,0.38)' : 'rgba(249,115,22,0.52)';
-    ctx.shadowBlur = 40;
+    ctx.shadowColor = 'rgba(15,23,42,0.20)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+    rrect(ctx, LCX - lPl / 2, LCY - lPl / 2, lPl, lPl, 22);
     ctx.fillStyle = '#ffffff';
-    rrect(ctx, FX, FY, FW, FH, FR);
     ctx.fill();
     ctx.restore();
-    if (emblemImg) {
-      ctx.save();
-      rrect(ctx, FX + 10.5, FY + 10.5, FW - 21, FH - 21, Math.max(2, FR - 6));
-      ctx.clip();
-      var inkBox = emblemInkBox320(emblemImg);
-      if (inkBox && inkBox.w > 2 && inkBox.h > 2) {
-        /* 320차 2번·322차 2번·323차 2번: 실제 잉크 경계 기준 사방 균등 흰 여백으로 액자 정중앙 배치 — 3별·방패·HK축구센터 U-18 0px 잘림 (322차 스캔선 자동 제거 유지) */
-        var fp = 15;
-        var isc = Math.min((FW - 21 - fp * 2) / inkBox.w, (FH - 21 - fp * 2) / inkBox.h);
-        var idw = inkBox.w * isc, idh = inkBox.h * isc;
-        ctx.drawImage(emblemImg, inkBox.x, inkBox.y, inkBox.w, inkBox.h, FX + (FW - idw) / 2, FY + (FH - idh) / 2, idw, idh);
-      } else {
-        var lpad = 16;
-        drawContainOrBox(ctx, emblemImg, FX + lpad, FY + lpad, FW - lpad * 2, FH - lpad * 2);
-      }
-      ctx.restore();
-    } else {
-      ctx.save();
-      ctx.fillStyle = light ? 'rgba(248,250,252,0.9)' : 'rgba(15,23,42,0.55)';
-      rrect(ctx, FX + 10.5, FY + 10.5, FW - 21, FH - 21, Math.max(2, FR - 6));
-      ctx.fill();
-      ctx.restore();
-    }
-    /* 323차 2번: 사방 전체 이중 테두리 — 안쪽 파랑(#0b3d91) + 바깥쪽 주황(#f97316) + 은은한 주황 글로우 */
-    var FRAME_BLUE = '#0b3d91', FRAME_ORANGE = '#f97316';
-    /* 326차: 액자 이중 테두리 ~37% 슬림 — 주황 5→3.1px · 흰 틈 1.5→1.0px · 파랑 4→2.5px (액자 282px·안쪽 클립 10.5px 그대로 0.0px) */
-    ctx.save(); /* 바깥: 주황 #f97316 3.1px + 은은한 주황 글로우 */
-    ctx.lineWidth = 3.1;
-    ctx.strokeStyle = FRAME_ORANGE;
-    ctx.shadowColor = light ? 'rgba(249,115,22,0.36)' : 'rgba(249,115,22,0.52)';
-    ctx.shadowBlur = 11;
-    rrect(ctx, FX + 1.55, FY + 1.55, FW - 3.1, FH - 3.1, Math.max(2, FR - 1));
-    ctx.stroke();
-    ctx.restore();
-    ctx.save(); /* 안쪽: 파랑 #0b3d91 2.5px (바깥 주황과 1.0px 흰 틈) */
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = FRAME_BLUE;
-    rrect(ctx, FX + 5.35, FY + 5.35, FW - 10.7, FH - 10.7, Math.max(2, FR - 4));
-    ctx.stroke();
-    ctx.restore();
-    // 4) 아래 팀명 (2줄)
     ctx.save();
+    rrect(ctx, LCX - lPl / 2, LCY - lPl / 2, lPl, lPl, 22);
+    ctx.clip();
+    if (emblemImg) {
+      drawContainOrBox(ctx, emblemImg, LCX - lBox / 2, LCY - lBox / 2, lBox, lBox);
+    } else {
+      ctx.fillStyle = 'rgba(248,250,252,0.92)';
+      ctx.fillRect(LCX - lPl / 2, LCY - lPl / 2, lPl, lPl);
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = 'rgba(250,204,21,0.85)';
+    ctx.shadowColor = 'rgba(249,115,22,0.30)'; ctx.shadowBlur = 8;
+    rrect(ctx, LCX - lPl / 2 + 1.2, LCY - lPl / 2 + 1.2, lPl - 2.4, lPl - 2.4, 21);
+    ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+    drawHKDoubleBorder(ctx, PX, PY, PW, PH, PR);
+
+    /* ── 2) 오른쪽 칸: 딥 네이비 카드(선수 카드와 동일 그라데이션 rgba(11,19,34,.94)) ── */
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 8;
+    rrect(ctx, IX, IY, IW, IH, IR);
+    var cg = ctx.createLinearGradient(IX, IY, IX + IW, IY + IH);
+    cg.addColorStop(0, 'rgba(11, 19, 34, 0.94)');
+    cg.addColorStop(1, 'rgba(17, 29, 48, 0.94)');
+    ctx.fillStyle = cg; ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    rrect(ctx, IX, IY, IW, IH, IR); ctx.clip();
+
+    var ICX = IX + IW / 2; /* 852 */
+    /* 듀얼 엠블럼: 메인 사각(엠블럼 1) + 보조 원형 HK(엠블럼 2, 없으면 흰 바탕 HK 내장 마크) — 선수·코칭스태프 우측 카드와 같은 흰 타일 + 이중 테두리 */
+    var topLogos = [];
+    if (emblemImg) topLogos.push(emblemImg);
+    var secondLogo = emblem2Img || hkWhiteImg || null;
+    if (secondLogo) topLogos.push(secondLogo);
+
+    var tlSz = 52, tlGap = 12, tlR = 12;
+    var titleBox = 46, subBox = 22, divH = 3, pillH = 42;
+    var gEm = 16, gTs = 6, gDiv = 14, gPill = 14;
+    var totalH = (topLogos.length ? tlSz + gEm : 0) + titleBox + gTs + subBox + gDiv + divH + gPill + pillH;
+    var y = IY + (IH - totalH) / 2; /* 그룹 전체를 카드 안쪽 세로 정중앙에 (위·아래 여백 동일) */
+
+    if (topLogos.length > 0) {
+      var tlW = topLogos.length * tlSz + (topLogos.length - 1) * tlGap;
+      var tlX0 = ICX - tlW / 2;
+      for (var tk = 0; tk < topLogos.length; tk++) {
+        var tkX = tlX0 + tk * (tlSz + tlGap);
+        var _inT = emblemInnerInset(tlSz);
+        ctx.save();
+        rrect(ctx, tkX, y, tlSz, tlSz, tlR);
+        ctx.fillStyle = '#ffffff'; ctx.fill();
+        ctx.restore();
+        ctx.save();
+        rrect(ctx, tkX + _inT, y + _inT, tlSz - _inT * 2, tlSz - _inT * 2, Math.max(2, tlR - _inT * 0.5));
+        ctx.clip();
+        drawContainOrBox(ctx, topLogos[tk], tkX + _inT, y + _inT, tlSz - _inT * 2, tlSz - _inT * 2);
+        ctx.restore();
+        /* 안쪽 #0b3d91 + 바깥쪽 #f97316 이중 테두리 (324차와 동일) */
+        strokeSmallEmblemDouble(ctx, tkX, y, tlSz, tlR);
+      }
+      y += tlSz + gEm;
+    }
+
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = light ? '#c2410c' : '#facc15';
-    ctx.font = '900 46px ' + FONT_STACK;
-    setLetterSpacing(ctx, '4px');
-    ctx.fillText('PAJU HK', CX + 2, 540);
-    ctx.fillStyle = light ? '#9a3412' : '#fde68a';
-    ctx.font = '800 22px ' + FONT_STACK;
-    setLetterSpacing(ctx, '8px');
-    ctx.fillText('FOOTBALL CENTER', CX + 4, 582);
+    ctx.fillStyle = '#facc15';
+    ctx.font = '900 44px ' + FONT_STACK;
+    setLetterSpacing(ctx, '3px');
+    ctx.fillText('PAJU HK', ICX - 0.5, y + titleBox / 2);
+    y += titleBox + gTs;
+    ctx.fillStyle = '#fde68a';
+    ctx.font = '800 19px ' + FONT_STACK;
+    setLetterSpacing(ctx, '5px');
+    ctx.fillText('FOOTBALL CENTER', ICX + 1.5, y + subBox / 2);
     setLetterSpacing(ctx, '0px');
-    ctx.restore();
-    // 5) 구분선
-    var divG = ctx.createLinearGradient(CX - 150, 0, CX + 150, 0);
-    divG.addColorStop(0, light ? 'rgba(249,115,22,0)' : 'rgba(250,204,21,0)');
-    divG.addColorStop(0.5, light ? 'rgba(249,115,22,0.8)' : 'rgba(250,204,21,0.8)');
-    divG.addColorStop(1, light ? 'rgba(249,115,22,0)' : 'rgba(250,204,21,0)');
+    y += subBox + gDiv;
+
+    /* 은은한 골드 구분선 */
+    var divG = ctx.createLinearGradient(ICX - 115, y, ICX + 115, y);
+    divG.addColorStop(0, 'rgba(250,204,21,0)');
+    divG.addColorStop(0.5, 'rgba(250,204,21,0.78)');
+    divG.addColorStop(1, 'rgba(250,204,21,0)');
     ctx.fillStyle = divG;
-    ctx.fillRect(CX - 150, 612, 300, 2.5);
-    // 6) 슬로건 알약
-    var slog = 'ONE TEAM ONE DREAM';
-    ctx.save();
-    ctx.font = '900 21px ' + FONT_STACK;
-    setLetterSpacing(ctx, '4px');
-    var sw = Math.min(560, ctx.measureText(slog).width + 64);
-    var sh = 48, sy2 = 636;
-    rrect(ctx, CX - sw / 2, sy2, sw, sh, 24);
-    ctx.fillStyle = light ? 'rgba(249,115,22,0.10)' : 'rgba(250,204,21,0.12)';
+    ctx.fillRect(ICX - 115, y, 230, divH);
+    y += divH + gPill;
+
+    /* ONE TEAM ONE DREAM 알약 배지 */
+    var slogTxt = 'ONE TEAM ONE DREAM';
+    ctx.font = '800 17px ' + FONT_STACK;
+    setLetterSpacing(ctx, '2.6px');
+    var sw2 = Math.min(IW - 56, ctx.measureText(slogTxt).width + 46);
+    rrect(ctx, ICX - sw2 / 2, y, sw2, pillH, pillH / 2);
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.12)';
     ctx.fill();
-    ctx.lineWidth = 1.8;
-    ctx.strokeStyle = light ? 'rgba(249,115,22,0.55)' : 'rgba(250,204,21,0.55)';
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
     ctx.stroke();
-    ctx.fillStyle = light ? '#7c2d12' : '#f8fafc';
-    fillCenteredInPill(ctx, slog, CX, sy2 + sh / 2);
+    ctx.fillStyle = '#f8fafc';
+    fillCenteredInPill(ctx, slogTxt, ICX, y + pillH / 2);
     setLetterSpacing(ctx, '0px');
+
+    ctx.restore();
+    drawHKDoubleBorder(ctx, IX, IY, IW, IH, IR);
     ctx.restore();
   }
 
@@ -6959,7 +7110,7 @@ function pk357SetPrevLogo(img, src) {
     drawSlideBg(ctx, th);
     if (slide.kind === 'video') { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 1280, 720); }
     else if (slide.kind === 'intro') drawIntroSlide(ctx, slide, th);
-    else if (slide.kind === 'teamlogo') drawTeamLogoSlide(ctx, th, images.__emblem || null);
+    else if (slide.kind === 'teamlogo') drawTeamLogoSlide(ctx, th, images.__emblem || null, images.__emblem2 || null, images.__hkWhite || null);
     else if (slide.kind === 'staff') drawStaffSlide(ctx, slide.staffList || [], th, images, [images.__emblem || null, images.__emblem2 || null], images.__staffLeft || null, { sq: images.__hkSquare || null, white: images.__hkWhite || null });
     else if (slide.photo) drawPlayerSlide(ctx, slide, th, images[slide.photo.id] || null, [images.__emblem || null, images.__emblem2 || null]);
     ctx.restore();
@@ -7197,13 +7348,13 @@ function pk357SetPrevLogo(img, src) {
       return 0;
     }
     var candidates = [
-      { codec: 'avc1.640028', hw: 'no-preference', w: 1920, h: 1080, br: 14000000 },
-      { codec: 'avc1.4D4028', hw: 'no-preference', w: 1920, h: 1080, br: 14000000 },
-      { codec: 'avc1.42E028', hw: 'no-preference', w: 1920, h: 1080, br: 14000000 },
-      { codec: 'avc1.42E01F', hw: 'no-preference', w: 1280, h: 720, br: 10000000 },
-      { codec: 'avc1.42001f', hw: 'no-preference', w: 1280, h: 720, br: 10000000 },
-      { codec: 'avc1.4D401F', hw: 'no-preference', w: 1280, h: 720, br: 10000000 },
-      { codec: 'avc1.42E01F', hw: 'prefer-software', w: 1280, h: 720, br: 10000000 }
+      { codec: 'avc1.640028', hw: 'no-preference', w: 1920, h: 1080, br: 24000000 },
+      { codec: 'avc1.4D4028', hw: 'no-preference', w: 1920, h: 1080, br: 24000000 },
+      { codec: 'avc1.42E028', hw: 'no-preference', w: 1920, h: 1080, br: 24000000 },
+      { codec: 'avc1.42E01F', hw: 'no-preference', w: 1280, h: 720, br: 16000000 },
+      { codec: 'avc1.42001f', hw: 'no-preference', w: 1280, h: 720, br: 16000000 },
+      { codec: 'avc1.4D401F', hw: 'no-preference', w: 1280, h: 720, br: 16000000 },
+      { codec: 'avc1.42E01F', hw: 'prefer-software', w: 1280, h: 720, br: 16000000 }
     ];
     var vConfig = null;
 
@@ -7249,7 +7400,7 @@ function pk357SetPrevLogo(img, src) {
         }).then(function (decoded) {
           var ch = Math.min(2, Math.max(1, decoded.numberOfChannels || 1));
           var sr = decoded.sampleRate || 48000;
-          var aCfg = { codec: 'mp4a.40.2', sampleRate: sr, numberOfChannels: ch, bitrate: 128000 };
+          var aCfg = { codec: 'mp4a.40.2', sampleRate: sr, numberOfChannels: ch, bitrate: 192000 };
           return AudioEncoder.isConfigSupported(aCfg).then(function (res) {
             try { ac.close(); } catch (e) {}
             if (res && res.supported) return { decoded: decoded, cfg: aCfg };
@@ -7639,12 +7790,12 @@ function pk357SetPrevLogo(img, src) {
             try {
               if (picked) {
                 try {
-                  rec = new MediaRecorder(stream, { mimeType: picked.mimeType, videoBitsPerSecond: 4500000, audioBitsPerSecond: 128000 });
+                  rec = new MediaRecorder(stream, { mimeType: picked.mimeType, videoBitsPerSecond: 14000000, audioBitsPerSecond: 192000 });
                 } catch (eConf) {
                   rec = new MediaRecorder(stream, { mimeType: picked.mimeType });
                 }
               } else {
-                rec = new MediaRecorder(stream, { videoBitsPerSecond: 4500000 });
+                rec = new MediaRecorder(stream, { videoBitsPerSecond: 14000000 });
               }
             } catch (eRec) {
               rec = new MediaRecorder(stream);
@@ -7901,6 +8052,22 @@ function pk357SetPrevLogo(img, src) {
       syncSettings();
       scheduleSave();
     });
+
+    // 360차 4번: 팀 로고 컷 미리보기 — 썸네일/버튼으로 1280×720 큰 모달 열기 · 닫기
+    (function () {
+      var pb = document.getElementById('teamLogoPreviewOpenBtn');
+      var pf = document.getElementById('teamLogoPreviewFrame');
+      var pc = document.getElementById('teamLogoPreviewCloseBtn');
+      var po = document.getElementById('teamLogoPreviewOverlay');
+      if (pb) pb.addEventListener('click', openTeamLogoPreview);
+      if (pf) {
+        pf.addEventListener('click', openTeamLogoPreview);
+        pf.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTeamLogoPreview(); } });
+      }
+      if (pc) pc.addEventListener('click', closeTeamLogoPreview);
+      if (po) po.addEventListener('click', function (e) { if (e.target === po) closeTeamLogoPreview(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && po && !po.hidden) closeTeamLogoPreview(); });
+    })();
 
     // 무한 반복 토글 (카카오톡 스타일 스위치)
     on(el.loopToggle, 'click', function () {
@@ -8503,6 +8670,7 @@ function pk357SetPrevLogo(img, src) {
   window.__pk351Emblem = { mad: pk351EmblemMad, upgrade: pk351UpgradeLegacyEmblems };
 
   window.__pk357 = { trim: pk357TrimLogo, dataUrl: pk357TrimDataUrl, preview: function (id) { updatePlayerLivePreview(id); } };
+  window.__pk360 = { update: updateTeamLogoPreview, draw: drawTeamLogoPreviewInto, open: openTeamLogoPreview, close: closeTeamLogoPreview };
   window.__pkGetSlideState = function () { return state; };
   window.__pkApplyPulledRoster = function (items, emblems) {
     if (Array.isArray(items) && items.length) {
