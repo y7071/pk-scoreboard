@@ -4602,12 +4602,15 @@ html.mode-display #pkWmBar{position:fixed!important;left:10px!important;bottom:4
 </style>
 <style id="pk339Style">
 /* === 339차 4건: ① 3곳 모서리 기본 위치 칼정렬 ② 📺 화면 보임/숨김 서랍 한곳 통합(11개·2열) ③ 워터마크 이름 통일 → 백절불굴 워터마크 ④ 장면 B 듀얼 엠블럼 38×38 상하좌우 4면 밸런스 === */
-/* ① 좌측 하단 백절불굴 워터마크 · 우측 하단 슬로건/경기장 · 우측 상단 날짜·시계 — 기본 2px 모서리 밀착
-   · 하단 티커가 켜지면 티커 맨 위 + 2px 레일(--pk339-corner-b) 위로 자동 밀착(티커 글씨 가림 0px) · 티커가 숨겨지면 화면 맨 아래 2px 로 복귀
-   · 위치 초기화(wmX/wmY=0 · tx/ty=0 · scale=1) 시에도 이 2px 기본값으로 복귀 */
-html.mode-display #pkWmBar{left:2px!important;bottom:var(--pk339-corner-b,2px)!important}
-html.mode-display .br-holder{right:2px!important;bottom:var(--pk339-corner-b,2px)!important}
-html.mode-display .clock-holder{right:2px!important;top:2px!important}
+/* ① 좌측 하단 백절불굴 워터마크 · 우측 하단 슬로건/경기장 · 우측 상단 날짜·시계 — 기본 5px 모서리 띄움(341차 2px→5px · 바깥 테두리 4면 또렷 보호)
+   · 하단 티커가 켜지면 티커 맨 위 + 5px 레일(--pk339-corner-b) 위로 자동 밀착(티커 글씨 가림 0px) · 티커가 숨겨지면 화면 맨 아래 5px 로 복귀
+   · 위치 초기화(wmX/wmY=0 · tx/ty=0 · scale=1) 시에도 이 5px 기본값으로 복귀
+   · 341차 transform-origin: 각자 자기 모서리 고정 — 워터마크 bottom left · 슬로건/경기장 .br-stack bottom right · 시계 .clock-panel top right (70~130% 어느 배율에서도 모서리 5px 자석 밀착) */
+html.mode-display #pkWmBar{left:5px!important;bottom:var(--pk339-corner-b,5px)!important;transform-origin:bottom left!important}
+html.mode-display .br-holder{right:5px!important;bottom:var(--pk339-corner-b,5px)!important}
+html.mode-display .br-stack{transform-origin:bottom right!important}
+html.mode-display .clock-holder{right:5px!important;top:5px!important}
+html.mode-display .clock-panel{transform-origin:top right!important}
 /* ② 통합 📺 화면 보임/숨김 서랍(11개) — 2열 균형 그리드 · 이름 줄바꿈 허용(잘림 0) · 상태 알약 · 마지막 '경기 종료 임박'은 한 줄 전체 */
 body.mode-remote #visBar.v339-open{
  display:grid!important;
@@ -4675,7 +4678,7 @@ body.mode-remote #visBar.v339-open > .vis-toggle.v339-wide{grid-column:1 / -1!im
  --pk340-ring:#f97316;--pk340-rail:#0b3d91;--pk340-glow:rgba(246,190,72,.20);--pk340-tint:rgba(246,190,72,.07);--pk340-accent:#e6c76e;--pk340-wm:rgba(245,205,120,.11)}
 #pkGoalProCard[hidden]{display:none!important}
 #pkGoalProCard [hidden]{display:none!important}
-body.mode-remote #pkGoalProCard{display:none!important} /* 리모컨 미니 미리보기(조작 화면)에서는 미노출 — 조작 UI 가림 0 */
+/* 341차: 리모컨(body.mode-remote)에서도 골 프로 선수 카드 표시 — 340차 미노출 규칙 제거 */
 #pkGoalProCard .pk340-card{position:absolute;left:0;bottom:0;width:540px;height:180px;display:flex;gap:10px;box-sizing:border-box;
  transform:translateX(-50%) translateY(12px) scale(var(--pk340-s,1));transform-origin:center bottom;opacity:0;
  transition:opacity .35s ease,transform .35s cubic-bezier(.22,.86,.28,1);will-change:transform,opacity}
@@ -8605,16 +8608,16 @@ function renderTicker(){
 }
 window.__pkRefreshTicker = function(){ renderTicker(); };
 window.__pkRefreshTickerLogo = function(){ applyTickerStyles(); renderTicker(); };
-/* === 339차 ①: 3곳 모서리 칼정렬 — 하단 티커가 보이면 '티커 맨 위 + 2px', 숨기면 화면 맨 아래 2px 레일(--pk339-corner-b) ===
-   · 좌측 하단 백절불굴 워터마크(#pkWmBar) · 우측 하단 슬로건/경기장(.br-holder)의 bottom 이 이 레일을 따른다 (위치 초기화 시에도 이 기본값)
-   · 티커 크기(tks · 40~180%)·높이(tky) 가 바뀌어도 항상 티커 맨 위 + 2px → 티커 글씨 가림 0px */
+/* === 339차 ① · 341차: 3곳 모서리 칼정렬 — 하단 티커가 보이면 '티커 맨 위 + 5px', 숨기면 화면 맨 아래 5px 레일(--pk339-corner-b) ===
+   · 좌측 하단 백절불굴 워터마크(#pkWmBar) · 우측 하단 슬로건/경기장(.br-holder)의 bottom 이 이 레일을 따른다 (위치 초기화 시에도 이 5px 기본값)
+   · 티커 크기(tks · 40~180%)·높이(tky) 가 바뀌어도 항상 티커 맨 위 + 5px → 티커 글씨 가림 0px (341차 2px→5px) */
 function pk339UpdateCornerRail(){
  var root = document.documentElement;
  var vh = window.innerHeight || root.clientHeight || 0;
- var b = 2;
+ var b = 5;
  if (tkHolderEl && tkBarEl && !tkHolderEl.hidden){
   var r = tkBarEl.getBoundingClientRect();
-  if (r.height > 0 && vh > 0) b = Math.max(2, Math.round((vh - r.top + 2) * 100) / 100);
+  if (r.height > 0 && vh > 0) b = Math.max(5, Math.round((vh - r.top + 5) * 100) / 100);
  }
  var val = b + "px";
  if (root.style.getPropertyValue("--pk339-corner-b") !== val) root.style.setProperty("--pk339-corner-b", val);
@@ -15928,10 +15931,12 @@ function pk340CancelTimers(){
 function pk340ShowGoalCard(ev){
  pk340ShowTimer = null;
  if (!ev || ev.kind !== "goal") return;
- if (document.body && document.body.classList.contains("mode-remote")){ pk340HideGoalCard(true); return; }
+ /* 341차: 리모컨에서도 골 프로 선수 카드 표시(기존 mode-remote 조기 return 제거) */
  try { pk340BuildCard(ev); } catch (_) { return; }
  var wrap = pk340El; if (!wrap) return;
  if (pk340LeaveTimer){ clearTimeout(pk340LeaveTimer); pk340LeaveTimer = null; }
+ /* 341차: 첫 프레임부터 뷰포트 맞춤 배율(--pk340-s)로 등장 — 배율 1.0→축소 전환으로 카드가 화면 밖으로 삐져나오던 것 방지(잘림 0px) */
+ wrap.style.setProperty("--pk340-s", String(pk340ComputeScale()));
  wrap.hidden = false;
  wrap.setAttribute("aria-hidden", "false");
  wrap.classList.remove("is-leaving");
@@ -15969,7 +15974,7 @@ function pk340OnToastShown(ev){
  pk340CancelTimers();
  pk340HideGoalCard(true);
  if (!ev || ev.kind !== "goal") return;
- if (document.body && document.body.classList.contains("mode-remote")) return;
+ /* 341차: 리모컨에서도 골 프로 선수 카드 예약(기존 mode-remote 조기 return 제거) */
  var snap = ev;
  pk340ShowTimer = setTimeout(function(){ pk340ShowTimer = null; pk340ShowGoalCard(snap); }, PK340_LAND_MS);
 }
