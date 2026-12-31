@@ -4284,6 +4284,14 @@ body.mode-remote .vm-btn{display:flex!important;align-items:center!important;jus
 body.mode-remote .vm-btn:not(.is-active){border:1px solid rgba(148,163,184,.42)!important;background:rgba(15,23,42,.55)!important}
 body.mode-remote #vmBarTop > #quickDrawerToggle{border-radius:10px!important}
 </style>
+<style id="pk358Style">
+/* === 358차: 리모컨 상단 미니 점수판 — 위아래 정중앙(50:50) + 실제 크기 +7% 확대 (mode-remote 전용) ===
+   · 319차처럼 바깥 전체 박스만 균일 확대하되, 화면 폭이 이미 꽉 차 있어 바깥 레이아웃 폭(--mp358-k와 함께 JS가 계산)과
+     미리보기 패널의 좌우 바깥 여백만 5→3px 로 줄여 배율을 +7% 올린다. 점수판 안쪽(로고 36px·점수 16px·1.5px 테두리·줄 높이·글자)의
+     CSS 규칙은 1px도 바꾸지 않는다. 방송(display) 모드에는 적용되지 않는다. */
+body.mode-remote #matchHolder.mp358-fit{transform:scale(var(--mp358-k,1));transform-origin:top center;will-change:transform}
+body.mode-remote #matchHolder.mp358-fit .mpanel{padding-left:3px!important;padding-right:3px!important}
+</style>
 <style id="pk324Style">
 /* === 324차 === */
 /* 2번: 어웨이 줄 = 홈 로고 줄 1:1 미러 — 라벨 폭 고정(어웨이 3글자/홈 로고 4글자 텍스트 폭 차이로 열이 3px 밀리지 않게) + 같은 42px 미리보기 슬롯/정렬 */
@@ -8408,34 +8416,107 @@ const ytCtrl = createPanelController(ytPanelEl, ytview, {
  resetMessage: "유튜브 사진 크기를 초기화했습니다.",
  moveResetMessage: "유튜브 사진 위치를 초기화했습니다."
 });
-/* === 319차 3번: 리모컨 상단 미리보기 경기 점수판 — 안쪽 모양·비율은 그대로 두고 바깥 외곽(전체 박스)만 균일 확대.
-   배율 k = min(1.13, (화면 폭 - 좌우 2px 여백) / 현재 박스 폭) → 넓은 화면은 +13%, 좁은 세로 폰은 좌우에 딱 맞는 최대 배율(넘침 0).
-   확대된 높이만큼 margin-bottom을 예약해 아래 조작칸과 겹침 0 · 방송(display) 모드에서는 적용하지 않음 */
+/* === 358차: 리모컨 상단 미리보기 경기 점수판 — 위아래 정중앙(50:50) + 실제 크기 +7% 확대 (319차 균일 확대 로직 계승)
+   · 안쪽 비율·로고 36px·점수 16px·1.5px 테두리·줄 높이는 CSS 1px도 바꾸지 않고, 바깥 레이아웃 폭과 패널 좌우 바깥 여백(5→3px)만 줄여
+     배율(--mp358-k = 319차 배율 × 1.07)을 올린다 → 점수판 글자·로고·점수칸이 전부 +7% 크게 보이고 프레임은 좌우 4px 여백에 맞춤.
+   · 세로: 6탭 버튼 줄(#tabs) 아래 ~ 큰 점수판 열기 줄(#qmTopCtrlRow) 위 빈 공간의 정중앙(top ≒ bottom).
+   · 팀명 한 줄 유지가 안 되면(아주 긴 이름) 배율을 필요한 만큼만 낮춰 글자 축소·줄바꿈 0 유지. 방송(display) 모드에서는 동작하지 않음. */
 function applyMatchPreviewScale319(){
  try {
   const holder = document.getElementById("matchHolder");
   const panel = document.getElementById("matchPanel");
   if (!holder || !panel) return;
   if (isDisplayMode || !document.body.classList.contains("mode-remote")) return;
-  const w = panel.offsetWidth, ph = panel.offsetHeight;
-  if (!(w > 0) || !(ph > 0)) {
-   if (holder.classList.contains("mp319-zoom")) { holder.classList.remove("mp319-zoom"); holder.style.removeProperty("--mp319-k"); holder.style.removeProperty("margin-bottom"); holder.removeAttribute("data-mp319"); }
-   return;
+  const clearAll = function(){
+   holder.classList.remove("mp358-fit");
+   holder.classList.remove("mp319-zoom");
+   ["--mp319-k","--mp358-k","width","margin-left","margin-right","margin-bottom","top"].forEach(function(p){ holder.style.removeProperty(p); });
+   panel.style.removeProperty("width");
+   holder.removeAttribute("data-mp319"); holder.removeAttribute("data-mp358");
+  };
+  if (!(panel.offsetHeight > 0)) { clearAll(); return; }
+  /* 자연(357차·319차 기준) 상태로 잠시 되돌려 P0(자연 레이아웃 폭)과 팀명 여유를 측정 — 이전에 적용된 358차 폭·축소된 글자에 영향받지 않게 */
+  const prevFs = panel.style.getPropertyValue("--name-fs");
+  const prevFsPrio = panel.style.getPropertyPriority("--name-fs");
+  holder.classList.remove("mp358-fit"); holder.classList.remove("mp319-zoom");
+  holder.style.removeProperty("width"); holder.style.removeProperty("margin-left"); holder.style.removeProperty("margin-right");
+  panel.style.removeProperty("width");
+  panel.style.setProperty("--name-fs", "10px");
+  const vw = window.innerWidth;
+  const P0 = Math.floor(Math.min(410, vw - 16, panel.offsetWidth) * 100) / 100; /* 319차 기준 패널 레이아웃 폭 */
+  const ph = panel.offsetHeight;
+  let minSlack = Infinity;
+  const nameEls = [document.getElementById("matchHomeName"), document.getElementById("matchAwayName")];
+  for (let i = 0; i < nameEls.length; i++){
+   const el = nameEls[i];
+   if (!el || !(el.clientWidth > 0)) continue;
+   const cs = getComputedStyle(el);
+   const pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+   const boxW = el.getBoundingClientRect().width;
+   const inner = el.querySelector(".m-name-txt") || el;
+   let tw = 0;
+   try { const rg = document.createRange(); rg.selectNodeContents(inner); tw = rg.getBoundingClientRect().width; } catch (e) { tw = 0; }
+   if (tw > 0) minSlack = Math.min(minSlack, boxW - pad - tw);
   }
-  const avail = Math.max(0, window.innerWidth - 4);
-  const k = Math.max(1, Math.min(1.13, avail / w));
-  if (!(k > 1.001)) {
-   if (holder.classList.contains("mp319-zoom")) { holder.classList.remove("mp319-zoom"); holder.style.removeProperty("--mp319-k"); holder.style.removeProperty("margin-bottom"); holder.removeAttribute("data-mp319"); }
-   return;
+  if (prevFs) panel.style.setProperty("--name-fs", prevFs, prevFsPrio || ""); else panel.style.removeProperty("--name-fs");
+  if (!(P0 > 0) || !(ph > 0)) { clearAll(); return; }
+  const k0 = Math.max(1, Math.min(1.13, (vw - 4) / P0)); /* 319차 배율 */
+  const PP = 3;   /* 358차 미리보기 패널 좌우 바깥 여백(px) */
+  const EDGE = 4; /* 좌우 최소 여백(px) */
+  const KEEP = 0.7; /* 팀명 한 줄 여유 최소(px, 기존 자동 맞춤 허용치 0.5px 이상) */
+  const shrinkable = (minSlack === Infinity) ? 0 : Math.max(0, minSlack - KEEP);
+  const Pmin = Math.max(120, P0 - 2 * shrinkable);
+  const kT = k0 * 1.07;
+  const kCap = Math.min(vw / Pmin, (vw - 2 * EDGE) / Math.max(1, Pmin - 2 * PP));
+  let k = Math.min(kT, kCap);
+  k = Math.floor(k * 10000) / 10000;
+  if (k < k0) k = Math.floor(k0 * 10000) / 10000;
+  if (!(k > 1.001)) { clearAll(); return; }
+  const fit = (k > k0 + 0.0002);
+  let P = P0;
+  if (fit){
+   P = Math.min(P0, vw / k - 0.05, (vw - 2 * EDGE) / k + 2 * PP - 0.05);
+   P = Math.floor(P * 100) / 100;
   }
+  if (!(P > 0)) { clearAll(); return; }
   const pmb = parseFloat(getComputedStyle(panel).marginBottom) || 0;
-  const mb = Math.round((ph * (k - 1) + pmb) * 100) / 100; /* .mpanel margin-bottom과 마진 상쇄(max)되므로 pmb를 더해 정확히 ph*(k-1)만큼 아래로 밀어냄 */
-  const sig = (Math.round(k * 10000) / 10000) + "|" + mb;
-  if (holder.getAttribute("data-mp319") === sig && holder.classList.contains("mp319-zoom")) return;
-  holder.setAttribute("data-mp319", sig);
-  holder.style.setProperty("--mp319-k", String(Math.round(k * 10000) / 10000));
+  const mb = Math.round((ph * (k - 1) + pmb) * 100) / 100; /* 스케일로 커진 높이만큼 아래 여백 예약(겹침 0) */
+  holder.classList.remove("mp358-fit");
+  if (fit){
+   holder.classList.remove("mp319-zoom");
+   holder.style.removeProperty("--mp319-k");
+   holder.classList.add("mp358-fit");
+   holder.style.setProperty("--mp358-k", String(k));
+   holder.style.setProperty("width", P + "px");
+   holder.style.setProperty("margin-left", "auto", "important");
+   holder.style.setProperty("margin-right", "auto", "important");
+   panel.style.setProperty("width", P + "px");
+  } else {
+   holder.style.removeProperty("--mp358-k");
+   holder.style.removeProperty("width"); holder.style.removeProperty("margin-left"); holder.style.removeProperty("margin-right");
+   panel.style.removeProperty("width");
+   holder.style.setProperty("--mp319-k", String(k));
+   holder.classList.add("mp319-zoom");
+  }
   holder.style.setProperty("margin-bottom", mb + "px", "important");
-  holder.classList.add("mp319-zoom");
+  holder.removeAttribute("data-mp319");
+  holder.setAttribute("data-mp358", fit ? ("fit|" + P + "|" + k + "|" + mb) : ("base|" + k + "|" + mb));
+  /* 세로 정중앙: 6탭 버튼 줄 아래 ~ (큰 점수판 열기) 컨트롤 줄 위 빈 공간을 50:50 으로 */
+  holder.style.removeProperty("top");
+  const tabsEl = document.getElementById("tabs");
+  const ctrlRow = document.getElementById("qmTopCtrlRow");
+  if (tabsEl && ctrlRow && ctrlRow.offsetParent !== null){
+   const tabB = tabsEl.getBoundingClientRect().bottom;
+   const ctrlT = ctrlRow.getBoundingClientRect().top;
+   for (let n = 0; n < 3; n++){
+    const hr = holder.getBoundingClientRect();
+    const cur = parseFloat(holder.style.top) || 0;
+    const dTop = hr.top - tabB, dBot = ctrlT - hr.bottom;
+    const delta = (dBot - dTop) / 2;
+    if (Math.abs(delta) < 0.03) break;
+    holder.style.setProperty("top", String(Math.round((cur + delta) * 100) / 100) + "px");
+   }
+  }
  } catch (_) {}
 }
 function applyPanelView(){
