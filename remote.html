@@ -4797,6 +4797,28 @@ body .event-toast.is-goal-sparkle{pointer-events:auto;cursor:pointer}
 #pkGoalProCard.pk355-home-no .pk340-dual img.pk340-dual-circ{width:27.5px;height:27.5px;margin:-1.75px}
 #pkGoalProCard.pk355-home-none .pk340-dual img.pk340-dual-circ{width:29.5px;height:29.5px;margin:-1.75px}
 </style>
+<style id="pk375Style">
+/* === 375차: 표시시간 서랍 3행(경고·퇴장·교체 / 골 자막 / 골 선수 프로필) · 하단 서랍 3버튼 2줄 라벨 · 화면 보임/숨김 '골 선수 프로필' === */
+body.mode-remote #evDurPanel .ev-dur-rows{display:flex!important;flex-direction:column!important;gap:6px!important;padding:2px 0 1px!important}
+body.mode-remote #evDurPanel .ev-dur-row{display:flex!important;flex-direction:column!important;gap:3px!important;padding:5px 6px 6px!important;border-radius:9px!important;background:rgba(15,23,42,.62)!important;border:1px solid rgba(75,158,144,.32)!important;box-sizing:border-box!important}
+body.mode-remote #evDurPanel .ev-dur-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;min-height:22px!important;width:100%!important}
+body.mode-remote #evDurPanel .ev-dur-title{font-size:12px!important;font-weight:900!important;color:#e2edf8!important;letter-spacing:-.02em!important;white-space:nowrap!important;line-height:1.15!important}
+body.mode-remote #evDurPanel .ev-dur-now{flex:none!important;font-size:10.5px!important;font-weight:800!important;color:#99f6e4!important;background:rgba(20,60,55,.78)!important;border:1px solid rgba(75,158,144,.58)!important;border-radius:999px!important;padding:2px 8px!important;white-space:nowrap!important;line-height:1.12!important}
+body.mode-remote #evDurPanel .ev-dur-now.is-off{color:#cbd5e1!important;background:rgba(51,65,85,.72)!important;border-color:#64748b!important}
+body.mode-remote #evDurPanel .ev-dur-headr{display:inline-flex!important;align-items:center!important;gap:6px!important;flex:none!important}
+body.mode-remote #evDurPanel .ev-dur-head > .ev-dur-title{margin-right:auto!important}
+body.mode-remote #evDurPanel .ev-dur-ctl{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr)) 54px auto!important;gap:5px!important;align-items:center!important;width:100%!important}
+body.mode-remote #evDurPanel .ev-dur-toggle{flex:none!important;height:22px!important;min-height:22px!important;padding:0 9px!important;border-radius:999px!important;border:1.5px solid #36d399!important;background:linear-gradient(180deg,#1f5e46,#164235)!important;color:#fff!important;font-size:10.5px!important;font-weight:900!important;letter-spacing:-.02em!important;line-height:1!important;white-space:nowrap!important;cursor:pointer!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+body.mode-remote #evDurPanel .ev-dur-toggle.is-on{box-shadow:0 0 0 1px rgba(54,211,153,.25)!important}
+body.mode-remote #evDurPanel .ev-dur-toggle[aria-pressed="false"]{border-color:#64748b!important;background:#28323e!important;color:#cbd5e1!important;box-shadow:none!important}
+body.mode-remote #evDurPanel .ev-dur-row.is-off .ev-dur-ctl{opacity:.42!important;filter:saturate(.6)!important}
+body.mode-remote #evDurPanel .ev-dur-row.is-off .ev-dur-title{color:#94a3b8!important}
+/* 하단 3버튼 줄: 두 줄 라벨이 잘리지 않고 세 버튼의 높이·세로 중앙이 나란히 맞도록 */
+body.mode-remote .ev-drawer-bar.v36-four-col{align-items:stretch!important}
+body.mode-remote .ev-drawer-bar.v36-four-col > button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;min-height:46px!important;padding:4px 3px!important;font-size:10.5px!important;font-weight:800!important;line-height:1.13!important;letter-spacing:-.03em!important;text-align:center!important;white-space:normal!important;box-sizing:border-box!important}
+body.mode-remote .ev-drawer-bar.v36-four-col > button > span{display:block!important;white-space:nowrap!important}
+body.mode-remote .ev-drawer-bar.v36-four-col > button small{display:block!important;font-size:9px!important;font-weight:800!important;line-height:1!important;margin-top:1px!important}
+</style>
 </head>
 <body class="mode-remote">
 <div class="wrap">
@@ -4821,6 +4843,7 @@ body .event-toast.is-goal-sparkle{pointer-events:auto;cursor:pointer}
    <button type="button" class="vis-toggle" id="visYtBtn" aria-pressed="true" aria-label="유튜브 사진 숨기기 (현재 방송에 보임)"><span class="vis-dot" aria-hidden="true"></span><span class="vis-name">유튜브 사진</span><span class="vis-state" id="visYtState">보임</span></button>
    <button type="button" class="vis-toggle" id="visNextBtn" aria-pressed="true" aria-label="다음 경기 예정 숨기기 (현재 방송에 보임)"><span class="vis-dot" aria-hidden="true"></span><span class="vis-name">다음 경기 예정</span><span class="vis-state" id="visNextState">보임</span></button>
    <button type="button" class="vis-toggle" id="visEndBtn" aria-pressed="true" aria-label="경기 종료 임박 숨기기 (현재 방송에 보임)"><span class="vis-dot" aria-hidden="true"></span><span class="vis-name">경기 종료 임박</span><span class="vis-state" id="visEndState">보임</span></button>
+   <button type="button" class="vis-toggle" id="visGoalProBtn" aria-pressed="true" aria-label="골 선수 프로필 숨기기 (현재 방송에 보임)"><span class="vis-dot" aria-hidden="true"></span><span class="vis-name">골 선수 프로필</span><span class="vis-state" id="visGoalProState">보임</span></button>
   </div>
   <div class="tabs" id="tabs" role="tablist" aria-label="조작할 화면 선택">
    <button type="button" class="tab-btn tab-match" id="tabMatch" data-tab="match" role="tab" aria-selected="true" aria-controls="matchControls"><span class="tab-main">경기현황판</span><span class="tab-sub">열기</span></button>
@@ -5105,19 +5128,45 @@ body .event-toast.is-goal-sparkle{pointer-events:auto;cursor:pointer}
      </div>
     </div>
     <div class="ev-drawer-bar" role="group" aria-label="자막·카드·전체 카드 메뉴">
-     <button type="button" class="ev-drawer-btn" data-ev-drawer="dur" aria-expanded="false"><span>숨김·표시시간</span><small id="evDurBadge">5초 ▼</small></button>
-     <button type="button" class="ev-drawer-btn" data-ev-drawer="cards" aria-expanded="false"><span>카드 수</span><small>▼</small></button>
+     <button type="button" class="ev-drawer-btn ev-drawer-btn-2l" data-ev-drawer="dur" aria-expanded="false"><span>골·경고·퇴장·교체<br>표시시간 조정</span><small id="evDurBadge">5초 ▼</small></button>
+     <button type="button" class="ev-drawer-btn ev-drawer-btn-2l" data-ev-drawer="cards" aria-expanded="false"><span>경고·퇴장<br>카드 수 조정</span><small>▼</small></button>
     </div>
     <div class="ev-drawer-panel" id="evDurPanel" hidden>
-     <div class="ev-row ev-durrow" role="group" aria-label="자막 표시 시간(초)">
-      <button type="button" class="ev-btn hide" id="evHideBtn" aria-label="자막 바로 숨기기">숨김</button>
-      <span class="ev-lbl">시간</span>
-      <button type="button" class="ev-dur" data-sec="3" aria-pressed="false">3초</button>
-      <button type="button" class="ev-dur is-on" data-sec="5" aria-pressed="true">5초</button>
-      <button type="button" class="ev-dur" data-sec="7" aria-pressed="false">7초</button>
-      <button type="button" class="ev-dur" data-sec="10" aria-pressed="false">10초</button>
-      <input class="numinput ev-num ev-durinput" id="evSecInput" type="number" inputmode="numeric" min="1" max="30" value="5" aria-label="표시 시간 직접 입력(초)">
-      <span class="unit">초</span>
+     <span id="evHideSrc" hidden><button type="button" class="ev-btn hide" id="evHideBtn" aria-label="자막 바로 숨기기">숨김</button></span>
+     <div class="ev-dur-rows" role="group" aria-label="표시 시간 조정(초)">
+      <div class="ev-dur-row" id="evDurRowEv" role="group" aria-label="경고·퇴장·선수 교체 표시 시간">
+       <div class="ev-dur-head"><span class="ev-dur-title">경고 · 퇴장 · 선수 교체</span><span class="ev-dur-now" id="evDurNow">현재 5초</span></div>
+       <div class="ev-dur-ctl">
+        <button type="button" class="ev-dur" data-sec="3" aria-pressed="false">3초</button>
+        <button type="button" class="ev-dur is-on" data-sec="5" aria-pressed="true">5초</button>
+        <button type="button" class="ev-dur" data-sec="7" aria-pressed="false">7초</button>
+        <button type="button" class="ev-dur" data-sec="10" aria-pressed="false">10초</button>
+        <input class="numinput ev-num ev-durinput" id="evSecInput" type="number" inputmode="numeric" min="1" max="30" value="5" aria-label="경고·퇴장·교체 표시 시간 직접 입력(초)">
+        <span class="unit">초</span>
+       </div>
+      </div>
+      <div class="ev-dur-row" id="evDurRowGoal" role="group" aria-label="골 자막 표시 시간">
+       <div class="ev-dur-head"><span class="ev-dur-title">골 자막</span><span class="ev-dur-now" id="evGoalDurNow">현재 5초</span></div>
+       <div class="ev-dur-ctl">
+        <button type="button" class="ev-dur ev-gdur" data-goalsec="3" aria-pressed="false">3초</button>
+        <button type="button" class="ev-dur ev-gdur" data-goalsec="5" aria-pressed="true">5초</button>
+        <button type="button" class="ev-dur ev-gdur" data-goalsec="7" aria-pressed="false">7초</button>
+        <button type="button" class="ev-dur ev-gdur" data-goalsec="10" aria-pressed="false">10초</button>
+        <input class="numinput ev-num ev-durinput" id="goalDurInput" type="number" inputmode="numeric" min="1" max="30" value="5" aria-label="골 자막 표시 시간 직접 입력(초)">
+        <span class="unit">초</span>
+       </div>
+      </div>
+      <div class="ev-dur-row" id="evDurRowPro" role="group" aria-label="골 선수 프로필 표시 시간과 표시 여부">
+       <div class="ev-dur-head"><span class="ev-dur-title">골 선수 프로필</span><span class="ev-dur-headr"><span class="ev-dur-now" id="evGoalProNow">현재 10초</span><button type="button" class="ev-dur-toggle is-on" id="goalProToggleBtn" aria-pressed="true" aria-label="골 선수 프로필 표시 또는 숨김">표시 중</button></span></div>
+       <div class="ev-dur-ctl">
+        <button type="button" class="ev-dur ev-gdur" data-prosec="3" aria-pressed="false">3초</button>
+        <button type="button" class="ev-dur ev-gdur" data-prosec="5" aria-pressed="false">5초</button>
+        <button type="button" class="ev-dur ev-gdur" data-prosec="7" aria-pressed="false">7초</button>
+        <button type="button" class="ev-dur ev-gdur" data-prosec="10" aria-pressed="true">10초</button>
+        <input class="numinput ev-num ev-durinput" id="goalProDurInput" type="number" inputmode="numeric" min="1" max="30" value="10" aria-label="골 선수 프로필 표시 시간 직접 입력(초)">
+        <span class="unit">초</span>
+       </div>
+      </div>
      </div>
     </div>
     <div class="ev-drawer-panel" id="evCardsPanel" hidden>
@@ -5130,7 +5179,7 @@ body .event-toast.is-goal-sparkle{pointer-events:auto;cursor:pointer}
      </div>
     </div>
     <div class="ev-color-drawer-wrap" style="margin-top:4px">
-     <button type="button" id="evColorToggleBtn" style="width:100%;padding:5px 8px;border-radius:7px;background:#1c3144;border:1px solid #355068;color:#cbd5e1;font-size:11px;font-weight:700;cursor:pointer">자막 색 설정 ▼</button>
+     <button type="button" id="evColorToggleBtn" style="width:100%;padding:5px 8px;border-radius:7px;background:#1c3144;border:1px solid #355068;color:#cbd5e1;font-size:11px;font-weight:700;cursor:pointer"><span>골·경고·퇴장·선수 교체<br>자막 색 설정</span><small id="evColorToggleBadge">▼</small></button>
      <div id="evColorDrawer" hidden style="margin-top:5px;padding:7px 8px;border-radius:8px;background:rgba(15,23,42,.88);border:1px solid rgba(75,158,144,.45);display:none;flex-direction:column;gap:6px;font-size:11px;color:#e2e8f0">
       <div style="display:flex;align-items:center;gap:6px">
        <span style="min-width:62px;font-weight:700">자막 바탕색</span>
@@ -5871,6 +5920,9 @@ const match = {
  ewPrev: false,
  ewPrevAt: 0,
  evDurSec: 5,
+ goalDurSec: 5,
+ goalProDurSec: 10,
+ goalProShow: true,
  clock: { running: false, startedAt: 0, elapsedSec: 0 }
 };
 const vis = { pk: false, match: true };
@@ -6177,6 +6229,9 @@ function saveState(){
    ewPrev: match.ewPrev === true,
    ewPrevAt: Math.max(0, Math.round(Number(match.ewPrevAt) || 0)),
    evDurSec: Math.min(30, Math.max(1, Math.round(Number(match.evDurSec) || 5))),
+   goalDurSec: Math.min(30, Math.max(1, Math.round(Number(match.goalDurSec) || 5))),
+   goalProDurSec: Math.min(30, Math.max(1, Math.round(Number(match.goalProDurSec) || 10))),
+   goalProShow: match.goalProShow !== false,
     clock: {
      running: !!match.clock.running,
      startedAt: match.clock.running ? match.clock.startedAt : 0,
@@ -8043,6 +8098,8 @@ function pk339SyncVisDrawer(){
  pk339VisSet("visNextBtn", "visNextState", "다음 경기 예정", !(match.nextHidden === true));
  var es = null; try { es = (typeof window.__pkEndOffState === "function") ? window.__pkEndOffState() : null; } catch (e) {}
  pk339VisSet("visEndBtn", "visEndState", "경기 종료 임박", !(es && es.hidden === true));
+ /* 375차: 골 선수 프로필 표시/숨김 — match.goalProShow 와 표시시간 서랍 토글 100% 양방향 동기화 */
+ pk339VisSet("visGoalProBtn", "visGoalProState", "골 선수 프로필", !(match.goalProShow === false));
 }
 window.__pk339VisSet = pk339VisSet;
 window.__pk339SyncVisDrawer = pk339SyncVisDrawer;
@@ -9745,6 +9802,9 @@ function parseMatchState(raw){
   ewPrev: m.ewPrev === true,
   ewPrevAt: Math.max(0, Math.round(Number(m.ewPrevAt) || 0)),
   evDurSec: (isFinite(Number(m.evDurSec)) && Number(m.evDurSec) >= 1) ? Math.min(30, Math.max(1, Math.round(Number(m.evDurSec)))) : 0,
+  goalDurSec: (isFinite(Number(m.goalDurSec)) && Number(m.goalDurSec) >= 1) ? Math.min(30, Math.max(1, Math.round(Number(m.goalDurSec)))) : 0,
+  goalProDurSec: (isFinite(Number(m.goalProDurSec)) && Number(m.goalProDurSec) >= 1) ? Math.min(30, Math.max(1, Math.round(Number(m.goalProDurSec)))) : 0,
+  goalProShow: (typeof m.goalProShow === "boolean") ? m.goalProShow : null,
   clock: {
    running: clockOn,
    startedAt: clockOn ? startedAt : 0,
@@ -9914,6 +9974,9 @@ function buildSyncPayload(){
   ewPrev: match.ewPrev === true,
   ewPrevAt: Math.max(0, Math.round(Number(match.ewPrevAt) || 0)),
   evDurSec: Math.min(30, Math.max(1, Math.round(Number(match.evDurSec) || 5))),
+  goalDurSec: Math.min(30, Math.max(1, Math.round(Number(match.goalDurSec) || 5))),
+  goalProDurSec: Math.min(30, Math.max(1, Math.round(Number(match.goalProDurSec) || 10))),
+  goalProShow: match.goalProShow !== false,
    clock: {
     running: !!c.running,
     startedAt: c.running ? c.startedAt : 0,
@@ -9992,6 +10055,13 @@ function applySyncedState(s){
   try { localStorage.setItem("pk_evdur_v1", String(match.evDurSec)); } catch (_) {}
   if (typeof applyEvDurSec === "function"){ try { applyEvDurSec(match.evDurSec, { forceInput: true, persist: false }); } catch (_) {} }
  }
+ /* 375차: 골 자막·골 선수 프로필 표시 시간·프로필 표시 여부 — 구버전 스냅샷(키 없음)은 기본 5초·10초·표시 로 폴백 */
+ match.goalDurSec = (isFinite(Number(s.match.goalDurSec)) && Number(s.match.goalDurSec) >= 1) ? Math.min(30, Math.max(1, Math.round(Number(s.match.goalDurSec)))) : 5;
+ match.goalProDurSec = (isFinite(Number(s.match.goalProDurSec)) && Number(s.match.goalProDurSec) >= 1) ? Math.min(30, Math.max(1, Math.round(Number(s.match.goalProDurSec)))) : 10;
+ match.goalProShow = (typeof s.match.goalProShow === "boolean") ? s.match.goalProShow : true;
+ try { localStorage.setItem("pk_goaldur_v1", String(match.goalDurSec)); localStorage.setItem("pk_goalprodur_v1", String(match.goalProDurSec)); localStorage.setItem("pk_goalproshow_v1", match.goalProShow ? "1" : "0"); } catch (_) {}
+ if (typeof pk375SyncGoalUI === "function"){ try { pk375SyncGoalUI(); } catch (_) {} }
+ if (typeof pk375ApplyGoalProShow === "function"){ try { pk375ApplyGoalProShow(match.goalProShow); } catch (_) {} }
  match.clock = { running: s.match.clock.running, startedAt: s.match.clock.startedAt, elapsedSec: s.match.clock.elapsedSec };
  vis.pk = s.vis.pk;
  vis.match = s.vis.match;
@@ -10368,6 +10438,9 @@ function restoreSavedState(){
   match.ewPrev = parsed.ewPrev === true;
   match.ewPrevAt = parsed.ewPrevAt || 0;
   match.evDurSec = parsed.evDurSec || 0;
+  match.goalDurSec = parsed.goalDurSec || 0;
+  match.goalProDurSec = parsed.goalProDurSec || 0;
+  match.goalProShow = (typeof parsed.goalProShow === "boolean") ? parsed.goalProShow : null;
   if (!match.nextText){
    try {
     var _nmLs = JSON.parse(localStorage.getItem("pk_nextmatch_v1") || "null");
@@ -10385,6 +10458,19 @@ function restoreSavedState(){
   }
   if (!match.evDurSec){
    try { var _edLs = parseInt(localStorage.getItem("pk_evdur_v1"), 10); if (isFinite(_edLs) && _edLs >= 1) match.evDurSec = Math.min(30, _edLs); } catch (_) {}
+  }
+  /* 375차: 골 자막·골 선수 프로필 표시시간·표시 여부 — 저장 상태 → localStorage → 기본 5초·10초·표시 */
+  if (!match.goalDurSec){
+   try { var _gdLs = parseInt(localStorage.getItem("pk_goaldur_v1"), 10); if (isFinite(_gdLs) && _gdLs >= 1) match.goalDurSec = Math.min(30, _gdLs); } catch (_) {}
+  }
+  if (!match.goalDurSec) match.goalDurSec = 5;
+  if (!match.goalProDurSec){
+   try { var _gpdLs = parseInt(localStorage.getItem("pk_goalprodur_v1"), 10); if (isFinite(_gpdLs) && _gpdLs >= 1) match.goalProDurSec = Math.min(30, _gpdLs); } catch (_) {}
+  }
+  if (!match.goalProDurSec) match.goalProDurSec = 10;
+  if (match.goalProShow === null || match.goalProShow === undefined){
+   match.goalProShow = true;
+   try { var _gpsLs = localStorage.getItem("pk_goalproshow_v1"); if (_gpsLs === "0") match.goalProShow = false; else if (_gpsLs === "1") match.goalProShow = true; } catch (_) {}
   }
   match.clock = parsed.clock;
  }
@@ -11532,7 +11618,9 @@ function evSaveColors(bg, fg){
   const open = dr.hidden;
   dr.hidden = !open;
   dr.style.display = open ? "flex" : "none";
-  tg.textContent = open ? "자막 색 설정 ▲" : "자막 색 설정 ▼";
+  var _cb375 = document.getElementById("evColorToggleBadge");
+  if (_cb375) _cb375.textContent = open ? "▲" : "▼";
+  else tg.textContent = open ? "골·경고·퇴장·선수 교체 자막 색 설정 ▲" : "골·경고·퇴장·선수 교체 자막 색 설정 ▼";
  });
  const cur = evLoadColors();
  if (cur.bg && bgIn) bgIn.value = cur.bg;
@@ -11818,7 +11906,7 @@ function evSaveColors(bg, fg){
       var durBtn = dbar.querySelector('[data-ev-drawer="dur"]');
       if (durBtn) {
         var sp = durBtn.querySelector("span");
-        if (sp) sp.textContent = "표시시간";
+        if (sp) sp.innerHTML = "골·경고·퇴장·교체<br>표시시간 조정";
       }
       if (hideBtn) {
         hideBtn.textContent = "카드숨김";
@@ -16656,12 +16744,25 @@ var PK340_MAX_VW = 0.93;       /* 342차: 뷰포트 최대 폭 93% */
 var PK340_MAX_VH = 0.25;       /* 342차: 뷰포트 최대 높이 25% */
 /* === 344차: 골 자막 ↔ 1:1 프로 선수 카드 빈 시간 0초 · 0.5초 동시 크로스페이드 교체 (같은 자리 단독 10.0초) ===
    · 5.3s(기존 pkGoalToastFly 5.8s 종료 0.5초 전) 교체 시작 → 0.5s 선형 동시 크로스페이드 → 5.8s 자막 hidden → 카드 단독 10.0s → 0.4s 퇴장 */
-var PK344_SWAP_MS = 5300;      /* 344차: 교체 시작 — 골 자막이 하단에 안착해 충분히 보인 뒤(5.8s 비행 종료 0.5초 전) */
-var PK344_XFADE_MS = 500;      /* 344차: 빈 시간 0초 · 0.5초 동시 크로스페이드(자막 1→0 / 카드 0→1 선형) */
-var PK344_HOLD_MS = 10000;     /* 344차: 자막 hidden 후 프로 카드 단독 정확히 10.0초 */
-var PK344_LEAVE_MS = 400;      /* 344차: 카드 0.4초 페이드아웃 → hidden */
-var PK344_FLY_END_MS = PK344_SWAP_MS + PK344_XFADE_MS; /* 5800 = pkGoalToastFly 5.8s 종료 = 자막 퇴장 완료 */
-var pk344 = { active: null, phase: "idle", anchor: null, swapTimer: null, toastTimer: null, holdTimer: null, leaveTimer: null, token: 0, xf: { raf: 0, t0: 0, dur: 0 } };
+var PK344_SWAP_MS = 5300;      /* 344차 기준값 — 375차부터 실제 교체 시작 시각 = match.goalDurSec × 1000ms */
+var PK344_XFADE_MS = 500;      /* 344차: 빈 시간 0초 · 0.5초 동시 크로스페이드(자막 1→0 / 카드 0→1 선형) — 375차에도 그대로 */
+var PK344_HOLD_MS = 10000;     /* 344차 기준값 — 375차부터 실제 카드 단독 유지 = match.goalProDurSec × 1000ms */
+var PK344_LEAVE_MS = 400;      /* 344차: 카드 0.4초 페이드아웃 → hidden — 375차에도 그대로 */
+var PK344_FLY_END_MS = PK344_SWAP_MS + PK344_XFADE_MS; /* 344차 기준값(5800) — 375차 실제 비행 길이는 pk344AnimMs() */
+/* === 375차: 골 자막 표시시간(match.goalDurSec, 기본 5초) · 골 선수 프로필 표시시간(match.goalProDurSec, 기본 10초) · 프로필 표시/숨김(match.goalProShow, 기본 표시) ===
+   · 표시: 골 자막 단독 goalDurSec×1000ms → 0.5초 동시 크로스페이드 → 프로필 단독 goalProDurSec×1000ms → 0.4초 퇴장
+   · 숨김: 교체 없이 goalDurSec×1000ms 뒤 기존 is-hiding 0.45초 페이드아웃 · 경고·퇴장·교체는 evDurSec 그대로(서로 무관) */
+var PK375_FLY_LAND_RATIO = 0.732759; /* pkGoalToastFly 착지 키프레임(73.2759%) — 1초처럼 짧아도 착지 뒤 교체가 시작되게 비행 길이 보정 */
+var pk344 = { active: null, phase: "idle", anchor: null, swapTimer: null, toastTimer: null, holdTimer: null, leaveTimer: null, token: 0, xf: { raf: 0, t0: 0, dur: 0 }, durMs: 0, animMs: 0, startedAt: 0 };
+function pk375SecOr(v, d){ var n = Math.round(Number(v)); return (isFinite(n) && n >= 1) ? Math.min(30, n) : d; }
+function pk375GetGoalDurSec(){ try { return pk375SecOr(match.goalDurSec, 5); } catch (_) { return 5; } }
+function pk375GetGoalProDurSec(){ try { return pk375SecOr(match.goalProDurSec, 10); } catch (_) { return 10; } }
+function pk375GetGoalProShow(){ try { return match.goalProShow !== false; } catch (_) { return true; } }
+function pk344AnimMs(durMs, showPro){
+ if (!showPro) return durMs; /* 숨김: goalDurSec 안에 착지까지 완주 → 0.45초 페이드아웃 */
+ var maxD = Math.floor((durMs - 16) / PK375_FLY_LAND_RATIO); /* 착지(73.2759%)가 교체 시작(durMs)보다 한 프레임(16ms) 이상 앞서 끝나도록 하는 최대 길이 — 교체 순간 키프레임 스냅 0 */
+ return Math.max(durMs, Math.min(durMs + PK344_XFADE_MS, maxD));
+}
 var pk340El = null, pk340ShowTimer = null, pk340SyncTimer = null, pk340LeaveTimer = null, pk340Shown = false, pk340Seq = 0;
 
 function pk340Esc(v){
@@ -17324,6 +17425,7 @@ function pk344Reset(){
  pk344.token++;
  pk344.active = null; pk344.anchor = null; pk344.phase = "idle";
  pk344UnfadeToast();
+ try { var _t375 = document.getElementById("eventToast"); if (_t375) _t375.style.animationDuration = ""; } catch (_) {}
 }
 /* 344차: 카드 표시 — 교체 직전 캡처한 anchor(가로 중심·아래 끝·폭)가 있으면 그 자리에, 없으면 지금 자막 자리에서 실측 */
 function pk340ShowGoalCard(ev, xfade){
@@ -17409,10 +17511,54 @@ function pk344ScheduleGoal(ev){
  var token = pk344.token;
  pk344.active = ev;
  pk344.phase = "toast";
- pk344.swapTimer = setTimeout(function(){ pk344.swapTimer = null; pk344BeginSwap(token); }, PK344_SWAP_MS);
+ /* 375차: 골 자막 단독 = goalDurSec(기본 5초) · 프로필 교체는 표시 중(goalProShow)일 때만 */
+ var durMs = pk375GetGoalDurSec() * 1000;
+ var showPro = pk375GetGoalProShow();
+ var toastEl375 = document.getElementById("eventToast");
+ pk344.durMs = durMs;
+ pk344.animMs = pk344AnimMs(durMs, showPro);
+ pk344.startedAt = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+ if (toastEl375){ try { toastEl375.style.animationDuration = pk344.animMs + "ms"; } catch (_) {} }
+ if (showPro){
+  pk344.swapTimer = setTimeout(function(){ pk344.swapTimer = null; pk344BeginSwap(token); }, durMs);
+ } else {
+  pk344.toastTimer = setTimeout(function(){ pk344.toastTimer = null; pk344ToastOnlyEnd(token); }, durMs);
+ }
+}
+/* 375차: 골 선수 프로필 숨김 — 표시시간이 끝나면 기존 is-hiding 0.45초 페이드아웃으로 자막만 자연스럽게 퇴장 */
+function pk344ToastOnlyEnd(token){
+ if (token !== pk344.token) return;
+ pk344ClearTimers();
+ pk344.token++;
+ pk344.active = null; pk344.anchor = null; pk344.phase = "idle";
+ var t = document.getElementById("eventToast");
+ if (t) t.style.animationDuration = "";
+ if (typeof hideEventToast === "function"){ try { hideEventToast(); } catch (_) {} }
+}
+/* 375차: goalProShow 가 false 로 바뀌면(리모컨 토글·동기화) 진행 중인 골 자막·프로필 카드에 즉시 반영
+   · 자막 단독(토스트) 중이면 예약된 교체를 취소하고 제 시간에 자막만 페이드아웃
+   · 프로필 카드(또는 교차 페이드·퇴장) 중이면 카드·자막을 즉시 숨김 · 아무것도 없으면 무동작 */
+function pk375ApplyGoalProShow(show){
+ if (show !== false) return;
+ var cardAlive = !!(pk340El && !pk340El.hidden);
+ if (!pk344.active && pk344.phase === "idle" && !pk340Shown && !cardAlive) return;
+ if (pk344.phase === "toast" && pk344.active){
+  if (!pk344.swapTimer) return;
+  clearTimeout(pk344.swapTimer); pk344.swapTimer = null;
+  var now375 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+  var rem375 = Math.max(0, pk344.durMs - (now375 - pk344.startedAt));
+  var t375 = document.getElementById("eventToast");
+  if (t375 && pk344.durMs){ try { t375.style.animationDuration = pk344.durMs + "ms"; } catch (_) {} }
+  if (pk344.toastTimer){ clearTimeout(pk344.toastTimer); pk344.toastTimer = null; }
+  var tk375 = pk344.token;
+  pk344.toastTimer = setTimeout(function(){ pk344.toastTimer = null; pk344ToastOnlyEnd(tk375); }, rem375);
+  return;
+ }
+ pk344OnHideEventToast();
 }
 function pk344BeginSwap(token){
  if (token !== pk344.token || !pk344.active) return;
+ if (!pk375GetGoalProShow()){ pk344ToastOnlyEnd(token); return; } /* 375차: 교체 직전에 숨김으로 바뀌었으면 카드 없이 자막만 종료 */
  var ev = pk344.active;
  var toast = document.getElementById("eventToast");
  if (!toast || toast.hidden){ pk344Reset(); return; }
@@ -17458,10 +17604,10 @@ function pk344EndSwap(token){
  if (pk344.xf && pk344.xf.raf){ try { cancelAnimationFrame(pk344.xf.raf); } catch (_) {} }
  pk344.xf = { raf: 0, t0: 0, dur: 0 };
  var toast = document.getElementById("eventToast");
- if (toast){ toast.style.opacity = ""; toast.classList.remove("pk344-xfading"); toast.hidden = true; }
+ if (toast){ toast.style.opacity = ""; toast.classList.remove("pk344-xfading"); toast.hidden = true; try { toast.style.animationDuration = ""; } catch (_) {} }
  if (pk340El){ var c = pk340El.querySelector(".pk340-card"); if (c) c.style.opacity = ""; }
  pk344.phase = "card";
- pk344.holdTimer = setTimeout(function(){ pk344.holdTimer = null; pk344LeaveCard(token); }, PK344_HOLD_MS);
+ pk344.holdTimer = setTimeout(function(){ pk344.holdTimer = null; pk344LeaveCard(token); }, pk375GetGoalProDurSec() * 1000); /* 375차: 프로필 단독 표시 = goalProDurSec(기본 10초) */
 }
 function pk344LeaveCard(token){
  if (token !== pk344.token) return;
@@ -17493,7 +17639,7 @@ function pk344OnHideEventToast(){
  pk340CancelTimers();
  if (pk340LeaveTimer){ clearTimeout(pk340LeaveTimer); pk340LeaveTimer = null; }
  var t = document.getElementById("eventToast");
- if (t){ t.classList.remove("pk344-xfading"); t.classList.remove("is-hiding"); t.hidden = true; }
+ if (t){ t.classList.remove("pk344-xfading"); t.classList.remove("is-hiding"); t.hidden = true; try { t.style.animationDuration = ""; } catch (_) {} }
  if (pk340El){
   pk340El.classList.remove("is-in"); pk340El.classList.remove("is-leaving"); pk340El.classList.remove("pk344-xfade");
   pk340El.hidden = true; pk340El.setAttribute("aria-hidden", "true");
@@ -17521,10 +17667,12 @@ window.__pk340 = {
  state: function(){
   return { shown: pk340Shown, pending: !!pk340ShowTimer, wrapHidden: pk340El ? pk340El.hidden : null, hasCard: !!pk340El, landMs: PK340_LAND_MS, holdMs: PK340_HOLD_MS,
    phase: pk344.phase, active: !!pk344.active, anchor: pk344.anchor ? { cx: pk344.anchor.cx, bottom: pk344.anchor.bottom, width: pk344.anchor.width } : null,
-   swapMs: PK344_SWAP_MS, xfadeMs: PK344_XFADE_MS, soloHoldMs: PK344_HOLD_MS, leaveMs: PK344_LEAVE_MS, flyEndMs: PK344_FLY_END_MS };
+   swapMs: PK344_SWAP_MS, xfadeMs: PK344_XFADE_MS, soloHoldMs: PK344_HOLD_MS, leaveMs: PK344_LEAVE_MS, flyEndMs: PK344_FLY_END_MS,
+   goalDurMs: pk375GetGoalDurSec() * 1000, goalProDurMs: pk375GetGoalProDurSec() * 1000, goalProShow: pk375GetGoalProShow(), durMs: pk344.durMs, animMs: pk344.animMs };
  }
 };
 window.pk344ScheduleGoal = pk344ScheduleGoal;
+window.pk375ApplyGoalProShow = pk375ApplyGoalProShow;
 window.pk344OnHideEventToast = pk344OnHideEventToast;
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pk344WireToastTap);
 else pk344WireToastTap();
@@ -17936,6 +18084,127 @@ body.mode-remote .ewctl{padding:4px 6px;margin:3px 0;border-radius:8px}
  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
  else wire();
  setTimeout(wire, 600);
+})();
+</script>
+<script id="pk375Script">
+/* === 375차: 골 자막·골 선수 프로필 표시시간 분리 + 프로필 표시/숨김 ===
+   · 표시시간 서랍 3행: [경고·퇴장·선수 교체] [골 자막] [골 선수 프로필 + 표시 중/숨김]
+   · match.goalDurSec(pk_goaldur_v1, 기본 5초, 1~30) · match.goalProDurSec(pk_goalprodur_v1, 기본 10초, 1~30) · match.goalProShow(pk_goalproshow_v1, 기본 표시)
+   · 표시시간 서랍의 [표시 중/숨김] 과 📺 화면 보임/숨김 서랍의 #visGoalProBtn 이 같은 match.goalProShow 를 100% 양방향 동기화
+   · 경고·퇴장·교체 표시시간(match.evDurSec / pk_evdur_v1)은 손대지 않는다 */
+var PK375_GOAL_MIN = 1, PK375_GOAL_MAX = 30, PK375_GOAL_DEFAULT = 5, PK375_PRO_DEFAULT = 10;
+var PK375_LS_GOAL = "pk_goaldur_v1", PK375_LS_PRO = "pk_goalprodur_v1", PK375_LS_SHOW = "pk_goalproshow_v1";
+function pk375ClampSec(v, fb){
+ var n = Math.round(Number(v));
+ if (!isFinite(n) || n < PK375_GOAL_MIN) return fb;
+ return Math.min(PK375_GOAL_MAX, n);
+}
+function pk375ReadSecInput(inp){
+ if (!inp) return 0;
+ var raw = String(inp.value == null ? "" : inp.value).trim();
+ if (!raw) return 0;
+ var n = Number(raw);
+ if (!isFinite(n) || n < PK375_GOAL_MIN) return 0;
+ return Math.min(PK375_GOAL_MAX, Math.round(n));
+}
+function pk375GoalDurSec(){ return pk375ClampSec(match.goalDurSec, PK375_GOAL_DEFAULT); }
+function pk375GoalProDurSec(){ return pk375ClampSec(match.goalProDurSec, PK375_PRO_DEFAULT); }
+function pk375GoalProShow(){ return match.goalProShow !== false; }
+function pk375SyncGoalUI(){
+ var g = pk375GoalDurSec(), p = pk375GoalProDurSec(), show = pk375GoalProShow();
+ var gNow = document.getElementById("evGoalDurNow"); if (gNow) gNow.textContent = "현재 " + g + "초";
+ var pNow = document.getElementById("evGoalProNow"); if (pNow){ pNow.textContent = show ? ("현재 " + p + "초") : "숨김"; pNow.classList.toggle("is-off", !show); }
+ var evNow = document.getElementById("evDurNow"); if (evNow){ try { evNow.textContent = "현재 " + getEvDurSec() + "초"; } catch (_) {} }
+ [["data-goalsec", g, "goalDurInput"], ["data-prosec", p, "goalProDurInput"]].forEach(function(it){
+  var attr = it[0], val = String(it[1]);
+  Array.prototype.forEach.call(document.querySelectorAll("#evDurPanel .ev-gdur[" + attr + "]"), function(b){
+   var on = String(b.getAttribute(attr)) === val;
+   b.classList.toggle("is-on", on);
+   b.setAttribute("aria-pressed", String(on));
+  });
+  var inp = document.getElementById(it[2]);
+  if (inp && document.activeElement !== inp){ var sv = String(it[1]); if (inp.value !== sv) inp.value = sv; }
+ });
+ var tb = document.getElementById("goalProToggleBtn");
+ if (tb){ tb.setAttribute("aria-pressed", String(show)); tb.textContent = show ? "표시 중" : "숨김"; tb.classList.toggle("is-on", show); }
+ var row = document.getElementById("evDurRowPro"); if (row) row.classList.toggle("is-off", !show);
+ if (typeof window.pk339VisSet === "function"){ try { window.pk339VisSet("visGoalProBtn", "visGoalProState", "골 선수 프로필", show); } catch (_) {} }
+}
+window.pk375SyncGoalUI = pk375SyncGoalUI;
+function pk375Commit(){ if (typeof commitLocalChange === "function"){ try { commitLocalChange(); } catch (_) {} } }
+function pk375SetGoalDurSec(sec, opts){
+ opts = opts || {};
+ var n = pk375ClampSec(sec, pk375GoalDurSec());
+ if (match.goalDurSec === n && opts.force !== true){ pk375SyncGoalUI(); return n; }
+ match.goalDurSec = n;
+ try { localStorage.setItem(PK375_LS_GOAL, String(n)); } catch (_) {}
+ var inp = document.getElementById("goalDurInput");
+ if (inp && (opts.forceInput === true || document.activeElement !== inp)){ var sv = String(n); if (inp.value !== sv) inp.value = sv; }
+ pk375SyncGoalUI();
+ if (opts.silent !== true) pk375Commit();
+ return n;
+}
+function pk375SetGoalProDurSec(sec, opts){
+ opts = opts || {};
+ var n = pk375ClampSec(sec, pk375GoalProDurSec());
+ if (match.goalProDurSec === n && opts.force !== true){ pk375SyncGoalUI(); return n; }
+ match.goalProDurSec = n;
+ try { localStorage.setItem(PK375_LS_PRO, String(n)); } catch (_) {}
+ var inp = document.getElementById("goalProDurInput");
+ if (inp && (opts.forceInput === true || document.activeElement !== inp)){ var sv = String(n); if (inp.value !== sv) inp.value = sv; }
+ pk375SyncGoalUI();
+ if (opts.silent !== true) pk375Commit();
+ return n;
+}
+function pk375SetGoalProShow(on, opts){
+ opts = opts || {};
+ var next = (on === true || on === "1" || on === 1);
+ if (pk375GoalProShow() === next){ pk375SyncGoalUI(); return next; }
+ match.goalProShow = next;
+ try { localStorage.setItem(PK375_LS_SHOW, next ? "1" : "0"); } catch (_) {}
+ if (typeof window.pk375ApplyGoalProShow === "function"){ try { window.pk375ApplyGoalProShow(next); } catch (_) {} }
+ pk375SyncGoalUI();
+ if (opts.silent !== true) pk375Commit();
+ return next;
+}
+window.pk375SetGoalDurSec = pk375SetGoalDurSec;
+window.pk375SetGoalProDurSec = pk375SetGoalProDurSec;
+window.pk375SetGoalProShow = pk375SetGoalProShow;
+(function(){
+ if (!document.body || !document.body.classList.contains("mode-remote")) return; /* 전광판 모드(remote.html?mode=display)에서는 조작 UI 없음 */
+ function wirePresets(attr, fn){
+  Array.prototype.forEach.call(document.querySelectorAll("#evDurPanel .ev-gdur[" + attr + "]"), function(b){
+   b.addEventListener("click", function(){ fn(Number(b.getAttribute(attr)), { forceInput: true }); });
+  });
+ }
+ wirePresets("data-goalsec", pk375SetGoalDurSec);
+ wirePresets("data-prosec", pk375SetGoalProDurSec);
+ function wireInput(id, getter, setter){
+  var inp = document.getElementById(id);
+  if (!inp) return;
+  inp.addEventListener("input", function(){
+   var sec = pk375ReadSecInput(inp);
+   if (!sec){ pk375SyncGoalUI(); return; }
+   setter(sec, { silent: true });
+  });
+  inp.addEventListener("change", function(){ var sec = pk375ReadSecInput(inp) || getter(); setter(sec, { forceInput: true }); });
+  inp.addEventListener("blur", function(){ var sec = pk375ReadSecInput(inp) || getter(); setter(sec, { forceInput: true }); });
+ }
+ wireInput("goalDurInput", pk375GoalDurSec, pk375SetGoalDurSec);
+ wireInput("goalProDurInput", pk375GoalProDurSec, pk375SetGoalProDurSec);
+ /* 경고·퇴장·교체 표시시간(evDurSec)은 기존 그대로 — 행 1 배지 '현재 N초'만 같은 값으로 실시간 표시 */
+ function pk375SyncEvNow(){ var n = document.getElementById("evDurNow"); if (n){ try { n.textContent = "현재 " + getEvDurSec() + "초"; } catch (_) {} } }
+ Array.prototype.forEach.call(document.querySelectorAll("#evDurRowEv .ev-dur[data-sec]"), function(b){ b.addEventListener("click", pk375SyncEvNow); });
+ var evInp375 = document.getElementById("evSecInput");
+ if (evInp375){ ["input", "change", "blur"].forEach(function(ev){ evInp375.addEventListener(ev, pk375SyncEvNow); }); }
+ var gtb = document.getElementById("goalProToggleBtn");
+ if (gtb) gtb.addEventListener("click", function(){ pk375SetGoalProShow(!pk375GoalProShow()); });
+ var vbtn = document.getElementById("visGoalProBtn");
+ if (vbtn) vbtn.addEventListener("click", function(){
+  if (typeof isDisplayMode !== "undefined" && isDisplayMode) return;
+  pk375SetGoalProShow(!pk375GoalProShow());
+ });
+ pk375SyncGoalUI();
 })();
 </script>
 </body>
