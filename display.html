@@ -13515,20 +13515,21 @@ function evSaveColors(bg, fg){
 /* === 303. (보강) MM:SS 칸 상하좌우 정중앙·글자 확대, 진행 바 16px, 다음 경기 예정 시간, 가리기 토글 === */
 /* === 305차: 배너 2단 배치 — 왼쪽 '경기 종료 임박!'+진행 바 / 오른쪽 '남은 시간' 라벨+MM:SS 칸, 폭 최대 340px(빈 공간의 68%, 최소 160px) === */
 /* === 365차: 배너 최대 가로 폭 340px → 240px (콤팩트 황금 폭) — 글자 크기·그리드·1:1:1 여백·2행 정렬 유지, 리모컨 #ewLiveStrip 240×56 동일 === */
-#pkEndWarnBanner{position:fixed;left:0;top:0;z-index:8;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:calc(var(--pew-fs1,7.2px) * 0.637);row-gap:calc(var(--pew-fs1,7.2px) * 0.1975);align-content:center;align-items:center;max-width:none;padding:calc(var(--pew-fs1,7.2px) * 0.1274) calc(var(--pew-fs1,7.2px) * 0.637);border-radius:calc(var(--pew-fs1,7.2px) * 0.637);border:calc(var(--pew-fs1,7.2px) * 0.1274) solid #ffe066;background:linear-gradient(180deg,#ff3830,#c31414);color:#fff;font-family:Arial,"Noto Sans KR",sans-serif;text-align:center;white-space:nowrap;pointer-events:none;box-sizing:border-box;overflow:hidden;box-shadow:0 0 calc(var(--pew-fs1,7.2px) * 1.02) rgba(255,60,45,.8),inset 0 0 calc(var(--pew-fs1,7.2px) * 0.637) rgba(255,235,150,.3)}
+#pkEndWarnBanner{position:fixed;left:0;top:0;z-index:8;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:calc(var(--pew-fs1,7.2px) * 0.637);row-gap:calc(var(--pew-fs1,7.2px) * 0.1975);align-content:center;align-items:center;max-width:none;padding:calc(var(--pew-fs1,7.2px) * 0.1274) calc(var(--pew-fs1,7.2px) * 0.637);border-radius:calc(var(--pew-fs1,7.2px) * 0.637);border:1px solid #ffe066;background:linear-gradient(180deg,#ff3830,#c31414);color:#fff;font-family:Arial,"Noto Sans KR",sans-serif;text-align:center;white-space:nowrap;pointer-events:none;box-sizing:border-box;overflow:hidden;box-shadow:0 0 calc(var(--pew-fs1,7.2px) * 1.02) rgba(255,60,45,.8),inset 0 0 calc(var(--pew-fs1,7.2px) * 0.637) rgba(255,235,150,.3)}
 #pkEndWarnBanner.is-urgent{animation:pkEndWarnBlink .9s steps(1,end) infinite}
 #pkEndWarnBanner[hidden]{display:none!important}
 #pkEndWarnBanner .pew-line1{grid-column:1;grid-row:1;display:block;width:100%;min-width:0;font-size:var(--pew-fs1,7.2px);font-weight:700;line-height:1.02;letter-spacing:-.01em;color:#ffffff;text-align:center;white-space:nowrap;text-shadow:0 calc(var(--pew-fs1,7.2px) * 0.0637) calc(var(--pew-fs1,7.2px) * 0.191) rgba(0,0,0,.6)}
 #pkEndWarnBanner .pew-l1in{display:inline-block;line-height:1.02;transform:translate(0.022em,0)}
 #pkEndWarnBanner .pew-remlabel{grid-column:2;grid-row:1;justify-self:center;display:block;font-size:var(--pew-fsL,5.6px);font-weight:700;line-height:1;letter-spacing:-.01em;color:#fff3a8;text-align:center;white-space:nowrap;text-shadow:0 .082em .164em rgba(0,0,0,.7);transform:translate(-0.033em,0)}
-#pkEndWarnBanner .pew-time{grid-column:2;grid-row:2;justify-self:center;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-width:2.95em;height:1.42em;padding:0 calc(var(--pew-fs2,8.6px) * 0.372);border:calc(var(--pew-fs2,8.6px) * 0.0798) solid #0f172a;border-radius:calc(var(--pew-fs2,8.6px) * 0.266);background:#0b1220;color:#fff3a8;font-size:var(--pew-fs2,8.6px);font-weight:700;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;box-shadow:0 0 0 calc(var(--pew-fs2,8.6px) * 0.08) rgba(255,255,255,.85),inset 0 calc(var(--pew-fs2,8.6px) * 0.0532) calc(var(--pew-fs2,8.6px) * 0.1064) rgba(0,0,0,.85);box-sizing:border-box}
+#pkEndWarnBanner .pew-time{grid-column:2;grid-row:2;justify-self:center;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-width:2.95em;height:1.42em;padding:0 calc(var(--pew-fs2,8.6px) * 0.372);border:0;border-radius:calc(var(--pew-fs2,8.6px) * 0.266);background:#0b1220;color:#fff3a8;font-size:var(--pew-fs2,8.6px);font-weight:700;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;box-shadow:0 0 0 0.75px rgba(255,255,255,.85),inset 0 0 0 0.75px #0f172a,inset 0 calc(var(--pew-fs2,8.6px) * 0.0532) calc(var(--pew-fs2,8.6px) * 0.1064) rgba(0,0,0,.85);box-sizing:border-box}
 /* 363차: MM:SS.cc — .pew-tin 안 .pew-main(MM:SS) + .pew-cc(.00, 0.72em 골드) 베이스라인 정렬 · 실측 잉크 정중앙 보정 translate(0.012em,0.106em) */
 /* 366차: 실기기(갤럭시 S24+) 캡처 1000026691 실측 — .pew-l1in·.pew-remlabel 의 하향 translateY 보정 제거(translateY 0) · .pew-tin 도 translate(0,0) → 위 테두리↔글자 == 글자↔진행 바/타이머 박스 상하 정중앙 · .pew-main/.pew-cc 베이스라인 정렬 유지 */
 /* 367차: 세로 높이를 '전반/후반 HH:MM' 타이머 칸과 1:1 자동 일치 — 테두리(0.1274)·좌우 여백·열 간격(0.637)·진행 바/타이머 박스 테두리(0.08)·박스 여백(0.372)까지 전부 --pew-fs1·--pew-fs2 비례(15.7px 기준 366차 10px/2px/1.5px 그대로) · max-width 240 해제(자동 폭 = 타이머 칸 오른쪽+8px ~ 점수판 바 오른쪽 끝선) */
+/* 368차: 어웨이 경고/퇴장 카드 2장 자리를 비워 둔 고정 폭 + 좌우 정중앙(타이머 칸 오른쪽+8px ↔ 어웨이 카드 2장 왼쪽−8px) · 바깥 노란 테두리 1px 고정 · 안쪽 진행 바/타이머 박스 테두리 0.75px hairline — Chromium 은 border<1px 를 1px 로 올려 그리므로 box-shadow 링(바깥 흰 0.75px · 타이머 박스 안쪽 #0f172a 0.75px)으로 진짜 0.75px · 세로 1:1 유지 */
 #pkEndWarnBanner .pew-tin{display:inline-flex;align-items:baseline;justify-content:center;line-height:1;transform:translate(0,0)}
 #pkEndWarnBanner .pew-main{display:inline-block;line-height:1;letter-spacing:.02em;white-space:nowrap}
 #pkEndWarnBanner .pew-cc{display:inline-block;min-width:1.39em;font-size:.72em;font-weight:600;line-height:1;letter-spacing:.01em;color:#ffd76a;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
-#pkEndWarnBanner .pew-bar{grid-column:1;grid-row:2;width:100%;position:relative;flex:1 1 auto;min-width:0;height:calc(var(--pew-fs2,8.6px) * 1.42);border-radius:999px;background:#0b1220;border:calc(var(--pew-fs2,8.6px) * 0.0798) solid #0f172a;box-sizing:border-box;overflow:hidden;box-shadow:0 0 0 calc(var(--pew-fs2,8.6px) * 0.08) rgba(255,255,255,.85),inset 0 0 calc(var(--pew-fs2,8.6px) * 0.1596) rgba(0,0,0,.9)}
+#pkEndWarnBanner .pew-bar{grid-column:1;grid-row:2;width:100%;position:relative;flex:1 1 auto;min-width:0;height:calc(var(--pew-fs2,8.6px) * 1.42);border-radius:999px;background:#0b1220;border:0;box-sizing:border-box;overflow:hidden;box-shadow:0 0 0 0.75px rgba(255,255,255,.85),inset 0 0 calc(var(--pew-fs2,8.6px) * 0.1596) rgba(0,0,0,.9)}
 #pkEndWarnBanner .pew-bar-fill{display:block;height:100%;width:100%;border-radius:999px;min-width:4px;background:linear-gradient(180deg,#ffc24d 0%,#ffa000 55%,#d98600 100%);box-shadow:0 0 6px rgba(255,160,0,.85);transition:width .4s linear, background .4s linear, box-shadow .4s linear}
 @keyframes pkEndWarnBlink{
  0%,49.99%{background:linear-gradient(180deg,#ff3830,#c31414);border-color:#fff7b0;box-shadow:0 0 22px rgba(255,70,45,.98),inset 0 0 14px rgba(255,240,150,.5)}
@@ -13916,11 +13917,11 @@ html[data-only] #pkNextMatch{display:none!important}
     nextReady = true;
   }
   function ewFitFont(h){
-    /* 367차: 배너 총 높이 = 1.7271×fs1(테두리 0.2548+상하 여백 0.2548+제목 1.02+행 간격 0.1975) + 1.42×fs2(fs2 = round(fs1×1.20, 0.1)) → h 안에 딱 맞는 최대 fs1(0.1 단위) */
-    var u = Math.floor((h / 3.4311) * 10) / 10;
+    /* 368차: 배너 총 높이 = 바깥 테두리 2px(1px×2 고정) + 1.4723×fs1(상하 여백 0.2548+제목 1.02+행 간격 0.1975) + 1.42×fs2(fs2 = round(fs1×1.20, 0.1)) → h 안에 딱 맞는 최대 fs1(0.1 단위) */
+    var u = Math.floor((((h - 2) / 3.18) > 3 ? ((h - 2) / 3.18) : 3) * 10) / 10;
     for (var k = 0; k < 80 && u > 3; k++){
       var f2 = Math.round(Math.round(u * 1.20 * 10) / 10 * 10) / 10;
-      var need = 1.7271 * u + 1.42 * f2;
+      var need = 2 + 1.4723 * u + 1.42 * f2;
       if (need <= h - 0.02) break;
       u = Math.round((u - 0.1) * 10) / 10;
     }
@@ -14062,16 +14063,32 @@ html[data-only] #pkNextMatch{display:none!important}
         barFill.style.background = "linear-gradient(180deg, rgb(" + _chi.join(",") + ") 0%, rgb(" + _cc.join(",") + ") 55%, rgb(" + _clo.join(",") + ") 100%)";
         barFill.style.boxShadow = "0 0 6px rgba(" + _cc[0] + "," + _cc[1] + "," + _cc[2] + ",.85)";
       }
-      /* 367차: 슬림 배너 = 점수판 2번째 줄 오른쪽 칸 — 왼쪽은 '전반/후반 HH:MM' 타이머 칸 오른쪽 + 균일 여백 8px · 오른쪽은 점수판 바(.m-bar) 실제 바깥 끝선과 0.0px 일직선 · top/bottom/높이는 타이머 칸과 1:1 (자동 폭·자동 높이) */
+      /* 368차: 어웨이 경고+퇴장 카드 2장 자리를 미리 비워 둔 '고정 폭' + 좌우 정중앙 — 카드 0장·1장·2장(두 자리) 모두 배너 폭·위치 들썩임 0px · 카드 가림 0px
+         · 왼쪽 끝 = '전반/후반 HH:MM' 타이머 칸 오른쪽 + 8px · 오른쪽 끝 = 어웨이 경고/퇴장 2장(황색+적색) 왼쪽 끝선 − 8px (양쪽 대칭)
+         · 예약 폭 = 경고·퇴장 행 오른쪽 padding(10) + .m-card 2장 실측 폭(22×2) + 카드 간격(3) = 57 → 1280 기준 528−57 = 471 · 배너 138.8×25.1 @324.2,65.97 */
       var barEl = scoreEl.querySelector ? scoreEl.querySelector(".m-bar") : null;
       var barR = (barEl && barEl.getBoundingClientRect().width > 0) ? barEl.getBoundingClientRect() : sr;
       var tbEl = scoreEl.querySelector ? scoreEl.querySelector(".m-timerbadge") : null;
       var tbR = (tbEl && tbEl.getBoundingClientRect().height > 0) ? tbEl.getBoundingClientRect() : null;
-      var ewGapPx = 8;
-      var ewRightEdge = (barR && barR.width > 0) ? barR.right : ((sr && sr.width > 0) ? sr.right : (window.innerWidth - 8));
+      var cardsRowEl = scoreEl.querySelector ? scoreEl.querySelector(".m-cards-row") : null;
+      var awayBoxEl = scoreEl.querySelector ? scoreEl.querySelector(".m-cards.away") : null;
+      var statusEl = document.getElementById("matchStatus");
+      var stR = (statusEl && statusEl.getBoundingClientRect().width > 0) ? statusEl.getBoundingClientRect() : null;
+      var ewGapPx = 8, ewRowPadR = 10, ewCardW = 22, ewCardGap = 3;
+      try {
+        if (cardsRowEl){ var _padR = parseFloat(getComputedStyle(cardsRowEl).paddingRight); if (isFinite(_padR)) ewRowPadR = _padR; }
+        if (awayBoxEl){
+          var _csAway = getComputedStyle(awayBoxEl);
+          var _gapA = parseFloat(_csAway.columnGap || _csAway.gap); if (isFinite(_gapA)) ewCardGap = _gapA;
+          var _card0 = awayBoxEl.querySelector(".m-card");
+          if (_card0){ var _mw = parseFloat(getComputedStyle(_card0).minWidth); if (isFinite(_mw) && _mw > 0) ewCardW = _mw; } /* 368차: 카드 고정 최소 폭(22px) — 두 자리 숫자(10·9)의 미세한 폭 증가에도 예약 폭·배너 폭 들썩임 0px */
+        }
+      } catch (e) {}
+      var ewRowRight = stR ? stR.right : ((barR && barR.width > 0) ? barR.right : ((sr && sr.width > 0) ? sr.right : (window.innerWidth - 8)));
+      var ewCardsLeft = ewRowRight - (ewRowPadR + ewCardW * 2 + ewCardGap); /* 어웨이 카드 2장 왼쪽 끝선 — 실제 카드 수와 무관하게 고정 */
       var ewLeftEdge = tbR ? (tbR.right + ewGapPx) : gapLeft;
       var slimH = tbR ? tbR.height : Math.max(20, Math.min(barR.height + 12, sr.height * 0.68));
-      var slimW = Math.min(Math.max(0, gapRight - ewLeftEdge - 6), Math.max(0, ewRightEdge - ewLeftEdge));
+      var slimW = Math.min(Math.max(0, gapRight - ewLeftEdge - 6), Math.max(0, ewCardsLeft - ewGapPx - ewLeftEdge));
       var ewTopEdge = tbR ? tbR.top : (barR.top - 3);
       if (!tbR || slimW < 96){ bannerEl.hidden = true; showBanner = false; bannerW = 0; }
       else {
@@ -14079,17 +14096,26 @@ html[data-only] #pkNextMatch{display:none!important}
         bannerEl.style.height = (Math.round(slimH * 100) / 100) + "px";
         bannerEl.style.left = (Math.round(ewLeftEdge * 100) / 100) + "px";
         bannerEl.style.top = (Math.round(ewTopEdge * 100) / 100) + "px";
-        var baseFs = ewFitFont(slimH); /* 367차: 높이 1:1 비례 폰트 — 넘침 0 */
+        var baseFs = ewFitFont(slimH); /* 368차: 높이 1:1 비례 폰트 — 넘침 0 */
         var fs = baseFs;
         setBannerFont(fs);
         var l1Meas = document.getElementById("pkEndWarnLine1");
+        var tMeas = document.getElementById("pkEndWarnTime");
         var guard = 0;
-        while ((bannerEl.scrollWidth > bannerEl.clientWidth + 1 || (l1Meas && l1Meas.scrollWidth > l1Meas.clientWidth + 1)) && fs > 3 && guard++ < 16){
+        while (fs > 3 && guard++ < 24){
+          var overX = (bannerEl.scrollWidth > bannerEl.clientWidth + 1) || !!(l1Meas && l1Meas.scrollWidth > l1Meas.clientWidth + 1);
+          var overY = false;
+          if (!overX){
+            var _bRect = bannerEl.getBoundingClientRect();
+            if (tMeas){ var _tRect = tMeas.getBoundingClientRect(); if (_tRect.bottom > _bRect.bottom - 1.01) overY = true; }
+            if (!overY && (bannerEl.scrollHeight > bannerEl.clientHeight + 0.5 || (l1Meas && l1Meas.getBoundingClientRect().top < _bRect.top + 0.99))) overY = true;
+          }
+          if (!overX && !overY) break;
           fs = Math.max(3, Math.floor(fs * 0.94 * 10) / 10);
           setBannerFont(fs);
         }
         bannerW = slimW;
-        applyEwView(); /* 363차: 리모컨 위치·크기(X/Y px · %) — 기본 0,0·100% 는 367차 자동 배치(타이머 칸 1:1·점수판 끝선) 기준 그대로 */
+        applyEwView(); /* 363차: 리모컨 위치·크기(X/Y px · %) — 기본 0,0·100% 는 368차 자동 배치(타이머 칸 1:1·어웨이 카드 2장 예약 고정 폭) 기준 그대로 */
       }
     } else {
       bannerEl.hidden = true;
