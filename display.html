@@ -9512,7 +9512,8 @@ function startWatchdog(){
  if (watchdogTimer) clearInterval(watchdogTimer);
  watchdogTimer = setInterval(() => {
   if (!syncStarted) return;
-  if (document.hidden) return;
+  /* 369차 긴급: 카메라파이라이브 웹 오버레이·앱 전환 중 document.hidden 이 true 로 남아도 2.5초 폴링을 멈추지 않는다 —
+     방송 화면이 '종료 N분'(경기 종료 임박)·점수·카드·시계 변경을 놓쳐 배너가 안 뜨던 원인 차단 */
   pollLatest();
  }, 2500);
 }
@@ -9536,8 +9537,10 @@ function initSync(){
 window.addEventListener("pageshow", () => { forceReconnectSync(); });
 window.addEventListener("online", () => { forceReconnectSync(); });
 document.addEventListener("visibilitychange", () => {
- if (document.visibilityState === "visible") forceReconnectSync();
+ forceReconnectSync(); /* 369차 긴급: visible/hidden 어느 쪽이든 즉시 재폴링 — 가려진 웹 오버레이에서 visible 이벤트가 안 와도 복구 */
 });
+window.addEventListener("focus", () => { forceReconnectSync(); }); /* 369차 긴급: 앱 복귀 즉시 재연결 */
+window.addEventListener("blur", () => { try { pollLatest(); } catch (e) {} });
 if (syncBadge) {
  syncBadge.setAttribute("role", "button");
  syncBadge.setAttribute("tabindex", "0");
@@ -12264,7 +12267,7 @@ function evSaveColors(bg, fg){
   window.__pkPollRosterNow = poll;
   setTimeout(poll, 1200);
   setInterval(poll, 120000);
-  document.addEventListener("visibilitychange", function(){ if (!document.hidden) poll(); });
+  document.addEventListener("visibilitychange", function(){ poll(); }); /* 369차: hidden 이어도 선수단 명단 폴링 유지 */
 })();
 </script>
 
@@ -12339,8 +12342,8 @@ function evSaveColors(bg, fg){
       }).then(function(r){ return r.ok; }).catch(function(){ return false; });
     }
     setTimeout(poll, 700);
-    setInterval(function(){ if (!document.hidden) poll(); }, 3500);
-    document.addEventListener("visibilitychange", function(){ if (!document.hidden) poll(); });
+    setInterval(function(){ poll(); }, 3500); /* 369차: hidden 이어도 토픽(유튜브 사진·티커 로고) 폴링 유지 */
+    document.addEventListener("visibilitychange", function(){ poll(); });
     return { poll: poll, push: push };
   }
 
@@ -12493,8 +12496,8 @@ function evSaveColors(bg, fg){
   }
   window.__pkSyncRecClearBtn();
   setTimeout(evPoll, 900);
-  setInterval(function(){ if (!document.hidden) evPoll(); }, 2500);
-  document.addEventListener("visibilitychange", function(){ if (!document.hidden) evPoll(); });
+  setInterval(function(){ evPoll(); }, 2500); /* 369차: hidden 이어도 경기 기록(evlog) 폴링 유지 */
+  document.addEventListener("visibilitychange", function(){ evPoll(); });
 })();
 </script>
 
@@ -13516,17 +13519,23 @@ function evSaveColors(bg, fg){
 /* === 305차: 배너 2단 배치 — 왼쪽 '경기 종료 임박!'+진행 바 / 오른쪽 '남은 시간' 라벨+MM:SS 칸, 폭 최대 340px(빈 공간의 68%, 최소 160px) === */
 /* === 365차: 배너 최대 가로 폭 340px → 240px (콤팩트 황금 폭) — 글자 크기·그리드·1:1:1 여백·2행 정렬 유지, 리모컨 #ewLiveStrip 240×56 동일 === */
 #pkEndWarnBanner{position:fixed;left:0;top:0;z-index:8;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:calc(var(--pew-fs1,7.2px) * 0.637);row-gap:calc(var(--pew-fs1,7.2px) * 0.1975);align-content:center;align-items:center;max-width:none;padding:calc(var(--pew-fs1,7.2px) * 0.1274) calc(var(--pew-fs1,7.2px) * 0.637);border-radius:calc(var(--pew-fs1,7.2px) * 0.637);border:1px solid #ffe066;background:linear-gradient(180deg,#ff3830,#c31414);color:#fff;font-family:Arial,"Noto Sans KR",sans-serif;text-align:center;white-space:nowrap;pointer-events:none;box-sizing:border-box;overflow:hidden;box-shadow:0 0 calc(var(--pew-fs1,7.2px) * 1.02) rgba(255,60,45,.8),inset 0 0 calc(var(--pew-fs1,7.2px) * 0.637) rgba(255,235,150,.3)}
-#pkEndWarnBanner.is-urgent{animation:pkEndWarnBlink .9s steps(1,end) infinite}
+/* 369차: CSS animation(#pkEndWarnBanner.is-urgent) 제거 — 0.01초 rAF 누적 위상(phase += dt/period) 3단계 깜빡임으로 교체: 10~5분(>300초) 무깜빡임(정적) / 5~3분(180~300초) 368차 0.9초 주기 그대로 / 3분→0초(≤180초) 0.9초→0.22초 연속 가속 · 밝음·어두움 값은 아래 @keyframes pkEndWarnBlink(368차) 그대로 JS 인라인 스타일로 적용(위상 튐 0) */
+/* 369차 긴급: 리모컨 상단 미니 점수판에 띄우는 배너(z-index 45 — 상단 고정 .toparea z-index 40 위) */
+#pkEndWarnBanner.ew-remote{z-index:45}
 #pkEndWarnBanner[hidden]{display:none!important}
 #pkEndWarnBanner .pew-line1{grid-column:1;grid-row:1;display:block;width:100%;min-width:0;font-size:var(--pew-fs1,7.2px);font-weight:700;line-height:1.02;letter-spacing:-.01em;color:#ffffff;text-align:center;white-space:nowrap;text-shadow:0 calc(var(--pew-fs1,7.2px) * 0.0637) calc(var(--pew-fs1,7.2px) * 0.191) rgba(0,0,0,.6)}
-#pkEndWarnBanner .pew-l1in{display:inline-block;line-height:1.02;transform:translate(0.022em,0)}
-#pkEndWarnBanner .pew-remlabel{grid-column:2;grid-row:1;justify-self:center;display:block;font-size:var(--pew-fsL,5.6px);font-weight:700;line-height:1;letter-spacing:-.01em;color:#fff3a8;text-align:center;white-space:nowrap;text-shadow:0 .082em .164em rgba(0,0,0,.7);transform:translate(-0.033em,0)}
+/* 369차: 잉크 세로 정중앙 보정 — 368차 실측 dy −1.44px(7.2px 글꼴 기준 0.27em) 아래로 */
+#pkEndWarnBanner .pew-l1in{display:inline-block;line-height:1.02;transform:translate(0.022em,0.27em)}
+/* 369차: 잉크 세로 정중앙 보정 — 368차 실측 dy −1.81px · 바깥 칸(.pew-remlabel)은 그대로 두고 안쪽 글자(.pew-remin)만 아래로 0.27em 이동 */
+#pkEndWarnBanner .pew-remlabel{grid-column:2;grid-row:1;justify-self:center;display:block;font-size:var(--pew-fsL,5.6px);font-weight:700;line-height:1;letter-spacing:-.01em;color:#fff3a8;text-align:center;white-space:nowrap;text-shadow:0 .082em .164em rgba(0,0,0,.7)}
+#pkEndWarnBanner .pew-remin{display:inline-block;line-height:1;transform:translate(-0.033em,0.27em)}
 #pkEndWarnBanner .pew-time{grid-column:2;grid-row:2;justify-self:center;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-width:2.95em;height:1.42em;padding:0 calc(var(--pew-fs2,8.6px) * 0.372);border:0;border-radius:calc(var(--pew-fs2,8.6px) * 0.266);background:#0b1220;color:#fff3a8;font-size:var(--pew-fs2,8.6px);font-weight:700;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;box-shadow:0 0 0 0.75px rgba(255,255,255,.85),inset 0 0 0 0.75px #0f172a,inset 0 calc(var(--pew-fs2,8.6px) * 0.0532) calc(var(--pew-fs2,8.6px) * 0.1064) rgba(0,0,0,.85);box-sizing:border-box}
 /* 363차: MM:SS.cc — .pew-tin 안 .pew-main(MM:SS) + .pew-cc(.00, 0.72em 골드) 베이스라인 정렬 · 실측 잉크 정중앙 보정 translate(0.012em,0.106em) */
 /* 366차: 실기기(갤럭시 S24+) 캡처 1000026691 실측 — .pew-l1in·.pew-remlabel 의 하향 translateY 보정 제거(translateY 0) · .pew-tin 도 translate(0,0) → 위 테두리↔글자 == 글자↔진행 바/타이머 박스 상하 정중앙 · .pew-main/.pew-cc 베이스라인 정렬 유지 */
 /* 367차: 세로 높이를 '전반/후반 HH:MM' 타이머 칸과 1:1 자동 일치 — 테두리(0.1274)·좌우 여백·열 간격(0.637)·진행 바/타이머 박스 테두리(0.08)·박스 여백(0.372)까지 전부 --pew-fs1·--pew-fs2 비례(15.7px 기준 366차 10px/2px/1.5px 그대로) · max-width 240 해제(자동 폭 = 타이머 칸 오른쪽+8px ~ 점수판 바 오른쪽 끝선) */
 /* 368차: 어웨이 경고/퇴장 카드 2장 자리를 비워 둔 고정 폭 + 좌우 정중앙(타이머 칸 오른쪽+8px ↔ 어웨이 카드 2장 왼쪽−8px) · 바깥 노란 테두리 1px 고정 · 안쪽 진행 바/타이머 박스 테두리 0.75px hairline — Chromium 은 border<1px 를 1px 로 올려 그리므로 box-shadow 링(바깥 흰 0.75px · 타이머 박스 안쪽 #0f172a 0.75px)으로 진짜 0.75px · 세로 1:1 유지 */
-#pkEndWarnBanner .pew-tin{display:inline-flex;align-items:baseline;justify-content:center;line-height:1;transform:translate(0,0)}
+/* 369차: 잉크 세로 정중앙 보정 — 368차 실측 dy −0.75px(8.6px 글꼴 기준 0.11em) 아래로 */
+#pkEndWarnBanner .pew-tin{display:inline-flex;align-items:baseline;justify-content:center;line-height:1;transform:translate(0,0.11em)}
 #pkEndWarnBanner .pew-main{display:inline-block;line-height:1;letter-spacing:.02em;white-space:nowrap}
 #pkEndWarnBanner .pew-cc{display:inline-block;min-width:1.39em;font-size:.72em;font-weight:600;line-height:1;letter-spacing:.01em;color:#ffd76a;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
 #pkEndWarnBanner .pew-bar{grid-column:1;grid-row:2;width:100%;position:relative;flex:1 1 auto;min-width:0;height:calc(var(--pew-fs2,8.6px) * 1.42);border-radius:999px;background:#0b1220;border:0;box-sizing:border-box;overflow:hidden;box-shadow:0 0 0 0.75px rgba(255,255,255,.85),inset 0 0 calc(var(--pew-fs2,8.6px) * 0.1596) rgba(0,0,0,.9)}
@@ -13640,6 +13649,60 @@ html[data-only] #pkNextMatch{display:none!important}
   var EW_SCALE_MIN = 0.5, EW_SCALE_MAX = 1.6;
   var EW_DX_LIMIT = 600, EW_DY_LIMIT = 400;
   var ewShow = false, ewMode = 0, ewTarget = 0, ewPrevAnchor = 0, ewRafId = 0, ewFrames = 0;
+  /* === 369차: 경기 종료 임박 3단계 가속 깜빡임 — 남은 시간(remainMs) 기준 ===
+     ① remain > 300초(10~5분): 깜빡임 없음(정적 · 기본 배너 스타일)
+     ② 180 < remain ≤ 300초(5~3분): 368차 그대로 0.9초 주기(밝음 49.99% / 어두움 50% · steps(1,end) 하드 깜빡임)
+     ③ 0 ≤ remain ≤ 180초(3분→0초): 180초=0.9초에서 끊김 없이 시작 → 60초≈0.55초 · 30초≈0.38초 · 0초=0.22초
+        P(rem) = 0.22 + 0.68 × x^1.19 × (1 + 1.19×(1−x)) · x = clamp(rem/180, 0, 1) · x=1에서 0.9초·기울기 0(②와 연결) · 단조 감소
+     · 위상은 기존 0.01초 rAF(ewFrame) 안에서 phase += dt / period 로 적분 → animation-duration 교체 없이 위상 튐 0
+     · 미리보기(ewPrevShow)에서도 남은 시간 구간 그대로 반영 · 배치·폭·높이는 건드리지 않음(0.00px) */
+  var EW_BLINK_OFF_SEC = 300, EW_BLINK_BASE_SEC = 180, EW_BLINK_BASE_PERIOD = 0.9, EW_BLINK_MIN_PERIOD = 0.22, EW_BLINK_CURVE_A = 1.19;
+  var ewBlinkOn = false, ewBlinkPhase = 0, ewBlinkLast = 0, ewBlinkLit = null, ewRemShown = 0;
+  function ewBlinkPeriod(remSec){
+    if (!isFinite(remSec) || remSec > EW_BLINK_OFF_SEC) return 0;
+    if (remSec > EW_BLINK_BASE_SEC) return EW_BLINK_BASE_PERIOD;
+    var x = Math.max(0, remSec) / EW_BLINK_BASE_SEC;
+    if (x > 1) x = 1;
+    var y = Math.pow(x, EW_BLINK_CURVE_A) * (1 + EW_BLINK_CURVE_A * (1 - x));
+    return EW_BLINK_MIN_PERIOD + (EW_BLINK_BASE_PERIOD - EW_BLINK_MIN_PERIOD) * y;
+  }
+  function ewBlinkStep(phase, dt, period){
+    if (!(period > 0) || !(dt > 0)) return phase;
+    var p = phase + dt / period;
+    return p - Math.floor(p);
+  }
+  function ewNowMs(){ try { if (typeof performance !== "undefined" && performance.now) return performance.now(); } catch (e) {} return Date.now(); }
+  /* 368차 @keyframes pkEndWarnBlink 의 밝음(0~49.99%)·어두움(50~100%) 값 그대로 — null 이면 기본 배너 스타일 복귀 */
+  function ewBlinkStyle(el, lit){
+    if (!el || !el.style) return;
+    if (lit === null){ el.style.background = ""; el.style.borderColor = ""; el.style.boxShadow = ""; return; }
+    if (lit){
+      el.style.background = "linear-gradient(180deg,#ff3830,#c31414)";
+      el.style.borderColor = "#fff7b0";
+      el.style.boxShadow = "0 0 22px rgba(255,70,45,.98), inset 0 0 14px rgba(255,240,150,.5)";
+    } else {
+      el.style.background = "linear-gradient(180deg,#8e0d0d,#5c0606)";
+      el.style.borderColor = "#eab308";
+      el.style.boxShadow = "0 0 8px rgba(255,60,45,.45), inset 0 0 8px rgba(255,230,120,.12)";
+    }
+  }
+  function ewBlinkReset(){
+    var had = (ewBlinkLit !== null);
+    ewBlinkOn = false; ewBlinkPhase = 0; ewBlinkLast = 0; ewBlinkLit = null;
+    if (had) ewBlinkStyle(bannerEl, null);
+  }
+  function ewBlinkTick(remSec){
+    var p = ewBlinkPeriod(remSec);
+    if (!(p > 0)){ ewBlinkReset(); return; }
+    var t = ewNowMs();
+    if (!ewBlinkOn){ ewBlinkOn = true; ewBlinkPhase = 0; ewBlinkLast = t; }
+    else {
+      var dt = (t - ewBlinkLast) / 1000; ewBlinkLast = t;
+      ewBlinkPhase = ewBlinkStep(ewBlinkPhase, dt, p);
+    }
+    var lit = (ewBlinkPhase < 0.5);
+    if (ewBlinkLit !== lit){ ewBlinkLit = lit; ewBlinkStyle(bannerEl, lit); }
+  }
 
   function isDisp(){ return typeof isDisplayMode !== "undefined" && isDisplayMode === true; }
   function clampMin(v){ var n = parseInt(v, 10); if (!isFinite(n) || n < 0) n = 0; return Math.min(MAX_MIN, n); }
@@ -13807,6 +13870,7 @@ html[data-only] #pkNextMatch{display:none!important}
     refreshEndOffUI(off);
     bindNextUI();
     refreshNextUI();
+    updateRemoteEwBanner(now); /* 369차 긴급: 리모컨 상단 미니 점수판에도 '경기 종료 임박' 배너 1:1 표시 */
   }
 
   /* ---------- 303. 다음 경기 예정 시간 — 저장·동기화 값 도우미 ---------- */
@@ -13907,7 +13971,7 @@ html[data-only] #pkNextMatch{display:none!important}
     bannerEl = document.createElement("div");
     bannerEl.id = "pkEndWarnBanner";
     bannerEl.hidden = true;
-    bannerEl.innerHTML = '<span class="pew-line1" id="pkEndWarnLine1"><span class="pew-l1in" id="pkEndWarnL1In">경기 종료 임박!</span></span><span class="pew-remlabel" id="pkEndWarnRemLabel">남은 시간</span><span class="pew-bar" aria-hidden="true"><span class="pew-bar-fill" id="pkEndWarnBarFill"></span></span><span class="pew-time" id="pkEndWarnTime"><span class="pew-tin" id="pkEndWarnTin"><span class="pew-main" id="pkEndWarnMain">10:00</span><span class="pew-cc" id="pkEndWarnCc">.00</span></span></span>';
+    bannerEl.innerHTML = '<span class="pew-line1" id="pkEndWarnLine1"><span class="pew-l1in" id="pkEndWarnL1In">경기 종료 임박!</span></span><span class="pew-remlabel" id="pkEndWarnRemLabel"><span class="pew-remin">남은 시간</span></span><span class="pew-bar" aria-hidden="true"><span class="pew-bar-fill" id="pkEndWarnBarFill"></span></span><span class="pew-time" id="pkEndWarnTime"><span class="pew-tin" id="pkEndWarnTin"><span class="pew-main" id="pkEndWarnMain">10:00</span><span class="pew-cc" id="pkEndWarnCc">.00</span></span></span>';
     document.body.appendChild(bannerEl);
     nextEl = document.createElement("div");
     nextEl.id = "pkNextMatch";
@@ -13975,25 +14039,159 @@ html[data-only] #pkNextMatch{display:none!important}
     if (bannerEl.style.transform !== tf) bannerEl.style.transform = tf;
     bannerEl.style.transformOrigin = "center center";
   }
+  /* === 369차 긴급: 리모컨 상단 고정 미니 점수판(#matchHolder #matchPanel)에도 방송과 같은 '경기 종료 임박' 배너 1:1 표시 ===
+     · 방송 #pkEndWarnBanner 와 같은 DOM(id·클래스 동일 → 같은 CSS·같은 3단계 깜빡임·같은 위상 함수) · body.mode-remote 전용
+     · 위치·크기: 방송과 같은 공식 — 왼쪽 = 타이머 칸 오른쪽 + 8k · 오른쪽 = 어웨이 카드 2장 예약 왼쪽 − 8k · 높이 = 타이머 칸 1:1 · 글자 자동 맞춤
+     · 리모컨 점수판은 #matchHolder 가 mp358-fit scale(k) 로 확대돼 있으므로 여백·카드 예약 폭도 k 배로 환산(시각 1:1)
+     · 알림 대상: 실제 경기 종료 임박(10분 전~) + 미리보기 · 방송 점수판이 숨김(vis.match=false)이면 방송과 같이 숨김 */
+  function ensureRemoteEwDom(){
+    if (isDisp() || bannerEl || !document.body || !document.body.classList.contains("mode-remote")) return;
+    if (!document.getElementById("matchPanel")) return;
+    bannerEl = document.createElement("div");
+    bannerEl.id = "pkEndWarnBanner";
+    bannerEl.className = "ew-remote";
+    bannerEl.hidden = true;
+    bannerEl.innerHTML = '<span class="pew-line1" id="pkEndWarnLine1"><span class="pew-l1in" id="pkEndWarnL1In">경기 종료 임박!</span></span><span class="pew-remlabel" id="pkEndWarnRemLabel">남은 시간</span><span class="pew-bar" aria-hidden="true"><span class="pew-bar-fill" id="pkEndWarnBarFill"></span></span><span class="pew-time" id="pkEndWarnTime"><span class="pew-tin" id="pkEndWarnTin"><span class="pew-main" id="pkEndWarnMain">10:00</span><span class="pew-cc" id="pkEndWarnCc">.00</span></span></span>';
+    document.body.appendChild(bannerEl);
+  }
+  function updateRemoteEwBanner(now){
+    if (isDisp()) return;
+    ensureRemoteEwDom();
+    if (!bannerEl) return;
+    var scoreEl = document.getElementById("matchPanel");
+    var holderEl = document.getElementById("matchHolder");
+    var a = computeAlert(now);
+    var off = getOff();
+    var ewPrevOn = getEwPrev();
+    var ewPrevAt = getEwPrevAt();
+    var ewPrevRem = ewPrevOn ? Math.max(0, EW_PREV_SEC - ((ewPrevAt > 0) ? ((now - ewPrevAt) / 1000) : 0)) : 0;
+    var ewPrevShow = !!(ewPrevOn && ewPrevRem > 0);
+    var ewRealAlert = !!(a && a.target !== off);
+    var matchVis = true;
+    try { matchVis = (typeof vis !== "undefined" && vis) ? (vis.match === true) : true; } catch (e) { matchVis = true; }
+    var holderR = (holderEl && holderEl.getBoundingClientRect) ? holderEl.getBoundingClientRect() : null;
+    var showBanner = !!((ewRealAlert || ewPrevShow) && matchVis && scoreEl && holderR && holderR.width > 0 && holderR.height > 0);
+    var remSec = 0;
+    if (showBanner) remSec = ewPrevShow ? ewPrevRem : (a.target - a.elapsed);
+    if (showBanner){
+      bannerEl.hidden = false;
+      var txt = "경기 종료 임박!";
+      var l1in = document.getElementById("pkEndWarnL1In");
+      if (l1in){ if (l1in.textContent !== txt) l1in.textContent = txt; }
+      setEwTimeTexts(remSec);
+      var barFill = document.getElementById("pkEndWarnBarFill");
+      if (barFill){
+        var ewBarLeft = ewPrevShow ? ewPrevRem : (a ? (a.target - a.elapsed) : 0);
+        var denom = ewPrevShow ? EW_PREV_SEC : Math.min(600, a.target - a.start);
+        if (!(denom > 0)) denom = 600;
+        var frac = ewBarLeft / denom;
+        if (!isFinite(frac)) frac = 0;
+        frac = Math.max(0, Math.min(1, frac));
+        barFill.style.width = (Math.round((1 - frac) * 1000) / 10) + "%";
+        var _cr = Math.max(0, Math.min(1, frac));
+        var _cc;
+        if (_cr >= 0.5){ var _t1 = (1 - _cr) / 0.5; _cc = [255, Math.round(160 + (78 - 160) * _t1), Math.round(0 + (18 - 0) * _t1)]; }
+        else { var _t2 = (0.5 - _cr) / 0.5; _cc = [Math.round(255 + (220 - 255) * _t2), Math.round(78 + (12 - 78) * _t2), Math.round(18 + (12 - 18) * _t2)]; }
+        var _chi = _cc.map(function(v){ return Math.round(v + (255 - v) * 0.28); });
+        var _clo = _cc.map(function(v){ return Math.round(v * 0.82); });
+        barFill.style.background = "linear-gradient(180deg, rgb(" + _chi.join(",") + ") 0%, rgb(" + _cc.join(",") + ") 55%, rgb(" + _clo.join(",") + ") 100%)";
+        barFill.style.boxShadow = "0 0 6px rgba(" + _cc[0] + "," + _cc[1] + "," + _cc[2] + ",.85)";
+      }
+      var k = 1;
+      try { if (holderEl && holderEl.offsetWidth > 0 && holderR) k = holderR.width / holderEl.offsetWidth; } catch (e) { k = 1; }
+      if (!(k > 0) || !isFinite(k)) k = 1;
+      var barEl = scoreEl.querySelector ? scoreEl.querySelector(".m-bar") : null;
+      var barR0 = (barEl && barEl.getBoundingClientRect().width > 0) ? barEl.getBoundingClientRect() : holderR;
+      var tbEl = scoreEl.querySelector ? scoreEl.querySelector(".m-timerbadge") : null;
+      var tbR = (tbEl && tbEl.getBoundingClientRect().height > 0) ? tbEl.getBoundingClientRect() : null;
+      var cardsRowEl = scoreEl.querySelector ? scoreEl.querySelector(".m-cards-row") : null;
+      var awayBoxEl = scoreEl.querySelector ? scoreEl.querySelector(".m-cards.away") : null;
+      var statusEl = document.getElementById("matchStatus");
+      var stR = (statusEl && statusEl.getBoundingClientRect().width > 0) ? statusEl.getBoundingClientRect() : null;
+      var ewGapPx = 8 * k, ewRowPadR = 10 * k, ewCardW = 22 * k, ewCardGap = 3 * k;
+      try {
+        if (cardsRowEl){ var _padR = parseFloat(getComputedStyle(cardsRowEl).paddingRight); if (isFinite(_padR)) ewRowPadR = _padR * k; }
+        if (awayBoxEl){
+          var _csAway = getComputedStyle(awayBoxEl);
+          var _gapA = parseFloat(_csAway.columnGap || _csAway.gap); if (isFinite(_gapA)) ewCardGap = _gapA * k;
+          var _card0 = awayBoxEl.querySelector(".m-card");
+          if (_card0){ var _mw = parseFloat(getComputedStyle(_card0).minWidth); if (isFinite(_mw) && _mw > 0) ewCardW = _mw * k; }
+        }
+      } catch (e) {}
+      var ewRowRight = stR ? stR.right : barR0.right;
+      var ewCardsLeft = ewRowRight - (ewRowPadR + ewCardW * 2 + ewCardGap);
+      var ewLeftEdge = tbR ? (tbR.right + ewGapPx) : (holderR.left + ewGapPx);
+      var slimH = tbR ? tbR.height : 24;
+      var rightBound = Math.min(window.innerWidth - 4, holderR.right + 4);
+      var slimW = Math.min(Math.max(0, rightBound - ewLeftEdge - 4), Math.max(0, ewCardsLeft - ewGapPx - ewLeftEdge));
+      var ewTopEdge = tbR ? tbR.top : holderR.top;
+      if (!tbR || slimW < 40){ bannerEl.hidden = true; showBanner = false; }
+      else {
+        bannerEl.style.width = (Math.round(slimW * 100) / 100) + "px";
+        bannerEl.style.height = (Math.round(slimH * 100) / 100) + "px";
+        bannerEl.style.left = (Math.round(ewLeftEdge * 100) / 100) + "px";
+        bannerEl.style.top = (Math.round(ewTopEdge * 100) / 100) + "px";
+        var fs = ewFitFont(slimH);
+        setBannerFont(fs);
+        var l1Meas = document.getElementById("pkEndWarnLine1");
+        var tMeas = document.getElementById("pkEndWarnTime");
+        var guard = 0;
+        while (fs > 3 && guard++ < 24){
+          var overX = (bannerEl.scrollWidth > bannerEl.clientWidth + 1) || !!(l1Meas && l1Meas.scrollWidth > l1Meas.clientWidth + 1);
+          var overY = false;
+          if (!overX){
+            var _bRect = bannerEl.getBoundingClientRect();
+            if (tMeas){ var _tRect = tMeas.getBoundingClientRect(); if (_tRect.bottom > _bRect.bottom - 1.01) overY = true; }
+            if (!overY && (bannerEl.scrollHeight > bannerEl.clientHeight + 0.5 || (l1Meas && l1Meas.getBoundingClientRect().top < _bRect.top + 0.99))) overY = true;
+          }
+          if (!overX && !overY) break;
+          fs = Math.max(3, Math.floor(fs * 0.94 * 10) / 10);
+          setBannerFont(fs);
+        }
+      }
+    } else {
+      bannerEl.hidden = true;
+    }
+    var bannerVisible = !!(showBanner && !bannerEl.hidden);
+    /* 방송 배너와 같은 3단계 위상 — ewFrame(0.01초 rAF)이 시간·깜빡임을 함께 진행 */
+    ewShow = bannerVisible;
+    ewMode = !bannerVisible ? 0 : (ewPrevShow ? 2 : ((match.clock && match.clock.running === true) ? 1 : 0));
+    ewTarget = (a && a.target) ? a.target : 0;
+    ewPrevAnchor = ewPrevAt;
+    ewRemShown = bannerVisible ? remSec : 0;
+    if (!bannerVisible) ewBlinkReset(); else { ewBlinkTick(remSec); applyEwView(); }
+    if (ewMode === 1 || ewMode === 2 || (bannerVisible && ewRemShown > 0 && ewRemShown <= EW_BLINK_OFF_SEC)) ewStartRaf(); else ewStopRaf();
+  }
   function ewFrame(){
     ewRafId = 0;
-    if (!ewShow || (ewMode !== 1 && ewMode !== 2)) return;
+    if (!ewShow) return;
+    var running = (ewMode === 1 || ewMode === 2);
+    var blinkKeep = (!running && ewRemShown > 0 && ewRemShown <= EW_BLINK_OFF_SEC); /* 369차: 타이머 일시정지 중에도 5분 이하 3단계 깜빡임 위상 유지 */
+    if (!running && !blinkKeep) return;
     ewFrames += 1;
-    var now = Date.now(), rem = 0;
+    var now = Date.now(), rem = ewRemShown;
     if (ewMode === 2){
       rem = Math.max(0, EW_PREV_SEC - ((ewPrevAnchor > 0) ? ((now - ewPrevAnchor) / 1000) : 0));
-    } else {
+    } else if (ewMode === 1){
       var el = 0;
       try { el = clockElapsedSec(match.clock, now); } catch (e) { el = Number(match.clock && match.clock.elapsedSec) || 0; }
       if (!isFinite(el) || el < 0) el = 0;
       rem = Math.max(0, ewTarget - el);
     }
-    setEwTimeTexts(rem);
-    if (rem > 0) ewRafId = requestAnimationFrame(ewFrame);
-    else ewMode = 0;
+    ewRemShown = rem;
+    if (running) setEwTimeTexts(rem);
+    ewBlinkTick(rem); /* 369차: rAF 누적 위상(phase += dt/period) 3단계 가속 깜빡임 */
+    if (running){
+      if (rem > 0) ewRafId = requestAnimationFrame(ewFrame);
+      else ewMode = 0;
+    } else if (ewRemShown > 0 && ewRemShown <= EW_BLINK_OFF_SEC){
+      ewRafId = requestAnimationFrame(ewFrame);
+    }
   }
   function ewStartRaf(){
-    if (ewRafId || !ewShow || (ewMode !== 1 && ewMode !== 2)) return;
+    if (ewRafId || !ewShow) return;
+    var need = (ewMode === 1 || ewMode === 2) || (ewRemShown > 0 && ewRemShown <= EW_BLINK_OFF_SEC);
+    if (!need) return;
     ewFrames = 0;
     ewRafId = requestAnimationFrame(ewFrame);
   }
@@ -14035,7 +14233,7 @@ html[data-only] #pkNextMatch{display:none!important}
     var bannerW = 0;
     var remSec = 0;
     if (showBanner) remSec = ewPrevShow ? ewPrevRem : (a.target - a.elapsed);
-    bannerEl.classList.toggle("is-urgent", !!(showBanner && !ewPrevShow && remSec <= 300));
+    /* 369차: is-urgent(CSS animation) 토글 제거 — 3단계 깜빡임은 아래 bannerVisible 확정 뒤 ewBlinkTick/ewBlinkReset 으로 구동 */
     if (showBanner){
       bannerEl.hidden = false;
       /* 남은 시간을 MM:SS.cc 로 실시간 카운트다운 (363차: .pew-main + .pew-cc, tabular-nums) */
@@ -14090,7 +14288,7 @@ html[data-only] #pkNextMatch{display:none!important}
       var slimH = tbR ? tbR.height : Math.max(20, Math.min(barR.height + 12, sr.height * 0.68));
       var slimW = Math.min(Math.max(0, gapRight - ewLeftEdge - 6), Math.max(0, ewCardsLeft - ewGapPx - ewLeftEdge));
       var ewTopEdge = tbR ? tbR.top : (barR.top - 3);
-      if (!tbR || slimW < 96){ bannerEl.hidden = true; showBanner = false; bannerW = 0; }
+      if (!tbR || slimW < 48){ bannerEl.hidden = true; showBanner = false; bannerW = 0; } /* 369차 긴급: 좁은 화면·글자 확대에서도 배너를 숨기지 않고 글자 자동 축소로 표시(가드 96→48) */
       else {
         bannerEl.style.width = (Math.round(slimW * 100) / 100) + "px";
         bannerEl.style.height = (Math.round(slimH * 100) / 100) + "px";
@@ -14126,7 +14324,10 @@ html[data-only] #pkNextMatch{display:none!important}
     ewMode = !bannerVisible ? 0 : (ewPrevShow ? 2 : ((match.clock && match.clock.running === true) ? 1 : 0));
     ewTarget = (a && a.target) ? a.target : 0;
     ewPrevAnchor = ewPrevAt;
-    if (ewMode === 1 || ewMode === 2) ewStartRaf(); else ewStopRaf();
+    ewRemShown = bannerVisible ? remSec : 0;
+    /* 369차: 3단계 깜빡임 — 숨김/무깜빡임 구간이면 정적 복귀, 보이면 남은 시간(remSec) 구간으로 위상 진행(미리보기 포함) */
+    if (!bannerVisible) ewBlinkReset(); else ewBlinkTick(remSec);
+    if (ewMode === 1 || ewMode === 2 || (bannerVisible && ewRemShown > 0 && ewRemShown <= EW_BLINK_OFF_SEC)) ewStartRaf(); else ewStopRaf();
 
     /* 2) 303차. 다음 경기 예정 시간 — 점수판·시계 사이 상단 빈 공간 정중앙 스트립
        표시 조건: 입력값 있음 && !nextHidden && 10분 전 배너 없음 && 승부차기 없음 && VS 없음 && 축하 배너 없음 */
@@ -14186,6 +14387,10 @@ html[data-only] #pkNextMatch{display:none!important}
   window.__pkEwAlert = function(){ var a = computeAlert(Date.now()); if (!a) return null; return { target: a.target, half: a.half, rem: a.target - a.elapsed, elapsed: a.elapsed, start: a.start }; };
   window.__pkEwFmt = fmtEwTime;
   window.__pkEwUpdate = function(){ if (isDisp()) updateDisplay(Date.now()); else updateRemote(); };
+  window.__pkEwBlinkPeriod = ewBlinkPeriod;
+  window.__pkEwBlinkStep = ewBlinkStep;
+  window.__pkEwBlinkApply = ewBlinkStyle;
+  window.__pkEwBlinkState = function(){ return { on: ewBlinkOn, phase: ewBlinkPhase, lit: ewBlinkLit, rem: ewRemShown, period: ewBlinkPeriod(ewRemShown), raf: ewRafId !== 0, frames: ewFrames }; };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(tick, 60); });
   else setTimeout(tick, 60);
@@ -15311,6 +15516,28 @@ body.mode-remote .ewctl{padding:4px 6px;margin:3px 0;border-radius:8px}
   return { active: false, rem: 0, preview: false };
  }
  function getOffRemoved(){ return true; } /* 미리보기는 가리기 상태를 무시하고 표시(미리보기 ON 시 endOff=0으로 함께 해제) */
+ /* === 369차: 리모컨 미니 배너 #ewLiveStrip 3단계 가속 깜빡임 — 방송 배너와 같은 함수(__pkEwBlinkPeriod/Step/Apply)로 1:1 동기화 ===
+    >300초 무깜빡임 / 180~300초 0.9초 유지 / ≤180초 0.22초까지 연속 가속 · 위상은 stripFrame(0.01초 rAF)에서 phase += dt/period 적분 */
+ var stripBlinkOn = false, stripBlinkPhase = 0, stripBlinkLast = 0, stripBlinkLit = null, stripBlinkRem = 0;
+ function stripBlinkPeriod(rem){ try { if (typeof window.__pkEwBlinkPeriod === "function") return window.__pkEwBlinkPeriod(rem); } catch (e) {} return 0; }
+ function stripBlinkStep(phase, dt, period){ try { if (typeof window.__pkEwBlinkStep === "function") return window.__pkEwBlinkStep(phase, dt, period); } catch (e) {} return phase; }
+ function stripNowMs(){ try { if (typeof performance !== "undefined" && performance.now) return performance.now(); } catch (e) {} return Date.now(); }
+ function stripBlinkReset(){
+  var st = document.getElementById("ewLiveStrip");
+  if (stripBlinkLit !== null && st && typeof window.__pkEwBlinkApply === "function") window.__pkEwBlinkApply(st, null);
+  stripBlinkOn = false; stripBlinkPhase = 0; stripBlinkLast = 0; stripBlinkLit = null; stripBlinkRem = 0;
+ }
+ function stripBlinkTick(rem){
+  var strip = document.getElementById("ewLiveStrip"); if (!strip) return;
+  var p = stripBlinkPeriod(rem);
+  if (!(p > 0)){ stripBlinkReset(); return; }
+  var t = stripNowMs();
+  if (!stripBlinkOn){ stripBlinkOn = true; stripBlinkPhase = 0; stripBlinkLast = t; }
+  else { var dt = (t - stripBlinkLast) / 1000; stripBlinkLast = t; stripBlinkPhase = stripBlinkStep(stripBlinkPhase, dt, p); }
+  stripBlinkRem = rem;
+  var lit = (stripBlinkPhase < 0.5);
+  if (stripBlinkLit !== lit){ stripBlinkLit = lit; if (typeof window.__pkEwBlinkApply === "function") window.__pkEwBlinkApply(strip, lit); }
+ }
  function drawStrip(){
   var strip = document.getElementById("ewLiveStrip"); if (!strip) return;
   var s = stripRem();
@@ -15327,13 +15554,16 @@ body.mode-remote .ewctl{padding:4px 6px;margin:3px 0;border-radius:8px}
    if (cEl && cEl.textContent !== ".--") cEl.textContent = ".--";
    if (fill) fill.style.width = "0%";
   }
+  /* 369차: 남은 시간 3단계 — >5분 정적 · 5~3분 0.9초 · 3분→0초 0.22초까지 연속 가속(방송 배너와 같은 위상 함수) */
+  if (s.active) stripBlinkTick(s.rem); else stripBlinkReset();
  }
  function stripNeedRaf(){
   if (isDispMode()) return false;
   var s = stripRem();
   if (!s.active) return false;
   if (s.preview) return true;
-  try { return !!(match.clock && match.clock.running === true); } catch (e) { return false; }
+  try { if (match.clock && match.clock.running === true) return true; } catch (e) {}
+  return (s.rem > 0 && s.rem <= 300); /* 369차: 타이머 일시정지 중에도 5분 이하 3단계 깜빡임 위상 유지 */
  }
  function autoOffPreview(){
   if (!prevOn()) return;
@@ -15352,6 +15582,7 @@ body.mode-remote .ewctl{padding:4px 6px;margin:3px 0;border-radius:8px}
   if (stripNeedRaf()) cardRaf = requestAnimationFrame(stripFrame);
  }
  function stripStart(){ if (!cardRaf && stripNeedRaf()) cardRaf = requestAnimationFrame(stripFrame); }
+ window.__pkEwStripBlinkState = function(){ return { on: stripBlinkOn, phase: stripBlinkPhase, lit: stripBlinkLit, rem: stripBlinkRem, period: stripBlinkPeriod(stripBlinkRem), raf: cardRaf !== 0 }; };
 
  function refresh(){
   if (isDispMode()) return;
