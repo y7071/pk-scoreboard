@@ -5429,6 +5429,10 @@ body .event-toast.is-goal-sparkle{pointer-events:auto;cursor:pointer}
       </div>
      </div>
     </div>
+    <div class="ew-wh" id="ewWhRow" role="group" aria-label="경기 종료 임박 가로·세로 크기 조절">
+     <div class="ew-wh-grp"><strong>가로</strong><button type="button" class="ew-wh-btn" id="ewWDec" aria-label="경기 종료 임박 가로 축소">−</button><span class="ew-wh-val" id="ewWPct" aria-live="polite">100%</span><button type="button" class="ew-wh-btn" id="ewWInc" aria-label="경기 종료 임박 가로 확대">+</button></div>
+     <div class="ew-wh-grp"><strong>세로</strong><button type="button" class="ew-wh-btn" id="ewHDec" aria-label="경기 종료 임박 세로 축소">−</button><span class="ew-wh-val" id="ewHPct" aria-live="polite">100%</span><button type="button" class="ew-wh-btn" id="ewHInc" aria-label="경기 종료 임박 세로 확대">+</button></div>
+    </div>
     <div class="pk343-xy" id="ewXY" aria-live="off" data-x="0" data-y="0">X 0 · Y 0</div>
    </div>
   <div class="ytctl" id="ytControls" role="group" aria-label="유튜브 채널 사진(좌측 하단) 설정">
@@ -5861,6 +5865,8 @@ const match = {
  ewX: 0,
  ewY: 0,
  ewS: 1,
+ ewW: 100,
+ ewH: 100,
  ewLock: false,
  ewPrev: false,
  ewPrevAt: 0,
@@ -6165,6 +6171,8 @@ function saveState(){
    ewX: Math.max(-600, Math.min(600, Math.round(Number(match.ewX) || 0))),
    ewY: Math.max(-400, Math.min(400, Math.round(Number(match.ewY) || 0))),
    ewS: Math.max(0.5, Math.min(1.6, Math.round((Number(match.ewS) || 1) * 100) / 100)),
+   ewW: Math.max(50, Math.min(200, Math.round(Number(match.ewW) || 100))),
+   ewH: Math.max(50, Math.min(200, Math.round(Number(match.ewH) || 100))),
    ewLock: match.ewLock === true,
    ewPrev: match.ewPrev === true,
    ewPrevAt: Math.max(0, Math.round(Number(match.ewPrevAt) || 0)),
@@ -9731,6 +9739,8 @@ function parseMatchState(raw){
   ewX: Math.max(-600, Math.min(600, Math.round(Number(m.ewX) || 0))),
   ewY: Math.max(-400, Math.min(400, Math.round(Number(m.ewY) || 0))),
   ewS: Math.max(0.5, Math.min(1.6, Math.round((Number(m.ewS) || 1) * 100) / 100)),
+  ewW: Math.max(50, Math.min(200, Math.round(Number(m.ewW) || 100))),
+  ewH: Math.max(50, Math.min(200, Math.round(Number(m.ewH) || 100))),
   ewLock: m.ewLock === true,
   ewPrev: m.ewPrev === true,
   ewPrevAt: Math.max(0, Math.round(Number(m.ewPrevAt) || 0)),
@@ -9898,6 +9908,8 @@ function buildSyncPayload(){
   ewX: Math.max(-600, Math.min(600, Math.round(Number(match.ewX) || 0))),
   ewY: Math.max(-400, Math.min(400, Math.round(Number(match.ewY) || 0))),
   ewS: Math.max(0.5, Math.min(1.6, Math.round((Number(match.ewS) || 1) * 100) / 100)),
+   ewW: Math.max(50, Math.min(200, Math.round(Number(match.ewW) || 100))),
+   ewH: Math.max(50, Math.min(200, Math.round(Number(match.ewH) || 100))),
   ewLock: match.ewLock === true,
   ewPrev: match.ewPrev === true,
   ewPrevAt: Math.max(0, Math.round(Number(match.ewPrevAt) || 0)),
@@ -9970,6 +9982,8 @@ function applySyncedState(s){
  match.ewX = s.match.ewX;
  match.ewY = s.match.ewY;
  match.ewS = s.match.ewS;
+ match.ewW = Math.max(50, Math.min(200, Math.round(Number(s.match.ewW) || 100)));
+ match.ewH = Math.max(50, Math.min(200, Math.round(Number(s.match.ewH) || 100)));
  match.ewLock = s.match.ewLock === true;
  match.ewPrev = s.match.ewPrev === true;
  match.ewPrevAt = s.match.ewPrevAt;
@@ -10348,6 +10362,8 @@ function restoreSavedState(){
   match.ewX = parsed.ewX || 0;
   match.ewY = parsed.ewY || 0;
   match.ewS = parsed.ewS || 1;
+  match.ewW = parsed.ewW || 100;
+  match.ewH = parsed.ewH || 100;
   match.ewLock = parsed.ewLock === true;
   match.ewPrev = parsed.ewPrev === true;
   match.ewPrevAt = parsed.ewPrevAt || 0;
@@ -15417,6 +15433,7 @@ html[data-only] #pkNextMatch{display:none!important}
   /* === 363차: 경기 종료 임박 배너 — 위치·크기·미리보기·0.01초 카운터 === */
   var EW_PREV_SEC = 600;
   var EW_SCALE_MIN = 0.5, EW_SCALE_MAX = 1.6;
+  var EW_PCT_MIN = 50, EW_PCT_MAX = 200; /* 374차: 가로 % · 세로 % 독립 배율 (50~200%) */
   var EW_DX_LIMIT = 600, EW_DY_LIMIT = 400;
   var ewShow = false, ewMode = 0, ewTarget = 0, ewPrevAnchor = 0, ewRafId = 0, ewFrames = 0;
   /* === 369차: 경기 종료 임박 3단계 가속 깜빡임 — 남은 시간(remainMs) 기준 ===
@@ -15941,15 +15958,19 @@ html[data-only] #pkNextMatch{display:none!important}
     /* ── 기하(논리 px) — 바깥 1px 골드 테두리 · 안쪽 y∈[1,H−1] ── */
     var k = H / EW_REF_H; if (!(k > 0.35)) k = 0.35;
     /* 373차 여백 압축: 좌우 4.5→3.0/2.2px · 간격 4.5→2.5px · 안전 2.6→1.9px · 타이머 박스 좌우 패딩 boxH×0.28→2.05px · 진행 바 2.2→3.8px(알약) */
-    var padL = 3.0 * k, padR = 2.2 * k, gap = 2.5 * k, safety = 1.9 * k;
+    var refH0 = (st.refH > 0) ? Number(st.refH) : H; /* 374차: 100% 기준 높이 */
+    var kp = (H > refH0 * 1.000001) ? (refH0 / EW_REF_H) : k; if (!(kp > 0.35)) kp = 0.35; /* 374차: 세로만 키울 때는 좌우 여백을 100% 기준으로 유지 → 글자가 작아지지 않음(100% 이하·가로 확대는 k 그대로) */
+    var padL = 3.0 * kp, padR = 2.2 * kp, gap = 2.5 * kp, safety = 1.9 * kp;
     var innerH = H - 2, innerCy = 1 + innerH / 2;
     var boxH = innerH * 0.89, boxY = 1 + (innerH - boxH) / 2, boxCy = innerCy; /* 타이머 박스 높이 = 안쪽 높이의 89% · 위·아래 여백 대칭 */
-    var barH = Math.max(1.8, Math.min(4.0, 3.8 * k)), barGapBot = 1.55 * k;
+    var barH = Math.max(1.8, Math.min(14, 3.8 * k)), barGapBot = 1.55 * k; /* 374차: 세로 % 만큼 알약 바 두께도 비례(상한 4.0→14, 100% 값 3.8 그대로) */
     var barY = H - 1 - barGapBot - barH;        /* 왼쪽 열 바닥 알약 진행 바 — 왼쪽 '경기 종료 임박' 칸 폭만 */
     var titleCy = (1 + barY) / 2;                /* 제목은 위 테두리(1) ↔ 진행 바(barY) 사이 세로 정중앙 */
-    var padBox = 2.12 * k;                       /* 타이머 박스 좌우 패딩 — 0.75px 링(1.5px 안쪽)과 숫자 잉크 여유 ≥1.0px 확보하면서 꽉 채움 */
+    var padBox = 2.12 * kp;                      /* 374차: 가로 여백과 같은 kp — 타이머 박스 좌우 패딩 */
     var fam = ewFontFam();
-    var ref = ewRef372(W, H, fam, ctx);          /* 372차 기준 글꼴 크기 — 바깥 모서리·글로우를 372차와 똑같이 유지 */
+    var refW = (st.refW > 0) ? Number(st.refW) : W, refH = (st.refH > 0) ? Number(st.refH) : H; /* 374차: 100% 기준 크기(없으면 현재 W·H = 373차와 동일) */
+    var ref = ewRef372(refW, refH, fam, ctx);          /* 372차 기준 글꼴 크기 — 바깥 모서리·글로우를 372차와 똑같이 유지 */
+    var hScale = (refH > 0) ? (H / refH) : 1; if (!(hScale > 0.3)) hScale = 0.3; /* 374차: 세로 % 만큼 모서리·글로우 비례(가로 % 는 모서리·글로우 무변경) */
 
     /* 글꼴 자동 계산 — (타이머 박스 + 제목 잉크) 가 안쪽 폭에 정확히 들어오도록 · 세로 상한 동시 적용 · 타이머 = 제목 × 1.47 */
     var mT100 = ewMeasureText(ctx, EW_TITLE_W + " 100px " + fam, EW_TITLE, 100 * EW_TITLE_TRACK);
@@ -15990,10 +16011,11 @@ html[data-only] #pkNextMatch{display:none!important}
       if (ratio < 0.9985 && ratio < 0.6) ratio = 0.6;
       if (ratio > 1.02) ratio = 1.02;
       f1 = Math.max(2, f1 * ratio);
+      if (f1 > f1Max) f1 = f1Max; /* 374차: 가로만 넓어질 때 제목이 세로 여유(f1Max)를 넘지 않게 → 진행 바·위 테두리 겹침 0 */
       fTitle = EW_TITLE_W + " " + f1.toFixed(3) + "px " + fam;
       mT = ewMeasureText(ctx, fTitle, EW_TITLE, f1 * EW_TITLE_TRACK);
     }
-    var rB = Math.min(innerH / 2, Math.max(2, ref.f1 * 0.637)); /* 372차 그대로 — 바깥 모서리 무변경 */
+    var rB = Math.min(innerH / 2, Math.max(2, ref.f1 * 0.637 * hScale)); /* 372차 그대로 — 바깥 모서리 무변경 */
 
     /* ── 1) 배경(둥근 사각 그라데이션) ── */
     ewRoundRect(ctx, 0, 0, W, H, rB);
@@ -16080,7 +16102,7 @@ html[data-only] #pkNextMatch{display:none!important}
     ctx.lineWidth = 1; ctx.strokeStyle = borderCol;
     ewRoundRect(ctx, 0.5, 0.5, W - 1, H - 1, Math.max(0.5, rB - 0.5)); ctx.stroke();
 
-    var out = { W: W, H: H, dpr: dpr, pw: pw, ph: ph, k: k, f1: f1, f2: f2, rB: rB, rBox: rBox, titleSx: sxT, glowF1: ref.f1, glowF2: ref.f2,
+    var out = { W: W, H: H, dpr: dpr, pw: pw, ph: ph, k: k, f1: f1, f2: f2, rB: rB, rBox: rBox, titleSx: sxT, glowF1: ref.f1 * hScale, glowF2: ref.f2 * hScale,
       boxX: boxX, boxY: boxY, boxW: boxW, boxH: boxH, boxCx: boxCx, boxCy: boxCy, leftX: leftX, rightX: rightX, colW: colW, colCx: colCx,
       innerH: innerH, innerCy: innerCy, titleCy: titleCy, barX: barX, barWid: barWid, barY: barY, barH: barH, barR: barR, fillW: fillW,
       lit: lit, rem: rem, frac: frac, main: mainStr, cc: ccStr, fontFam: fam, title: EW_TITLE, muted: muted, raster: !!(rT && rM && rC),
@@ -16132,7 +16154,8 @@ html[data-only] #pkNextMatch{display:none!important}
     else remV = Number(ewRemShown) || 0;
     var denom = Number(ewDenom); if (!(denom > 0)) denom = 600;
     var frac = remV / denom; if (!(frac >= 0)) frac = 0; if (frac > 1) frac = 1;
-    var out = ewDrawBannerCanvas(cv, W, H, { main: ewTimeMain, cc: ewTimeCc, rem: remV, frac: frac, lit: litV, muted: false });
+    var __ewPW = getEwW(), __ewPH = getEwH(); /* 374차: 100% 기준 크기 = 현재 W·H ÷ (가로%·세로%) — 100% 면 W·H 그대로(373차 동일) */
+    var out = ewDrawBannerCanvas(cv, W, H, { main: ewTimeMain, cc: ewTimeCc, rem: remV, frac: frac, lit: litV, muted: false, refW: (__ewPW > 0 ? W * 100 / __ewPW : W), refH: (__ewPH > 0 ? H * 100 / __ewPH : H) });
     if (out){
       bannerEl.__pkEwLast = out;
       var br = out.rB + "px";
@@ -16252,6 +16275,9 @@ html[data-only] #pkNextMatch{display:none!important}
   function getEwX(){ try { return clampEwX(match.ewX); } catch (e) { return 0; } }
   function getEwY(){ try { return clampEwY(match.ewY); } catch (e) { return 0; } }
   function getEwS(){ try { return clampEwS(match.ewS); } catch (e) { return 1; } }
+  function clampEwPct(v){ var n = Math.round(Number(v)); if (!isFinite(n) || n <= 0) n = 100; return Math.max(EW_PCT_MIN, Math.min(EW_PCT_MAX, n)); }
+  function getEwW(){ try { return clampEwPct(match.ewW); } catch (e) { return 100; } }
+  function getEwH(){ try { return clampEwPct(match.ewH); } catch (e) { return 100; } }
   function getEwPrev(){ try { return match.ewPrev === true; } catch (e) { return false; } }
   function getEwPrevAt(){ try { var n = Math.round(Number(match.ewPrevAt) || 0); return n > 0 ? n : 0; } catch (e) { return 0; } }
   function fmtEwTime(remSec){
@@ -16343,8 +16369,10 @@ html[data-only] #pkNextMatch{display:none!important}
       var ewTopEdge = tbR ? tbR.top : holderR.top;
       if (!tbR || slimW < 40){ bannerEl.hidden = true; showBanner = false; }
       else {
-        bannerEl.style.width = (Math.round(slimW * 100) / 100) + "px";
-        bannerEl.style.height = (Math.round(slimH * 100) / 100) + "px";
+        /* 374차: 가로 % · 세로 % 반영 — 리모컨 미니 점수판은 자리(간격)가 한계라 넘치면 안전하게 축소 표시(max-width 100%) */
+        var __ewWpx = Math.min(Math.round(slimW * getEwW()) / 100, slimW), __ewHpx = Math.min(Math.round(slimH * getEwH()) / 100, slimH);
+        bannerEl.style.width = (Math.round(__ewWpx * 100) / 100) + "px";
+        bannerEl.style.height = (Math.round(__ewHpx * 100) / 100) + "px";
         bannerEl.style.left = (Math.round(ewLeftEdge * 100) / 100) + "px";
         bannerEl.style.top = (Math.round(ewTopEdge * 100) / 100) + "px";
         /* 372차: 캔버스 단일 렌더 — 글자 확대(textZoom)·폰트와 무관하게 같은 비트맵 (아래 ewBlinkTick(remSec) → ewPaintBanner 가 <canvas> 한 장에 그림) */
@@ -16471,8 +16499,10 @@ html[data-only] #pkNextMatch{display:none!important}
       var ewTopEdge = tbR ? tbR.top : (barR.top - 3);
       if (!tbR || slimW < 48){ bannerEl.hidden = true; showBanner = false; bannerW = 0; } /* 369차 긴급: 좁은 화면·글자 확대에서도 배너를 숨기지 않고 글자 자동 축소로 표시(가드 96→48) */
       else {
-        bannerEl.style.width = (Math.round(slimW * 100) / 100) + "px";
-        bannerEl.style.height = (Math.round(slimH * 100) / 100) + "px";
+        /* 374차: 가로 % · 세로 % 독립 배율 — 논리 폭/높이만 바꿔 캔버스를 새 W×H 로 다시 그린다(찌그러짐 0%) */
+        var __ewWpx = Math.round(slimW * getEwW()) / 100, __ewHpx = Math.round(slimH * getEwH()) / 100;
+        bannerEl.style.width = (Math.round(__ewWpx * 100) / 100) + "px";
+        bannerEl.style.height = (Math.round(__ewHpx * 100) / 100) + "px";
         bannerEl.style.left = (Math.round(ewLeftEdge * 100) / 100) + "px";
         bannerEl.style.top = (Math.round(ewTopEdge * 100) / 100) + "px";
         /* 372차: 캔버스 단일 렌더 — 글자 확대(textZoom)·폰트와 무관하게 같은 비트맵 (아래 ewBlinkTick(remSec) → ewPaintBanner 가 <canvas> 한 장에 그림) */
@@ -16546,7 +16576,7 @@ html[data-only] #pkNextMatch{display:none!important}
   window.__pkNextMatchRefresh = function(){ if (isDisp()) updateDisplay(Date.now()); else { bindNextUI(); refreshNextUI(); refreshEndOffUI(); } };
   window.__pkEwState = function(){
     var cv = bannerEl ? bannerEl.querySelector("canvas") : null;
-    return { show: ewShow, mode: ewMode, raf: ewRafId !== 0, frames: ewFrames, x: getEwX(), y: getEwY(), s: getEwS(), prev: getEwPrev(), prevAt: getEwPrevAt(),
+    return { show: ewShow, mode: ewMode, raf: ewRafId !== 0, frames: ewFrames, x: getEwX(), y: getEwY(), s: getEwS(), w: getEwW(), h: getEwH(), prev: getEwPrev(), prevAt: getEwPrevAt(),
       text: (bannerEl && bannerEl.__pkEwText) ? bannerEl.__pkEwText : ewTimeText, canvas: !!cv, cw: cv ? cv.width : 0, ch: cv ? cv.height : 0,
       transform: (bannerEl && bannerEl.style) ? bannerEl.style.transform : "" };
   };
@@ -17604,6 +17634,15 @@ body.mode-remote .ewctl{padding:4px 6px;margin:3px 0;border-radius:8px}
 #ewControls .ew-live.is-off{opacity:.4;filter:grayscale(.6)}
 #ewControls .ew-live.is-preview{box-shadow:0 0 0 2.2px rgba(255,220,140,.9),0 0 9.4px rgba(255,90,40,.75)}
 #ewControls .ew-live canvas.ew-live-cv{display:block;position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;image-rendering:auto}
+/* === 374차: 경기 종료 임박 가로 % · 세로 % 독립 크기 조절 (2열 · 정밀 이동 ON=1% / OFF=5% · 🔒 잠김 연동) === */
+#ewControls .ew-wh{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:5px 0 0;min-width:0}
+#ewControls .ew-wh-grp{display:flex;align-items:center;gap:4px;min-width:0;padding:3px 5px;border-radius:8px;background:#132437;border:1px solid #2c4a66;box-sizing:border-box}
+#ewControls .ew-wh-grp>strong{flex:0 0 auto;font-size:10.5px;font-weight:900;color:#9fe6d9;line-height:1;white-space:nowrap}
+#ewControls .ew-wh-grp .ew-wh-btn{flex:0 0 auto;width:26px;height:26px;padding:0;border-radius:7px;border:1px solid #527394;background:#1f354d;color:#fff;font-family:inherit;font-size:17px;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+#ewControls .ew-wh-grp .ew-wh-btn:active{background:#2d4f73;transform:scale(.96)}
+#ewControls .ew-wh-grp .ew-wh-val{flex:1 1 auto;min-width:0;text-align:center;font-size:11.5px;font-weight:900;color:#ffd75e;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+#ewControls .ew-wh-grp .ew-wh-btn.is-locked{opacity:.35;filter:grayscale(.65);cursor:not-allowed;box-shadow:none}
+#ewControls .ew-wh-grp .ew-wh-btn.is-locked:active{transform:none}
 </style>
 <script id="pk363Script">
 /* === 363차: 위치·테마 [경기 종료 임박] 제어 칸 동작 — 미리보기 · 보이기/숨기기 · ▲◀▼▶ · −/+ · X/Y · ↩ 직전 · 초기화 ===
@@ -17617,6 +17656,7 @@ body.mode-remote .ewctl{padding:4px 6px;margin:3px 0;border-radius:8px}
  function isDispMode(){ try { return typeof isDisplayMode !== "undefined" && isDisplayMode === true; } catch (e) { return false; } }
  var EW_PREV_SEC = 600, EW_SC_MOV = 0.5, EW_SC_MAX = 1.6, EW_ZOOM_NORMAL = 0.1;
  var EW_DX_LIMIT = 600, EW_DY_LIMIT = 400, EW_MOVE_NORMAL = 8;
+ var EW_PCT_MIN = 50, EW_PCT_MAX = 200, EW_PCT_NORMAL = 5; /* 374차: 가로 % · 세로 % 독립 (정밀 ON=1% · OFF=5%) */
  var MAX_UNDO = 10, stack = [];
  var cardRaf = 0, cardTimer = 0;
 
@@ -17626,6 +17666,10 @@ body.mode-remote .ewctl{padding:4px 6px;margin:3px 0;border-radius:8px}
  function getX(){ try { return clampX(match.ewX); } catch (e) { return 0; } }
  function getY(){ try { return clampY(match.ewY); } catch (e) { return 0; } }
  function getS(){ try { return clampS(match.ewS); } catch (e) { return 1; } }
+ function clampPct(v){ var n = Math.round(Number(v)); if (!isFinite(n) || n <= 0) n = 100; return Math.max(EW_PCT_MIN, Math.min(EW_PCT_MAX, n)); }
+ function getW(){ try { return clampPct(match.ewW); } catch (e) { return 100; } }
+ function getH(){ try { return clampPct(match.ewH); } catch (e) { return 100; } }
+ function pctStep(){ return (typeof pk343ZoomStep === "function") ? pk343ZoomStep(EW_PCT_NORMAL) : EW_PCT_NORMAL; }
  function prevOn(){ try { return match.ewPrev === true; } catch (e) { return false; } }
  function prevAt(){ try { var n = Math.round(Number(match.ewPrevAt) || 0); return n > 0 ? n : 0; } catch (e) { return 0; } }
  function moveStep(){ return (typeof pk343MoveStep === "function") ? pk343MoveStep() : EW_MOVE_NORMAL; }
@@ -17642,7 +17686,7 @@ body.mode-remote .ewctl{padding:4px 6px;margin:3px 0;border-radius:8px}
    lb.setAttribute("aria-pressed", String(lk));
    lb.setAttribute("aria-label", lk ? "경기 종료 임박 위치·크기 잠김 — 눌러서 잠금 해제" : "경기 종료 임박 위치·크기 잠금 — 눌러서 잠그기");
   }
-  ["ewZoomIn","ewZoomOut","ewMoveUp","ewMoveDown","ewMoveLeft","ewMoveRight","ewPosReset","ewZoomReset","ewUndoBtn"].forEach(function(id){
+  ["ewZoomIn","ewZoomOut","ewWDec","ewWInc","ewHDec","ewHInc","ewMoveUp","ewMoveDown","ewMoveLeft","ewMoveRight","ewPosReset","ewZoomReset","ewUndoBtn"].forEach(function(id){
    var b = document.getElementById(id);
    if (b){ b.disabled = lk; b.classList.toggle("is-locked", lk); b.setAttribute("aria-disabled", String(lk)); }
   });
@@ -17663,7 +17707,7 @@ body.mode-remote .ewctl{padding:4px 6px;margin:3px 0;border-radius:8px}
   try { if (typeof window.__pkEndMinUpdate === "function") window.__pkEndMinUpdate(); } catch (e) {}
   refresh();
  }
- function snap(){ return { x: getX(), y: getY(), s: getS() }; }
+ function snap(){ return { x: getX(), y: getY(), s: getS(), w: getW(), h: getH() }; }
  function pushUndo(){ stack.push(snap()); if (stack.length > MAX_UNDO) stack.shift(); }
  function moveBy(dx, dy){
   if (!dx && !dy) return;
@@ -17678,13 +17722,19 @@ body.mode-remote .ewctl{padding:4px 6px;margin:3px 0;border-radius:8px}
   if (ns === getS()) return;
   pushUndo(); match.ewS = ns; commit();
  }
+ function resizeBy(dw, dh){
+  if (isLocked()){ try { if (typeof showNotice === "function") showNotice("경기 종료 임박 위치·크기가 잠겨 있습니다. 잠금을 해제한 뒤 바꿔 주세요."); } catch (e) {} return; }
+  var nw = clampPct(getW() + dw), nh = clampPct(getH() + dh);
+  if (nw === getW() && nh === getH()) return;
+  pushUndo(); match.ewW = nw; match.ewH = nh; commit();
+ }
  function resetPos(){ if (isLocked()) return false; if (getX() === 0 && getY() === 0) return false; pushUndo(); match.ewX = 0; match.ewY = 0; commit(); return true; }
- function resetZoom(){ if (isLocked()) return false; if (getS() === 1) return false; pushUndo(); match.ewS = 1; commit(); return true; }
+ function resetZoom(){ if (isLocked()) return false; if (getS() === 1 && getW() === 100 && getH() === 100) return false; pushUndo(); match.ewS = 1; match.ewW = 100; match.ewH = 100; commit(); return true; }
  function undo(){
   if (isLocked()){ try { if (typeof showNotice === "function") showNotice("경기 종료 임박 위치·크기가 잠겨 있습니다. 잠금을 해제한 뒤 되돌려 주세요."); } catch (e) {} return; }
   if (!stack.length) return;
   var p = stack.pop();
-  match.ewX = p.x; match.ewY = p.y; match.ewS = p.s;
+  match.ewX = p.x; match.ewY = p.y; match.ewS = p.s; if (p.w !== undefined) match.ewW = p.w; if (p.h !== undefined) match.ewH = p.h;
   commit();
   try { if (typeof showNotice === "function") showNotice("경기 종료 임박 직전 위치·크기로 되돌렸어요 (남은 단계: " + stack.length + ")"); } catch (e) {}
  }
@@ -17757,12 +17807,17 @@ body.mode-remote .ewctl{padding:4px 6px;margin:3px 0;border-radius:8px}
  function stripCanvasPaint(){
   var strip = document.getElementById("ewLiveStrip"); if (!strip) return null;
   var cv = strip.querySelector("canvas"); if (!cv) return null;
+  /* 374차: 가로 % · 세로 % 독립 배율 — 미리보기 껍데기(100% = 146.8×25.1)를 같은 비율로 키우고 캔버스를 새 W×H 로 다시 그림(CSS max-width:100% 로 넘침 안전 축소) */
+  var __pW = getW(), __pH = getH();
+  var __sw = (Math.round(146.8 * __pW) / 100) + "px", __sh = (Math.round(25.1 * __pH) / 100) + "px";
+  if (strip.style.width !== __sw) strip.style.width = __sw;
+  if (strip.style.height !== __sh) strip.style.height = __sh;
   var rS = strip.getBoundingClientRect(); var W = rS.width, H = rS.height; /* 소수 px 실측 — 방송 #pkEndWarnBanner 와 1:1 (정수 clientWidth 는 147×25 로 반올림돼 어긋남) */
   if (!(W > 0) || !(H > 0)){ W = strip.clientWidth; H = strip.clientHeight; }
   if (!(W > 0) || !(H > 0)) return null;
   var s = stripRem();
   var p = s.active ? fmt(s.rem) : { main: "--:--", cc: ".--" };
-  var st = { main: p.main, cc: p.cc, rem: s.active ? s.rem : EW_PREV_SEC, frac: s.active ? Math.max(0, Math.min(1, s.rem / EW_PREV_SEC)) : 0, lit: s.active ? stripBlinkLit : null, muted: !s.active };
+  var st = { main: p.main, cc: p.cc, rem: s.active ? s.rem : EW_PREV_SEC, frac: s.active ? Math.max(0, Math.min(1, s.rem / EW_PREV_SEC)) : 0, lit: s.active ? stripBlinkLit : null, muted: !s.active, refW: (__pW > 0 ? W * 100 / __pW : W), refH: (__pH > 0 ? H * 100 / __pH : H) };
   var out = null;
   if (typeof window.__pkEwDrawCanvas === "function") out = window.__pkEwDrawCanvas(cv, W, H, st);
   if (out){
@@ -17824,6 +17879,8 @@ body.mode-remote .ewctl{padding:4px 6px;margin:3px 0;border-radius:8px}
   if (isDispMode()) return;
   var x = getX(), y = getY(), s = getS();
   var zl = document.getElementById("ewZoomLabel"); if (zl){ var zt = Math.round(s * 100) + "%"; if (zl.textContent !== zt) zl.textContent = zt; }
+  var wl = document.getElementById("ewWPct"); if (wl){ var wt = getW() + "%"; if (wl.textContent !== wt) wl.textContent = wt; }
+  var hl = document.getElementById("ewHPct"); if (hl){ var ht = getH() + "%"; if (hl.textContent !== ht) hl.textContent = ht; }
   if (typeof pk343SetXY === "function") pk343SetXY("ewXY", x, y, isLocked());
   var ub = document.getElementById("ewUndoBtn");
   if (ub){ var n = stack.length, ut = "↩ 직전 (" + n + ")"; if (ub.textContent !== ut) ub.textContent = ut; var ubDis = isLocked() || n === 0; if (ub.disabled !== ubDis) ub.disabled = ubDis; ub.setAttribute("aria-disabled", String(ubDis)); }
@@ -17860,6 +17917,10 @@ body.mode-remote .ewctl{padding:4px 6px;margin:3px 0;border-radius:8px}
   bindClick("ewUndoBtn", function(){ undo(); });
   bindClick("ewZoomIn", function(){ zoomBy(zoomStep()); });
   bindClick("ewZoomOut", function(){ zoomBy(-zoomStep()); });
+  bindClick("ewWDec", function(){ resizeBy(-pctStep(), 0); });
+  bindClick("ewWInc", function(){ resizeBy(pctStep(), 0); });
+  bindClick("ewHDec", function(){ resizeBy(0, -pctStep()); });
+  bindClick("ewHInc", function(){ resizeBy(0, pctStep()); });
   bindClick("ewMoveUp", function(){ moveBy(0, -moveStep()); });
   bindClick("ewMoveDown", function(){ moveBy(0, moveStep()); });
   bindClick("ewMoveLeft", function(){ moveBy(-moveStep(), 0); });
@@ -17871,7 +17932,7 @@ body.mode-remote .ewctl{padding:4px 6px;margin:3px 0;border-radius:8px}
   if (!cardTimer) cardTimer = setInterval(function(){ refresh(); drawStrip(); stripStart(); }, 250);
   stripStart();
  }
- window.__pkEwCard = { refresh: refresh, strip: drawStrip, undoDepth: function(){ return stack.length; }, isPrev: prevOn, getX: getX, getY: getY, getS: getS, isLocked: isLocked, toggleLock: toggleLock };
+ window.__pkEwCard = { refresh: refresh, strip: drawStrip, undoDepth: function(){ return stack.length; }, isPrev: prevOn, getX: getX, getY: getY, getS: getS, getW: getW, getH: getH, isLocked: isLocked, toggleLock: toggleLock };
  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
  else wire();
  setTimeout(wire, 600);
