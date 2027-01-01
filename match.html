@@ -13508,7 +13508,7 @@ function evSaveColors(bg, fg){
 /* 370차 왼쪽 칸 — '경기 종료 임박!' · flex:1 로 남은 폭 전체 · 가로·세로 정중앙(행 영역 = 바깥 테두리 안쪽 ~ 하단 2px 바 위) */
 #pkEndWarnBanner .pew-line1{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-width:0;font-size:var(--pew-fs1,7.2px);font-weight:700;line-height:1;letter-spacing:-.01em;color:#ffffff;text-align:center;white-space:nowrap;text-shadow:0 .0637em .191em rgba(0,0,0,.6)}
 /* 370차: 잉크 세로 정중앙 보정 — 실측 잉크 중심 ↔ 왼쪽 칸 중심 (em 비례 · 실표시 글꼴 10.5px 기준 dy +0.15px · 412 리모컨 미니 5.7px 기준 dy −0.39px) */
-#pkEndWarnBanner .pew-l1in{display:inline-block;line-height:1;transform:translate(0,0.265em)}
+#pkEndWarnBanner .pew-l1in{display:inline-block;line-height:1;transform:translate(0, var(--pew-ly, 0.25em))}
 /* 370차 오른쪽 칸 — 다크 네이비 둥근 박스(0.75px 슬림 흰/남색 box-shadow 링) 안 MM:SS.cc · 상하좌우 정중앙 */
 #pkEndWarnBanner .pew-time{flex:0 0 auto;align-self:center;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-width:0;height:1.42em;padding:0 .34em;border:0;border-radius:.28em;background:#0b1220;color:#fff3a8;font-size:var(--pew-fs2,8.6px);font-weight:700;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;box-shadow:0 0 0 0.75px rgba(255,255,255,.85),inset 0 0 0 0.75px #0f172a,inset 0 .0532em .1064em rgba(0,0,0,.85);box-sizing:border-box}
 /* 370차: 잉크 세로 정중앙 보정 — 실측 잉크 중심 ↔ 네이비 박스 중심 (em 비례 · 실표시 12.6px 기준 dy +0.14px) */
@@ -13998,6 +13998,9 @@ html[data-only] #pkNextMatch{display:none!important}
     /* 370차: MM:SS.cc 세로 정중앙 보정 px — 리모컨 미니 점수판(작은 글꼴 8px 미만)은 글꼴 래스터 반올림이 커서 0.32em, 큰 배너는 0.16em */
     var ty = (f2 >= 10) ? (f2 * 0.16) : (f2 * 0.32);
     bannerEl.style.setProperty("--pew-ty", (Math.round(ty * 100) / 100) + "px");
+    /* 370차: '경기 종료 임박!' 세로 정중앙 보정 px — 큰 배너 0.25em(1280 dsf2·2.625·3·4 실측 |dy| ≤ 0.33px) · 작은 리모컨 미니(8px 미만) 0.28em */
+    var ly = (f1 >= 8) ? (f1 * 0.25) : (f1 * 0.28);
+    bannerEl.style.setProperty("--pew-ly", (Math.round(ly * 100) / 100) + "px");
   }
   function ewBannerOverflow(){
     /* 370차: 깔끔 1줄 배너 자동 맞춤 판정 — 글자 확대(Android textZoom 1.43×·1.6×)에서도 가로·세로 넘침/겹침이 0px 이 될 때까지 fs1 을 줄인다
