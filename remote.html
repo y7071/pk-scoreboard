@@ -15464,7 +15464,7 @@ html[data-only] #pkNextMatch{display:none!important}
   function ewApplyGlow(el, lit){
     /* 372차: 바깥 글로우만 CSS box-shadow(px) 로 — 캔버스 비트맵 바깥이라 요소에 적용 · inset 글로우는 불투명 캔버스에 덮여 의미 없어 제외 */
     if (!el || !el.style) return;
-    var f1 = (el.__pkEwLast && el.__pkEwLast.f1) ? el.__pkEwLast.f1 : 11;
+    var f1 = (el.__pkEwLast && (el.__pkEwLast.glowF1 || el.__pkEwLast.f1)) ? (el.__pkEwLast.glowF1 || el.__pkEwLast.f1) : 11; /* 373차: 글로우 반경은 372차 글꼴 기준(glowF1) 그대로 → 바깥 모양 무변경 */
     var sh;
     if (lit === true) sh = "0 0 " + (Math.round(f1 * 1.98 * 100) / 100) + "px rgba(255,70,45,.98)";
     else if (lit === false) sh = "0 0 " + (Math.round(f1 * 0.72 * 100) / 100) + "px rgba(255,60,45,.45)";
@@ -15797,7 +15797,12 @@ html[data-only] #pkNextMatch{display:none!important}
   var EW_FONT_FAM = 'Arial, "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
   var EW_REF_H = 25.078, EW_CV_DPR_MIN = 3, EW_CV_DPR_MAX = 4;
   var EW_TITLE = "경기 종료 임박";
-  var EW_WIDTH_RATIO = 1.48; /* 타이머 글꼴 = 제목 글꼴 × 1.48 — 오른쪽 박스를 더 크고 선명하게 */
+  var EW_WIDTH_RATIO = 1.40; /* 373차: 타이머 글꼴 = 제목 글꼴 × 1.40 — 자간 압축으로 커진 제목과 균형(숫자 18.9px · 제목 13.5px) */
+  var EW_TITLE_W = "800";      /* 373차: 제목 굵기 800 */
+  var EW_TITLE_SX = 0.90;      /* 373차: 제목 가로 0.90 압축(과하지 않게) → 같은 폭에서 글꼴 +20% 이상 확대 */
+  var EW_TITLE_TRACK = -0.035; /* 373차: 제목 자간 -0.035em 압축 — 가로 압축을 더 세게 하지 않고 글꼴을 +20% 이상 키움 */
+  var EW_MAIN_W = "700";       /* 373차: 타이머 숫자 굵기 */
+  var EW_CC_W = "600", EW_CC_SCALE = 0.66; /* 373차: .cc 비율 0.72→0.66 · #ffd76a 유지 */
   var ewMeasureCache = {};
   var ewTimeMain = "10:00", ewTimeCc = ".00", ewTimeText = "10:00.00", ewDenom = 600;
   function ewFontFam(){ try { return (typeof window.__pkEwFontFam === "string" && window.__pkEwFontFam) ? window.__pkEwFontFam : EW_FONT_FAM; } catch (e) { return EW_FONT_FAM; } }
@@ -15812,10 +15817,11 @@ html[data-only] #pkNextMatch{display:none!important}
     ctx.lineTo(x, y + rr); ctx.arcTo(x, y, x + rr, y, rr);
     ctx.closePath();
   }
-  function ewMeasureText(ctx, font, text){
-    var key = font + "|" + text, m = ewMeasureCache[key];
+  function ewMeasureText(ctx, font, text, ls){
+    var key = font + "|" + (ls !== undefined ? ls.toFixed(3) + "|" : "") + text, m = ewMeasureCache[key];
     if (m) return m;
     ctx.save(); ctx.font = font;
+    if (ls !== undefined) ctx.letterSpacing = ls.toFixed(3) + "px"; /* 373차: 제목 자간 압축 실측(미지원 기기에선 무시 → 자동 맞춤이 그대로 동작) */
     var t = ctx.measureText(text);
     m = { adv: t.width,
       left: (t.actualBoundingBoxLeft !== undefined ? t.actualBoundingBoxLeft : 0),
@@ -15827,10 +15833,10 @@ html[data-only] #pkNextMatch{display:none!important}
     return m;
   }
   function ewMaxDigitAdv(ctx, font){ var w = 0; for (var i = 0; i < 10; i++){ var a = ewMeasureText(ctx, font, String(i)).adv; if (a > w) w = a; } return w; }
-  function ewRasterBox(font, text){
+  function ewRasterBox(font, text, ls){
     /* 372차: 실제 캔버스 래스터 잉크(알파 스캔) 실측 — 글꼴·크기·DPR 힌팅 양자화까지 반영한 잉크 상·하·좌·우(베이스라인/펜 기준 CSS px)
        · 캐시(글꼴|글자|DPR) · 실패 시 null → 호출부는 measureText 메트릭으로 폴백 */
-    var dpr = ewCvDpr(); var key = "R|" + dpr + "|" + font + "|" + text; var c = ewMeasureCache[key];
+    var dpr = ewCvDpr(); var key = "R|" + dpr + "|" + (ls !== undefined ? ls.toFixed(3) + "|" : "") + font + "|" + text; var c = ewMeasureCache[key];
     if (c !== undefined) return c;
     c = null;
     try {
@@ -15841,7 +15847,7 @@ html[data-only] #pkNextMatch{display:none!important}
         var tw = Math.ceil(fpx * (text.length + 2) * 1.15) + padX * 2, th = padY * 2 + Math.ceil(fpx * 1.9);
         cv.width = Math.max(8, Math.round(tw * dpr)); cv.height = Math.max(8, Math.round(th * dpr));
         x.setTransform(dpr, 0, 0, dpr, 0, 0);
-        x.font = font; x.textAlign = "left"; x.textBaseline = "alphabetic"; x.fillStyle = "#ffffff";
+        x.font = font; if (ls !== undefined) x.letterSpacing = ls.toFixed(3) + "px"; x.textAlign = "left"; x.textBaseline = "alphabetic"; x.fillStyle = "#ffffff";
         var bx = padX, by = padY + fpx;
         x.fillText(text, bx, by);
         var d = x.getImageData(0, 0, cv.width, cv.height).data, w = cv.width, h = cv.height;
@@ -15857,8 +15863,55 @@ html[data-only] #pkNextMatch{display:none!important}
     ewMeasureCache[key] = c;
     return c;
   }
+  function ewRef372(W, H, fam, ctx){
+    /* 373차: 372차 기준(외곽) 글꼴 크기 재현 — 바깥 모서리 반지름(rB)·바깥 글로우 반경을 372차 값과 똑같이 유지해 바깥 모양 1px도 바뀌지 않게 한다
+       · 372차 공식을 그대로 계산(가중치 700/600 · 비율 1.48 · 87% 박스 · 여백 4.5px · 바 2.2px) → { f1: 최종 제목 글꼴, f2: 타이머 글꼴 } */
+    var key = "R372|" + W + "|" + H + "|" + fam;
+    var c = ewMeasureCache[key]; if (c && typeof c === "object" && c.f1) return c;
+    var k = H / EW_REF_H; if (!(k > 0.35)) k = 0.35;
+    var mT100 = ewMeasureText(ctx, "700 100px " + fam, EW_TITLE);
+    var pt = (mT100.left + mT100.right) / 100; if (!(pt > 0.5)) pt = 6.5;
+    var mA = ewMeasureText(ctx, "700 100px " + fam, "00:00");
+    var mC = ewMeasureText(ctx, "600 72px " + fam, ".00");
+    var pbox = (mA.adv + mC.adv) / 100;
+    var innerH0 = H - 2, boxH0 = innerH0 * 0.87, pad0 = boxH0 * 0.28;
+    var barH0 = Math.max(1.6, Math.min(2.5, 2.2 * k));
+    var barY0 = H - 1 - 1.55 * k - barH0;
+    var av0 = W - 2 - 4.5 * k - 4.5 * k - 4.5 * k - 2.6 * k;
+    var f1 = (av0 - 2 * pad0) / (1.48 * pbox + pt);
+    var f2 = f1 * 1.48, f2Max = boxH0 * 0.80;
+    if (f2 > f2Max){ f2 = f2Max; f1 = (av0 - (pbox * f2 + 2 * pad0)) / pt; }
+    var f1Max = (barY0 - 1.15 * k - 1) / 1.10;
+    if (f1 > f1Max){ f1 = f1Max; f2 = Math.min(f2Max, f1 * 1.48); }
+    if (!(f1 > 2)) f1 = 2;
+    if (!(f2 > 2)) f2 = 2;
+    var fMain0 = "700 " + f2.toFixed(3) + "px " + fam;
+    var fCc0 = "600 " + (f2 * 0.72).toFixed(3) + "px " + fam;
+    var digW0 = ewMaxDigitAdv(ctx, fMain0), colWc0 = ewMeasureText(ctx, fMain0, ":").adv;
+    var ccDigW0 = ewMaxDigitAdv(ctx, fCc0), ccDotW0 = ewMeasureText(ctx, fCc0, ".").adv;
+    var boxW0 = 4 * digW0 + colWc0 + ccDotW0 + 2 * ccDigW0 + pad0 * 2;
+    var boxX0 = W - 1 - 4.5 * k - boxW0;
+    var colW0 = (boxX0 - 4.5 * k) - (1 + 4.5 * k);
+    var fT0 = "700 " + f1.toFixed(3) + "px " + fam;
+    var m0 = ewMeasureText(ctx, fT0, EW_TITLE);
+    for (var i = 0; i < 5; i++){
+      var ink0 = m0.left + m0.right;
+      if (!(ink0 > 0)) break;
+      var r0 = (colW0 - 2.6 * k) / ink0;
+      if (r0 > 0.994 && r0 < 1.03) break;
+      if (r0 < 0.994 && r0 < 0.6) r0 = 0.6;
+      if (r0 > 1.03) r0 = 1.03;
+      f1 = Math.max(2, f1 * r0);
+      fT0 = "700 " + f1.toFixed(3) + "px " + fam;
+      m0 = ewMeasureText(ctx, fT0, EW_TITLE);
+    }
+    c = { f1: f1, f2: f2 };
+    ewMeasureCache[key] = c;
+    return c;
+  }
   function ewDrawBannerCanvas(cv, W, H, st){
-    /* cv: <canvas> · W,H: 논리 CSS px · st: { main, cc, rem, frac, lit(null|true|false), muted } → 레이아웃 진단 객체 반환 */
+    /* cv: <canvas> · W,H: 논리 CSS px · st: { main, cc, rem, frac, lit(null|true|false), muted } → 레이아웃 진단 객체 반환
+       === 373차: 바깥 네모(크기·위치·모서리·글로우)는 372차 그대로 · 안쪽 여백을 압축해 제목·숫자를 +20% 크고 굵게 · 진행 바 3.8px 알약 === */
     if (!cv || !cv.getContext) return null;
     W = Number(W); H = Number(H); st = st || {};
     if (!(W > 0) || !(H > 0)) return null;
@@ -15887,34 +15940,36 @@ html[data-only] #pkNextMatch{display:none!important}
 
     /* ── 기하(논리 px) — 바깥 1px 골드 테두리 · 안쪽 y∈[1,H−1] ── */
     var k = H / EW_REF_H; if (!(k > 0.35)) k = 0.35;
-    var padL = 4.5 * k, padR = 4.5 * k, gap = 4.5 * k, safety = 2.6 * k;
+    /* 373차 여백 압축: 좌우 4.5→3.0/2.2px · 간격 4.5→2.5px · 안전 2.6→1.9px · 타이머 박스 좌우 패딩 boxH×0.28→2.05px · 진행 바 2.2→3.8px(알약) */
+    var padL = 3.0 * k, padR = 2.2 * k, gap = 2.5 * k, safety = 1.9 * k;
     var innerH = H - 2, innerCy = 1 + innerH / 2;
-    var boxH = innerH * 0.87, boxY = 1 + (innerH - boxH) / 2, boxCy = innerCy; /* 타이머 박스 높이 = 안쪽 높이의 87% · 위·아래 여백 대칭 */
-    var barH = Math.max(1.6, Math.min(2.5, 2.2 * k)), barGapBot = 1.55 * k;
-    var barY = H - 1 - barGapBot - barH;        /* 왼쪽 열 바닥 슬림 진행 바 — 왼쪽 '경기 종료 임박' 칸 폭만 */
-    var titleCy = (1 + (barY - 1.15 * k)) / 2;   /* 제목은 진행 바 위 공간의 정중앙 */
-    var padBox = boxH * 0.28;
+    var boxH = innerH * 0.89, boxY = 1 + (innerH - boxH) / 2, boxCy = innerCy; /* 타이머 박스 높이 = 안쪽 높이의 89% · 위·아래 여백 대칭 */
+    var barH = Math.max(1.8, Math.min(4.0, 3.8 * k)), barGapBot = 1.55 * k;
+    var barY = H - 1 - barGapBot - barH;        /* 왼쪽 열 바닥 알약 진행 바 — 왼쪽 '경기 종료 임박' 칸 폭만 */
+    var titleCy = (1 + barY) / 2;                /* 제목은 위 테두리(1) ↔ 진행 바(barY) 사이 세로 정중앙 */
+    var padBox = 2.12 * k;                       /* 타이머 박스 좌우 패딩 — 0.75px 링(1.5px 안쪽)과 숫자 잉크 여유 ≥1.0px 확보하면서 꽉 채움 */
     var fam = ewFontFam();
+    var ref = ewRef372(W, H, fam, ctx);          /* 372차 기준 글꼴 크기 — 바깥 모서리·글로우를 372차와 똑같이 유지 */
 
-    /* 글꼴 자동 계산 — (타이머 박스 + 제목 잉크) 가 안쪽 폭에 정확히 들어오도록 · 세로 상한 동시 적용 · 타이머 = 제목 × 1.48 */
-    var mT100 = ewMeasureText(ctx, "700 100px " + fam, EW_TITLE);
-    var titlePerPx = (mT100.left + mT100.right) / 100; if (!(titlePerPx > 0.5)) titlePerPx = 6.5;
-    var mA = ewMeasureText(ctx, "700 100px " + fam, "00:00");
-    var mC = ewMeasureText(ctx, "600 72px " + fam, ".00");
+    /* 글꼴 자동 계산 — (타이머 박스 + 제목 잉크) 가 안쪽 폭에 정확히 들어오도록 · 세로 상한 동시 적용 · 타이머 = 제목 × 1.47 */
+    var mT100 = ewMeasureText(ctx, EW_TITLE_W + " 100px " + fam, EW_TITLE, 100 * EW_TITLE_TRACK);
+    var titlePerPx = ((mT100.left + mT100.right) / 100) * EW_TITLE_SX; if (!(titlePerPx > 0.5)) titlePerPx = 6.0;
+    var mA = ewMeasureText(ctx, EW_MAIN_W + " 100px " + fam, "00:00");
+    var mC = ewMeasureText(ctx, EW_CC_W + " " + (100 * EW_CC_SCALE).toFixed(1) + "px " + fam, ".00");
     var boxPerPx = (mA.adv + mC.adv) / 100; /* f2 1px 당 타이머 박스 내용 폭(00:00 + .00) */
     var availTotal = W - 2 - padL - padR - gap - safety;
     var f1 = (availTotal - 2 * padBox) / (EW_WIDTH_RATIO * boxPerPx + titlePerPx);
     var f2 = f1 * EW_WIDTH_RATIO;
-    var f2Max = boxH * 0.80;
+    var f2Max = boxH * 0.95; /* 숫자 잉크(약 0.70em)가 박스 안쪽에 여유를 두고 들어오는 상한 */
     if (f2 > f2Max){ f2 = f2Max; f1 = (availTotal - (boxPerPx * f2 + 2 * padBox)) / titlePerPx; }
-    var f1Max = (barY - 1.15 * k - 1) / 1.10; /* 제목 잉크 높이 ≈ 1.09em 이 위 공간에 들어오게 */
+    var f1Max = (barY - 1 - 3.0 * k) / 1.06; /* 제목 잉크 높이(약 1.0em)가 위 테두리·진행 바와 각각 ≥1.5px 유지 */
     if (f1 > f1Max){ f1 = f1Max; f2 = Math.min(f2Max, f1 * EW_WIDTH_RATIO); }
     if (!(f1 > 2)) f1 = 2;
     if (!(f2 > 2)) f2 = 2;
 
-    var fMain = "700 " + f2.toFixed(3) + "px " + fam;
-    var fCc = "600 " + (f2 * 0.72).toFixed(3) + "px " + fam;
-    var fTitle = "700 " + f1.toFixed(3) + "px " + fam;
+    var fMain = EW_MAIN_W + " " + f2.toFixed(3) + "px " + fam;
+    var fCc = EW_CC_W + " " + (f2 * EW_CC_SCALE).toFixed(3) + "px " + fam;
+    var fTitle = EW_TITLE_W + " " + f1.toFixed(3) + "px " + fam;
     /* 자리 고정(tabular): 0~9 중 가장 넓은 숫자 폭을 자리 폭으로 → 어떤 숫자가 와도 폭·위치 흔들림 0 */
     var digW = ewMaxDigitAdv(ctx, fMain), colWc = ewMeasureText(ctx, fMain, ":").adv;
     var ccDigW = ewMaxDigitAdv(ctx, fCc), ccDotW = ewMeasureText(ctx, fCc, ".").adv;
@@ -15925,20 +15980,20 @@ html[data-only] #pkNextMatch{display:none!important}
     var boxCx = boxX + boxW / 2;
     var mMT = ewMeasureText(ctx, fMain, "00:00");
     var mCT = ewMeasureText(ctx, fCc, ".00");
-    /* 제목 글꼴 최종 맞춤 — 실제 크기에서 캔버스가 재는 잉크 폭(힌팅·DPR 양자화 포함)이 colW − safety 안에 정확히 들어오도록 반복 보정 → 잘림 0px */
-    var mT = ewMeasureText(ctx, fTitle, EW_TITLE);
-    for (var ti = 0; ti < 5; ti++){
-      var inkWt = mT.left + mT.right;
+    /* 제목 글꼴 최종 맞춤 — 실제 크기에서 캔버스가 재는 잉크 폭(가로 0.90 압축 포함)이 colW − safety 안에 정확히 들어오도록 반복 보정 → 잘림 0px */
+    var mT = ewMeasureText(ctx, fTitle, EW_TITLE, f1 * EW_TITLE_TRACK);
+    for (var ti = 0; ti < 8; ti++){
+      var inkWt = (mT.left + mT.right) * EW_TITLE_SX;
       if (!(inkWt > 0)) break;
       var ratio = (colW - safety) / inkWt;
-      if (ratio > 0.994 && ratio < 1.03) break;
-      if (ratio < 0.994 && ratio < 0.6) ratio = 0.6;
-      if (ratio > 1.03) ratio = 1.03;
+      if (ratio > 0.9985 && ratio < 1.02) break;
+      if (ratio < 0.9985 && ratio < 0.6) ratio = 0.6;
+      if (ratio > 1.02) ratio = 1.02;
       f1 = Math.max(2, f1 * ratio);
-      fTitle = "700 " + f1.toFixed(3) + "px " + fam;
-      mT = ewMeasureText(ctx, fTitle, EW_TITLE);
+      fTitle = EW_TITLE_W + " " + f1.toFixed(3) + "px " + fam;
+      mT = ewMeasureText(ctx, fTitle, EW_TITLE, f1 * EW_TITLE_TRACK);
     }
-    var rB = Math.min(innerH / 2, Math.max(2, f1 * 0.637));
+    var rB = Math.min(innerH / 2, Math.max(2, ref.f1 * 0.637)); /* 372차 그대로 — 바깥 모서리 무변경 */
 
     /* ── 1) 배경(둥근 사각 그라데이션) ── */
     ewRoundRect(ctx, 0, 0, W, H, rB);
@@ -15952,7 +16007,7 @@ html[data-only] #pkNextMatch{display:none!important}
     ctx.fillStyle = gHi; ctx.fillRect(1, 1, W - 2, innerH);
     ctx.restore();
 
-    /* ── 2) 왼쪽 열 바닥 슬림 진행 바 — 왼쪽 '경기 종료 임박' 칸 폭(colW)만 · 둥근 끝 · 오른쪽 타이머 박스 아래로 지나가지 않음 ── */
+    /* ── 2) 왼쪽 열 바닥 알약 진행 바 — 왼쪽 '경기 종료 임박' 칸 폭(colW)만 · 둥근 끝 · 오른쪽 타이머 박스 아래로 지나가지 않음 ── */
     var barX = leftX, barWid = colW, barR = barH / 2;
     ewRoundRect(ctx, barX, barY, barWid, barH, barR);
     ctx.fillStyle = "rgba(0,0,0,.36)"; ctx.fill();
@@ -15964,8 +16019,8 @@ html[data-only] #pkNextMatch{display:none!important}
       ewRoundRect(ctx, barX, barY, fillW, barH, Math.min(barR, fillW / 2)); ctx.fill();
     }
 
-    /* ── 3) 오른쪽 다크 네이비 타이머 박스 (안쪽 높이의 87%) ── */
-    var rBox = Math.min(boxH / 2, Math.max(1.5, f2 * 0.28));
+    /* ── 3) 오른쪽 다크 네이비 타이머 박스 (안쪽 높이의 89%) ── */
+    var rBox = Math.min(boxH / 2, Math.max(1.5, f2 * 0.26));
     ewRoundRect(ctx, boxX, boxY, boxW, boxH, rBox);
     ctx.fillStyle = "#0b1220"; ctx.fill();
     ctx.save(); ewRoundRect(ctx, boxX, boxY, boxW, boxH, rBox); ctx.clip();
@@ -16008,28 +16063,31 @@ html[data-only] #pkNextMatch{display:none!important}
       curC += slot;
     }
 
-    /* ── 5) 왼쪽 '경기 종료 임박' — 진행 바 위 공간의 정중앙 (colCx, titleCy) · 래스터 잉크 실측 ── */
-    var rT = ewRasterBox(fTitle, EW_TITLE);
+    /* ── 5) 왼쪽 '경기 종료 임박' — 위 테두리 ↔ 진행 바 사이 정중앙 (colCx, titleCy) · 래스터 잉크 실측 · 가로 0.90 압축 + 자간 -0.035em · 굵기 800 ── */
+    var rT = ewRasterBox(fTitle, EW_TITLE, f1 * EW_TITLE_TRACK);
     var tAsc = rT ? rT.asc : mT.asc, tDesc = rT ? rT.desc : mT.desc, tLeft = rT ? rT.left : (-mT.left), tRight = rT ? rT.right : mT.right;
+    var sxT = EW_TITLE_SX;
     var tBase = titleCy + (tAsc - tDesc) / 2;
-    var tPen = colCx - (tLeft + tRight) / 2;
-    ctx.font = fTitle; ctx.fillStyle = "#ffffff";
-    ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = Math.max(0.8, f1 * 0.19); ctx.shadowOffsetX = 0; ctx.shadowOffsetY = Math.max(0.4, f1 * 0.06);
-    ctx.fillText(EW_TITLE, tPen, tBase);
-    ctx.shadowColor = "rgba(0,0,0,0)"; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+    var tPen = colCx - sxT * (tLeft + tRight) / 2;
+    ctx.save();
+    ctx.translate(tPen, 0); ctx.scale(sxT, 1);
+    ctx.font = fTitle; ctx.letterSpacing = (f1 * EW_TITLE_TRACK).toFixed(3) + "px"; ctx.fillStyle = "#ffffff";
+    ctx.shadowColor = "rgba(0,0,0,.65)"; ctx.shadowBlur = Math.max(0.9, f1 * 0.20); ctx.shadowOffsetX = 0; ctx.shadowOffsetY = Math.max(0.45, f1 * 0.06);
+    ctx.fillText(EW_TITLE, 0, tBase);
+    ctx.restore();
 
     /* ── 6) 바깥 1px 슬림 골드 테두리 (둥근 사각) ── */
     ctx.lineWidth = 1; ctx.strokeStyle = borderCol;
     ewRoundRect(ctx, 0.5, 0.5, W - 1, H - 1, Math.max(0.5, rB - 0.5)); ctx.stroke();
 
-    var out = { W: W, H: H, dpr: dpr, pw: pw, ph: ph, k: k, f1: f1, f2: f2, rB: rB, rBox: rBox,
+    var out = { W: W, H: H, dpr: dpr, pw: pw, ph: ph, k: k, f1: f1, f2: f2, rB: rB, rBox: rBox, titleSx: sxT, glowF1: ref.f1, glowF2: ref.f2,
       boxX: boxX, boxY: boxY, boxW: boxW, boxH: boxH, boxCx: boxCx, boxCy: boxCy, leftX: leftX, rightX: rightX, colW: colW, colCx: colCx,
       innerH: innerH, innerCy: innerCy, titleCy: titleCy, barX: barX, barWid: barWid, barY: barY, barH: barH, barR: barR, fillW: fillW,
       lit: lit, rem: rem, frac: frac, main: mainStr, cc: ccStr, fontFam: fam, title: EW_TITLE, muted: muted, raster: !!(rT && rM && rC),
-      titleInk: { left: tPen + tLeft, right: tPen + tRight, top: tBase - tAsc, bottom: tBase + tDesc, w: tRight - tLeft, cx: colCx, cy: titleCy },
+      titleInk: { left: tPen + sxT * tLeft, right: tPen + sxT * tRight, top: tBase - tAsc, bottom: tBase + tDesc, w: sxT * (tRight - tLeft), cx: colCx, cy: titleCy },
       timerInk: { left: penMain + mL, right: penMain + mainBlock + cR, top: baseY - topI, bottom: baseY + botI, cx: boxCx, cy: boxCy },
       clear: {
-        titleLeft: (tPen + tLeft) - 1, titleRight: rightX - (tPen + tRight), titleToBox: boxX - (tPen + tRight),
+        titleLeft: (tPen + sxT * tLeft) - 1, titleRight: rightX - (tPen + sxT * tRight), titleToBox: boxX - (tPen + sxT * tRight),
         titleTop: (tBase - tAsc) - 1, titleToBar: barY - (tBase + tDesc),
         timerLeft: (penMain + mL) - boxX, timerRight: (boxX + boxW) - (penMain + mainBlock + cR),
         timerTop: (baseY - topI) - boxY, timerBottom: (boxY + boxH) - (baseY + botI),
@@ -17710,10 +17768,10 @@ body.mode-remote .ewctl{padding:4px 6px;margin:3px 0;border-radius:8px}
   if (out){
    strip.__pkEwLast = out; window.__pkEwStripLast = out;
    var sh;
-   if (s.active && s.preview) sh = "0 0 0 " + (Math.round(out.f2 * 0.1744 * 100) / 100) + "px rgba(255,220,140,.9), 0 0 " + (Math.round(out.f1 * 0.892 * 100) / 100) + "px rgba(255,90,40,.75)";
-   else if (st.lit === true) sh = "0 0 " + (Math.round(out.f1 * 1.98 * 100) / 100) + "px rgba(255,70,45,.98)";
-   else if (st.lit === false) sh = "0 0 " + (Math.round(out.f1 * 0.72 * 100) / 100) + "px rgba(255,60,45,.45)";
-   else sh = "0 0 " + (Math.round(out.f1 * 1.02 * 100) / 100) + "px rgba(255,60,45,.80)";
+   if (s.active && s.preview) sh = "0 0 0 " + (Math.round((out.glowF2 || out.f2) * 0.1744 * 100) / 100) + "px rgba(255,220,140,.9), 0 0 " + (Math.round((out.glowF1 || out.f1) * 0.892 * 100) / 100) + "px rgba(255,90,40,.75)";
+   else if (st.lit === true) sh = "0 0 " + (Math.round((out.glowF1 || out.f1) * 1.98 * 100) / 100) + "px rgba(255,70,45,.98)";
+   else if (st.lit === false) sh = "0 0 " + (Math.round((out.glowF1 || out.f1) * 0.72 * 100) / 100) + "px rgba(255,60,45,.45)";
+   else sh = "0 0 " + (Math.round((out.glowF1 || out.f1) * 1.02 * 100) / 100) + "px rgba(255,60,45,.80)";
    if (strip.style.boxShadow !== sh) strip.style.boxShadow = sh;
   }
   return out;
