@@ -20307,5 +20307,101 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
 }
 
 </style>
+<style id="pk381Style">
+/* ============================================================================================
+   381차 remote.html 전용 스타일
+   카메라파이 작은 가로 팝업(617×200 ~ 844×390)에서 '팀 설정' 서랍(#quickEmblemDrawer)이
+   스크롤 0으로 한눈에 100% 보이도록 초슬림 최적화
+     ① 기본 모양 6종(방패·원형·육각·다이아·깃발·둥근 사각): 3×2 두 줄 → 6×1 한 줄
+     ② 머리 · 팀 이름 · 사진 선택/엠블럼 없음 · 6모양 · 팀 색 · 취소/적용 의 높이·간격 슬림화
+     → 서랍 전체 높이 약 176px (617×200 에서도 위아래 5px 안에 쏙)
+   · 세로 화면(412×915, 높이 480 초과)은 이 규칙이 적용되지 않아 378차 3×2 그대로 (무회귀)
+   · 기능·ID·동기화·다른 서랍은 전혀 건드리지 않는다 (스타일만)
+   ============================================================================================ */
+@media (max-height:480px){
+ /* 패널 여백·줄 간격 */
+ #quickMatchOverlay .pkq-em-drawer{padding:4px 8px!important;gap:2px!important}
+ #quickMatchOverlay .pkq-em-drawer > .pkq-dr-body{gap:2px!important}
+ /* 머리 — 미리보기 원 20px · 제목/안내 한 줄 */
+ #quickMatchOverlay .pkq-em-drawer .pkq-dr-head{min-height:20px!important;gap:5px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-dr-prev{width:20px!important;height:20px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-dr-prevch{font-size:6.8px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-dr-title{font-size:12.5px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-dr-note{font-size:9.5px!important}
+ /* 팀 이름 줄 */
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-row{min-height:26px!important;gap:5px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-lab{min-height:26px!important;flex:0 0 42px!important;width:42px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-input{height:26px!important;padding:0 8px!important;border-radius:8px!important;font-size:13px!important}
+ /* 엠블럼 — [📷 사진 선택]·[🚫 엠블럼 없음] + 6종 모양 6×1 한 줄 */
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-emb{gap:2px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-emb .pkq-em-row{gap:5px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-emb .pkq-em-btn{height:26px!important;border-radius:8px!important;font-size:11px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-emb .pkq-em-shapes{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:4px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-emb .pkq-em-shape{height:30px!important;padding:0 2px!important;gap:3px!important;border-radius:7px!important;font-size:10px!important;letter-spacing:-.03em!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-emb .pkq-em-shape-ic{width:24px!important;height:24px!important}
+ /* 팀 색 — 현재 색 원 + 8색 스와치(가운데 정렬) + 직접 고르기 한 줄 */
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-color{min-height:24px!important;gap:5px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-color .pkq-tc-dot{width:16px!important;height:16px!important;border-width:1.5px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-color .pkq-tc-swatches{justify-content:center!important;gap:3px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-color .pkq-tc-sw{flex:0 0 auto!important;width:24px!important;max-width:24px!important;height:24px!important;border-radius:6px!important;border-width:1.5px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-color .pkq-tc-pick{width:24px!important;height:24px!important;border-radius:7px!important}
+ /* 발끝 — [취소] / [적용] */
+ #quickMatchOverlay .pkq-em-drawer .pkq-dr-foot{gap:6px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-dr-foot button{height:28px!important;border-radius:8px!important;font-size:12px!important}
+}
+/* 아주 좁은 가로 팝업(≤560px)에서도 6×1 이름 잘림 0 — 아이콘·글자만 살짝 줄임 */
+@media (max-height:480px) and (max-width:560px){
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-lab{flex-basis:36px!important;width:36px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-emb .pkq-em-shapes{gap:3px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-emb .pkq-em-shape{font-size:9.5px!important;gap:2px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-emb .pkq-em-shape-ic{width:20px!important;height:20px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-emb .pkq-em-shape-ch{font-size:6.4px!important}
+}
+
+/* ============================================================================================
+   381차 추가(스티어링): '전반 ▾' 서랍 안 미리보기(#quickScPreview) —
+   옆에 남던 빈 공간을 없애고 [송출]·[숨김]·[크게 열기 ↗] 를 넓고 크고 굵게, 16:9 미리보기도 조금 더 크게
+   · 본문 폭 100% 를 액자(flex:1)와 버튼 기둥(flex:1)이 나눠 채운다 → 좌우 빈 여백 0
+   · 세로 높이 한도(작은 팝업 617×200 · 844×240 · 844×280) 안에서 스크롤 0 이 되도록
+     서랍 패딩·구분선 여백·미리보기 머리 높이를 몇 px 줄이고 그만큼 버튼을 키웠다
+   ============================================================================================ */
+#quickMatchOverlay .pkq-scp-body{width:100%;justify-content:space-between}
+
+/* ① 세로 화면(412×915 등 높이 481 이상) — 버튼을 조금 더 넓고 크게, 액자는 남는 폭을 그대로 채움 */
+@media (min-height:481px){
+ #quickMatchOverlay .pkq-scp-body{gap:8px}
+ #quickMatchOverlay .pkq-scp-frame{flex:1 1 auto;width:auto;min-width:0;max-width:none}
+ #quickMatchOverlay .pkq-scp-actions{flex:0 0 132px;width:132px;gap:4px}
+ #quickMatchOverlay .pkq-scp-act{height:36px;border-radius:9px;font-size:12.5px;letter-spacing:-.03em}
+ #quickMatchOverlay .pkq-scp-actions .pkq-scp-open{height:24px;font-size:10.5px}
+}
+
+/* ② 가로·짧은 팝업(844×390 · 915×412 등 높이 321~480) */
+@media (max-height:480px){
+ #quickMatchOverlay .pkq-phase-drawer{padding:2px}
+ #quickMatchOverlay .pkq-phase-sep{margin:1.5px 1px}
+ #quickMatchOverlay .pkq-scp{margin-top:2px;padding-top:2px;gap:1.5px}
+ #quickMatchOverlay .pkq-scp-body{gap:8px}
+ #quickMatchOverlay .pkq-scp-frame{flex:1 1 auto;width:auto;min-width:0;max-width:200px}
+ #quickMatchOverlay .pkq-scp-actions{flex:1 1 auto;width:auto;min-width:0;gap:4px}
+ #quickMatchOverlay .pkq-scp-act{height:36px;border-radius:9px;font-size:14px;letter-spacing:-.03em}
+ #quickMatchOverlay .pkq-scp-actions .pkq-scp-open{height:22px;font-size:11.5px;letter-spacing:-.03em}
+}
+
+/* ③ 작은 플로팅 팝업(617×200 · 844×240 · 844×280) — 화면 높이 한도 안에서 최대한 큼직하게 */
+@media (max-height:320px){
+ #quickMatchOverlay .pkq-phase-drawer{padding:2px}
+ #quickMatchOverlay .pkq-phase-sep{display:none}
+ #quickMatchOverlay .pkq-phase-row-bottom{margin-top:2px}
+ #quickMatchOverlay .pkq-phase{height:24px}
+ #quickMatchOverlay .pkq-scp{margin-top:0;padding-top:1px;gap:1.5px}
+ #quickMatchOverlay .pkq-scp-tab{height:16px;font-size:9.5px}
+ #quickMatchOverlay .pkq-scp-status{font-size:9px}
+ #quickMatchOverlay .pkq-scp-frame{flex:1 1 auto;width:auto;min-width:0;max-width:138px}
+ #quickMatchOverlay .pkq-scp-actions{gap:2px}
+ #quickMatchOverlay .pkq-scp-act{height:28px;border-radius:8px;font-size:13px;letter-spacing:-.03em}
+ #quickMatchOverlay .pkq-scp-actions .pkq-scp-open{height:18px;font-size:10.5px;letter-spacing:-.03em}
+}
+</style>
 </body>
 </html>
