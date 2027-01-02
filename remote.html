@@ -5176,7 +5176,7 @@ body.mode-remote .tabs .tab-btn.tab-video:active,body.mode-remote .tab-btn.tab-v
      <span class="pkwm-emblem pkwm-main"><img id="pkWmMainImg" alt="파주 HK 대표 엠블럼"></span>
      <span class="pkwm-emblem pkwm-circle"><img id="pkWmCircleImg" alt="파주 HK 원형 HK"></span>
     </div>
-    <div class="pkwm-slogan"><span id="pkWmSloganText">ONE TEAM ONE DREAM</span></div>
+    <div class="pkwm-slogan"><span id="pkWmSloganText">ONE TEAM<span class="pk390-vbar" aria-hidden="true"></span>ONE DREAM</span></div>
    </div>
   </div>
  </div>
@@ -9379,6 +9379,12 @@ function pk336FitLayer(panel, el, upper, lower, lsFloor){
  }
  return res;
 }
+/* === 390차: 기본 슬로건 문구 가운데 1px 세로 막대(│) — 기본 문구(ONE TEAM ONE DREAM · 하나의 팀 하나의 꿈)일 때만. 커스텀 문구는 renderSlogan()·pk334SloganStop() 이 textContent 로 덮어써 막대 없이 표시 === */
+var PK390_VBAR = '<span class="pk390-vbar" aria-hidden="true"></span>';
+function pk390SloganMarkup(inner, innerKo){
+ if (inner && inner.querySelector && !inner.querySelector(".pk390-vbar")) inner.innerHTML = 'ONE TEAM' + PK390_VBAR + 'ONE DREAM';
+ if (innerKo && innerKo.querySelector && !innerKo.querySelector(".pk390-vbar")) innerKo.innerHTML = '하나의 팀' + PK390_VBAR + '하나의 꿈';
+}
 function pk336FitSlogan(panel){
  panel = panel || document.getElementById("sloganPanel");
  if (!panel || !panel.classList.contains("pk334-alt")) return null;
@@ -9387,8 +9393,7 @@ function pk336FitSlogan(panel){
  if (!inner || !innerKo) return null;
  const avail = pk336FitAvail(panel);
  if (!(avail > 0)) return null; /* 숨김(display:none) 상태 → 보일 때 재측정 */
- if (inner.textContent !== PK334_SLOGAN_EN) inner.textContent = PK334_SLOGAN_EN;
- if (innerKo.textContent !== PK334_SLOGAN_KO) innerKo.textContent = PK334_SLOGAN_KO;
+ pk390SloganMarkup(inner, innerKo); /* 390차: 기본 문구 가운데 1px 세로 막대(│) */
  pk336SloganFit.en = pk336FitLayer(panel, inner, 11, 6.5, null); /* 영문: 상한 11px → 하한 6.5px, 자간 0 */
  pk336SloganFit.ko = pk336FitLayer(panel, innerKo, 9.5, 6.5, 0.3); /* 한글: 상한 9.5px → 하한 6.5px, 자간 0.5→0.3px */
  pk336SloganFit.avail = avail;
@@ -9429,8 +9434,7 @@ function pk334SloganPaint(instant){
  panel.classList.add("pk334-alt");
  panel.classList.toggle("pk334-en", !ko);
  panel.classList.toggle("pk334-ko", ko);
- if (inner.textContent !== PK334_SLOGAN_EN) inner.textContent = PK334_SLOGAN_EN;
- if (innerKo && innerKo.textContent !== PK334_SLOGAN_KO) innerKo.textContent = PK334_SLOGAN_KO;
+ pk390SloganMarkup(inner, innerKo); /* 390차: 기본 문구 가운데 1px 세로 막대(│) */
  pk336FitSlogan(panel);
  if (instant){
   void panel.offsetWidth;
@@ -17312,7 +17316,7 @@ function pk340Els(){
     '</div>' +
     '<div class="pk340-prev" id="pk340Prev" hidden><span class="pk340-prev-lbl" id="pk340PrevLbl">전 소속</span><span class="pk340-prev-logo" id="pk340PrevLogo" hidden><img id="pk340PrevLogoImg" alt="" decoding="async"></span><span class="pk340-prev-team" id="pk340PrevTeam" hidden></span></div>' +
     '<div class="pk340-motto" id="pk340Motto" hidden></div>' +
-    '<div class="pk340-foot" id="pk340FootTxt">ONE TEAM ONE DREAM</div>' +
+    '<div class="pk340-foot" id="pk340FootTxt">ONE TEAM<span class="pk390-vbar" aria-hidden="true"></span>ONE DREAM</div>' +
    '</div>' +
   '</div>';
  document.body.appendChild(wrap);
@@ -20571,6 +20575,27 @@ body.mode-remote .event-toast.is-goal-sparkle.is-goal-notail.is-goal-notail-logo
 #pkWmBar #pkWmSloganText{color:#ff9a3c!important}
 #sloganPanel.pk334-alt #sloganText{color:#061a40!important}
 #sloganPanel.pk334-alt #sloganTextKo{color:#ff9a3c!important}
+</style>
+<style id="pk390Style">
+/* === 390차: 슬로건 바(한글·영문) · 백절불굴 듀얼 엠블럼 카드 · 골 프로 카드(홈 골) 3곳 — 문구 가운데 1px 세로 막대(│) + 글자색 최종(사용자 승인) ===
+   ① 세로 막대(.pk390-vbar): width 1px · height .72em · vertical-align middle · margin 0 .45em · border-radius 1px · translateY(-.04em)
+      · 상하 정중앙 실측 보정(DPR4 픽셀 실측): 슬로건 영문 flex 레이어 -.1em · 듀얼 카드 -.08em · 슬로건 한글·골 카드 풋터는 -.04em 그대로 (막대 중심 ↔ 글자 잉크 중심 오차 ≤ 0.25px)
+      · 파랑/네이비 바탕(슬로건 한글 진파랑 #0b3d91 · 듀얼 엠블럼 카드 네이비 · 골 프로 카드 네이비) → #60a5fa
+      · 주황 바탕(슬로건 영문 상태 --sgc #f97316) → #ffffff
+   ② 글자색 최종(390차 승인 · pk389Style 뒤에서 덮음)
+      · 슬로건 바 한글 #sloganTextKo : #ff9a3c → #ffc061 (환한 주황골드 · 진파랑 #0b3d91 바 위 대비 6.20:1)
+      · 듀얼 엠블럼 카드 #pkWmSloganText : #ff9a3c → #ffc061 (네이비 카드 위 대비 10.54:1)
+      · 슬로건 바 영문 #sloganText : #061a40 → #0b3d91 (파주 HK 엠블럼 진파랑 · 주황 바 위 대비 3.58:1)
+   ③ 기본 문구일 때만 막대 표시 — 커스텀 슬로건 문구는 renderSlogan()·pk334SloganStop() 이 textContent 로 덮어써 막대 없이 그대로 표시
+   · 무변경: 카드/바 외곽 크기(172×24 · 128×72 · 180×180) · 테두리 · 엠블럼 · 자동 맞춤 규칙 · 교대 속도(10초 · 0.9초 페이드) */
+.pk390-vbar{display:inline-block!important;width:1px!important;min-width:1px!important;max-width:1px!important;height:.72em!important;min-height:0!important;max-height:none!important;vertical-align:middle!important;margin:0 .45em!important;padding:0!important;border:0!important;border-radius:1px!important;background-color:#60a5fa!important;transform:translateY(-.04em)!important;flex:0 0 auto!important;align-self:center!important;pointer-events:none!important;box-sizing:content-box!important}
+#sloganText .pk390-vbar{background-color:#ffffff!important;transform:translateY(-.1em)!important}
+#sloganPanel.pk334-alt #sloganTextKo .pk390-vbar{background-color:#60a5fa!important}
+#pkWmBar #pkWmSloganText .pk390-vbar{background-color:#60a5fa!important;transform:translateY(-.08em)!important}
+#pkGoalProCard .pk340-foot .pk390-vbar{background-color:#60a5fa!important}
+#sloganPanel.pk334-alt #sloganTextKo{color:#ffc061!important}
+#pkWmBar #pkWmSloganText{color:#ffc061!important}
+#sloganPanel.pk334-alt #sloganText{color:#0b3d91!important}
 </style>
 </body>
 </html>
