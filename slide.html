@@ -1881,7 +1881,14 @@ body.is-ios-lite #secTeamLogoPreview { display: none !important; }
   var POS_OPTS = ['__HIDE__', 'GK', 'DF', 'MF', 'FW', '__CUSTOM__'];
   var GRADE_OPTS = ['__HIDE__', '1학년', '2학년', '3학년', '__CUSTOM__'];
   var FOOT_OPTS = ['__HIDE__', '오른발', '왼발', '양발', '__CUSTOM__'];
-  var STAFF_ROLES = ['__HIDE__', '단장', '감독', '수석코치', '코치', '골키퍼코치', '피지컬트레이너', '__CUSTOM__'];
+  var STAFF_ROLES = ['__HIDE__', '단장', '감독', '수석코치', '코치', 'GK코치', '피지컬트레이너', '__CUSTOM__'];
+  /* 388차: 기존 저장 명단의 '골키퍼코치'·'골키퍼 코치' → 'GK코치' 자동 변환 */
+  function normalizeStaffRole(v) {
+    var t = String(v == null ? '' : v).trim();
+    if (t === '골키퍼코치' || t === '골키퍼 코치') return 'GK코치';
+    return v;
+  }
+  window.__pkNormalizeStaffRole = normalizeStaffRole;
   var activePreviewStaffId = null;
 
   function resolveFieldVal(selVal, customVal, rawFallback) {
@@ -2293,8 +2300,8 @@ body.is-ios-lite #secTeamLogoPreview { display: none !important; }
         state.staff = main.staff.filter(function (st) { return st && typeof st === 'object'; }).map(function (st) {
           return {
             id: typeof st.id === 'string' && st.id ? st.id : uid(),
-            role: typeof st.role === 'string' ? st.role : '',
-            roleMode: typeof st.roleMode === 'string' ? st.roleMode : '',
+            role: normalizeStaffRole(typeof st.role === 'string' ? st.role : ''),
+            roleMode: normalizeStaffRole((typeof st.roleMode === 'string' && st.roleMode) ? st.roleMode : ((typeof st.role === 'string' && normalizeStaffRole(st.role) === 'GK코치') ? 'GK코치' : '')),
             roleCustom: typeof st.roleCustom === 'string' ? st.roleCustom : '',
             name: typeof st.name === 'string' ? st.name : '',
             dataUrl: typeof st.dataUrl === 'string' ? st.dataUrl : '',
@@ -4597,7 +4604,7 @@ body.is-ios-lite #secTeamLogoPreview { display: none !important; }
     if (state.showStaff && Array.isArray(state.staff)) {
       var visibleStaff = state.staff.filter(function (st) {
         if (!st || st.hidden) return false;
-        var sRole = resolveFieldVal(st.roleMode, st.roleCustom, st.role);
+        var sRole = normalizeStaffRole(resolveFieldVal(st.roleMode, st.roleCustom, st.role));
         var sName = sanitizeName(st.name).trim();
         return !!(sRole || sName || st.dataUrl);
       });
@@ -5465,7 +5472,7 @@ body.is-ios-lite #secTeamLogoPreview { display: none !important; }
     ctx.stroke();
     ctx.restore();
   }
-  /* 323차 3·5번: 코칭스태프 둥근 사각 흰 타일 + 안쪽 파랑 #0b3d91 / 바깥쪽 주황 #f97316 이중 테두리 (감독·수석코치·코치·골키퍼코치 4줄 통일) */
+  /* 323차 3·5번: 코칭스태프 둥근 사각 흰 타일 + 안쪽 파랑 #0b3d91 / 바깥쪽 주황 #f97316 이중 테두리 (감독·수석코치·코치·GK코치 4줄 통일) */
   function drawStaffSquareDouble(ctx, px, py, ps, img, photoOpts) {
     var sqR = Math.max(3, Math.round(ps * 0.16));
     ctx.save();
@@ -6166,7 +6173,7 @@ body.is-ios-lite #secTeamLogoPreview { display: none !important; }
     ctx.font = '800 13px ' + FONT_STACK;
     var uniformRW = 58;
     for (var ri = 0; ri < list.length; ri++) {
-      var rTxt = resolveFieldVal(list[ri].roleMode, list[ri].roleCustom, list[ri].role) || '';
+      var rTxt = normalizeStaffRole(resolveFieldVal(list[ri].roleMode, list[ri].roleCustom, list[ri].role)) || '';
       if (rTxt) uniformRW = Math.max(uniformRW, Math.ceil(ctx.measureText(rTxt).width) + 20);
     }
 
@@ -6184,7 +6191,7 @@ body.is-ios-lite #secTeamLogoPreview { display: none !important; }
       ctx.strokeStyle = 'rgba(250,204,21,0.28)';
       ctx.stroke();
 
-      var role = resolveFieldVal(st.roleMode, st.roleCustom, st.role) || '';
+      var role = normalizeStaffRole(resolveFieldVal(st.roleMode, st.roleCustom, st.role)) || '';
       var name = sanitizeName(st.name).trim();
       var pImg = null;
       if (imgOrMap && typeof imgOrMap === 'object' && imgOrMap.naturalWidth) {
@@ -6211,7 +6218,7 @@ body.is-ios-lite #secTeamLogoPreview { display: none !important; }
           /* 324차: 사진 있는 코칭스태프(감독 함철권 등)도 원형 클립·금색 원 대신 no-photo 행과 똑같은 둥근 사각 흰 타일 + 안쪽 #0b3d91 / 바깥쪽 #f97316 이중 테두리 안에 사진 */
           drawStaffSquareDouble(ctx, px, py, ps, pImg, { scale: st.photoScale, y: st.photoY, x: st.photoX });
         } else if (isHeadCoach318) {
-          /* 323차 5번: 감독(함철권 등) — 수석코치·코치·골키퍼코치와 똑같은 둥근 사각 흰 타일 + 안쪽 파랑 / 바깥쪽 주황 이중 테두리, 안에 대표 독수리 방패 엠블럼 */
+          /* 323차 5번: 감독(함철권 등) — 수석코치·코치·GK코치와 똑같은 둥근 사각 흰 타일 + 안쪽 파랑 / 바깥쪽 주황 이중 테두리, 안에 대표 독수리 방패 엠블럼 */
           drawStaffSquareDouble(ctx, px, py, ps, crestSquare318 || teamLogo);
         } else if (crestWhite320 || teamLogo) {
           /* 323차 3·5번: 그 외 코치 — 같은 둥근 사각 흰 타일 + 이중 테두리, 안에 흰 바탕 HK 정사각 엠블럼(여백 2.5% 유지) */
@@ -6406,7 +6413,7 @@ function pk357SetPrevLogo(img, src) {
           im.src = st.dataUrl; im.alt = '코칭스태프 사진';
           /* 324차 3번: 사진 있는 스태프도 no-photo 와 같은 둥근 사각 흰 타일 + 이중 테두리 */
           thm.classList.add('is-staff-photo');
-        } else if (hk318IsHeadCoachRole(resolveFieldVal(st.roleMode, st.roleCustom, st.role))) {
+        } else if (hk318IsHeadCoachRole(normalizeStaffRole(resolveFieldVal(st.roleMode, st.roleCustom, st.role)))) {
           /* 318차 5번: 사진 없는 감독 → 대표 사각 엠블럼(사각 흰 틀) */
           thm.classList.add('is-crest-sq');
           im.src = HK318_CREST_SQ; im.alt = '감독 대표 엠블럼';
@@ -6425,7 +6432,7 @@ function pk357SetPrevLogo(img, src) {
       var r1 = document.createElement('div'); r1.className = 's-row';
       var rSel = document.createElement('select');
       var curRole = st.roleMode || '감독';
-      [['__HIDE__','숨김'],['단장','단장'],['감독','감독'],['수석코치','수석코치'],['코치','코치'],['골키퍼코치','골키퍼코치'],['피지컬트레이너','피지컬트레이너'],['__CUSTOM__','직접입력']].forEach(function (pair) {
+      [['__HIDE__','숨김'],['단장','단장'],['감독','감독'],['수석코치','수석코치'],['코치','코치'],['GK코치','GK코치'],['피지컬트레이너','피지컬트레이너'],['__CUSTOM__','직접입력']].forEach(function (pair) {
         var o = document.createElement('option');
         o.value = pair[0]; o.textContent = pair[1];
         if (curRole === pair[0]) o.selected = true;
@@ -8747,6 +8754,7 @@ function pk357SetPrevLogo(img, src) {
   var ROSTER_TOPIC = 'pk-sb-20261220-42c042-roster';
   var ROSTER_URL = FIREBASE_DB_URL + '/topics/' + ROSTER_TOPIC + '.json';
   var ROSTER_LS_KEY = 'pk_synced_roster_v1';
+  var normalizeStaffRole = function (v) { return window.__pkNormalizeStaffRole ? window.__pkNormalizeStaffRole(v) : v; };
   var ROSTER_TIMEOUT_MS = 8000;
   var MAX_BYTES = 3850;
   /* 353차: Firebase RTDB는 선수 1명 항목이 수십 KB여도 가볍다 — 옛 ntfy 4096바이트 한도 시절의 4KB 절단 가드가
@@ -8919,7 +8927,7 @@ function pk357SetPrevLogo(img, src) {
       players = players.filter(function (p) { return String(p.num || '').trim() || String(p.name || '').trim(); });
       players.sort(function (a, b) { return (Number(a.ord) || 0) - (Number(b.ord) || 0); });
       var staffList = Array.isArray(obj.staff) ? obj.staff.filter(function (x) { return x && typeof x === 'object'; }).map(function (x) {
-        return { role: String(x.role || ''), name: String(x.name || ''), photo: String(x.photo || '') };
+        return { role: normalizeStaffRole(String(x.role || '')), name: String(x.name || ''), photo: String(x.photo || '') };
       }) : [];
       return {
         ver: ver,
@@ -9024,9 +9032,9 @@ function pk357SetPrevLogo(img, src) {
         function __staffRoleLabel(x) {
           var m = (x && x.roleMode) ? String(x.roleMode) : '';
           if (m === '__HIDE__') return '';
-          if (m === '__CUSTOM__') return String(x && x.roleCustom || '').trim().slice(0, 16);
-          if (m) return m.slice(0, 16);
-          return String(x && x.role || '').trim().slice(0, 16);
+          if (m === '__CUSTOM__') return normalizeStaffRole(String(x && x.roleCustom || '').trim().slice(0, 16));
+          if (m) return normalizeStaffRole(m.slice(0, 16));
+          return normalizeStaffRole(String(x && x.role || '').trim().slice(0, 16));
         }
         var validStaff = (st && Array.isArray(st.staff)) ? st.staff.filter(function (x) {
           return x && !x.hidden && (String(x.name || '').trim() || __staffRoleLabel(x));
