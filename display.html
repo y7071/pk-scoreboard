@@ -16280,5 +16280,28 @@ body.mode-remote .ewctl{padding:4px 6px;margin:3px 0;border-radius:8px}
  setTimeout(wire, 600);
 })();
 </script>
+<style id="pk385Style">
+/* === 385차 ①: 골·이벤트 자막 윗줄(시간 + 팀명) 한 덩어리 좌우 정중앙 정렬 ===
+   · .evt-top 을 inline-flex + gap 으로 묶어 [시간+팀명] 전체 그룹이 evt-body 안에서 정중앙
+     (번호 있음/없음 · 시간 5'/39'/45+2'/없음 모두 |dx| ≤ 0.5px, 팀명만 있을 때도 중심 그대로)
+   · .evt-min 은 흐름 안(static)으로 넣되 height:0 + 세로 가운데 정렬 → 윗줄 높이(세로)는 0px 그대로
+   · pk329 의 --evt-min-w 대칭 패딩 제거 → 오른쪽 빈 여백 0 */
+.evt-top{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.evt-min{position:static!important;left:auto!important;right:auto!important;top:auto!important;transform:none!important;display:inline-flex!important;align-items:center;height:0;overflow:visible}
+.evt-top.has-min{padding-left:0!important;padding-right:0!important}
+/* === 385차 ②: 골 자막만 가로 슬림 — 좌우 패딩·엠블럼 바깥 여백만 축소
+   · 위·아래 패딩(3.4px)·gap·엠블럼 크기(32/28px)·글자 크기는 0px 무변경
+   · 좌우 대칭(margin-left = margin-right) 유지 → 글자·아랫줄 정중앙(dx 0) 그대로 === */
+.event-toast.is-goal-sparkle .evt-logo{margin-left:3px;margin-right:3px}
+.event-toast.is-goal-sparkle .evt-logo.is-crest-sq{margin-left:4px;margin-right:4px}
+.event-toast.is-goal-sparkle .evt-icon.is-ring{margin-left:3px;margin-right:3px}
+.event-toast.is-goal-sparkle .evt-tail{margin-left:3px;margin-right:3px}
+.event-toast.is-goal-sparkle .evt-body{padding-left:3px;padding-right:3px}
+.event-toast.is-goal-sparkle.is-goal-notail .evt-body{padding-left:2px;padding-right:4px}
+.event-toast.is-goal-sparkle.is-goal-notail.is-goal-notail-logo .evt-body{padding-left:2px;padding-right:4px}
+body.mode-remote .event-toast.is-goal-sparkle:not(.is-goal-notail) .evt-body{padding-left:3.55px;padding-right:2.45px}
+body.mode-remote .event-toast.is-goal-sparkle.is-goal-notail .evt-body{padding-left:2.55px;padding-right:4.55px}
+body.mode-remote .event-toast.is-goal-sparkle.is-goal-notail.is-goal-notail-logo .evt-body{padding-left:2.55px;padding-right:4.55px}
+</style>
 </body>
 </html>
