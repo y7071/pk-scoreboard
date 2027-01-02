@@ -296,15 +296,16 @@ body.mode-display .toparea,body.mode-display .matchcontrols{display:none!importa
 .filebtn input{display:none}
 .logostate{font-size:11px;color:#c0ccd8}
 /* === 323차 1번: 리모컨 팀·대회명 설정 — 어웨이 로고없음 기본 모양 3종 선택기(방패/원형/육각) === */
-.away-shape-btns{display:inline-flex;align-items:center;gap:4px}
-.away-shape-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:46px;height:52px;padding:3px 4px 2px;border-radius:9px;border:1.5px solid #4a6076;background:#13202f;color:#cfe0f2;font-size:10px;font-weight:800;line-height:1;cursor:pointer;box-sizing:border-box}
+/* 378차 ①: 6종(3×2) 그리드 — 홈·어웨이 같은 규칙 */
+.away-shape-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:4px;flex:1 1 auto;min-width:0}
+.away-shape-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;height:52px;padding:3px 4px 2px;border-radius:9px;border:1.5px solid #4a6076;background:#13202f;color:#cfe0f2;font-size:10px;font-weight:800;line-height:1;cursor:pointer;box-sizing:border-box}
 .away-shape-btn.is-active{border-color:#f97316;background:#22344a;color:#fff;box-shadow:0 0 0 1.5px rgba(249,115,22,.5),0 0 10px rgba(249,115,22,.35)}
 .away-shape-ic{position:relative;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;pointer-events:none}
 .away-shape-ic .away-shape-svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55));pointer-events:none}
 .away-shape-ch{position:relative;z-index:1;font-weight:900;font-size:8px;line-height:1;letter-spacing:-.04em;color:#fff;-webkit-text-stroke:.3px rgba(4,8,14,.6);paint-order:stroke fill;padding-top:1px}
 .away-shape-lb{display:block;font-size:10px;font-weight:800}
 .away-shape-row{margin-top:2px!important}
-#awayShapeState{margin-left:2px}
+#awayShapeState,#homeShapeState{margin-left:2px}
 .logo-preview{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;overflow:hidden;background:#fff;border:1px solid #65778a}
 .logo-preview[data-state="pending"]{border-color:#ffd75e;box-shadow:0 0 0 2px rgba(255,215,94,.35)}
 .logo-preview img{display:block;width:100%;height:100%;object-fit:cover}
@@ -3903,8 +3904,8 @@ body.mode-remote .qm-score-split.v58-big-open .qm-side-head .mini-team-logo.is-i
 #matchDetails .mrow[aria-label="어웨이팀 로고"] > strong.mhead{display:inline-block!important;width:50px!important;min-width:50px!important;max-width:50px!important;vertical-align:bottom!important;box-sizing:border-box!important}
 #matchAwayShapePreview{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex:0 0 42px!important;border-radius:50%!important;overflow:visible!important;background:#13202f!important;border:1.5px solid #4a6076!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.45)!important;align-self:flex-end!important;margin-bottom:0!important;vertical-align:bottom!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
 #matchAwayShapePreview[hidden]{display:none!important}
-#matchAwayShapePreview .away-shape-ic{width:34px!important;height:34px!important}
-#matchAwayShapePreview .away-shape-ch{font-size:10.5px!important}
+#matchAwayShapePreview .away-shape-ic,#matchHomeShapePreview .away-shape-ic{width:34px!important;height:34px!important}
+#matchAwayShapePreview .away-shape-ch,#matchHomeShapePreview .away-shape-ch{font-size:10.5px!important}
 /* 3번: 남은 HK 이중 테두리 자리 — 안쪽 #0b3d91 + 바깥쪽 #f97316 */
 body .mpanel .m-logo.home:not(.is-initial):not(.is-empty){border-color:#0b3d91!important;box-shadow:0 0 0 1px rgba(8,14,26,.9),0 0 0 2.6px #f97316,0 0 10px rgba(249,115,22,.45)!important}
 #pkPanel #pkHomeLogo.has-img{border-color:#0b3d91!important;box-shadow:0 0 0 1px rgba(8,14,26,.95),0 0 0 2px #f97316!important}
@@ -4381,6 +4382,14 @@ body .event-toast.is-goal-sparkle{pointer-events:auto;cursor:pointer}
 #pkGoalProCard.pk355-home-no .pk340-dual img.pk340-dual-circ{width:27.5px;height:27.5px;margin:-1.75px}
 #pkGoalProCard.pk355-home-none .pk340-dual img.pk340-dual-circ{width:29.5px;height:29.5px;margin:-1.75px}
 </style>
+<style id="pk378Style">
+/* === 378차 ②: 홈팀 이름에 HK가 없을 때(파주중학교 등) 골 프로 선수 카드 — 어웨이와 같은 범용 카드 색·간격 ===
+   (우리 명단·HK 듀얼 엠블럼·HK 크레스트 없이 그 팀 이름·그 팀 엠블럼·등번호만) */
+#pkGoalProCard .pk340-card.pk378-gen:not(.is-away) .pk340-right{background-image:none;background-color:var(--pk352-away-bg,#101a2c)}
+#pkGoalProCard .pk340-card.pk378-gen .pk340-right{gap:10px}
+#pkGoalProCard .pk340-card.pk378-gen.pk354-away-no .pk340-right{gap:8px}
+#pkGoalProCard .pk340-card.pk378-gen .pk340-nameblk{gap:7px}
+</style>
 </head>
 <body class="mode-display">
 <div class="wrap">
@@ -4794,6 +4803,8 @@ body .event-toast.is-goal-sparkle{pointer-events:auto;cursor:pointer}
      <strong class="mhead">홈 로고</strong>
      <label class="filebtn">사진 선택<input type="file" id="matchHomeLogoInput" accept="image/*"></label>
      <span class="logo-preview" id="matchHomeLogoPreview" hidden><img id="matchHomeLogoPreviewImg" alt="홈팀 로고 미리보기"></span>
+     <!-- 378차 ①: 홈 로고 줄에도 어웨이 줄과 1:1 미러 — 사진이 없을 때 현재 선택된 기본 모양(6종) 미리보기 -->
+     <span class="logo-preview away-shape-preview" id="matchHomeShapePreview" role="img" aria-label="홈팀 기본 엠블럼 미리보기"><span class="away-shape-ic"><span class="away-shape-ch"></span></span></span>
      <button type="button" class="applybtn" id="matchHomeLogoApply" aria-label="선택한 홈팀 로고를 방송 화면에 적용" disabled>적용</button>
      <button type="button" class="clearbtn" id="matchHomeLogoClear">지우기</button>
      <span class="logostate" id="matchHomeLogoState">없음</span>
@@ -4808,12 +4819,28 @@ body .event-toast.is-goal-sparkle{pointer-events:auto;cursor:pointer}
      <button type="button" class="clearbtn" id="matchAwayLogoClear">지우기</button>
      <span class="logostate" id="matchAwayLogoState">없음</span>
     </div>
+    <!-- 378차 ①: 홈·어웨이 100% 동일 — 홈도 기본 모양 6종(3×2) 선택·적용 -->
+    <div class="mrow away-shape-row home-shape-row" id="homeShapeRow" role="group" aria-label="홈팀 기본 엠블럼 모양">
+     <strong class="mhead">홈 모양</strong>
+     <span class="away-shape-btns" id="homeShapeBtns">
+      <button type="button" class="away-shape-btn" data-home-shape="shield" aria-pressed="false" aria-label="홈팀 기본 모양 방패"><span class="away-shape-ic"><span class="away-shape-ch"></span></span><span class="away-shape-lb">방패</span></button>
+      <button type="button" class="away-shape-btn" data-home-shape="circle" aria-pressed="false" aria-label="홈팀 기본 모양 원형"><span class="away-shape-ic"><span class="away-shape-ch"></span></span><span class="away-shape-lb">원형</span></button>
+      <button type="button" class="away-shape-btn" data-home-shape="hex" aria-pressed="false" aria-label="홈팀 기본 모양 육각"><span class="away-shape-ic"><span class="away-shape-ch"></span></span><span class="away-shape-lb">육각</span></button>
+      <button type="button" class="away-shape-btn" data-home-shape="diamond" aria-pressed="false" aria-label="홈팀 기본 모양 다이아"><span class="away-shape-ic"><span class="away-shape-ch"></span></span><span class="away-shape-lb">다이아</span></button>
+      <button type="button" class="away-shape-btn" data-home-shape="pennant" aria-pressed="false" aria-label="홈팀 기본 모양 깃발"><span class="away-shape-ic"><span class="away-shape-ch"></span></span><span class="away-shape-lb">깃발</span></button>
+      <button type="button" class="away-shape-btn" data-home-shape="square" aria-pressed="false" aria-label="홈팀 기본 모양 둥근 사각"><span class="away-shape-ic"><span class="away-shape-ch"></span></span><span class="away-shape-lb">둥근 사각</span></button>
+     </span>
+     <span class="logostate" id="homeShapeState">방패</span>
+    </div>
     <div class="mrow away-shape-row" id="awayShapeRow" role="group" aria-label="어웨이 기본 엠블럼 모양">
-     <strong class="mhead">기본 모양</strong>
+     <strong class="mhead">원정 모양</strong>
      <span class="away-shape-btns" id="awayShapeBtns">
       <button type="button" class="away-shape-btn" data-away-shape="shield" aria-pressed="false" aria-label="어웨이 기본 모양 방패"><span class="away-shape-ic"><span class="away-shape-ch"></span></span><span class="away-shape-lb">방패</span></button>
       <button type="button" class="away-shape-btn" data-away-shape="circle" aria-pressed="false" aria-label="어웨이 기본 모양 원형"><span class="away-shape-ic"><span class="away-shape-ch"></span></span><span class="away-shape-lb">원형</span></button>
       <button type="button" class="away-shape-btn" data-away-shape="hex" aria-pressed="false" aria-label="어웨이 기본 모양 육각"><span class="away-shape-ic"><span class="away-shape-ch"></span></span><span class="away-shape-lb">육각</span></button>
+      <button type="button" class="away-shape-btn" data-away-shape="diamond" aria-pressed="false" aria-label="어웨이 기본 모양 다이아"><span class="away-shape-ic"><span class="away-shape-ch"></span></span><span class="away-shape-lb">다이아</span></button>
+      <button type="button" class="away-shape-btn" data-away-shape="pennant" aria-pressed="false" aria-label="어웨이 기본 모양 깃발"><span class="away-shape-ic"><span class="away-shape-ch"></span></span><span class="away-shape-lb">깃발</span></button>
+      <button type="button" class="away-shape-btn" data-away-shape="square" aria-pressed="false" aria-label="어웨이 기본 모양 둥근 사각"><span class="away-shape-ic"><span class="away-shape-ch"></span></span><span class="away-shape-lb">둥근 사각</span></button>
      </span>
      <span class="logostate" id="awayShapeState">방패</span>
     </div>
@@ -5421,6 +5448,7 @@ const match = {
  homeColor: DEFAULT_HOME_COLOR,
  awayColor: DEFAULT_AWAY_COLOR,
  awayShape: "shield",
+ homeShape: "shield", /* 378차 ①: 홈팀 기본 엠블럼 모양 — 기본 방패, 리모컨에서 6종 선택 */
  phase: "first",
  stage: DEFAULT_MATCH_STAGE,
  stoppage: 0,
@@ -5728,6 +5756,7 @@ function saveState(){
     homeColor: match.homeColor,
     awayColor: match.awayColor,
     awayShape: pkAwayShape(),
+    homeShape: pkHomeShape(),
     phase: match.phase,
     stage: match.stage,
     stoppage: match.stoppage,
@@ -6085,23 +6114,53 @@ window.__pkShieldSeq = window.__pkShieldSeq || 0;
    (흰/연한 팀색 → #0f172a 글자 + 어두운 크리스프 테두리 · 검정/진한 팀색 → 흰 글자 + 밝은 금테)
    어웨이 모양은 리모컨 선택기 → localStorage pk_away_shape_v1 + 방 상태(match.awayShape)로 전 기기·전 페이지 동기화 */
 const PK_HEX_D = "M20 6Q21.4 6 22.6 6.7L34 13.3Q35.6 14.2 35.6 16.1L35.6 31Q35.6 32.9 34 33.8L22.6 40.5Q21.4 41.2 20 41.2Q18.6 41.2 17.4 40.5L6 33.8Q4.4 32.9 4.4 31L4.4 16.1Q4.4 14.2 6 13.3L17.4 6.7Q18.6 6 20 6Z";
-function normalizeAwayShape(v){ return (v === "circle" || v === "hex") ? v : "shield"; }
+/* === 378차 ①: 기본 엠블럼 3종 → 6종 확대 + 홈팀 homeShape 해금(홈·어웨이 100% 동일 제어) ===
+   방패(shield, 기본) · 원형(circle) · 육각(hex) · 다이아(diamond) · 깃발(pennant) · 둥근 사각(square)
+   홈 모양은 리모컨 선택기 → localStorage pk_home_shape_v1 + 방 상태(match.homeShape)로 전 기기·전 페이지 동기화
+   (구버전 스냅샷에 homeShape 키가 없으면 "shield" 폴백) */
+var PK_SHAPE_IDS = ["shield", "circle", "hex", "diamond", "pennant", "square"];
+var PK_SHAPE_NM = { shield: "방패", circle: "원형", hex: "육각", diamond: "다이아", pennant: "깃발", square: "둥근 사각" };
+function normalizeShape(v){ return PK_SHAPE_IDS.indexOf(v) !== -1 ? v : "shield"; }
+function pkShapeLabel(v){ return PK_SHAPE_NM[normalizeShape(v)] || "방패"; }
+function normalizeAwayShape(v){ return normalizeShape(v); }
+function normalizeHomeShape(v){ return normalizeShape(v); }
 function pkAwayShape(){
  var v = "";
  try { if (typeof match === "object" && match && match.awayShape) v = match.awayShape; } catch (_) {}
- if (v !== "circle" && v !== "hex" && v !== "shield"){
+ if (PK_SHAPE_IDS.indexOf(v) === -1){
   try { v = localStorage.getItem("pk_away_shape_v1") || "shield"; } catch (_) { v = "shield"; }
  }
- return normalizeAwayShape(v);
+ return normalizeShape(v);
 }
-function pkShapeSide(side){ return (side === "away") ? pkAwayShape() : "shield"; }
+function pkHomeShape(){
+ var v = "";
+ try { if (typeof match === "object" && match && match.homeShape) v = match.homeShape; } catch (_) {}
+ if (PK_SHAPE_IDS.indexOf(v) === -1){
+  try { v = localStorage.getItem("pk_home_shape_v1") || "shield"; } catch (_) { v = "shield"; }
+ }
+ return normalizeShape(v);
+}
+function pkShapeSide(side){ return (side === "away") ? pkAwayShape() : pkHomeShape(); } /* 378차: 홈도 선택한 기본 모양 사용 */
+/* === 378차 ②: 홈팀 이름에 HK(대소문자 무시)가 있으면 우리 팀(파주 HK) — 없으면 다른 팀(우리 선수 명단·HK 엠블럼 연출 비노출) === */
+function pkHomeIsHK(){
+ var nm = "";
+ try { if (typeof teamName === "function") nm = teamName("home") || ""; } catch (_) {}
+ if (!nm){ try { nm = (typeof match === "object" && match && match.homeName) || ""; } catch (_) {} }
+ return /hk/i.test(String(nm || ""));
+}
 function pkShieldColorsForSide(side){
  var col = (typeof match === "object" && match) ? (side === "away" ? (match.awayColor || DEFAULT_AWAY_COLOR) : (match.homeColor || DEFAULT_HOME_COLOR)) : (side === "away" ? DEFAULT_AWAY_COLOR : DEFAULT_HOME_COLOR);
  return (typeof pkShieldStops === "function") ? pkShieldStops(col) : { light: col, base: col, dark: col, lum: 0.3 };
 }
+/* 378차 ①: 새 3종 도형 — 다이아(마름모 클럽 배지) · 깃발(페넌트) · 둥근 사각(박스형 크레스트) · 기존 viewBox(2.15 4.15 35.7 39.2) 안에 맞춤 */
+const PK_DIAMOND_D = "M20 5 L36.4 23.5 L20 42 L3.6 23.5 Z";
+const PK_PENNANT_D = "M5.8 6.4 H34.2 V25.8 L20 42.4 L5.8 25.8 Z";
 function pkShapeElem(shape, attrs){
  if (shape === "circle") return '<circle cx="20" cy="23.55" r="16.4" ' + attrs + '/>';
  if (shape === "hex") return '<path d="' + PK_HEX_D + '" ' + attrs + '/>';
+ if (shape === "diamond") return '<path d="' + PK_DIAMOND_D + '" ' + attrs + '/>';
+ if (shape === "pennant") return '<path d="' + PK_PENNANT_D + '" ' + attrs + '/>';
+ if (shape === "square") return '<rect x="4.6" y="6" width="30.8" height="35" rx="6.5" ry="6.5" ' + attrs + '/>';
  return '<path d="' + PK_SHIELD_D + '" ' + attrs + '/>';
 }
 function pkShapeTextColors(st){
@@ -6176,25 +6235,34 @@ window.__pkRefreshAllMiniShields = function(){
   });
  } catch (_) {}
 };
-/* === 323차 1번: 리모컨 팀·대회명 설정 — 어웨이 기본 모양 3종 선택기(방패/원형/육각) === */
-function renderAwayShapePicker(){
- var wrap = document.getElementById("awayShapeBtns");
- if (!wrap) return;
- var cur = pkAwayShape();
- var col = (typeof match === "object" && match) ? (match.awayColor || DEFAULT_AWAY_COLOR) : DEFAULT_AWAY_COLOR;
- var st = pkShieldStops(col);
+/* === 378차 ①: 리모컨 팀·대회명 설정 — 홈·어웨이 모든 기본 모양 6종 선택기(방패·원형·육각·다이아·깃발·둥근 사각) === */
+function pkShapePickerConf(side){
+ var isAway = side === "away";
+ return {
+  wrap: document.getElementById(isAway ? "awayShapeBtns" : "homeShapeBtns"),
+  state: document.getElementById(isAway ? "awayShapeState" : "homeShapeState"),
+  cur: isAway ? pkAwayShape() : pkHomeShape(),
+  attr: isAway ? "data-away-shape" : "data-home-shape",
+  uid: isAway ? "avsh_" : "hmsh_",
+  color: (typeof match === "object" && match) ? (isAway ? (match.awayColor || DEFAULT_AWAY_COLOR) : (match.homeColor || DEFAULT_HOME_COLOR)) : (isAway ? DEFAULT_AWAY_COLOR : DEFAULT_HOME_COLOR)
+ };
+}
+function renderShapePickerSide(side){
+ var c = pkShapePickerConf(side);
+ if (!c.wrap) return;
+ var st = pkShieldStops(c.color);
  var nm = "";
- try { nm = (typeof teamName === "function") ? teamName("away") : ""; } catch (_) {}
- var chTxt = pkShapePreviewChar("away", nm);
+ try { nm = (typeof teamName === "function") ? teamName(side) : ""; } catch (_) {}
+ var chTxt = pkShapePreviewChar(side, nm);
  var tc = pkShapeTextColors(st);
- Array.prototype.forEach.call(wrap.querySelectorAll(".away-shape-btn"), function(btn, idx){
-  var sh = normalizeAwayShape(btn.getAttribute("data-away-shape"));
-  btn.classList.toggle("is-active", sh === cur);
-  btn.setAttribute("aria-pressed", sh === cur ? "true" : "false");
+ Array.prototype.forEach.call(c.wrap.querySelectorAll(".away-shape-btn"), function(btn, idx){
+  var sh = normalizeShape(btn.getAttribute(c.attr));
+  btn.classList.toggle("is-active", sh === c.cur);
+  btn.setAttribute("aria-pressed", sh === c.cur ? "true" : "false");
   var ic = btn.querySelector(".away-shape-ic");
   if (!ic) return;
   var sv = ic.querySelector("svg.away-shape-svg");
-  var svgHtml = window.__pkMiniShieldSvg("avsh_" + idx + "_" + sh, st, sh).replace('class="pk-mshield"', 'class="away-shape-svg"');
+  var svgHtml = window.__pkMiniShieldSvg(c.uid + idx + "_" + sh, st, sh).replace('class="pk-mshield"', 'class="away-shape-svg"');
   if (sv) sv.outerHTML = svgHtml; else ic.insertAdjacentHTML("afterbegin", svgHtml);
   var chEl = ic.querySelector(".away-shape-ch");
   if (chEl){
@@ -6203,29 +6271,42 @@ function renderAwayShapePicker(){
    chEl.style.webkitTextStrokeColor = tc.stroke;
   }
  });
- var stEl = document.getElementById("awayShapeState");
- if (stEl) stEl.textContent = (cur === "circle" ? "원형" : (cur === "hex" ? "육각" : "방패"));
+ if (c.state) c.state.textContent = pkShapeLabel(c.cur);
+}
+function renderAwayShapePicker(){
+ renderShapePickerSide("away");
  try { renderAwayShapePreview(); } catch (_) {} /* 324차 2번: 모양·팀색 바뀌면 어웨이 줄 미리보기도 즉시 갱신 */
 }
-function pkSetAwayShape(shape){
- var sh = normalizeAwayShape(shape);
- match.awayShape = sh;
- try { localStorage.setItem("pk_away_shape_v1", sh); } catch (_) {}
+function renderHomeShapePicker(){
+ renderShapePickerSide("home");
+ try { renderHomeShapePreview(); } catch (_) {}
+}
+function renderShapePickers(){ try { renderAwayShapePicker(); } catch (_) {} try { renderHomeShapePicker(); } catch (_) {} }
+function pkSetShape(side, shape){
+ /* 378차 ①: 홈·어웨이 동일 — 고른 모양을 즉시 적용(방송 모드에서는 클릭 무시) */
+ var isAway = side === "away";
+ var sh = normalizeShape(shape);
+ if (isAway) match.awayShape = sh; else match.homeShape = sh;
+ try { localStorage.setItem(isAway ? "pk_away_shape_v1" : "pk_home_shape_v1", sh); } catch (_) {}
  try { if (typeof renderMatch === "function") renderMatch(); } catch (_) {}
  try { if (typeof updateMatchControls === "function") updateMatchControls(); } catch (_) {}
  try { applyTeamColors(); } catch (_) {}
  try { if (typeof renderScorecard === "function") renderScorecard(); } catch (_) {}
- try { renderAwayShapePicker(); } catch (_) {}
+ try { if (isAway) renderAwayShapePicker(); else renderHomeShapePicker(); } catch (_) {}
  try { commitLocalChange(); } catch (_) {}
- try { if (!isDisplayMode) showNotice("어웨이 기본 모양을 " + (sh === "circle" ? "원형" : (sh === "hex" ? "육각" : "방패")) + "(으)로 바꿨습니다."); } catch (_) {}
+ try { if (!isDisplayMode) showNotice((isAway ? "어웨이" : "홈") + " 기본 모양을 " + pkShapeLabel(sh) + "(으)로 바꿨습니다."); } catch (_) {}
 }
-(function initAwayShapePicker(){
- var wrap = document.getElementById("awayShapeBtns");
- if (!wrap) return;
- Array.prototype.forEach.call(wrap.querySelectorAll(".away-shape-btn"), function(btn){
-  btn.addEventListener("click", function(){
-   if (isDisplayMode) return;
-   pkSetAwayShape(btn.getAttribute("data-away-shape"));
+function pkSetAwayShape(shape){ pkSetShape("away", shape); }
+function pkSetHomeShape(shape){ pkSetShape("home", shape); }
+(function initShapePickers(){
+ ["home", "away"].forEach(function(side){
+  var wrap = document.getElementById(side === "away" ? "awayShapeBtns" : "homeShapeBtns");
+  if (!wrap) return;
+  Array.prototype.forEach.call(wrap.querySelectorAll(".away-shape-btn"), function(btn){
+   btn.addEventListener("click", function(){
+    if (isDisplayMode) return;
+    pkSetShape(side, btn.getAttribute(side === "away" ? "data-away-shape" : "data-home-shape"));
+   });
   });
  });
 })();
@@ -6454,7 +6535,7 @@ function applyTeamColors(){
  } catch (_) {}
  /* 309차 2번: 팀색이 바뀌면 모든 자리의 미니 방패 그라데이션도 즉시 갱신 */
  try { if (typeof window.__pkRefreshAllMiniShields === "function") window.__pkRefreshAllMiniShields(); } catch (_) {}
- try { if (typeof renderAwayShapePicker === "function") renderAwayShapePicker(); } catch (_) {}
+ try { if (typeof renderShapePickers === "function") renderShapePickers(); else if (typeof renderAwayShapePicker === "function") renderAwayShapePicker(); } catch (_) {}
 }
 function updateMatchControls(){
  if (!matchTitleInput) return;
@@ -6474,7 +6555,8 @@ function syncMiniTeamLogo(el, dataUrl, fallbackName){
  if (!el) return;
  /* 329차 2·3번: 승부차기 현황판(#pkHomeLogo) · 리모컨 승부차기 조작 줄(#homeQuickLogo) · 슬로건 막대(#brHomeLogo)
     홈팀 아이콘은 메인 엠블럼 대신 328차 슬림 원형 HK 보조 엠블럼(PK318_HK_CIRCLE) 1겹 — 투명 · border 0 · padding 0 · box-shadow 없음 */
- if (pk329MiniHkSlot(el) && typeof PK318_HK_CIRCLE === "string" && PK318_HK_CIRCLE){
+ /* 378차 ②: 홈팀 이름에 HK가 없으면(다른 팀) 슬림 원형 HK 대신 — 그 팀 로고·기본 모양 엠블럼 */
+ if (pk329MiniHkSlot(el) && typeof pkHomeIsHK === "function" && pkHomeIsHK() && typeof PK318_HK_CIRCLE === "string" && PK318_HK_CIRCLE){
   el.classList.remove("has-img", "is-2char", "is-3char", "is-initial");
   el.classList.add("is-hk-circle");
   el.removeAttribute("data-pk-side");
@@ -6711,25 +6793,28 @@ function renderLogoPreview(box, img, pending, applied){
 function renderLogoPreviews(){
  renderLogoPreview(matchHomeLogoPreviewBox, matchHomeLogoPreviewImg, pendingLogos.home, match.homeLogo);
  renderLogoPreview(matchAwayLogoPreviewBox, matchAwayLogoPreviewImg, pendingLogos.away, match.awayLogo);
- renderAwayShapePreview(); /* 324차 2번: 어웨이 줄 — 사진 없으면 선택된 기본 모양(방패/원형/육각) 미리보기 */
+ renderAwayShapePreview(); /* 324차 2번: 어웨이 줄 — 사진 없으면 선택된 기본 모양(6종) 미리보기 */
+ renderHomeShapePreview(); /* 378차 ①: 홈 로고 줄도 1:1 미러 */
 }
-/* === 324차 2번: 어웨이 줄 미리보기 슬롯 — 사진(대기/적용) 있으면 그 사진, 없으면 현재 선택된 기본 모양 SVG === */
-function renderAwayShapePreview(){
- var box = document.getElementById("matchAwayShapePreview");
+/* === 324차 2번: 어웨이 줄 미리보기 슬롯 — 사진(대기/적용) 있으면 그 사진, 없으면 현재 선택된 기본 모양 SVG ===
+   378차 ①: 홈 줄도 같은 함수(renderShapePreviewSide)로 1:1 미러 */
+function renderShapePreviewSide(side){
+ var isAway = side === "away";
+ var box = document.getElementById(isAway ? "matchAwayShapePreview" : "matchHomeShapePreview");
  if (!box) return;
- var hasPhoto = !!(pendingLogos.away || match.awayLogo);
+ var hasPhoto = isAway ? !!(pendingLogos.away || match.awayLogo) : !!(pendingLogos.home || match.homeLogo);
  box.hidden = hasPhoto;
  if (hasPhoto) return;
- var shape = pkAwayShape();
- var st = pkShieldColorsForSide("away");
+ var shape = isAway ? pkAwayShape() : pkHomeShape();
+ var st = pkShieldColorsForSide(side);
  var nm = "";
- try { nm = (typeof teamName === "function") ? teamName("away") : ""; } catch (_) {}
- var chTxt = pkShapePreviewChar("away", nm);
+ try { nm = (typeof teamName === "function") ? teamName(side) : ""; } catch (_) {}
+ var chTxt = pkShapePreviewChar(side, nm);
  var tc = pkShapeTextColors(st);
  var ic = box.querySelector(".away-shape-ic");
  if (!ic) return;
  var sv = ic.querySelector("svg.away-shape-svg");
- var svgHtml = window.__pkMiniShieldSvg("avslot_" + shape, st, shape).replace('class="pk-mshield"', 'class="away-shape-svg"');
+ var svgHtml = window.__pkMiniShieldSvg((isAway ? "avslot_" : "hmslot_") + shape, st, shape).replace('class="pk-mshield"', 'class="away-shape-svg"');
  if (sv) sv.outerHTML = svgHtml; else ic.insertAdjacentHTML("afterbegin", svgHtml);
  var chEl = ic.querySelector(".away-shape-ch");
  if (chEl){
@@ -6738,6 +6823,8 @@ function renderAwayShapePreview(){
   chEl.style.webkitTextStrokeColor = tc.stroke;
  }
 }
+function renderAwayShapePreview(){ renderShapePreviewSide("away"); }
+function renderHomeShapePreview(){ renderShapePreviewSide("home"); }
 function setMatchLogo(team, dataUrl){
  const key = team === "away" ? "awayLogo" : "homeLogo";
  match[key] = normalizeLogoDataUrl(dataUrl || "");
@@ -9067,6 +9154,7 @@ function parseMatchState(raw){
   homeColor: normalizeHexColor(m.homeColor, DEFAULT_HOME_COLOR),
   awayColor: normalizeHexColor(m.awayColor, DEFAULT_AWAY_COLOR),
   awayShape: normalizeAwayShape(m.awayShape),
+  homeShape: normalizeHomeShape(m.homeShape), /* 378차 ①: 구버전 스냅샷에 키가 없으면 normalizeHomeShape(undefined) → "shield" 폴백 */
   phase: normalizePhase(m.phase),
   stage: typeof m.stage === "string" ? m.stage.replace(/\s+/g, " ").trim().slice(0, MAX_STAGE_CHARS) : DEFAULT_MATCH_STAGE,
   stoppage: clampIntNum(m.stoppage, 0, MAX_STOPPAGE, 0),
@@ -9238,6 +9326,7 @@ function buildSyncPayload(){
    homeColor: match.homeColor,
    awayColor: match.awayColor,
    awayShape: pkAwayShape(),
+   homeShape: pkHomeShape(),
    phase: match.phase,
    stage: String(match.stage || "").trim().slice(0, MAX_STAGE_CHARS),
    stoppage: Math.max(0, Math.min(MAX_STOPPAGE, Math.round(Number(match.stoppage) || 0))),
@@ -9312,6 +9401,9 @@ function applySyncedState(s){
  match.awayColor = s.match.awayColor;
  match.awayShape = normalizeAwayShape(s.match.awayShape);
  try { localStorage.setItem("pk_away_shape_v1", match.awayShape); } catch (_) {}
+ match.homeShape = normalizeHomeShape(s.match.homeShape);
+ try { localStorage.setItem("pk_home_shape_v1", match.homeShape); } catch (_) {}
+ try { if (typeof renderShapePickers === "function") renderShapePickers(); } catch (_) {}
  match.phase = s.match.phase;
  match.stage = s.match.stage;
  match.stoppage = s.match.stoppage;
@@ -9696,6 +9788,7 @@ function restoreSavedState(){
   match.homeColor = parsed.homeColor;
   match.awayColor = parsed.awayColor;
   match.awayShape = normalizeAwayShape((data.match && data.match.awayShape) || (function(){ try { return localStorage.getItem("pk_away_shape_v1") || "shield"; } catch (_) { return "shield"; } })());
+  match.homeShape = normalizeHomeShape((data.match && data.match.homeShape) || (function(){ try { return localStorage.getItem("pk_home_shape_v1") || "shield"; } catch (_) { return "shield"; } })());
   match.phase = parsed.phase;
   match.stage = parsed.stage;
   match.stoppage = parsed.stoppage;
@@ -10013,7 +10106,7 @@ function maybeShowEventToast(ev){
  else return;
  const isSub = (ev.kind === "sub");
  const isGoalEv = (ev.kind === "goal"); /* v196: 골 자막 배너만 금빛·흰빛 반짝반짝 (경고·퇴장·교체 제외) */
- const isHomeGoal318 = isGoalEv && ev.side !== "away"; /* 318차: 파주 HK(홈) 골만 좌 대표 엠블럼/선수 얼굴 + 우 원형 HK (원정 골은 ⚽ 그대로) */
+ const isHomeGoal318 = isGoalEv && ev.side !== "away" && pkHomeIsHK(); /* 318차: 파주 HK(홈) 골만 좌 대표 엠블럼/선수 얼굴 + 우 원형 HK (378차: 홈팀 이름에 HK가 있을 때만 — 없으면 상대팀처럼) */
  const isLogoRing = true;
  if (typeof updateToastTickerGap === "function") updateToastTickerGap(); /* 314차 3번: 티커 바 높이 재측정 */
  eventToastEl.classList.toggle("is-sub", isSub);
@@ -10051,10 +10144,10 @@ function maybeShowEventToast(ev){
  const _subHasPhoto = !!((_subOutP && _subOutP.photo) || (_subInP && _subInP.photo));
  const _subTeamLogo = ev.side === "away" ? (match.awayLogo || "") : (match.homeLogo || "");
  /* 328차 1번: 파주 HK(홈) 선수 교체 — 사진 없는 선수(또는 기본 '선수 교체' 문구)는 경고·퇴장과 같은 슬림 원형 HK 이중 링 */
- const _homeSubHk328 = ev.kind === "sub" && ev.side !== "away" && !_subHasPhoto;
+ const _homeSubHk328 = ev.kind === "sub" && ev.side !== "away" && pkHomeIsHK() && !_subHasPhoto;
  if (evtLogoEl) { evtLogoEl.classList.remove("is-crest-sq"); evtLogoEl.classList.remove("is-hk-circle"); evtLogoEl.classList.remove("is-sub-photo"); evtLogoEl.classList.remove("is-sub-in"); }
  /* 321차 2번: 파주 HK(홈) 경고·퇴장 — 사진 있는 선수는 얼굴 우선(아래 일반 분기), 사진 없는 선수만 원형 HK 투톤링 엠블럼 (상대팀은 별 없는 미니 방패 유지) */
- const isHomeCard321 = (ev.kind === "yellow" || ev.kind === "red") && ev.side !== "away";
+ const isHomeCard321 = (ev.kind === "yellow" || ev.kind === "red") && ev.side !== "away" && pkHomeIsHK();
  const _homeCardHk321 = isHomeCard321 && !(pkEvPlayer && pkEvPlayer.photo);
  /* 318차 1번: 홈 골 — 선수 사진 있으면 얼굴(아래 일반 분기), 없으면 대표 사각 엠블럼(사각 틀) */
  const _homeGoalHasPhoto318 = isHomeGoal318 && !!(pkEvPlayer && pkEvPlayer.photo);
@@ -12249,6 +12342,8 @@ function evSaveColors(bg, fg){
   loadLocal();
 
   window.__pkLookupRoster = function(num) {
+    /* 378차 ②: 홈팀 이름에 HK가 없으면 우리 팀 경기가 아님 — 파주 HK 등록 명단 조회를 건너뛰고 null(우리 선수 이름·사진 0건) */
+    if (typeof pkHomeIsHK === "function" && !pkHomeIsHK()) return null;
     var k = String(num || "").trim();
     if (!k) return null;
     if (rosterMap[k]) return rosterMap[k];
@@ -12819,7 +12914,7 @@ function evSaveColors(bg, fg){
           var oi = document.createElement("img"); oi.src = _pvSubLeft.src; oi.className = _pvSubLeft.cls; oi.alt = "";
           pvEl.appendChild(oi);
         } else {
-          if (side !== "away") {
+          if (side !== "away" && pkHomeIsHK()) {
             /* 328차 1번: 홈 선수 교체 미리보기도 사진 없는 선수는 슬림 원형 HK (본 자막과 동일) */
             var shk = document.createElement("img"); shk.src = PK318_HK_CIRCLE; shk.className = "pv-img is-hk-circle"; shk.alt = "";
             pvEl.appendChild(shk);
@@ -12853,8 +12948,8 @@ function evSaveColors(bg, fg){
         var nV = numEl ? String(numEl.value || "").replace(/[^0-9,\s]+/g, "").trim().replace(/\s+/g, ", ").replace(/,\s*,+/g, ", ") : "";
         var p = lookup(side, nV);
         var _pvLogo = (typeof match !== "undefined" && match) ? (side === "away" ? (match.awayLogo || "") : (match.homeLogo || "")) : "";
-        var _pvHomeGoal318 = (k === "goal" && side !== "away");
-        var _pvHomeCard321 = ((k === "yellow" || k === "red") && side !== "away"); /* 321차 2번: 홈 경고·퇴장 원형 HK */
+        var _pvHomeGoal318 = (k === "goal" && side !== "away" && pkHomeIsHK());
+        var _pvHomeCard321 = ((k === "yellow" || k === "red") && side !== "away" && pkHomeIsHK()); /* 321차 2번: 홈 경고·퇴장 원형 HK */
         if (p && p.photo) {
           var pi = document.createElement("img"); pi.src = p.photo; pi.className = "pv-img"; pi.alt = "";
           pvEl.appendChild(pi);
@@ -13359,7 +13454,7 @@ function evSaveColors(bg, fg){
         var ch = (typeof window.__pkSmartBadge === "function") ? window.__pkSmartBadge(name, side) : ((typeof window.__pkTeamInitial === "function") ? window.__pkTeamInitial(name, side) : String(name||"").trim().slice(0,1));
         if (typeof window.__pkMiniShieldSvg === "function" && typeof pkShieldStops === "function") {
           var _st = pkShieldStops(col);
-          var _shp = (side === "away" && typeof pkShapeSide === "function") ? pkShapeSide("away") : "shield";
+          var _shp = (typeof pkShapeSide === "function") ? pkShapeSide(side) : "shield";/* 378차 ①: 스코어카드 미리보기도 홈·어웨이 각자 선택한 모양 */
           var _uid = "pksc" + (++window.__pkShieldSeq) + (side === "away" ? "a" : "h");
           var _light = _st.lum > 0.74;
           var _fg = _light ? "#0f172a" : "#ffffff";
@@ -14985,6 +15080,8 @@ function pk340Els(){
 }
 /* 등번호 → 선수 프로필(맵의 이름·사진·포지션 + 목록의 학년·키·주발·전 소속·전 소속 로고·좌우명·주장) */
 function pk340Lookup(num){
+ /* 378차 ②: 홈팀 이름에 HK가 없으면 골 프로 선수 카드·등번호 매칭에서 우리 명단을 조회하지 않는다 */
+ if (typeof pkHomeIsHK === "function" && !pkHomeIsHK()) return null;
  var raw = String(num == null ? "" : num).trim();
  if (!raw) return null;
  var parts = raw.split(/[,\s]+/).filter(Boolean);
@@ -15392,7 +15489,11 @@ function pk340BuildCard(ev){
  var foot = document.getElementById("pk340FootTxt");
  var pills = document.getElementById("pk340Pills");
  var isAway = !!(ev && ev.side === "away");
+ /* 378차 ②: 홈팀 이름에 HK가 없으면 우리 팀(파주 HK)이 아니므로 — 우리 명단·HK 듀얼 엠블럼·HK 크레스트 없이 범용(상대팀) 골 카드로 */
+ var _homeIsHK378 = (typeof pkHomeIsHK === "function") ? pkHomeIsHK() : true;
+ var isGen378 = isAway || !_homeIsHK378;
  card.classList.toggle("is-away", isAway);
+ card.classList.toggle("pk378-gen", isGen378);
  ["--pk340-ring", "--pk340-rail", "--pk340-glow", "--pk340-tint", "--pk340-accent", "--pk340-wm"].forEach(function(k){ wrap.style.removeProperty(k); });
  [dual, title, awayTeam, foot, pills].forEach(function(el){ if (el) el.hidden = true; });
  ["pk340Grade", "pk340Pos", "pk340Height", "pk340Foot", "pk340Prev", "pk340Motto", "pk340No", "pk340Name", "pk340PrevTeam"].forEach(function(id){ var el = document.getElementById(id); if (el) el.hidden = true; });
@@ -15405,7 +15506,7 @@ function pk340BuildCard(ev){
  pillEls.forEach(function(p){ p.style.fontSize = ""; p.style.padding = ""; });
  left.innerHTML = "";
 
- if (!isAway){
+ if (!isAway && _homeIsHK378){
   var pl = pk340Lookup(ev.num) || {};
   var numTxt = String(ev.num == null ? "" : ev.num).trim();
   var name = String(pl.name || ev.name || "").trim();
@@ -15440,11 +15541,13 @@ function pk340BuildCard(ev){
   pk340SetText("pk340Motto", pl.motto || "");
  } else {
   /* 343차: 어웨이 골 — 어웨이 팀색 포인트 테두리·배경 틴트 + 팀명 + NO.번호 + 선수 이름(없으면 득점!) (343차: 우상단 골 배지 제거)
-     파주 HK 듀얼 엠블럼 / ONE TEAM ONE DREAM 미노출 */
+     파주 HK 듀얼 엠블럼 / ONE TEAM ONE DREAM 미노출
+     378차 ②: 홈팀 이름에 HK가 없으면(파주중학교 등) 홈팀 골도 같은 범용 카드 — 새 팀 이름·그 팀 엠블럼·등번호만(우리 명단·HK 엠블럼 0건) */
+  var genSide378 = isAway ? "away" : "home";
   var team = String(ev.team || "").trim();
-  if (!team){ try { team = (typeof teamName === "function") ? String(teamName("away") || "") : ""; } catch (_) {} }
-  if (!team) team = "원정팀";
-  var rawColor = ev.color || ((typeof match === "object" && match) ? match.awayColor : "") || "#1c7ed6";
+  if (!team){ try { team = (typeof teamName === "function") ? String(teamName(genSide378) || "") : ""; } catch (_) {} }
+  if (!team) team = isAway ? "원정팀" : "홈팀";
+  var rawColor = ev.color || ((typeof match === "object" && match) ? (isAway ? match.awayColor : match.homeColor) : "") || (isAway ? "#1c7ed6" : "#f07f2a");
   var st = null;
   try { st = (typeof pkShieldStops === "function") ? pkShieldStops(rawColor) : null; } catch (_) { st = null; }
   if (!st) st = { light: rawColor, base: rawColor, dark: rawColor, lum: 0.3 };
@@ -15460,18 +15563,18 @@ function pk340BuildCard(ev){
   var pk352Mix = 0.24;
   var pk352Ar = Math.round(11 * (1 - pk352Mix) + rgb.r * pk352Mix), pk352Ag = Math.round(19 * (1 - pk352Mix) + rgb.g * pk352Mix), pk352Ab = Math.round(34 * (1 - pk352Mix) + rgb.b * pk352Mix);
   wrap.style.setProperty("--pk352-away-bg", "rgba(" + pk352Ar + "," + pk352Ag + "," + pk352Ab + ",.94)");
-  var awayLogo = ((typeof match === "object" && match) ? String(match.awayLogo || "") : "").trim();
+  var awayLogo = ((typeof match === "object" && match) ? String((isAway ? match.awayLogo : match.homeLogo) || "") : "").trim();
   if (awayLogo){
    var awrap = document.createElement("div"); awrap.className = "pk340-awayshape";
    var aimg = document.createElement("img"); aimg.className = "pk340-awaylogo"; aimg.alt = ""; aimg.decoding = "async"; aimg.src = awayLogo;
    awrap.appendChild(aimg); left.appendChild(awrap);
   } else {
    var shape = "shield";
-   try { shape = (typeof pkAwayShape === "function") ? pkAwayShape() : "shield"; } catch (_) {}
+   try { shape = (typeof pkShapeSide === "function") ? pkShapeSide(genSide378) : ((typeof pkAwayShape === "function") ? pkAwayShape() : "shield"); } catch (_) {}
    var svgHtml = "";
    try { if (typeof window.__pkMiniShieldSvg === "function") svgHtml = window.__pkMiniShieldSvg("pk340sh" + (++pk340Seq), st, shape); } catch (_) { svgHtml = ""; }
    var ch = "";
-   try { ch = (window.__pkSmartBadge ? window.__pkSmartBadge(team, "away") : ""); } catch (_) {}
+   try { ch = (window.__pkSmartBadge ? window.__pkSmartBadge(team, genSide378) : ""); } catch (_) {}
    if (!ch) ch = Array.from(team.replace(/\s+/g, "")).slice(0, 2).join("") || "?";
    var tc = (typeof pkShapeTextColors === "function") ? pkShapeTextColors(st) : { color: "#ffffff", stroke: "rgba(4,8,14,.62)" };
    left.innerHTML = '<div class="pk340-awayshape"><div class="pk340-shieldbox">' + svgHtml + '<span class="pk340-shieldch" style="color:' + tc.color + ';-webkit-text-stroke:.8px ' + tc.stroke + ';paint-order:stroke fill">' + pk340Esc(ch) + '</span></div></div>';
@@ -15483,17 +15586,17 @@ function pk340BuildCard(ev){
   pk340SetText("pk340Name", String(ev.name || ev.nm || "").trim() || "득점!");
  }
  /* 354차: 어웨이 골 카드 번호 유무 클래스 — 번호 있음 팀명↔NO 8px · NO↔득점 7px / 번호 없음 팀명↔득점 10px */
- card.classList.toggle("pk354-away-no", isAway && !!numTxtAway(ev));
+ card.classList.toggle("pk354-away-no", isGen378 && !!numTxtAway(ev));
  /* 352차: 큰 등번호 워터마크는 홈·어웨이·글자 적은 카드 모두 우측 상단 통일(pk352-top) · 홈 풀 프로필(칩·전 소속·좌우명)만 slide.html 비례 배치(pk352-full) */
  var pk352Wrap = pk340El || document.getElementById("pkGoalProCard");
- var pk352Full = !isAway && !!(document.querySelector("#pk340Pills .pk340-pill:not([hidden])") || !document.getElementById("pk340Prev").hidden || !document.getElementById("pk340Motto").hidden);
+ var pk352Full = !isGen378 && !!(document.querySelector("#pk340Pills .pk340-pill:not([hidden])") || !document.getElementById("pk340Prev").hidden || !document.getElementById("pk340Motto").hidden);
  var pk352WmEl = document.getElementById("pk340Wm");
  var pk352Top = !!(pk352WmEl && !pk352WmEl.hidden && String(pk352WmEl.textContent || "").trim());
  if (pk352Wrap){ pk352Wrap.classList.toggle("pk352-full", pk352Full); pk352Wrap.classList.toggle("pk352-top", pk352Top); }
  /* 355차: 홈 글자 적은 카드 분류 — 풀 프로필(pk352-full) 제외
     · pk355-home-no = 번호만(명단에 없는 번호 · 이름 없음) · pk355-home-none = 번호·이름 없이 득점!만 */
- var pk355HomeNo = !isAway && !pk352Full && !!numTxt && !name;
- var pk355HomeNone = !isAway && !pk352Full && !numTxt && !name;
+ var pk355HomeNo = !isGen378 && !pk352Full && !!numTxt && !name;
+ var pk355HomeNone = !isGen378 && !pk352Full && !numTxt && !name;
  if (pk352Wrap){ pk352Wrap.classList.toggle("pk355-home-no", pk355HomeNo); pk352Wrap.classList.toggle("pk355-home-none", pk355HomeNone); }
  pk340FitName();
  pk340FitPills();
