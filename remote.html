@@ -4906,6 +4906,69 @@ body.mode-remote .tabs .tab-btn.tab-extra[aria-selected="true"],body.mode-remote
 body.mode-remote .tabs .tab-btn.tab-video,body.mode-remote .tab-btn.tab-video{background:#4a1024!important;border-color:#fb7185!important;color:#ffe4e6!important;text-decoration:none!important}
 body.mode-remote .tabs .tab-btn.tab-video:active,body.mode-remote .tab-btn.tab-video:active,body.mode-remote .tab-btn.tab-video[aria-selected="true"]{background:#e11d48!important;border-color:#fecdd3!important;color:#fff!important;box-shadow:0 0 12px rgba(244,63,94,.5)!important}
 </style>
+<style id="pk377Style">
+/* === 377차 ①: 간편조작바 하단 [가리기] ↔ [팀 색 ▾] 자리 맞바꿈 ===
+   · 팀 색 ▾ 은 오른쪽 칸(화면 초기화 아래)으로 — 화면 초기화와 같은 칸 폭이라 좌우 끝선이 0px 로 맞는다.
+   · 가리기는 3째 줄 맨 끝(팀 색 ▾ 이 쓰던 자리)으로 — 칸 폭은 --pk377-slot-w(스크립트가 실제 글꼴로 측정)라
+     추가시간·해제·종료 분 등 다른 버튼 폭과 자동 맞춤 배율은 376차 그대로다. */
+#quickMatchOverlay .pkq-rightcol > #quickTeamColorToggle{flex:0 0 auto!important;width:100%!important;min-width:0;height:clamp(24px,9vh,30px)!important;display:inline-flex;align-items:center;justify-content:center;gap:2px;padding:0 4px!important;border-radius:999px!important;border:1.5px solid #fcd34d!important;background:linear-gradient(180deg,#ffffff 0%,#e6edf7 100%)!important;color:#0f1f36!important;font-size:clamp(10.5px,2.7vh,12px)!important;font-weight:900!important;letter-spacing:-.03em!important;line-height:1!important;white-space:nowrap!important;overflow:visible!important;box-sizing:border-box!important;cursor:pointer!important;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 2px 8px rgba(0,0,0,.42)!important}
+#quickMatchOverlay .pkq-rightcol > #quickTeamColorToggle .pkq-tc-caret{display:inline-block;font-size:9px;line-height:1;transition:transform .15s ease}
+#quickMatchOverlay .pkq-rightcol > #quickTeamColorToggle[aria-expanded="true"]{background:linear-gradient(180deg,#fbbf24 0%,#d97706 100%)!important;border-color:#fff7ed!important;color:#1f1300!important}
+#quickMatchOverlay .pkq-rightcol > #quickTeamColorToggle:active{transform:scale(.96)}
+@media (orientation:portrait){
+ #quickMatchOverlay .pkq-rightcol > #quickTeamColorToggle{height:clamp(26px,8vh,32px)!important}
+}
+#quickMatchOverlay .pkq-extra{position:relative}
+#quickMatchOverlay .pkq-extra > #quickEndOffBtn{flex:0 0 auto!important;width:var(--pk377-slot-w,48px)!important;min-width:0;display:flex;align-items:center;justify-content:center;height:clamp(24px,9vh,30px)!important;padding:0 1px!important;border-radius:9px!important;border:1.5px solid #f59e0b!important;background:#3a2a12!important;color:#fde68a!important;font-family:inherit!important;font-size:clamp(9px,2.6vh,10.6px)!important;font-weight:900!important;letter-spacing:-.05em!important;line-height:1!important;white-space:nowrap!important;overflow:hidden!important;text-align:center;box-sizing:border-box!important;cursor:pointer!important;-webkit-appearance:none!important;appearance:none!important;-webkit-tap-highlight-color:transparent;touch-action:manipulation!important}
+#quickMatchOverlay .pkq-extra > #quickEndOffBtn.is-off{border-color:#fbbf24!important;background:linear-gradient(180deg,rgba(120,53,15,.95),rgba(69,26,3,.95))!important;color:#fef3c7!important;box-shadow:0 0 8px rgba(251,191,36,.42)!important}
+#quickMatchOverlay .pkq-extra > #quickEndOffBtn.is-idle{opacity:.5!important}
+#quickMatchOverlay .pkq-extra > #quickEndOffBtn:active{filter:brightness(1.15)!important;transform:scale(.96)!important}
+@media (orientation:portrait){
+ #quickMatchOverlay .pkq-extra > #quickEndOffBtn{height:clamp(26px,8vh,32px)!important;font-size:clamp(9px,2.6vh,11px)!important}
+}
+/* 측정용 임시 버튼(화면에 안 보임) — 376차 팀 색 ▾ 상자와 똑같은 글꼴·여백 규칙. 폭만 재고 바로 지운다 */
+#quickMatchOverlay .pkq-extra > .pk377-probe{position:absolute!important;left:-9999px!important;top:0!important;visibility:hidden!important;pointer-events:none!important;flex:none!important;width:auto!important;min-width:0!important;height:auto!important;display:inline-flex!important;align-items:center;justify-content:center;gap:2px!important;padding:0 9px!important;border-radius:999px!important;border:1.5px solid #fcd34d!important;font-size:clamp(10.5px,2.7vh,12px)!important;font-weight:900!important;letter-spacing:-.03em!important;line-height:1!important;white-space:nowrap!important;overflow:visible!important;margin:0!important;box-sizing:border-box!important}
+#quickMatchOverlay .pkq-extra > .pk377-probe .pkq-tc-caret{display:inline-block;font-size:9px!important;line-height:1!important}
+
+/* === 377차 ②: 팀 색 서랍 — 홈/원정 두 줄의 [현재 색 원]·프리셋 8칸·직접 고르기 버튼 세로 0px 일치 ===
+   .pkq-tc-side 를 display:contents 로 풀어 한 줄을 5칸 그리드로: [태그 28] [팀명 86] [현재 색 원 18] [프리셋 8칸 1fr] [직접 고르기 26] */
+#quickMatchOverlay .pkq-tc-row{display:grid!important;grid-template-columns:28px 86px 18px minmax(0,1fr) 26px!important;align-items:center!important;column-gap:5px!important;min-width:0}
+#quickMatchOverlay .pkq-tc-row > .pkq-tc-side{display:contents!important}
+#quickMatchOverlay .pkq-tc-row .pkq-tc-tag{width:28px;box-sizing:border-box;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:3px 0!important}
+#quickMatchOverlay .pkq-tc-row .pkq-tc-name{width:100%;max-width:100%!important;min-width:0}
+#quickMatchOverlay .pkq-tc-row .pkq-tc-dot{justify-self:start}
+#quickMatchOverlay .pkq-tc-row .pkq-tc-swatches{width:100%;min-width:0}
+#quickMatchOverlay .pkq-tc-row .pkq-tc-pick{margin-left:0!important;justify-self:end}
+
+/* === 377차 ③: 팀 이름 눌러 바꾸기 서랍(홈/원정) + 엠블럼 서랍의 '팀 이름 · 엠블럼 · 팀 색' 한 번에 === */
+#quickMatchOverlay .pkq-team-name[data-pkq="homeName"],
+#quickMatchOverlay .pkq-team-name[data-pkq="awayName"]{cursor:pointer!important;text-decoration:underline dotted rgba(148,163,184,.65);text-underline-offset:3px;-webkit-text-decoration:underline dotted rgba(148,163,184,.65)}
+#quickMatchOverlay .pkq-team-name[data-pkq="homeName"]:active,
+#quickMatchOverlay .pkq-team-name[data-pkq="awayName"]:active{filter:brightness(1.3)}
+#quickMatchOverlay .pkq-team-name[data-pkq="homeName"]:focus-visible,
+#quickMatchOverlay .pkq-team-name[data-pkq="awayName"]:focus-visible{outline:2px solid #fde047;outline-offset:1px;border-radius:4px}
+#quickMatchOverlay .pkq-dr-note.is-warn{color:#fecaca!important}
+#quickMatchOverlay .pkq-an-row{display:flex;min-width:0}
+#quickMatchOverlay .pkq-an-input{flex:1 1 auto;width:100%;min-width:0;height:36px;padding:0 10px;border-radius:9px;border:1.5px solid #4b7ba8;background:#06121c;color:#fff;font-family:inherit;font-size:16px;font-weight:900;letter-spacing:-.02em;line-height:1;box-sizing:border-box;outline:none;-webkit-appearance:none;appearance:none}
+#quickMatchOverlay .pkq-an-input::placeholder{color:#64748b}
+#quickMatchOverlay .pkq-an-input:focus{border-color:#38bdf8;box-shadow:0 0 0 1.5px rgba(56,189,248,.55)}
+#quickMatchOverlay .pkq-tm-row{display:flex;align-items:center;gap:6px;min-width:0;min-height:34px}
+#quickMatchOverlay .pkq-tm-sect{display:flex;align-items:flex-start;gap:6px;min-width:0}
+#quickMatchOverlay .pkq-tm-lab{flex:0 0 46px;width:46px;font-size:10.5px;font-weight:900;color:#9fb6cd;letter-spacing:-.02em;white-space:nowrap;line-height:1.1;display:inline-flex;align-items:center;min-height:34px}
+#quickMatchOverlay .pkq-tm-input{flex:1 1 auto;min-width:0;width:100%;height:34px;padding:0 10px;border-radius:9px;border:1.5px solid #4b7ba8;background:#06121c;color:#fff;font-family:inherit;font-size:15px;font-weight:900;letter-spacing:-.02em;line-height:1;box-sizing:border-box;outline:none;-webkit-appearance:none;appearance:none}
+#quickMatchOverlay .pkq-tm-input::placeholder{color:#64748b}
+#quickMatchOverlay .pkq-tm-input:focus{border-color:#38bdf8;box-shadow:0 0 0 1.5px rgba(56,189,248,.55)}
+#quickMatchOverlay .pkq-tm-emb{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:5px}
+#quickMatchOverlay .pkq-tm-emb .pkq-em-row{gap:6px}
+#quickMatchOverlay .pkq-tm-emb .pkq-em-shapes{gap:6px}
+#quickMatchOverlay .pkq-tm-emb .pkq-em-btn{height:34px;font-size:12px}
+#quickMatchOverlay .pkq-tm-emb .pkq-em-shape{height:40px}
+#quickMatchOverlay .pkq-tm-shapehint{font-size:9.5px;font-weight:800;color:#94a3b8;line-height:1.2;letter-spacing:-.02em}
+#quickMatchOverlay .pkq-tm-shapehint:empty{display:none}
+#quickMatchOverlay .pkq-tm-color{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:5px;min-height:34px}
+#quickMatchOverlay .pkq-tm-color .pkq-tc-dot{flex:0 0 auto}
+#quickMatchOverlay .pkq-tm-color .pkq-tc-swatches{flex:1 1 auto;min-width:0}
+</style>
 </head>
 <body class="mode-remote">
 <div class="wrap">
@@ -9758,6 +9821,7 @@ const copyUrlBtn = document.getElementById("copyDisplayUrl");
 let syncStatus = "connecting";
 let pushOk = false;
 let pollOk = false;
+let pollFailCount = 0; /* 377차: 연속 폴링 실패 횟수 — 3회 연속 실패해야 연결 끊김으로 전환(순간 끊김 오탐 방지) */
 let syncStarted = false;
 const streams = []; /* 상시 점유 스트림 연결 없음 — 짧은 fetch 폴링만 사용 */
 let pushInFlight = false;
@@ -10324,7 +10388,14 @@ function pollLatest(){
   })
   .catch(() => null));
  Promise.all(requests).then(objs => {
-  pollOk = anyOk;
+  /* 377차: anyOk 면 즉시 복구(pollFailCount=0). 실패는 연속 3회(약 7.5초) 이상일 때만 pollOk=false 로 전환 */
+  if (anyOk){
+   pollFailCount = 0;
+   pollOk = true;
+  } else {
+   pollFailCount += 1;
+   if (pollFailCount >= 3) pollOk = false;
+  }
   refreshSyncStatus();
   let best = null;
   objs.forEach(obj => {
@@ -10339,7 +10410,9 @@ function pollLatest(){
   }
   if (anyOk) __pkSyncHydrated = true;
  }).catch(() => {
-  pollOk = false;
+  /* 377차: catch(네트워크 오류·Abort)도 같은 연속 실패 횟수에 합산 */
+  pollFailCount += 1;
+  if (pollFailCount >= 3) pollOk = false;
   refreshSyncStatus();
  }).finally(() => {
   if (tid) clearTimeout(tid);
@@ -12267,7 +12340,7 @@ function evSaveColors(bg, fg){
   window.addEventListener("resize", function(){ setTimeout(centerHideBtnV41, 80); });
 })();
 
-/* === 42. 실시간 연결 끊김 중앙 빨간 경고 배너 감시 (3초 유예 후 표시, 복구 시 자동 숨김) === */
+/* === 42. 실시간 연결 끊김 중앙 빨간 경고 배너 감시 (연결 끊김 후 5초 유예 뒤 표시, 복구 시 자동 숨김) === */
 (function(){
   function setupDisconnectOverlay(){
     if (!document.body.classList.contains("mode-remote")) return;
@@ -12303,7 +12376,7 @@ function evSaveColors(bg, fg){
           showTimer = null;
           var stillBad = !(badge.classList.contains("connected") && (navigator.onLine !== false));
           if (stillBad) ov.classList.add("show");
-        }, 900);
+        }, 5000); /* 377차: 900ms → 5000ms (5초 유예 — 순간 끊김 오탐 방지) */
       }
     }
 
@@ -14557,7 +14630,7 @@ function evSaveColors(bg, fg){
    <div class="pkq-row pkq-row-top">
     <section class="pkq-team home" aria-label="홈팀 점수">
      <div class="pkq-team-left">
-      <div class="pkq-team-name" data-pkq="homeName">홈팀</div>
+      <div class="pkq-team-name" data-pkq="homeName" role="button" tabindex="0" aria-label="홈팀 이름 변경">홈팀</div>
       <div class="pkq-score-row">
        <span class="pkq-emblem is-initial" data-pkq="homeEmblem" role="button" tabindex="0" aria-label="홈팀 엠블럼 — 누르면 사진·기본 모양·엠블럼 없음 선택 서랍"><img data-pkq="homeEmblemImg" alt=""><span class="pkq-emblem-char" data-pkq="homeEmblemChar"></span></span>
        <button type="button" class="pkq-step minus" data-pkq="homeMinus" aria-label="홈팀 점수 1 빼기">−</button>
@@ -14568,7 +14641,7 @@ function evSaveColors(bg, fg){
     </section>
     <section class="pkq-team away" aria-label="원정팀 점수">
      <div class="pkq-team-left">
-      <div class="pkq-team-name" data-pkq="awayName">원정팀</div>
+      <div class="pkq-team-name" data-pkq="awayName" role="button" tabindex="0" aria-label="원정팀 이름 변경">원정팀</div>
       <div class="pkq-score-row">
        <span class="pkq-emblem is-initial" data-pkq="awayEmblem" role="button" tabindex="0" aria-label="어웨이팀 엠블럼 — 누르면 사진·기본 모양·엠블럼 없음 선택 서랍"><img data-pkq="awayEmblemImg" alt=""><span class="pkq-emblem-char" data-pkq="awayEmblemChar"></span></span>
        <button type="button" class="pkq-step minus" data-pkq="awayMinus" aria-label="원정팀 점수 1 빼기">−</button>
@@ -14620,13 +14693,15 @@ function evSaveColors(bg, fg){
         <span class="pkq-em-txt">분</span>
         <span class="pkq-em-on" id="quickEndOnBadge">적용 중</span>
        </label>
-       <button type="button" class="pkq-tc-toggle" id="quickTeamColorToggle" aria-expanded="false" aria-controls="quickTeamColorDrawer" aria-label="팀 색 선택 서랍 열기"><span class="pkq-tc-lab">팀 색</span><span class="pkq-tc-caret" aria-hidden="true">▾</span></button>
+       <!-- 377차 ①: [가리기] ↔ [팀 색 ▾] 자리 맞바꿈 — 가리기는 3째 줄 맨 끝으로 -->
+       <button type="button" class="pkq-endoffbtn" id="quickEndOffBtn" aria-pressed="false" aria-label="방송의 경기 종료 10분 전 배너 가리기 또는 다시 보기">가리기</button>
       </div>
      </section>
     </div>
-    <div class="pkq-rightcol" role="group" aria-label="화면 초기화 및 경기 종료 10분 전 배너 가리기">
+    <div class="pkq-rightcol" role="group" aria-label="화면 초기화 및 팀 색 선택">
      <button type="button" class="pkq-resetview" id="quickScreenReset" aria-label="화면 초기화 — 전체보기 화면으로 전환 (크기·위치는 그대로 기억됩니다)"><span>화면</span><span>초기화</span></button>
-     <button type="button" class="pkq-endoffbtn" id="quickEndOffBtn" aria-pressed="false" aria-label="방송의 경기 종료 10분 전 배너 가리기 또는 다시 보기">가리기</button>
+     <!-- 377차 ①: 팀 색 ▾ 은 화면 초기화 바로 아래(오른쪽 끝 칸)로 -->
+     <button type="button" class="pkq-tc-toggle" id="quickTeamColorToggle" aria-expanded="false" aria-controls="quickTeamColorDrawer" aria-label="팀 색 선택 서랍 열기"><span class="pkq-tc-lab">팀 색</span><span class="pkq-tc-caret" aria-hidden="true">▾</span></button>
     </div>
    </div>
    <!-- v200 4줄: 홈팀(왼쪽)/원정팀(오른쪽) 경고·퇴장 직관 분리 + 아담한 취소 [🟨−][🟥−] 버튼 -->
@@ -18449,28 +18524,53 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
   });
  });
 
- /* ---------------- ③ 엠블럼 서랍 ---------------- */
+  /* ---------------- ③ 엠블럼 서랍 → 377차: 한 팀의 [팀 이름 · 엠블럼 · 팀 색]을 한 번에 바꾸는 '팀 설정' 서랍 ----------------
+    홈/어웨이 엠블럼을 누르면 그 팀의 설정이 한 서랍에 모인다:
+    · 팀 이름 → 기존 [팀 이름 적용]과 같은 updateNames() (applyTeamNames + commitLocalChange + pkNotifyVsSettingsChanged)
+    · 엠블럼 → 기존 그대로: 사진(compressLogoFile + applyPendingLogo) · 엠블럼 없음(기존 지우기 버튼) · 기본 모양(어웨이 방패/원형/육각, 홈은 방패 고정)
+    · 팀 색 → setTeamColor() (기존 팀 색 서랍과 같은 경로)
+    · [적용] 한 번에 바뀐 항목만 모두 반영. [취소]·서랍 바깥 누름·Esc 는 대기 상태만 버린다 (변경·동기화 0). */
  var SHAPE_NM = { shield: "방패", circle: "원형", hex: "육각" };
  function shapeNm(sh){ return SHAPE_NM[sh] || "방패"; }
  function logoOf(side){ return String((typeof match === "object" && match) ? (side === "away" ? (match.awayLogo || "") : (match.homeLogo || "")) : ""); }
  function shapeOf(side){ return side === "away" ? ((typeof pkAwayShape === "function") ? pkAwayShape() : "shield") : "shield"; }
+ function emNameOf(side){ try { return String((typeof teamName === "function" && teamName(side)) || "").trim(); } catch (e) { return ""; } }
+ function emShapeBtnsHtml(){
+  return ["shield", "circle", "hex"].map(function(sh){
+   return '<button type="button" class="pkq-em-shape" data-em-shape="' + sh + '" aria-pressed="false" aria-label="기본 모양 ' + shapeNm(sh) + '"><span class="pkq-em-shape-ic"><span class="pkq-em-shape-ch"></span></span><span class="pkq-em-shape-lb">' + shapeNm(sh) + '</span></button>';
+  }).join("");
+ }
+ function emSwatchesHtml(){
+  return TC_PRESETS.map(function(p){
+   return '<button type="button" class="pkq-tc-sw" data-em-color="' + p[0] + '" style="background:' + p[0] + '" aria-label="팀 색 ' + p[1] + '" aria-pressed="false"></button>';
+  }).join("");
+ }
  function buildEmDrawer(){
   var d = document.createElement("div");
   d.className = "pkq-dr pkq-em-drawer";
   d.id = "quickEmblemDrawer";
   d.setAttribute("role", "group");
-  d.setAttribute("aria-label", "엠블럼 선택");
+  d.setAttribute("aria-label", "팀 설정 — 팀 이름·엠블럼·팀 색");
   d.hidden = true;
-  d.innerHTML = "<div class=\"pkq-dr-head\"><span class=\"pkq-dr-prev\" aria-hidden=\"true\"><img id=\"quickEmblemPrevImg\" alt=\"\" hidden><span class=\"pkq-dr-prevshape\" id=\"quickEmblemPrevShape\"></span><span class=\"pkq-dr-prevch\" id=\"quickEmblemPrevCh\"></span></span><span class=\"pkq-dr-title\" id=\"quickEmblemTitle\">홈팀 엠블럼</span><span class=\"pkq-dr-note\" id=\"quickEmblemNote\">&#91;적용&#93;을 누르면 방송에 반영</span></div><div class=\"pkq-em-row\"><label class=\"pkq-em-btn pkq-em-photo\" id=\"quickEmblemPhotoBtn\"><span>📷 사진 선택</span><input type=\"file\" id=\"quickEmblemFileInput\" accept=\"image/*\" aria-label=\"엠블럼으로 쓸 사진 선택\"></label><button type=\"button\" class=\"pkq-em-btn pkq-em-none\" id=\"quickEmblemNoneBtn\" aria-pressed=\"false\" aria-label=\"엠블럼 없음 — 사진을 지우고 글자 엠블럼으로\">🚫 엠블럼 없음</button></div><div class=\"pkq-em-shapes\" id=\"quickEmblemShapes\" role=\"group\" aria-label=\"기본 모양 — 사진 대신 방패·원형·육각\"><button type=\"button\" class=\"pkq-em-shape\" data-em-shape=\"shield\" aria-pressed=\"false\" aria-label=\"기본 모양 방패\"><span class=\"pkq-em-shape-ic\"><span class=\"pkq-em-shape-ch\"></span></span><span class=\"pkq-em-shape-lb\">방패</span></button><button type=\"button\" class=\"pkq-em-shape\" data-em-shape=\"circle\" aria-pressed=\"false\" aria-label=\"기본 모양 원형\"><span class=\"pkq-em-shape-ic\"><span class=\"pkq-em-shape-ch\"></span></span><span class=\"pkq-em-shape-lb\">원형</span></button><button type=\"button\" class=\"pkq-em-shape\" data-em-shape=\"hex\" aria-pressed=\"false\" aria-label=\"기본 모양 육각\"><span class=\"pkq-em-shape-ic\"><span class=\"pkq-em-shape-ch\"></span></span><span class=\"pkq-em-shape-lb\">육각</span></button></div><div class=\"pkq-dr-foot\"><button type=\"button\" class=\"pkq-dr-cancel\" id=\"quickEmblemCancel\">취소</button><button type=\"button\" class=\"pkq-dr-apply\" id=\"quickEmblemApply\" disabled>적용</button></div>";
+  d.innerHTML =
+   '<div class="pkq-dr-head"><span class="pkq-dr-prev" aria-hidden="true"><img id="quickEmblemPrevImg" alt="" hidden><span class="pkq-dr-prevshape" id="quickEmblemPrevShape"></span><span class="pkq-dr-prevch" id="quickEmblemPrevCh"></span></span><span class="pkq-dr-title" id="quickEmblemTitle">팀 설정</span><span class="pkq-dr-note" id="quickEmblemNote">변경한 뒤 [적용]을 누르면 방송에 반영</span></div>' +
+   '<div class="pkq-tm-row"><span class="pkq-tm-lab">팀 이름</span><input type="text" class="pkq-tm-input" id="quickEmblemNameInput" maxlength="40" placeholder="팀 이름" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="팀 이름 입력"></div>' +
+   '<div class="pkq-tm-sect"><span class="pkq-tm-lab">엠블럼</span><div class="pkq-tm-emb">' +
+    '<div class="pkq-em-row"><label class="pkq-em-btn pkq-em-photo" id="quickEmblemPhotoBtn"><span>📷 사진 선택</span><input type="file" id="quickEmblemFileInput" accept="image/*" aria-label="엠블럼으로 쓸 사진 선택"></label><button type="button" class="pkq-em-btn pkq-em-none" id="quickEmblemNoneBtn" aria-pressed="false" aria-label="엠블럼 없음 — 사진을 지우고 글자 엠블럼으로">🚫 엠블럼 없음</button></div>' +
+    '<div class="pkq-em-shapes" id="quickEmblemShapes" role="group" aria-label="기본 모양 — 방패·원형·육각">' + emShapeBtnsHtml() + '</div>' +
+    '<div class="pkq-tm-shapehint" id="quickEmblemShapeHint"></div>' +
+   '</div></div>' +
+   '<div class="pkq-tm-sect"><span class="pkq-tm-lab">팀 색</span><div class="pkq-tm-color" role="group" aria-label="팀 색 선택"><span class="pkq-tc-dot" id="quickEmblemColorDot"></span><span class="pkq-tc-swatches" id="quickEmblemSwatches">' + emSwatchesHtml() + '</span><label class="pkq-tc-pick" aria-label="팀 색 직접 고르기"><input type="color" id="quickEmblemColorPick" value="#f07f2a" aria-label="팀 색 직접 고르기"></label></div></div>' +
+   '<div class="pkq-dr-foot"><button type="button" class="pkq-dr-cancel" id="quickEmblemCancel">취소</button><button type="button" class="pkq-dr-apply" id="quickEmblemApply" disabled>적용</button></div>';
   ov.appendChild(d);
   return d;
  }
  var emDrawer = document.getElementById("quickEmblemDrawer") || buildEmDrawer();
- var em = { side: "", kind: "", photo: "", photoFile: null, shape: "", msg: "" };
+ var em = { side: "", kind: "", photo: "", photoFile: null, shape: "", msg: "", msgWarn: false, name: "", color: "" };
  var emSeq = 0, emToken = 0;
- function shapeSvgHtml(el, shape, side, chTxt){
+ function shapeSvgHtml(el, shape, side, chTxt, colorOverride){
   if (!el) return;
-  var col = curColor(side);
+  var col = colorOverride || curColor(side);
   var st = (typeof pkShieldStops === "function") ? pkShieldStops(col) : { light: col, base: col, dark: col, lum: 0.3 };
   var tc = (typeof pkShapeTextColors === "function") ? pkShapeTextColors(st) : { color: "#fff", stroke: "rgba(4,8,14,.62)" };
   var isPrev = el.classList.contains("pkq-dr-prevshape");
@@ -18490,14 +18590,32 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
   if (em.kind === "shape" && em.shape) return em.shape;
   return shapeOf(side); /* none · 미선택 → 현재 모양의 글자 엠블럼 */
  }
+ function emNameVal(){ return String(em.name == null ? "" : em.name).trim(); }
+ function emColorChanged(){ var side = em.side || "home"; return hexNorm(em.color, curColor(side)) !== curColor(side); }
+ function emLogoChanged(){
+  var side = em.side || "home";
+  if (em.kind === "photo" && em.photo) return true;
+  if (em.kind === "none" && !!logoOf(side)) return true;
+  if (em.kind === "shape" && side === "away" && (em.shape !== shapeOf("away") || !!logoOf("away"))) return true;
+  return false;
+ }
+ function emNameChanged(){ var v = emNameVal(); return !!v && v !== emNameOf(em.side || "home"); }
+ function emDirty(){ return emNameChanged() || emColorChanged() || emLogoChanged(); }
  function renderEm(){
   var side = em.side || "home";
   var isAway = side === "away";
   var title = document.getElementById("quickEmblemTitle");
-  if (title) title.textContent = (isAway ? "어웨이팀" : "홈팀") + " 엠블럼";
+  if (title) title.textContent = (isAway ? "어웨이팀" : "홈팀") + " 설정";
+  try { emDrawer.setAttribute("aria-label", (isAway ? "어웨이팀" : "홈팀") + " 설정 — 팀 이름·엠블럼·팀 색"); } catch (e) {}
+  var curName = emNameOf(side);
+  var previewName = emNameVal() || curName;
+  var pendCol = hexNorm(em.color, curColor(side));
+  /* 이름 입력칸은 사용자가 치는 동안 건드리지 않는다 */
+  var nameInp = document.getElementById("quickEmblemNameInput");
+  if (nameInp && document.activeElement !== nameInp && nameInp.value !== previewName) nameInp.value = previewName;
+  if (nameInp && nameInp.placeholder !== "팀 이름") nameInp.placeholder = "팀 이름";
   var hasPhoto = !!logoOf(side);
-  var curSh = shapeOf(side);
-  var chTxt = (typeof pkShapePreviewChar === "function") ? pkShapePreviewChar(side, (typeof teamName === "function") ? teamName(side) : "") : "?";
+  var chTxt = (typeof pkShapePreviewChar === "function") ? pkShapePreviewChar(side, previewName) : "?";
   var img = document.getElementById("quickEmblemPrevImg"), shp = document.getElementById("quickEmblemPrevShape");
   var showPhoto = (em.kind === "photo" && em.photo) || (!em.kind && hasPhoto);
   if (img){
@@ -18507,39 +18625,51 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
   }
   if (shp){
    if (showPhoto){ shp.innerHTML = ""; var ch0 = document.getElementById("quickEmblemPrevCh"); if (ch0) ch0.textContent = ""; }
-   else shapeSvgHtml(shp, emCurShapeForPreview(), side, chTxt);
+   else shapeSvgHtml(shp, emCurShapeForPreview(), side, chTxt, pendCol);
   }
-  /* 모양 버튼 3개 아이콘(현재 팀색·글자) */
+  /* 모양 버튼 3개 아이콘(대기 중인 팀색·이름 반영) */
   Array.prototype.forEach.call(emDrawer.querySelectorAll(".pkq-em-shape"), function(b){
    var sh = b.getAttribute("data-em-shape");
    var ic = b.querySelector(".pkq-em-shape-ic");
-   if (ic) shapeSvgHtml(ic, sh, side, chTxt);
-   var dis = !isAway && sh !== "shield"; /* 홈팀은 앱 전체가 방패 고정(pkShapeSide("home") === "shield") — 원형·육각 선택 불가 */
+   if (ic) shapeSvgHtml(ic, sh, side, chTxt, pendCol);
+   var dis = !isAway && sh !== "shield"; /* 홈팀은 앱 전체가 방패 고정(pkShapeSide("home") === "shield") — 원형·육각 잠금 */
    b.disabled = dis;
    b.setAttribute("aria-disabled", String(dis));
    b.setAttribute("aria-pressed", String(isAway ? (em.kind === "shape" && em.shape === sh) : (sh === "shield")));
    b.title = !isAway ? "홈팀은 방패 모양으로 고정입니다" : (shapeNm(sh) + " 기본 모양");
   });
+  var hint = document.getElementById("quickEmblemShapeHint");
+  if (hint) hint.textContent = !isAway ? "홈팀은 방패 모양으로 고정입니다" : "";
   var noneBtn = document.getElementById("quickEmblemNoneBtn");
   if (noneBtn) noneBtn.setAttribute("aria-pressed", String(em.kind === "none"));
   var phBtn = document.getElementById("quickEmblemPhotoBtn");
   if (phBtn) phBtn.classList.toggle("is-selected", em.kind === "photo");
+  /* 팀 색 */
+  var dot = document.getElementById("quickEmblemColorDot");
+  if (dot) dot.style.background = pendCol;
+  var pickInp = document.getElementById("quickEmblemColorPick");
+  if (pickInp && hexNorm(pickInp.value, "") !== pendCol) pickInp.value = pendCol;
+  Array.prototype.forEach.call(emDrawer.querySelectorAll(".pkq-tc-sw[data-em-color]"), function(b){
+   b.setAttribute("aria-pressed", String(hexNorm(b.getAttribute("data-em-color"), "") === pendCol));
+  });
+  var dirty = emDirty();
   var ap = document.getElementById("quickEmblemApply");
-  if (ap) ap.disabled = !(em.kind === "photo" || em.kind === "none" || (em.kind === "shape" && isAway));
+  if (ap) ap.disabled = !dirty;
   var note = document.getElementById("quickEmblemNote");
   if (note){
    note.classList.remove("is-ok");
-   if (em.msg){ note.textContent = em.msg; }
-   else if (em.kind === "photo"){ note.textContent = "사진 선택됨 · [적용]을 누르면 방송에 반영"; note.classList.add("is-ok"); }
+   note.classList.remove("is-warn");
+   if (em.msg){ note.textContent = em.msg; note.classList.add(em.msgWarn ? "is-warn" : "is-ok"); }
+   else if (em.kind === "photo" && em.photo){ note.textContent = "사진 선택됨 · [적용]을 누르면 방송에 반영"; note.classList.add("is-ok"); }
    else if (em.kind === "none"){ note.textContent = "엠블럼 없음(글자) · [적용]을 누르면 방송에 반영"; note.classList.add("is-ok"); }
-   else if (em.kind === "shape"){ note.textContent = shapeNm(em.shape) + " 선택됨 · [적용]을 누르면 방송에 반영"; note.classList.add("is-ok"); }
-   else if (!isAway){ note.textContent = "현재 " + (hasPhoto ? "사진 로고" : "방패") + " · 홈팀은 방패 고정"; }
-   else { note.textContent = "현재 " + (hasPhoto ? "사진 로고" : shapeNm(curSh)); }
+   else if (em.kind === "shape" && isAway){ note.textContent = shapeNm(em.shape) + " 선택됨 · [적용]을 누르면 방송에 반영"; note.classList.add("is-ok"); }
+   else if (dirty){ note.textContent = "변경됨 · [적용]을 누르면 방송에 반영"; note.classList.add("is-ok"); }
+   else note.textContent = "이름·엠블럼·팀 색을 바꾼 뒤 [적용]을 누르면 방송에 반영됩니다";
   }
  }
  function closeEm(){
   if (!emDrawer) return;
-  em.side = ""; em.kind = ""; em.photo = ""; em.photoFile = null; em.shape = ""; em.msg = ""; emToken++;
+  em.side = ""; em.kind = ""; em.photo = ""; em.photoFile = null; em.shape = ""; em.msg = ""; em.msgWarn = false; em.name = ""; em.color = ""; emToken++;
   hideEl(emDrawer);
  }
  function openEm(side){
@@ -18547,7 +18677,10 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
   var sd = (side === "away") ? "away" : "home";
   if (openedEl === emDrawer && em.side === sd){ closeEm(); return; }
   closeTc(); closePhaseDrawer(); closeOtherDrawers(emDrawer);
-  em.side = sd; em.kind = ""; em.photo = ""; em.photoFile = null; em.shape = ""; em.msg = ""; emToken++;
+  try { if (window.__pk377 && typeof window.__pk377.closeNames === "function") window.__pk377.closeNames(); } catch (e) {}
+  em.side = sd; em.kind = ""; em.photo = ""; em.photoFile = null; em.shape = ""; em.msg = ""; em.msgWarn = false; emToken++;
+  em.name = emNameOf(sd);
+  em.color = curColor(sd);
   renderEm();
   emDrawer.hidden = false;
   openedEl = emDrawer;
@@ -18559,21 +18692,38 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
   if (pd && pd.hidden === false) closePhaseDrawer();
  }
  function applyEm(){
-  if (isDisp() || !em.side || !em.kind) return;
-  var side = em.side, kind = em.kind;
-  var logoKey = side === "away" ? "awayLogo" : "homeLogo";
+  if (isDisp() || !em.side) return;
+  var side = em.side, isAway = side === "away";
+  var nm = emNameVal();
+  var nameCh = emNameChanged();
+  var colorCh = emColorChanged();
+  var k = em.kind;
+  var logoCh = (k === "photo" && em.photo) || (k === "none" && !!logoOf(side)) || (k === "shape" && isAway && (em.shape !== shapeOf("away") || !!logoOf("away")));
+  if (!nm && (colorCh || logoCh)){ em.msg = "팀 이름을 비울 수 없습니다 — 이름을 입력하거나 [취소]해 주세요"; em.msgWarn = true; renderEm(); try { var ni0 = document.getElementById("quickEmblemNameInput"); if (ni0) ni0.focus(); } catch (e) {} return; }
+  if (!nameCh && !colorCh && !logoCh){ closeEm(); return; }
+  em.msg = ""; em.msgWarn = false;
+  /* 1) 팀 색 — 엠블럼·기본 모양 글자색이 새 팀색으로 그려지도록 먼저 반영 */
+  if (colorCh && typeof setTeamColor === "function") setTeamColor(side, hexNorm(em.color, curColor(side)));
+  /* 2) 팀 이름 — 메인 [팀 이름 적용]과 100% 같은 핸들러(updateNames) 재사용 */
+  if (nameCh){
+   var hn = side === "home" ? nm : emNameOf("home");
+   var an = side === "away" ? nm : emNameOf("away");
+   if (typeof updateNames === "function") updateNames(hn, an);
+   else if (typeof applyTeamNames === "function"){ applyTeamNames(hn, an); if (typeof commitLocalChange === "function") commitLocalChange(); if (typeof pkNotifyVsSettingsChanged === "function") pkNotifyVsSettingsChanged(); }
+  }
+  /* 3) 엠블럼(사진 · 없음 · 기본 모양) — 기존 버튼과 같은 경로 */
   try {
-   if (kind === "photo" && em.photo){
+   if (k === "photo" && em.photo){
     pendingLogos[side] = em.photo;
     pendingLogoFiles[side] = em.photoFile || null;
     if (typeof applyPendingLogo === "function") applyPendingLogo(side);
     else if (typeof setMatchLogo === "function") setMatchLogo(side, em.photo);
-   } else if (kind === "none"){
-    if (match[logoKey]){
+   } else if (k === "none"){
+    if (match[side === "away" ? "awayLogo" : "homeLogo"]){
      var cb = document.getElementById(side === "away" ? "matchAwayLogoClear" : "matchHomeLogoClear");
      if (cb) cb.click();
     }
-   } else if (kind === "shape" && side === "away"){
+   } else if (k === "shape" && isAway){
     if (match.awayLogo){ var cb2 = document.getElementById("matchAwayLogoClear"); if (cb2) cb2.click(); }
     pendingLogos.away = ""; pendingLogoFiles.away = null;
     pendingAwayShape = em.shape || "shield";
@@ -18589,21 +18739,21 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
   var file = fileInp.files && fileInp.files[0];
   try { fileInp.value = ""; } catch (e) {}
   if (!file) return;
-  if (!/^image\//.test(file.type || "")){ em.msg = "이미지 파일만 올릴 수 있습니다"; renderEm(); return; }
-  if (file.size > 15 * 1024 * 1024){ em.msg = "사진 용량이 너무 큽니다 (15MB 이하)"; renderEm(); return; }
+  if (!/^image\//.test(file.type || "")){ em.msg = "이미지 파일만 올릴 수 있습니다"; em.msgWarn = true; renderEm(); return; }
+  if (file.size > 15 * 1024 * 1024){ em.msg = "사진 용량이 너무 큽니다 (15MB 이하)"; em.msgWarn = true; renderEm(); return; }
   var side = em.side, token = ++emToken;
-  em.msg = "사진 준비 중…"; renderEm();
+  em.msg = "사진 준비 중…"; em.msgWarn = false; renderEm();
   (async function(){
    try {
     var budget = (typeof imageBudgetFor === "function") ? imageBudgetFor(side === "away" ? "awayLogo" : "homeLogo", LOGO_MAX_CHARS) : LOGO_MAX_CHARS;
     if (budget < 400) throw new Error("budget");
     var dataUrl = await compressLogoFile(file, budget);
     if (token !== emToken || em.side !== side || emDrawer.hidden) return;
-    em.kind = "photo"; em.photo = dataUrl; em.photoFile = file; em.shape = ""; em.msg = "";
+    em.kind = "photo"; em.photo = dataUrl; em.photoFile = file; em.shape = ""; em.msg = ""; em.msgWarn = false;
     renderEm();
    } catch (err) {
     if (token !== emToken || emDrawer.hidden) return;
-    em.msg = "사진을 처리하지 못했습니다. 다른 사진으로 시도해 주세요.";
+    em.msg = "사진을 처리하지 못했습니다. 다른 사진으로 시도해 주세요."; em.msgWarn = true;
     renderEm();
    }
   })();
@@ -18611,16 +18761,45 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
  var noneBtnEl = document.getElementById("quickEmblemNoneBtn");
  if (noneBtnEl) noneBtnEl.addEventListener("click", function(){
   if (isDisp() || !em.side) return;
-  em.kind = "none"; em.photo = ""; em.photoFile = null; em.shape = ""; em.msg = "";
+  em.kind = "none"; em.photo = ""; em.photoFile = null; em.shape = ""; em.msg = ""; em.msgWarn = false;
   renderEm();
  });
  Array.prototype.forEach.call(emDrawer.querySelectorAll(".pkq-em-shape"), function(b){
   b.addEventListener("click", function(){
    if (isDisp() || !em.side || em.side !== "away" || b.disabled) return;
-   em.kind = "shape"; em.shape = b.getAttribute("data-em-shape") || "shield"; em.photo = ""; em.photoFile = null; em.msg = "";
+   em.kind = "shape"; em.shape = b.getAttribute("data-em-shape") || "shield"; em.photo = ""; em.photoFile = null; em.msg = ""; em.msgWarn = false;
    renderEm();
   });
  });
+ emDrawer.addEventListener("click", function(e){
+  var sw = e.target && e.target.closest ? e.target.closest(".pkq-tc-sw[data-em-color]") : null;
+  if (!sw || isDisp() || !em.side) return;
+  em.color = hexNorm(sw.getAttribute("data-em-color"), em.color);
+  em.msg = ""; em.msgWarn = false;
+  renderEm();
+ });
+ var emNameInp = document.getElementById("quickEmblemNameInput");
+ if (emNameInp){
+  emNameInp.addEventListener("input", function(){
+   em.name = emNameInp.value;
+   if (em.msg && em.msgWarn && /팀 이름/.test(em.msg)){ em.msg = ""; em.msgWarn = false; }
+   renderEm();
+  });
+  emNameInp.addEventListener("keydown", function(e){
+   if (e && e.key === "Enter"){ e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); try { applyEm(); } catch (err) {} }
+  });
+ }
+ var emColInp = document.getElementById("quickEmblemColorPick");
+ if (emColInp){
+  ["input", "change"].forEach(function(ev){
+   emColInp.addEventListener(ev, function(){
+    if (isDisp() || !em.side) return;
+    em.color = hexNorm(emColInp.value, em.color);
+    em.msg = ""; em.msgWarn = false;
+    renderEm();
+   });
+  });
+ }
  var emCancelBtn = document.getElementById("quickEmblemCancel"), emApplyBtn = document.getElementById("quickEmblemApply");
  if (emCancelBtn) emCancelBtn.addEventListener("click", function(){ closeEm(); });
  if (emApplyBtn) emApplyBtn.addEventListener("click", function(){ applyEm(); });
@@ -18668,6 +18847,217 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
  });
  /* 다른 코드·검증에서 읽을 수 있는 훅 */
  try { window.__pk376 = { openTc: openTc, closeTc: closeTc, openEm: openEm, closeEm: closeEm, isDisp: isDisp }; } catch (e) {}
+})();
+</script>
+<script id="pk377Script">
+/* === 377차 ① · ③ ===
+   ① 간편조작바 하단 [가리기] ↔ [팀 색 ▾] 자리 맞바꿈 —
+      가리기 칸 폭을 376차 팀 색 ▾ 이 쓰던 실제 글꼴 폭(--pk377-slot-w)으로 측정해 고정한다.
+      → 추가시간·해제·종료 분·화면 초기화 등 다른 버튼 폭, 자동 맞춤 배율, 시그니처 바가 376차와 0px 동일.
+   ③ 홈팀/원정팀 이름(간편조작바 점수판 위 팀 이름)을 누르면 이름 바꾸기 서랍 —
+      [적용] 때 기존 [팀 이름 적용]과 100% 같은 핸들러 updateNames() 를 그대로 재사용한다.
+      [취소]·Esc·서랍 바깥 누름은 0 변경 · 0 동기화. 서랍은 한 번에 하나만(전반▾ · 팀 색 · 엠블럼 · 이름). */
+(function(){
+ var ov = document.getElementById("quickMatchOverlay");
+ if (!ov) return;
+ function isDisp(){ return (typeof isDisplayMode !== "undefined") && isDisplayMode === true; }
+ var gridEl = ov.querySelector(".pkq-grid");
+ var extra = ov.querySelector(".pkq-extra");
+
+ /* ---------- ① 가리기 칸 폭 = 376차 팀 색 ▾ 폭 (측정 전용 임시 버튼) ---------- */
+ var lastSlotW = -1;
+ function measureSlot(){
+  if (!extra) return 0;
+  var pr = document.createElement("button");
+  pr.type = "button"; pr.className = "pk377-probe"; pr.setAttribute("aria-hidden", "true"); pr.tabIndex = -1;
+  pr.innerHTML = '<span class="pkq-tc-lab">팀 색</span><span class="pkq-tc-caret" aria-hidden="true">▾</span>';
+  extra.appendChild(pr);
+  var w = 0;
+  try {
+   if (gridEl && gridEl.getBoundingClientRect){
+    /* 자동 맞춤 스케일(transform)을 뺀 자연 크기(소수점)로 측정 — 376차 measureNatural() 과 같은 방식 */
+    var prevTr = gridEl.style.transition;
+    gridEl.style.transition = "none";
+    gridEl.classList.add("is-measuring");
+    w = pr.getBoundingClientRect().width || pr.offsetWidth || 0;
+    gridEl.classList.remove("is-measuring");
+    void gridEl.offsetWidth;
+    gridEl.style.transition = prevTr;
+   } else w = pr.offsetWidth || 0;
+  } catch (e) { w = pr.offsetWidth || 0; }
+  w = Math.round(w * 100) / 100;
+  extra.removeChild(pr);
+  return w;
+ }
+ function applySlot(){
+  if (ov.hidden) return false;
+  var w = measureSlot();
+  if (!(w > 0)) return false;
+  if (w !== lastSlotW){ lastSlotW = w; ov.style.setProperty("--pk377-slot-w", w + "px"); }
+  return true;
+ }
+ applySlot();
+ try { new MutationObserver(function(){ if (!ov.hidden) applySlot(); }).observe(ov, { attributes: true, attributeFilter: ["hidden"] }); } catch (e) {}
+ window.addEventListener("resize", function(){ if (!ov.hidden) applySlot(); });
+ window.addEventListener("orientationchange", function(){ setTimeout(function(){ if (!ov.hidden) applySlot(); }, 80); });
+
+ /* ---------- ③ 팀 이름 바꾸기 서랍 (홈팀 · 원정팀) ---------- */
+ var DEFAULT_NOTE = "이름을 고친 뒤 [적용]을 누르면 방송에 반영됩니다";
+ var ctls = [];
+ function nameOf(side){ try { return String((typeof teamName === "function" && teamName(side)) || "").trim(); } catch (e) { return ""; } }
+ function closePhase(){
+  try { var pd = document.getElementById("quickPhaseDrawer"), pt = document.getElementById("quickPhaseToggle"); if (pd && pt && pd.hidden === false) pt.click(); } catch (e) {}
+ }
+ function closeTcEm(){
+  try { if (window.__pk376){ if (window.__pk376.closeTc) window.__pk376.closeTc(); if (window.__pk376.closeEm) window.__pk376.closeEm(); } } catch (e) {}
+ }
+ function closeAllNames(except){
+  ctls.forEach(function(c){ if (c && c !== except) c.close(); });
+ }
+ function buildNameDrawer(side){
+  var away = side === "away", sfx = away ? "Away" : "Home";
+  var d = document.createElement("div");
+  d.className = "pkq-dr pkq-an-drawer";
+  d.id = "quick" + sfx + "NameDrawer";
+  d.setAttribute("role", "group");
+  d.setAttribute("aria-label", away ? "어웨이 팀 이름 변경" : "홈팀 이름 변경");
+  d.hidden = true;
+  d.innerHTML =
+   '<div class="pkq-dr-head"><span class="pkq-dr-title">' + (away ? "어웨이 팀 이름" : "홈팀 이름") + '</span><span class="pkq-dr-note" id="quick' + sfx + 'NameNote">' + DEFAULT_NOTE + '</span></div>' +
+   '<div class="pkq-an-row"><input type="text" id="quick' + sfx + 'NameInput" class="pkq-an-input" maxlength="40" placeholder="' + (away ? "어웨이 팀 이름" : "홈팀 이름") + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="' + (away ? "어웨이 팀 이름 입력" : "홈팀 이름 입력") + '"></div>' +
+   '<div class="pkq-dr-foot"><button type="button" class="pkq-dr-cancel" id="quick' + sfx + 'NameCancel">취소</button><button type="button" class="pkq-dr-apply" id="quick' + sfx + 'NameApply" disabled>적용</button></div>';
+  ov.appendChild(d);
+  return d;
+ }
+ function makeNameCtl(side){
+  var away = side === "away", sfx = away ? "Away" : "Home";
+  var trigger = ov.querySelector('[data-pkq="' + side + 'Name"]');
+  var el = document.getElementById("quick" + sfx + "NameDrawer") || buildNameDrawer(side);
+  var input = document.getElementById("quick" + sfx + "NameInput");
+  var note = document.getElementById("quick" + sfx + "NameNote");
+  var applyBtn = document.getElementById("quick" + sfx + "NameApply");
+  var cancelBtn = document.getElementById("quick" + sfx + "NameCancel");
+  var opened = false, posTimer = 0;
+  function cur(){ return nameOf(side); }
+  function place(){
+   if (!el || el.hidden) return;
+   var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+   var r = (gridEl && gridEl.getBoundingClientRect) ? gridEl.getBoundingClientRect() : null;
+   var h = el.offsetHeight || 0;
+   var below = r ? Math.round((r.bottom + 6) * 100) / 100 : 8;
+   if (r && (vh - below - 8) >= h){ el.style.top = below + "px"; el.style.bottom = "auto"; el.setAttribute("data-place", "below"); }
+   else { el.style.top = "auto"; el.style.bottom = "6px"; el.setAttribute("data-place", "bottom"); }
+  }
+  function setNote(msg, warn){
+   if (note){ note.textContent = msg; note.classList.toggle("is-warn", !!warn); }
+  }
+  function syncApply(){
+   if (input && applyBtn){ var v = String(input.value || "").trim(); applyBtn.disabled = !(v && v !== cur()); }
+  }
+  function close(){
+   if (!el || el.hidden) return;
+   el.hidden = true; el.setAttribute("data-place", "");
+   opened = false;
+   if (posTimer){ clearInterval(posTimer); posTimer = 0; }
+   if (trigger) trigger.setAttribute("aria-expanded", "false");
+  }
+  function open(){
+   if (isDisp() || !trigger) return;
+   if (opened && !el.hidden){ close(); return; }
+   closeTcEm(); closePhase(); closeAllNames(ctl);
+   opened = true;
+   if (input) input.value = cur();
+   setNote(DEFAULT_NOTE, false);
+   syncApply();
+   el.hidden = false;
+   trigger.setAttribute("aria-expanded", "true");
+   place();
+   if (posTimer) clearInterval(posTimer);
+   posTimer = setInterval(function(){ if (opened && !el.hidden) place(); else { clearInterval(posTimer); posTimer = 0; } }, 200);
+   /* 자동 포커스 — 자판이 바로 올라온다 */
+   if (input){
+    try { input.focus({ preventScroll: true }); } catch (e) { try { input.focus(); } catch (e2) {} }
+    try { var L = input.value.length; input.setSelectionRange(L, L); } catch (e3) {}
+   }
+  }
+  function commit(){
+   if (isDisp()) return;
+   var v = String(input ? input.value : "").trim();
+   if (!v){ setNote("팀 이름을 입력해 주세요.", true); syncApply(); try { input.focus(); } catch (e) {} return; }
+   if (v === cur()){ close(); return; }
+   var hn = side === "home" ? v : nameOf("home");
+   var an = side === "away" ? v : nameOf("away");
+   /* 기존 [팀 이름 적용]과 100% 같은 핸들러: applyTeamNames + commitLocalChange(localStorage+RTDB 푸시) + pkNotifyVsSettingsChanged(VS) */
+   if (typeof updateNames === "function") updateNames(hn, an);
+   else if (typeof applyTeamNames === "function"){
+    applyTeamNames(hn, an);
+    if (typeof commitLocalChange === "function") commitLocalChange();
+    if (typeof pkNotifyVsSettingsChanged === "function") pkNotifyVsSettingsChanged();
+   }
+   close();
+  }
+  if (trigger){
+   trigger.setAttribute("role", "button");
+   trigger.setAttribute("tabindex", "0");
+   trigger.setAttribute("aria-expanded", "false");
+   trigger.setAttribute("aria-label", away ? "원정팀 이름 변경" : "홈팀 이름 변경");
+   trigger.addEventListener("click", function(e){ if (e && e.stopPropagation) e.stopPropagation(); try { open(); } catch (err) {} });
+   trigger.addEventListener("keydown", function(e){
+    if (e && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); try { open(); } catch (err) {} }
+   });
+  }
+  if (input){
+   input.addEventListener("input", function(){ setNote(DEFAULT_NOTE, false); syncApply(); });
+   input.addEventListener("keydown", function(e){
+    if (!e) return;
+    if (e.key === "Enter"){ e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); commit(); }
+   });
+  }
+  if (cancelBtn) cancelBtn.addEventListener("click", function(){ close(); });
+  if (applyBtn) applyBtn.addEventListener("click", function(){ commit(); });
+  var ctl = { side: side, el: el, open: open, close: close, place: place, isOpen: function(){ return opened && el && !el.hidden; } };
+  return ctl;
+ }
+ ["away", "home"].forEach(function(side){ ctls.push(makeNameCtl(side)); });
+
+ /* 서랍 바깥 누름 = 취소(변경 0) */
+ document.addEventListener("click", function(e){
+  var any = false; ctls.forEach(function(c){ if (c.isOpen()) any = true; });
+  if (!any) return;
+  var t = e.target; if (!t || !t.closest) return;
+  if (t.closest(".pkq-an-drawer")) return;
+  if (t.closest('[data-pkq="awayName"]') || t.closest('[data-pkq="homeName"]')) return;
+  closeAllNames();
+ }, false);
+ /* Esc — 이름 서랍만 닫고 간편조작바는 유지 (다른 서랍과 같은 규칙) */
+ document.addEventListener("keydown", function(e){
+  if (!e || (e.key !== "Escape" && e.key !== "Esc")) return;
+  var any = false; ctls.forEach(function(c){ if (c.isOpen()) any = true; });
+  if (!any) return;
+  closeAllNames();
+  if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+  if (e.cancelable) e.preventDefault();
+ }, true);
+ /* 다른 서랍(팀 색 · 엠블럼 · 전반)이 열리면 이름 서랍은 닫힌다 — 한 번에 하나만 */
+ function watchOther(id){
+  var el = document.getElementById(id);
+  if (!el) return;
+  try { new MutationObserver(function(){ if (!el.hidden) closeAllNames(); }).observe(el, { attributes: true, attributeFilter: ["hidden"] }); } catch (e) {}
+ }
+ watchOther("quickTeamColorDrawer"); watchOther("quickEmblemDrawer"); watchOther("quickPhaseDrawer");
+ /* 간편조작바가 닫히면 이름 서랍도 함께 닫힌다 */
+ try { new MutationObserver(function(){ if (ov.hidden) closeAllNames(); }).observe(ov, { attributes: true, attributeFilter: ["hidden"] }); } catch (e) {}
+ window.addEventListener("resize", function(){ ctls.forEach(function(c){ if (c.isOpen()) c.place(); }); });
+ /* 다른 코드·검증에서 읽을 수 있는 훅 */
+ try {
+  window.__pk377 = {
+   closeNames: function(){ closeAllNames(); },
+   openName: function(side){ var c = side === "home" ? ctls[1] : ctls[0]; if (c) c.open(); },
+   applySlot: applySlot,
+   measureSlot: measureSlot,
+   isDisp: isDisp
+  };
+ } catch (e) {}
 })();
 </script>
 </body>
