@@ -20066,13 +20066,21 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
    if (hideBtn.classList.contains("is-ready") !== onNow) hideBtn.classList.toggle("is-ready", onNow);
   }
   /* 382차: [🗑 기록 초기화] — VS 탭은 [크게 열기 ↗] 자리 그대로(숨김), 하프타임·경기종료 탭에서만 표시 */
+  /* 383차: 활성(빨강) = 경기 기록(evlog) 1건 이상 또는 카드 수(extra.hy·hr·ay·ar) 1장 이상 — 둘 다 0이면 회색(.is-empty) */
   if (resetBtn){
-   var rHide382 = isVs;
-   if (resetBtn.hidden !== rHide382) resetBtn.hidden = rHide382;
-   var rHas382 = !!(window.__pkEvLog && Array.isArray(window.__pkEvLog.list) && window.__pkEvLog.list.length > 0);
-   if (resetBtn.classList.contains("is-has") !== rHas382){
-    resetBtn.classList.toggle("is-has", rHas382);
-    resetBtn.classList.toggle("is-empty", !rHas382);
+   var rHide383 = isVs;
+   if (resetBtn.hidden !== rHide383) resetBtn.hidden = rHide383;
+   var rHas383 = !!(window.__pkEvLog && Array.isArray(window.__pkEvLog.list) && window.__pkEvLog.list.length > 0);
+   if (!rHas383){
+    try {
+     if (typeof extra === "object" && extra){
+      rHas383 = (Number(extra.hy) || 0) > 0 || (Number(extra.hr) || 0) > 0 || (Number(extra.ay) || 0) > 0 || (Number(extra.ar) || 0) > 0;
+     }
+    } catch (e) {}
+   }
+   if (resetBtn.classList.contains("is-has") !== rHas383){
+    resetBtn.classList.toggle("is-has", rHas383);
+    resetBtn.classList.toggle("is-empty", !rHas383);
    }
   }
  }
@@ -20184,11 +20192,12 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
   var qb = document.getElementById("quickPhaseHide");
   if (qb) qb.click();
  });
- /* 382차 ②: [🗑 기록 초기화] — 기존 #scRecClearBtn(308차 기록 초기화)의 실제 클릭 핸들러를 그대로 실행
-    (기록 0건이면 '지울 경기 기록이 없습니다.' 안내, 기록 있으면 자체 확인창 → 승인 시 __pkEvLogClear) */
+ /* 383차: [🗑 기록 초기화] — 기존 #cardsResetBtn(315차 카드 수 초기화)의 실제 클릭 핸들러를 그대로 실행
+    (확인창 '🟨🟥 카드 수 · 경기 기록 초기화' → 승인 시 extra.hy/hr/ay/ar=0 + renderCardCounts() + __pkEvLogClear() + commitLocalChange()
+     → Firebase RTDB 로 갤럭시·아이폰·방송 즉시 동시 초기화 · 점수·경기 시간은 유지) */
  if (resetBtn) resetBtn.addEventListener("click", function(){
-  var rb = document.getElementById("scRecClearBtn");
-  if (rb) rb.click();
+  var cb = document.getElementById("cardsResetBtn");
+  if (cb) cb.click();
  });
  /* VS 송출 상태(● VS 송출 배지 · VS 탭 라벨)는 RTDB VS_TOPIC 을 폴링해 vs.html·다른 기기 송출과 일치시킨다 */
  pollVsLive380();
