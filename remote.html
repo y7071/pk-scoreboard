@@ -11693,7 +11693,15 @@ function renderCardCounts(){
 }
 function adjustCardCount(key, delta){
  if (key !== "hy" && key !== "hr" && key !== "ay" && key !== "ar") return;
- extra[key] = Math.max(0, Math.min(99, Math.floor(Number(extra[key]) || 0) + delta));
+ const prev384 = Math.max(0, Math.min(99, Math.floor(Number(extra[key]) || 0)));
+ extra[key] = Math.max(0, Math.min(99, prev384 + delta));
+ /* 384차: − 버튼(delta < 0)이고 이전 카드 수가 1장 이상일 때 — 해당 팀·종류의 가장 최근 경고/퇴장 기록 1건도 evlog에서 자동 삭제
+    hy→(yellow, home) · hr→(red, home) · ay→(yellow, away) · ar→(red, away)
+    · + (delta > 0) · 다른 팀/다른 종류(골·교체 등) 기록 · 점수 · 경기 시간은 건드리지 않음 · 일치 기록 0건이면 카드 수만 감소 */
+ if (delta < 0 && prev384 > 0 && extra[key] < prev384 && typeof window.__pkEvLogRemoveLast === "function"){
+  try { window.__pkEvLogRemoveLast((key === "hy" || key === "ay") ? "yellow" : "red", (key === "hy" || key === "hr") ? "home" : "away"); } catch (_) {}
+  try { if (typeof renderScorecardSummary === "function") renderScorecardSummary(); } catch (_) {}
+ }
  renderCardCounts();
  commitLocalChange();
 }
@@ -13689,6 +13697,29 @@ function evSaveColors(bg, fg){
     evState = { ver: Date.now(), list: [] };
     window.__pkEvLog = evState;
     evSave(); evRefresh(); evPush();
+  };
+  /* 384차: 카드 수 − 버튼(adjustCardCount(key, -1)) 연동 — 해당 팀(side)·종류(kind)의 가장 최근 경고/퇴장 기록 1건만 evlog에서 삭제
+     · 최신 ts 우선, ts가 같으면 마지막 인덱스 · 일치 기록이 없으면 아무것도 지우지 않고 false
+     · ver 갱신 + localStorage 저장 + renderScorecardSummary()/ #scRecClearBtn 갱신 + Firebase RTDB PUT (전 기기 동기화) */
+  window.__pkEvLogRemoveLast = function(kind, side){
+    if (kind !== "yellow" && kind !== "red") return false;
+    var sd = (side === "away") ? "away" : "home";
+    var list = (evState && Array.isArray(evState.list)) ? evState.list : [];
+    var idx = -1, bestTs = -Infinity;
+    for (var i = 0; i < list.length; i++){
+      var it = list[i];
+      if (!it || typeof it !== "object") continue;
+      if (String(it.k || "") !== kind) continue;
+      if ((it.s === "away" ? "away" : "home") !== sd) continue;
+      var ts = Number(it.ts) || 0;
+      if (ts >= bestTs){ bestTs = ts; idx = i; }
+    }
+    if (idx < 0) return false;
+    var next = list.slice(0, idx).concat(list.slice(idx + 1));
+    evState = { ver: Date.now(), list: next };
+    window.__pkEvLog = evState;
+    evSave(); evRefresh(); evPush();
+    return true;
   };
   function evFetchList(v){
     /* 329차 6번: Firebase RTDB 는 빈 배열 [] 을 자동 삭제하므로 [기록 초기화] 직후 /list.json 은 null 로 온다.
