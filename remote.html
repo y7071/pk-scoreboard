@@ -5490,6 +5490,8 @@ body.mode-remote .tabs .tab-btn.tab-video:active,body.mode-remote .tab-btn.tab-v
      <strong class="mhead">홈 로고</strong>
      <label class="filebtn">사진 선택<input type="file" id="matchHomeLogoInput" accept="image/*"></label>
      <span class="logo-preview" id="matchHomeLogoPreview" hidden><img id="matchHomeLogoPreviewImg" alt="홈팀 로고 미리보기"></span>
+     <!-- 379차: 사진이 등록된 팀 — 사진 옆에 '선택한 모양' 미리보기 칩(선택=노랑 · 적용됨=초록) -->
+     <span class="shape-pick-chip" id="matchHomeShapePick" hidden aria-label="선택한 홈팀 기본 모양 미리보기"><span class="away-shape-ic shape-pick-ic"><span class="away-shape-ch"></span></span><span class="shape-pick-tx"><span class="shape-pick-k" id="matchHomeShapePickK">선택</span><b id="matchHomeShapePickNm">방패</b></span></span>
      <!-- 378차 ①: 홈 로고 줄에도 어웨이 줄과 1:1 미러 — 사진이 없을 때 현재 선택된 기본 모양(6종) 미리보기 -->
      <span class="logo-preview away-shape-preview" id="matchHomeShapePreview" role="img" aria-label="홈팀 기본 엠블럼 미리보기"><span class="away-shape-ic"><span class="away-shape-ch"></span></span></span>
      <button type="button" class="applybtn" id="matchHomeLogoApply" aria-label="선택한 홈팀 로고를 방송 화면에 적용" disabled>적용</button>
@@ -5500,6 +5502,8 @@ body.mode-remote .tabs .tab-btn.tab-video:active,body.mode-remote .tab-btn.tab-v
      <strong class="mhead">어웨이</strong>
      <label class="filebtn">사진 선택<input type="file" id="matchAwayLogoInput" accept="image/*"></label>
      <span class="logo-preview" id="matchAwayLogoPreview" hidden><img id="matchAwayLogoPreviewImg" alt="어웨이팀 로고 미리보기"></span>
+     <!-- 379차: 사진이 등록된 팀 — 사진 옆에 '선택한 모양' 미리보기 칩(선택=노랑 · 적용됨=초록) -->
+     <span class="shape-pick-chip" id="matchAwayShapePick" hidden aria-label="선택한 어웨이 기본 모양 미리보기"><span class="away-shape-ic shape-pick-ic"><span class="away-shape-ch"></span></span><span class="shape-pick-tx"><span class="shape-pick-k" id="matchAwayShapePickK">선택</span><b id="matchAwayShapePickNm">방패</b></span></span>
      <!-- 324차 2번: 홈 로고 줄 1:1 미러 — 사진이 없을 때는 현재 선택된 기본 모양(방패/원형/육각) 미리보기가 같은 자리에 -->
      <span class="logo-preview away-shape-preview" id="matchAwayShapePreview" role="img" aria-label="어웨이 기본 엠블럼 미리보기"><span class="away-shape-ic"><span class="away-shape-ch"></span></span></span>
      <button type="button" class="applybtn" id="matchAwayLogoApply" aria-label="선택한 어웨이팀 로고를 방송 화면에 적용" disabled>적용</button>
@@ -5508,7 +5512,7 @@ body.mode-remote .tabs .tab-btn.tab-video:active,body.mode-remote .tab-btn.tab-v
     </div>
     <!-- 378차 ①: 홈·어웨이 100% 동일 — 홈도 기본 모양 6종(3×2) 선택·적용 -->
     <div class="mrow away-shape-row home-shape-row" id="homeShapeRow" role="group" aria-label="홈팀 기본 엠블럼 모양">
-     <strong class="mhead">홈 모양</strong>
+     <strong class="mhead">홈 모양<span class="shape-photo-note" id="homeShapePhotoNote" hidden>사진 사용 중 · 모양 쓰려면 위 [지우기]</span></strong>
      <span class="away-shape-btns" id="homeShapeBtns">
       <button type="button" class="away-shape-btn" data-home-shape="shield" aria-pressed="false" aria-label="홈팀 기본 모양 방패"><span class="away-shape-ic"><span class="away-shape-ch"></span></span><span class="away-shape-lb">방패</span></button>
       <button type="button" class="away-shape-btn" data-home-shape="circle" aria-pressed="false" aria-label="홈팀 기본 모양 원형"><span class="away-shape-ic"><span class="away-shape-ch"></span></span><span class="away-shape-lb">원형</span></button>
@@ -5520,7 +5524,7 @@ body.mode-remote .tabs .tab-btn.tab-video:active,body.mode-remote .tab-btn.tab-v
      <span class="logostate" id="homeShapeState">방패</span>
     </div>
     <div class="mrow away-shape-row" id="awayShapeRow" role="group" aria-label="어웨이 기본 엠블럼 모양">
-     <strong class="mhead">원정 모양</strong>
+     <strong class="mhead">원정 모양<span class="shape-photo-note" id="awayShapePhotoNote" hidden>사진 사용 중 · 모양 쓰려면 위 [지우기]</span></strong>
      <span class="away-shape-btns" id="awayShapeBtns">
       <button type="button" class="away-shape-btn" data-away-shape="shield" aria-pressed="false" aria-label="어웨이 기본 모양 방패"><span class="away-shape-ic"><span class="away-shape-ch"></span></span><span class="away-shape-lb">방패</span></button>
       <button type="button" class="away-shape-btn" data-away-shape="circle" aria-pressed="false" aria-label="어웨이 기본 모양 원형"><span class="away-shape-ic"><span class="away-shape-ch"></span></span><span class="away-shape-lb">원형</span></button>
@@ -6594,11 +6598,27 @@ function quickUndo(team){
  }
  if (idx === -1){
   showNotice("'" + teamName(team) + "'에 지울 입력이 없습니다.");
-  return;
+ } else {
+  arr[idx] = "";
  }
- arr[idx] = "";
- renderTeam(team);
- commitLocalChange();
+ /* 379차: O/X 로 자동 추가되어 5명을 넘어선 빈 칸은 [취소] 때 함께 줄인다.
+    양 팀 마지막 입력 위치 + 1 과 최소 5명(DEFAULT_COUNT) 중 큰 값까지 남기고 뒤쪽 빈 칸을 pop.
+    (예: 25칸까지 늘어난 상태에서 [취소] → 5칸으로 깔끔하게 복귀) */
+ let lastFilled = -1;
+ const L = Math.max(state.home.length, state.away.length);
+ for (let i = L - 1; i >= 0; i--){
+  if (((state.home[i] || "") !== "") || ((state.away[i] || "") !== "")){ lastFilled = i; break; }
+ }
+ const keep = Math.max(DEFAULT_COUNT, lastFilled + 1);
+ if (L > keep){
+  for (let i = L; i > keep; i--){ state.home.pop(); state.away.pop(); }
+ }
+ if (idx !== -1 || L > keep){
+  updateCountUI();
+  renderTeam("home");
+  renderTeam("away");
+  commitLocalChange();
+ }
 }
 function updateCountUI(){
  const n = state.home.length;
@@ -7581,6 +7601,7 @@ function renderLogoPreviews(){
  renderLogoPreview(matchHomeLogoPreviewBox, matchHomeLogoPreviewImg, pendingLogos.home, match.homeLogo);
  renderLogoPreview(matchAwayLogoPreviewBox, matchAwayLogoPreviewImg, pendingLogos.away, match.awayLogo);
  renderAwayShapePreview(); /* 324차 2번: 어웨이 줄 — 사진 없으면 선택된 기본 모양(방패/원형/육각) 미리보기 */
+ try { renderHomeShapePreview(); } catch (_) {} /* 379차: 홈 줄도 사진 지우기 등 상태 변화 때 즉시 갱신 */
 }
 /* === 324차 2번: 어웨이 줄 미리보기 슬롯 — 사진(대기/적용) 있으면 그 사진, 없으면 현재 선택된 기본 모양 SVG ===
    378차 ①: 홈 줄도 같은 함수(renderShapePreviewSide)로 1:1 미러 — 선택(대기) 모양 우선 */
@@ -14894,7 +14915,7 @@ function evSaveColors(bg, fg){
      <section class="pkq-center" aria-label="경기 상태와 타이머">
       <div class="pkq-controls">
        <div class="pkq-phasebar">
-        <button type="button" class="pkq-phase-toggle" id="quickPhaseToggle" aria-expanded="false" aria-controls="quickPhaseDrawer" aria-label="경기 상태 선택 — 눌러서 전반/후반/연장/종료 중 선택"><span class="pkq-phase-cur"><span class="pkq-phase-lab" data-pkq="phaseLabel">전반</span><span class="pkq-phase-caret" aria-hidden="true">▾</span></span><span class="pkq-phase-size" aria-hidden="true"><span class="pkq-phase-lab">연장 전반</span><span class="pkq-phase-caret">▾</span></span></button>
+        <button type="button" class="pkq-phase-toggle" id="quickPhaseToggle" aria-expanded="false" aria-controls="quickPhaseDrawer" aria-label="경기 상태 선택 — 눌러서 전반/후반/연장/종료 중 선택"><span class="pkq-phase-cur"><span class="pkq-phase-lab" data-pkq="phaseLabel">전반</span><span class="pkq-phase-caret" aria-hidden="true">▾</span></span><span class="pkq-phase-size" aria-hidden="true"><span class="pkq-phase-lab">연장 전반</span><span class="pkq-phase-caret">▾</span></span><span class="pkq-sc-onbadge" id="quickScOnBadge" hidden><span class="pkq-sc-onbadge-dot" aria-hidden="true"></span><span id="quickScOnBadgeTxt">하프 송출</span></span></button>
        </div>
        <!-- 378차 ③: '전반 ▾' 서랍 2줄 — 1줄(전반·후반·연장·종료) 그대로 + 아랫줄(하프타임·경기종료·닫기·승부차기) -->
        <div class="pkq-phase-drawer" id="quickPhaseDrawer" role="group" aria-label="경기 상태 선택" hidden>
@@ -14911,6 +14932,19 @@ function evSaveColors(bg, fg){
          <button type="button" class="pkq-phase pkq-ph2 endcard" id="quickPhaseEnd" aria-label="경기종료 화면 띄우기 또는 닫기 (확인창)">🏁 경기종료</button>
          <button type="button" class="pkq-phase pkq-ph2 close" id="quickPhaseHide" aria-label="하프타임·경기종료 화면 닫기 (확인창)">닫기</button>
          <button type="button" class="pkq-phase pkq-ph2 pk" id="quickPhasePk" aria-label="승부차기 서랍 열기 — 간편조작바 안에서 승부차기 조작">⚽ 승부차기</button>
+        </div>
+        <!-- 379차: 방송 전 눈으로 확인하는 16:9 미니 미리보기 (VS · 하프타임 · 경기종료) — 서랍이 열려 있을 때만 보임 -->
+        <div class="pkq-scp" id="quickScPreview" role="group" aria-label="방송 미리보기 — VS · 하프타임 · 경기종료 (송출 전 확인용)">
+         <div class="pkq-scp-head">
+          <span class="pkq-scp-tabs" role="tablist" aria-label="미리보기 화면 전환">
+           <button type="button" class="pkq-scp-tab" id="quickScpTabVs" data-qscp="vs" role="tab" aria-selected="false" aria-pressed="false">VS</button>
+           <button type="button" class="pkq-scp-tab" id="quickScpTabHalf" data-qscp="half" role="tab" aria-selected="true" aria-pressed="true">하프타임</button>
+           <button type="button" class="pkq-scp-tab" id="quickScpTabEnd" data-qscp="end" role="tab" aria-selected="false" aria-pressed="false">경기종료</button>
+          </span>
+          <span class="pkq-scp-status" id="quickScpStatus" aria-live="polite">미리보기 · 아직 방송 안 나감</span>
+          <a class="pkq-scp-open" id="quickScpVsOpen" href="vs.html?v=225" target="_blank" rel="noopener" hidden>VS 크게 열기 ↗</a>
+         </div>
+         <div class="pkq-scp-frame" id="quickScpFrame" aria-label="방송 화면 미리보기"></div>
         </div>
        </div>
        <div class="pkq-clockwrap" data-pkq="clockWrap">
@@ -18669,8 +18703,8 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
   var r = (gridEl && gridEl.getBoundingClientRect) ? gridEl.getBoundingClientRect() : null;
   var h = el.offsetHeight || 0;
   var below = r ? Math.round((r.bottom + 6) * 100) / 100 : 8;
-  if (r && (vh - below - 8) >= h){ el.style.top = below + "px"; el.style.bottom = "auto"; el.setAttribute("data-place", "below"); }
-  else { el.style.top = "auto"; el.style.bottom = "6px"; el.setAttribute("data-place", "bottom"); }
+  if (r && below >= 5 && (vh - below - 5) >= h){ el.style.top = below + "px"; el.style.bottom = "auto"; el.setAttribute("data-place", "below"); }
+  else { el.style.top = "auto"; el.style.bottom = "5px"; el.setAttribute("data-place", "bottom"); }
  }
  function stopPlaceTick(){ if (posTimer){ clearInterval(posTimer); posTimer = 0; } }
  function startPlaceTick(el){
@@ -19230,8 +19264,8 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
    var r = (gridEl && gridEl.getBoundingClientRect) ? gridEl.getBoundingClientRect() : null;
    var h = el.offsetHeight || 0;
    var below = r ? Math.round((r.bottom + 6) * 100) / 100 : 8;
-   if (r && (vh - below - 8) >= h){ el.style.top = below + "px"; el.style.bottom = "auto"; el.setAttribute("data-place", "below"); }
-   else { el.style.top = "auto"; el.style.bottom = "6px"; el.setAttribute("data-place", "bottom"); }
+   if (r && below >= 5 && (vh - below - 5) >= h){ el.style.top = below + "px"; el.style.bottom = "auto"; el.setAttribute("data-place", "below"); }
+   else { el.style.top = "auto"; el.style.bottom = "5px"; el.setAttribute("data-place", "bottom"); }
   }
   function setNote(msg, warn){
    if (note){ note.textContent = msg; note.classList.toggle("is-warn", !!warn); }
@@ -19456,8 +19490,8 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
   var r = (gridEl && gridEl.getBoundingClientRect) ? gridEl.getBoundingClientRect() : null;
   var h = drawer.offsetHeight || 0;
   var below = r ? Math.round((r.bottom + 6) * 100) / 100 : 8;
-  if (r && (vh - below - 8) >= h){ drawer.style.top = below + "px"; drawer.style.bottom = "auto"; drawer.setAttribute("data-place", "below"); }
-  else { drawer.style.top = "auto"; drawer.style.bottom = "6px"; drawer.setAttribute("data-place", "bottom"); }
+  if (r && below >= 5 && (vh - below - 5) >= h){ drawer.style.top = below + "px"; drawer.style.bottom = "auto"; drawer.setAttribute("data-place", "below"); }
+  else { drawer.style.top = "auto"; drawer.style.bottom = "5px"; drawer.setAttribute("data-place", "bottom"); }
  }
  function openPk(){
   if (isDisp()) return;
@@ -19574,6 +19608,492 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
  window.addEventListener("resize", function(){ if (opened) place(); });
  try { window.__pk378Q = { openPk: openPk, closePk: closePk, sync: sync, isOpen: function(){ return opened; }, el: function(){ return drawer; } }; } catch (e) {}
 })();
+</script>
+<style id="pk379Style">
+/* ============================================================================================
+   379차 remote.html 전용 스타일
+   ① 간편조작바 '전반 ▾' 서랍 — 16:9 미니 미리보기(#quickScPreview: VS · 하프타임 · 경기종료)
+     + 서랍이 열려 있을 때만 보임(닫히면 hidden → 0px) · 서랍은 378차 위치(위쪽 변) 그대로 두고 아래로만 자란다
+   ② '전반 ▾' 버튼 안 '하프 송출 / 종료 송출' 배지 — 절대배치(레이아웃 0px 변화)
+   ③ 팀·대회명 설정 — '사진 사용 중' 안내 · 옆에 선택 모양 미리보기 칩 · 모양 그리드 좌우 여백(탭 화살표 겹침 0) · 줄 간격
+   ④ 간편조작바 승부차기 서랍 — 순번 번호 또렷하게(노란 알약 제거 · 크게 · 흰색)
+   ============================================================================================ */
+
+/* ---------- ② '전반 ▾' 송출 중 배지 ---------- */
+#quickMatchOverlay .pkq-phase-toggle{position:relative}
+#quickMatchOverlay .pkq-phase-toggle > .pkq-sc-onbadge{position:absolute;right:-6px;top:-9px;z-index:4;display:inline-flex;align-items:center;justify-content:center;gap:2px;width:auto;height:auto;padding:2px 5px 2px 4px;border-radius:999px;border:1.5px solid #ddd6fe;background:linear-gradient(180deg,#8b5cf6,#6d28d9);color:#fff;font-size:9px;font-weight:900;line-height:1;letter-spacing:-.04em;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.55),0 0 0 1px rgba(109,40,217,.45);pointer-events:none}
+#quickMatchOverlay .pkq-phase-toggle > .pkq-sc-onbadge[hidden]{display:none!important}
+#quickMatchOverlay .pkq-sc-onbadge-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#fef08a;box-shadow:0 0 4px rgba(254,240,138,.95)}
+
+/* ---------- ① 미니 미리보기 (서랍 안) ---------- */
+#quickMatchOverlay .pkq-phase-drawer{transform:translateY(calc(-50% + var(--pkq-scp-shift, 0px)))}
+#quickMatchOverlay .pkq-scp{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;min-width:0;margin-top:4px;padding-top:4px;border-top:1px solid rgba(148,163,184,.35);box-sizing:border-box}
+#quickMatchOverlay .pkq-scp[hidden]{display:none!important}
+#quickMatchOverlay .pkq-scp-head{display:flex;align-items:center;gap:3px;width:100%;min-width:0}
+#quickMatchOverlay .pkq-scp-tabs{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px}
+#quickMatchOverlay .pkq-scp-tab{display:inline-flex;align-items:center;justify-content:center;height:clamp(19px,2.4vh,23px);padding:0 clamp(6px,1.5vw,9px);border-radius:999px;border:1.5px solid #475569;background:#17253a;color:#cbd5e1;font-size:clamp(9.5px,2.3vh,11px);font-weight:900;line-height:1;letter-spacing:-.02em;white-space:nowrap;cursor:pointer}
+#quickMatchOverlay .pkq-scp-tab[aria-pressed="true"]{background:linear-gradient(180deg,#7adccd,#4bb3a3);border-color:#9fe6d9;color:#052622;box-shadow:0 0 0 1px rgba(159,230,217,.5)}
+#quickMatchOverlay .pkq-scp-tab[data-qscp="half"][aria-pressed="true"]{background:linear-gradient(180deg,#8b5cf6,#6d28d9);border-color:#ddd6fe;color:#fff;box-shadow:0 0 0 1px rgba(196,181,253,.4)}
+#quickMatchOverlay .pkq-scp-tab[data-qscp="end"][aria-pressed="true"]{background:linear-gradient(180deg,#7c3aed,#5b21b6);border-color:#c4b5fd;color:#fff;box-shadow:0 0 0 1px rgba(196,181,253,.35)}
+/* VS 탭이 선택되면 VS 크게 열기 버튼이 먼저 보이도록 탭 순서는 VS·하프타임·경기종료 그대로 */
+#quickMatchOverlay .pkq-scp-status{flex:1 1 auto;min-width:0;text-align:right;font-size:clamp(9px,2.2vh,10.5px);font-weight:900;line-height:1.1;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+#quickMatchOverlay .pkq-scp-status.is-on{color:#fde68a;text-shadow:0 0 6px rgba(253,224,71,.45)}
+#quickMatchOverlay .pkq-scp-open{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:clamp(19px,2.4vh,23px);padding:0 clamp(6px,1.6vw,9px);border-radius:999px;border:1.5px solid #7dd3fc;background:linear-gradient(180deg,#0ea5e9,#0369a1);color:#fff;font-size:clamp(9.5px,2.3vh,11px);font-weight:900;line-height:1;letter-spacing:-.02em;white-space:nowrap;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+#quickMatchOverlay .pkq-scp-open[hidden]{display:none!important}
+#quickMatchOverlay .pkq-scp-frame{position:relative;width:100%;max-width:312px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;border:1.5px solid #4b7ba8;background:#08111d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 4px 12px rgba(0,0,0,.55);container-type:inline-size;box-sizing:border-box}
+@media (max-height:480px){
+ #quickMatchOverlay .pkq-scp-frame{max-width:180px}
+ #quickMatchOverlay .pkq-scp{margin-top:3px;padding-top:3px;gap:2px}
+}
+/* 미리보기 화면(16:9) 공통 */
+#quickMatchOverlay .pkq-scp-screen{position:absolute;inset:0;overflow:hidden}
+#quickMatchOverlay .pkq-scp-sc{display:flex;align-items:center;justify-content:center;padding:2.2cqw;background:radial-gradient(120% 95% at 50% 0%,#1a3350 0%,#0d1a2d 52%,#070d17 100%)}
+#quickMatchOverlay .pkq-scp-card{width:90%;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:.9cqw;padding:2.2cqw 3.4cqw 2.6cqw;border-radius:3cqw;background:#0d1926;border:.5cqw solid #4b9e90;box-shadow:0 1.4cqw 3.4cqw rgba(0,0,0,.62);text-align:center;box-sizing:border-box}
+#quickMatchOverlay .pkq-scp-badge{display:inline-flex;align-items:center;justify-content:center;padding:.6cqw 2.6cqw;border-radius:999px;background:#d99b1e;color:#1f1400;font-size:2.85cqw;font-weight:800;letter-spacing:.04em;line-height:1.15;white-space:nowrap}
+#quickMatchOverlay .pkq-scp-badge.is-end{background:#ef4444;color:#0b1220}
+#quickMatchOverlay .pkq-scp-title{max-width:100%;font-size:2.95cqw;font-weight:700;color:#e6eef5;line-height:1.22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quickMatchOverlay .pkq-scp-stage{max-width:100%;font-size:2.4cqw;font-weight:600;color:#9fd8ce;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quickMatchOverlay .pkq-scp-teams{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:2.4cqw;margin-top:.9cqw}
+#quickMatchOverlay .pkq-scp-team{display:flex;flex-direction:column;align-items:center;gap:1.1cqw;min-width:0}
+#quickMatchOverlay .pkq-scp-emblem{position:relative;flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:12.4cqw;height:12.4cqw}
+#quickMatchOverlay .pkq-scp-name{max-width:100%;font-size:2.95cqw;font-weight:700;color:#f1f5f9;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quickMatchOverlay .pkq-scp-scores{display:flex;align-items:center;align-self:center;gap:2.1cqw}
+#quickMatchOverlay .pkq-scp-num{min-width:10.8cqw;padding:1.4cqw 2.4cqw;border-radius:2.2cqw;background:#102532;border:.45cqw solid var(--scp-c,#f07f2a);color:#f1f5f9;font-size:7.2cqw;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;text-align:center;box-sizing:border-box}
+#quickMatchOverlay .pkq-scp-sep{font-size:5cqw;font-weight:800;color:#9fd8ce;line-height:1}
+/* 스코어카드 미리보기 엠블럼 — 방송 스코어카드와 같은 규칙(HK 홈 = 원형 HK 크레스트 / 사진 / 6종 기본 모양) */
+#quickMatchOverlay .pkq-scp-emblem .pkq-scp-logoimg{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%;background:#fff;border:.45cqw solid var(--scp-c,#f07f2a);padding:.6cqw;box-sizing:border-box}
+#quickMatchOverlay .pkq-scp-emblem .pkq-scp-logoimg.is-hk{border:0;padding:0;background:transparent;border-radius:50%;filter:drop-shadow(0 0 .35cqw rgba(255,255,255,.3))}
+#quickMatchOverlay .pkq-scp-emblem .pkq-scp-shape{position:absolute;left:0;top:0;width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 .15cqw .25cqw rgba(0,0,0,.55))}
+#quickMatchOverlay .pkq-scp-emblem .pkq-scp-shape-ch{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;padding-top:.35cqw;font-size:4.1cqw;font-weight:900;line-height:1;letter-spacing:-.05em;color:#fff;-webkit-text-stroke:.1cqw rgba(4,8,14,.62);paint-order:stroke fill;white-space:nowrap}
+/* VS 포스터 미리보기 (vs.html 배경·구도 비율 그대로) */
+#quickMatchOverlay .pkq-scp-vs{background-color:#081320;background-size:cover;background-position:center}
+#quickMatchOverlay .pkq-scp-vs.is-crimson{background-image:radial-gradient(58% 82% at 22% 46%,rgba(220,38,38,.58) 0%,rgba(220,38,38,0) 62%),radial-gradient(58% 82% at 78% 46%,rgba(37,99,235,.58) 0%,rgba(37,99,235,0) 62%),linear-gradient(180deg,#1a0a10 0%,#0b1220 55%,#12060a 100%)}
+#quickMatchOverlay .pkq-scp-vs.is-emerald{background-image:radial-gradient(58% 82% at 22% 46%,rgba(16,185,129,.52) 0%,rgba(16,185,129,0) 62%),radial-gradient(58% 82% at 78% 46%,rgba(250,204,21,.42) 0%,rgba(250,204,21,0) 62%),linear-gradient(180deg,#04201a 0%,#071722 55%,#031712 100%)}
+#quickMatchOverlay .pkq-scp-vspill{position:absolute;left:50%;display:inline-flex;align-items:center;justify-content:center;max-width:84%;padding:.75cqw 2.3cqw;border-radius:999px;background:rgba(8,14,24,.82);border:.3cqw solid var(--vs-accent,#7ee2d1);color:#fff;font-size:2.05cqw;font-weight:900;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 .6cqw 1.6cqw rgba(0,0,0,.55);box-sizing:border-box;text-shadow:0 .1cqw .3cqw rgba(0,0,0,.78)}
+#quickMatchOverlay .pkq-scp-vspill.is-title{transform:translate(-50%,-50%)}
+#quickMatchOverlay .pkq-scp-vspill.is-venue{transform:translate(-50%,-50%);color:var(--vs-accent,#7ee2d1)}
+#quickMatchOverlay .pkq-scp-vsmark{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) skewX(-8deg);font-size:13cqw;font-weight:900;line-height:1;letter-spacing:-.02em;font-style:italic;background:linear-gradient(180deg,#ffffff 0%,#d8e2ee 42%,#93a3b8 58%,#f1f6fb 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 .35cqw .3cqw rgba(0,0,0,.7))}
+#quickMatchOverlay .pkq-scp-vsemb{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}
+#quickMatchOverlay .pkq-scp-vsemb .pkq-scp-logoimg{display:block;width:100%;height:100%;object-fit:contain;border-radius:16%;filter:drop-shadow(0 .5cqw .8cqw rgba(0,0,0,.55))}
+#quickMatchOverlay .pkq-scp-vsemb .pkq-scp-logoimg.is-hk{border-radius:50%}
+#quickMatchOverlay .pkq-scp-vsemb .pkq-scp-shape{position:absolute;left:0;top:0;width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 .4cqw .7cqw rgba(0,0,0,.55))}
+#quickMatchOverlay .pkq-scp-vsemb .pkq-scp-shape-ch{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;padding-top:.7cqw;font-size:7.4cqw;font-weight:900;line-height:1;letter-spacing:-.05em;color:#fff;-webkit-text-stroke:.2cqw rgba(4,8,14,.62);paint-order:stroke fill;white-space:nowrap}
+#quickMatchOverlay .pkq-scp-vsname{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;max-width:41%;padding:1cqw 2.5cqw;border-radius:2.2cqw;border:.32cqw solid var(--vs-nc,#f07f2a);background:var(--vs-nbg,rgba(9,16,26,.72));color:#fff;font-size:2.65cqw;font-weight:900;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;text-shadow:0 .15cqw .4cqw rgba(0,0,0,.75);box-shadow:0 .5cqw 1.2cqw rgba(0,0,0,.5)}
+
+/* ---------- ③ 팀·대회명 설정 — 사진 사용 중 안내 · 선택 모양 칩 · 여백 ---------- */
+/* 모양 줄과 위 로고 줄 사이 호흡 */
+#homeShapeRow{margin-top:10px!important}
+#awayShapeRow{margin-top:10px!important}
+/* 좌우 탭 화살표(#pkSidePrevBtn/#pkSideNextBtn: fixed 28px, x 2~30 / 382~410)가 모양 버튼을 가리지 않도록 그리드 양옆 20px 여백 */
+#homeShapeRow > .away-shape-btns,#awayShapeRow > .away-shape-btns{margin-left:20px;margin-right:20px}
+#homeShapeRow > .mhead,#awayShapeRow > .mhead{display:inline-flex;align-items:center;gap:6px}
+.shape-photo-note{display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:999px;border:1px solid rgba(251,191,36,.6);background:rgba(245,158,11,.16);color:#fde68a;font-size:9.5px;font-weight:800;line-height:1.2;letter-spacing:-.03em;white-space:nowrap}
+.shape-photo-note[hidden]{display:none!important}
+/* 사진이 등록된 팀: 사진 옆에 '선택한 모양' 미리보기 칩(선택=노랑 · 적용됨=초록) */
+.shape-pick-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:30px;padding:0 8px 0 3px;border-radius:999px;border:1.5px solid #fbbf24;background:rgba(120,53,15,.42);color:#fde68a;font-size:10px;font-weight:900;line-height:1;letter-spacing:-.03em;white-space:nowrap;box-sizing:border-box;box-shadow:0 0 0 1.5px rgba(251,191,36,.22)}
+.shape-pick-chip[hidden]{display:none!important}
+.shape-pick-chip .shape-pick-ic{width:24px!important;height:24px!important}
+.shape-pick-chip .shape-pick-ic .away-shape-ch{font-size:7.6px}
+.shape-pick-chip .shape-pick-tx{display:inline-flex;align-items:center;gap:2px}
+.shape-pick-chip .shape-pick-k{font-weight:800;opacity:.92}
+.shape-pick-chip[data-state="applied"]{border-color:#4ade80;background:rgba(20,83,45,.5);color:#bbf7d0;box-shadow:0 0 0 1.5px rgba(74,222,128,.2)}
+@media (max-width:420px){
+ .shape-pick-chip{padding:0 6px 0 2px;font-size:9.5px}
+ .shape-photo-note{font-size:9px;padding:2px 5px}
+}
+
+/* ---------- ④ 승부차기 서랍 순번 번호 — 노란 알약 제거 · 크게 · 또렷하게 ---------- */
+#quickMatchOverlay .pkq-pk-cell{gap:2px!important;justify-content:center}
+#quickMatchOverlay .pkq-pk-cell .num{display:block;min-width:0!important;margin:0!important;padding:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important;font-size:clamp(10px,2.8vh,12px)!important;font-weight:800!important;color:#cbd5e1!important;line-height:1!important;letter-spacing:0!important}
+#quickMatchOverlay .pkq-pk-cell.is-o .num{color:#ffffff!important}
+#quickMatchOverlay .pkq-pk-cell.is-x .num{color:#ffffff!important}
+#quickMatchOverlay .pkq-pk-cell .res{font-size:clamp(13px,3.6vh,16px)!important}
+
+/* ---------- ⑤ 모든 간편조작바 서랍 공통 안전 영역 (짧은 플로팅 팝업·가로 844×390·280 포함) ----------
+   머리(제목·[닫기]·[📺 방송 보임]) 와 발끝([취소]/[적용]) 은 항상 화면 안 고정, 가운데 내용만 스크롤.
+   max-height 로 화면보다 커지지 않게 막아 bottom:5px 배치에서도 top >= 5px 보장 */
+#quickMatchOverlay .pkq-dr{display:flex!important;flex-direction:column!important;max-height:calc(100vh - 10px)!important;max-height:calc(100dvh - 10px)!important;overflow:hidden!important}
+#quickMatchOverlay .pkq-dr > *{flex:0 0 auto;min-height:0}
+#quickMatchOverlay .pkq-dr > .pkq-dr-body{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:5px}
+#quickMatchOverlay .pkq-dr.pkq-pk-drawer > .pkq-dr-body{gap:4px}
+#quickMatchOverlay .pkq-dr > .pkq-dr-head,#quickMatchOverlay .pkq-dr > .pkq-dr-foot,
+#quickMatchOverlay .pkq-dr > .pkq-pk-head,#quickMatchOverlay .pkq-dr > .pkq-pk-first{flex:0 0 auto!important}
+/* '전반 ▾' 서랍도 어떤 높이에서도 화면 밖으로 넘치지 않게(세로 스크롤 허용) */
+#quickMatchOverlay .pkq-phase-drawer{max-height:calc(100vh - 10px);max-height:calc(100dvh - 10px);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+/* 가로·짧은 화면: 팀 설정(엠블럼) 서랍을 촘촘하게 — 팀 이름 + 사진/없음 + 6모양 + 8색 + 취소/적용이 한눈에 */
+@media (max-height:480px){
+ #quickMatchOverlay .pkq-em-drawer{padding:5px 8px!important;gap:3px!important}
+ #quickMatchOverlay .pkq-em-drawer > .pkq-dr-body{gap:3px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-dr-head{min-height:18px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-row{min-height:28px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-lab{min-height:28px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-input{height:28px!important;font-size:13.5px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-emb{gap:3px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-em-row{gap:5px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-em-shapes{gap:5px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-em-btn{height:28px!important;font-size:11px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-em-shape{height:32px!important;font-size:10.5px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-tm-color{min-height:28px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-tc-sw{max-width:28px!important}
+ #quickMatchOverlay .pkq-em-drawer .pkq-dr-foot button{height:30px!important;font-size:12px!important}
+ /* 승부차기 서랍: 칸 높이·간격을 살짝 줄여 스크롤을 줄임 */
+ #quickMatchOverlay .pkq-pk-drawer{padding:5px 8px!important;gap:3px!important}
+ #quickMatchOverlay .pkq-pk-drawer > .pkq-dr-body{gap:3px!important}
+ #quickMatchOverlay .pkq-pk-drawer .pkq-pk-cell{height:clamp(28px,8.6vh,34px)!important}
+ #quickMatchOverlay .pkq-pk-drawer .pkq-pk-btns button{height:clamp(28px,8.6vh,34px)!important}
+ #quickMatchOverlay .pkq-pk-drawer .pkq-pk-vis,#quickMatchOverlay .pkq-pk-drawer .pkq-pk-close,
+ #quickMatchOverlay .pkq-pk-drawer .pkq-pk-fbtn{height:clamp(24px,7vh,28px)!important}
+}
+@media (max-height:320px){
+ #quickMatchOverlay .pkq-scp-frame{max-width:118px}
+ #quickMatchOverlay .pkq-scp{margin-top:2px;padding-top:2px}
+}
+
+</style>
+<script id="pk379Script">
+/* === 379차 스크립트 ===
+   ① 간편조작바 '전반 ▾' 서랍 안 16:9 미니 미리보기 (VS · 하프타임 · 경기종료) + '송출 중' 배지
+   ② 팀·대회명 설정: '사진 사용 중' 안내 · 사진 옆 '선택한 모양' 미리보기 칩
+   ③ 승부차기 취소(undo) 시 자동으로 늘어난 빈 칸(5명 초과) 되돌리기 — quickUndo 는 본문 패치에서 직접 수정 */
+(function(){
+ var ov = document.getElementById("quickMatchOverlay");
+ if (!ov) return;
+ try { if (typeof isDisplayMode !== "undefined" && isDisplayMode) return; } catch (e) {}
+ var drawer = document.getElementById("quickPhaseDrawer");
+ var toggle = document.getElementById("quickPhaseToggle");
+ var pv = document.getElementById("quickScPreview");
+ var frame = document.getElementById("quickScpFrame");
+ var statusEl = document.getElementById("quickScpStatus");
+ var vsOpen = document.getElementById("quickScpVsOpen");
+ if (!drawer || !toggle || !pv || !frame) return;
+ var tabs = Array.prototype.slice.call(pv.querySelectorAll(".pkq-scp-tab"));
+ var onBadge = document.getElementById("quickScOnBadge");
+ var onBadgeTxt = document.getElementById("quickScOnBadgeTxt");
+ var gridEl = ov.querySelector(".pkq-grid");
+
+ var curTab = "half";
+ var lastSig = "";
+ var uidSeq = 0;
+ var lastShift = null;
+
+ function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+   return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c];
+  });
+ }
+ function hkCrest(){ try { if (typeof PK318_HK_CIRCLE === "string") return PK318_HK_CIRCLE; } catch (e) {} return ""; }
+ function teamLabel(side){
+  try { if (typeof teamName === "function") return String(teamName(side) || ""); } catch (e) {}
+  return "";
+ }
+ function onAirSc(){
+  try { if (typeof extra === "object" && extra && (extra.sc === "half" || extra.sc === "end")) return extra.sc; } catch (e) {}
+  return "";
+ }
+ function pickData(){
+  var d = { hn: "홈팀", an: "원정팀", hs: 0, as: 0, hc: "#f07f2a", ac: "#1c7ed6", title: "", stage: "", hlogo: "", alogo: "", hsh: "shield", ash: "shield", venue: "", style: 1, showMeta: true, isHK: false };
+  d.hn = teamLabel("home") || "홈팀";
+  d.an = teamLabel("away") || "원정팀";
+  try {
+   if (typeof match === "object" && match){
+    d.hs = (match.homeScore == null ? 0 : match.homeScore);
+    d.as = (match.awayScore == null ? 0 : match.awayScore);
+    d.hc = match.homeColor || "#f07f2a";
+    d.ac = match.awayColor || "#1c7ed6";
+    d.title = String(match.title || "").trim();
+    d.stage = String(match.stage || "").trim();
+    d.hlogo = String(match.homeLogo || "");
+    d.alogo = String(match.awayLogo || "");
+   }
+  } catch (e) {}
+  try { d.hsh = pkHomeShape(); d.ash = pkAwayShape(); } catch (e) {}
+  try { if (typeof extra === "object" && extra) d.venue = String(extra.venueName || "").trim(); } catch (e) {}
+  try { var st = Number(localStorage.getItem("pk_vs_style") || "1"); d.style = (st >= 1 && st <= 5) ? st : 1; } catch (e) {}
+  try { d.showMeta = (localStorage.getItem("pk_vs_show_meta") !== "0"); } catch (e) {}
+  try { d.isHK = (typeof pkHomeIsHK === "function") ? !!pkHomeIsHK() : /hk/i.test(d.hn); } catch (e) { d.isHK = /hk/i.test(d.hn); }
+  return d;
+ }
+ function sigOf(d, tab, sc){
+  var lg = function(s){ return s ? (s.length + ":" + s.slice(0, 20) + "|" + s.slice(-20)) : ""; };
+  return [tab, sc, d.hn, d.an, d.hs, d.as, d.hc, d.ac, d.title, d.stage, d.hsh, d.ash, d.venue, d.style, d.showMeta ? 1 : 0, d.isHK ? 1 : 0, lg(d.hlogo), lg(d.alogo)].join("\u0001");
+ }
+ /* 기본 모양 엠블럼(6종) — 378차 규칙(홈·어웨이 각자 모양·팀색) 그대로 */
+ function shapeSvg(side, shape){
+  try {
+   var st = pkShieldColorsForSide(side);
+   var uid = "pkv379_" + (++uidSeq) + (side === "away" ? "a" : "h");
+   return window.__pkMiniShieldSvg(uid, st, shape).replace("class=\"pk-mshield\"", "class=\"pkq-scp-shape\"");
+  } catch (e) { return ""; }
+ }
+ function emblemInner(side, ctx, d){
+  var name = side === "away" ? d.an : d.hn;
+  var logo = side === "away" ? d.alogo : d.hlogo;
+  var isHK = (side === "home") && d.isHK;
+  var crest = hkCrest();
+  if (ctx === "sc"){
+   /* 방송 스코어카드(_scApplyLogo)와 동일: HK 홈 = 원형 HK 크레스트 / 그 외 사진 있으면 사진 / 없으면 6종 기본 모양 */
+   if (isHK && crest) return "<img class=\"pkq-scp-logoimg is-hk\" alt=\"\" src=\"" + crest + "\">";
+   if (logo) return "<img class=\"pkq-scp-logoimg\" alt=\"\" src=\"" + esc(logo) + "\">";
+  } else {
+   /* VS 포스터: 사진 있으면 사진 / 없으면 HK 는 HK 크레스트, 비HK 홈·어웨이는 6종 기본 모양 */
+   if (logo) return "<img class=\"pkq-scp-logoimg" + (isHK ? " is-hk" : "") + "\" alt=\"\" src=\"" + esc(logo) + "\">";
+   if (isHK && crest) return "<img class=\"pkq-scp-logoimg is-hk\" alt=\"\" src=\"" + crest + "\">";
+  }
+  var shape = side === "away" ? d.ash : d.hsh;
+  var ch = "";
+  try { ch = pkShapePreviewChar(side, name); } catch (e) { ch = String(name || "?").trim().slice(0, 2); }
+  var color = "#ffffff", stroke = "rgba(4,8,14,0.62)";
+  try { var tc = pkShapeTextColors(pkShieldColorsForSide(side)); color = tc.color; stroke = tc.stroke; } catch (e) {}
+  return shapeSvg(side, shape) + "<span class=\"pkq-scp-shape-ch\" style=\"color:" + color + ";-webkit-text-stroke-color:" + stroke + "\">" + esc(ch) + "</span>";
+ }
+ function htmlSc(tab, d){
+  var isEnd = tab === "end";
+  var badge = isEnd ? "FULL TIME · 경기 종료" : "HALF TIME · 하프타임";
+  var h = "<div class=\"pkq-scp-screen pkq-scp-sc\">";
+  h += "<div class=\"pkq-scp-card\">";
+  h += "<div class=\"pkq-scp-badge" + (isEnd ? " is-end" : "") + "\">" + badge + "</div>";
+  if (d.title) h += "<div class=\"pkq-scp-title\">" + esc(d.title) + "</div>";
+  if (d.stage) h += "<div class=\"pkq-scp-stage\">" + esc(d.stage) + "</div>";
+  h += "<div class=\"pkq-scp-teams\">";
+  h += "<div class=\"pkq-scp-team home\"><span class=\"pkq-scp-emblem\" style=\"--scp-c:" + esc(d.hc) + "\">" + emblemInner("home", "sc", d) + "</span><span class=\"pkq-scp-name\">" + esc(d.hn) + "</span></div>";
+  h += "<div class=\"pkq-scp-scores\"><span class=\"pkq-scp-num home\" style=\"--scp-c:" + esc(d.hc) + "\">" + esc(d.hs) + "</span><span class=\"pkq-scp-sep\">:</span><span class=\"pkq-scp-num away\" style=\"--scp-c:" + esc(d.ac) + "\">" + esc(d.as) + "</span></div>";
+  h += "<div class=\"pkq-scp-team away\"><span class=\"pkq-scp-emblem\" style=\"--scp-c:" + esc(d.ac) + "\">" + emblemInner("away", "sc", d) + "</span><span class=\"pkq-scp-name\">" + esc(d.an) + "</span></div>";
+  h += "</div></div></div>";
+  return h;
+ }
+ /* vs.html STYLES 와 같은 구도 비율(1920×1080 기준 %) — 1~3 은 배경 그림, 4·5 는 CSS 절차 배경 */
+ var VS_STYLES = {
+  1: { src: "vs-style-1-stadium.png", lx: 22.8, rx: 77.2, cy: 45.5, r: 23.0, ny: 79.0, accent: "#7ee2d1", nbg: "rgba(9,16,26,.72)", titleTop: 22.8, venueTop: 68.9 },
+  2: { src: "vs-style-2-gold.png", lx: 22.2, rx: 77.8, cy: 49.2, r: 22.2, ny: 81.8, accent: "#f2d27d", nbg: "rgba(10,14,22,.78)", titleTop: 22.8, venueTop: 70.6 },
+  3: { src: "vs-style-3-split.png", lx: 22.2, rx: 77.8, cy: 46.8, r: 22.2, ny: 79.0, accent: "#7ee2d1", nbg: "rgba(8,12,20,.76)", titleTop: 22.8, venueTop: 68.9 },
+  4: { proc: "crimson", lx: 22.8, rx: 77.2, cy: 45.5, r: 23.0, ny: 79.0, accent: "#ff9aa5", nbg: "rgba(10,14,26,.78)", titleTop: 22.8, venueTop: 68.9, vs: true },
+  5: { proc: "emerald", lx: 22.8, rx: 77.2, cy: 45.5, r: 23.0, ny: 79.0, accent: "#f0d98a", nbg: "rgba(6,22,18,.78)", titleTop: 22.8, venueTop: 68.9, vs: true }
+ };
+ function htmlVs(d){
+  var st = VS_STYLES[d.style] || VS_STYLES[1];
+  var cls = "pkq-scp-screen pkq-scp-vs is-st" + d.style + (st.proc ? " is-" + st.proc : "");
+  var h = "<div class=\"" + cls + "\" style=\"--vs-accent:" + st.accent + ";--vs-nbg:" + st.nbg + ";background-image:url(" + (st.src || "none") + ")\">";
+  if (d.showMeta && d.title) h += "<span class=\"pkq-scp-vspill is-title\" style=\"top:" + st.titleTop + "%\">" + esc(d.title) + "</span>";
+  if (d.showMeta && d.venue) h += "<span class=\"pkq-scp-vspill is-venue\" style=\"top:" + st.venueTop + "%\">" + esc(d.venue) + "</span>";
+  if (st.vs) h += "<span class=\"pkq-scp-vsmark\" aria-hidden=\"true\">VS</span>";
+  h += "<span class=\"pkq-scp-vsemb\" style=\"left:" + st.lx + "%;top:" + st.cy + "%;width:" + st.r + "cqw;height:" + st.r + "cqw\">" + emblemInner("home", "vs", d) + "</span>";
+  h += "<span class=\"pkq-scp-vsemb\" style=\"left:" + st.rx + "%;top:" + st.cy + "%;width:" + st.r + "cqw;height:" + st.r + "cqw\">" + emblemInner("away", "vs", d) + "</span>";
+  h += "<span class=\"pkq-scp-vsname\" style=\"left:" + st.lx + "%;top:" + st.ny + "%;--vs-nc:" + esc(d.hc) + "\">" + esc(d.hn) + "</span>";
+  h += "<span class=\"pkq-scp-vsname\" style=\"left:" + st.rx + "%;top:" + st.ny + "%;--vs-nc:" + esc(d.ac) + "\">" + esc(d.an) + "</span>";
+  h += "</div>";
+  return h;
+ }
+ function updateOnBadge(sc){
+  if (!onBadge) return;
+  var show = (sc === "half" || sc === "end");
+  var t = sc === "half" ? "하프 송출" : (sc === "end" ? "종료 송출" : "");
+  if (t && onBadgeTxt && onBadgeTxt.textContent !== t) onBadgeTxt.textContent = t;
+  if (onBadge.hidden === show) onBadge.hidden = !show;
+ }
+ function updateHead(sc){
+  var st = "";
+  if (curTab === "vs") st = "미리보기 · 송출은 VS 화면";
+  else if (sc && sc === curTab) st = "📺 방송 송출 중";
+  else if (sc) st = "미리보기 · 지금 " + (sc === "half" ? "하프" : "종료") + " 송출 중";
+  else st = "미리보기 · 아직 방송 안 나감";
+  if (statusEl){
+   if (statusEl.textContent !== st) statusEl.textContent = st;
+   statusEl.classList.toggle("is-on", !!sc && sc === curTab);
+  }
+  tabs.forEach(function(b){
+   var on = b.getAttribute("data-qscp") === curTab;
+   if (b.getAttribute("aria-pressed") !== String(on)) b.setAttribute("aria-pressed", on ? "true" : "false");
+   if (b.getAttribute("aria-selected") !== String(on)) b.setAttribute("aria-selected", on ? "true" : "false");
+   b.classList.toggle("is-on", on);
+  });
+  if (vsOpen && vsOpen.hidden === (curTab === "vs")) vsOpen.hidden = (curTab !== "vs");
+  frame.classList.toggle("is-vs", curTab === "vs");
+ }
+ function scaleOf(){
+  try {
+   if (gridEl){
+    var tr = getComputedStyle(gridEl).transform;
+    if (tr && tr !== "none"){
+     var m = tr.match(/matrix\(([-\d.]+)/);
+     if (m){ var a = parseFloat(m[1]); if (a > 0) return a; }
+    }
+   }
+  } catch (e) {}
+  return 1;
+ }
+ /* 서랍은 378차의 위쪽 변 위치를 그대로 두고 아래로만 자란다: translateY(-50% + 미리보기 높이/2), 화면 밖으로 나가면 안쪽으로 밀어 넣음 */
+ function fit(){
+  if (drawer.hidden) return;
+  var sc = scaleOf();
+  var mt = 0;
+  try { mt = parseFloat(getComputedStyle(pv).marginTop) || 0; } catch (e) {}
+  var add = pv.offsetHeight + mt;
+  if (!(add > 0)) return;
+  var shift = add / 2;
+  if (lastShift != null && Math.abs(shift - lastShift) > 0.05){
+   drawer.style.setProperty("--pkq-scp-shift", shift.toFixed(2) + "px");
+  } else if (lastShift == null){
+   drawer.style.setProperty("--pkq-scp-shift", shift.toFixed(2) + "px");
+  }
+  var r = drawer.getBoundingClientRect();
+  var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+  var d = 0;
+  if (r.bottom > vh - 4) d = (vh - 4 - r.bottom) / sc;
+  if (r.top + d * sc < 4) d = (4 - r.top) / sc;
+  if (Math.abs(d) > 0.05){
+   shift += d;
+   drawer.style.setProperty("--pkq-scp-shift", shift.toFixed(2) + "px");
+  }
+  lastShift = shift;
+ }
+ function syncPreview(force){
+  var sc = onAirSc();
+  updateOnBadge(sc);
+  updateHead(sc);
+  if (drawer.hidden) return;
+  var d = pickData();
+  var sig = sigOf(d, curTab, sc);
+  if (!force && sig === lastSig) return;
+  lastSig = sig;
+  frame.innerHTML = curTab === "vs" ? htmlVs(d) : htmlSc(curTab, d);
+  frame.setAttribute("data-tab", curTab);
+  frame.setAttribute("data-onair", sc && sc === curTab ? "1" : "0");
+  try { window.__pk379Q = { tab: curTab, sig: sig, data: d, onair: sc }; } catch (e) {}
+  lastShift = null;
+  fit();
+ }
+ function defaultTab(){
+  var sc = onAirSc();
+  curTab = (sc === "half" || sc === "end") ? sc : "half";
+  lastSig = "";
+ }
+ tabs.forEach(function(b){
+  b.addEventListener("click", function(){
+   var t = b.getAttribute("data-qscp");
+   if (t !== "vs" && t !== "half" && t !== "end") return;
+   curTab = t;
+   lastSig = "";
+   syncPreview(true);
+   try { window.__pk379Q = { tab: curTab, sig: lastSig, onair: onAirSc() }; } catch (e) {}
+  });
+ });
+ /* 서랍 열림/닫힘 감지 → 기본 탭 결정 + 즉시 렌더 + 위치 맞춤 */
+ try {
+  new MutationObserver(function(){
+   if (drawer.hidden) return;
+   defaultTab();
+   syncPreview(true);
+   setTimeout(function(){ if (!drawer.hidden) fit(); }, 80);
+  }).observe(drawer, { attributes: true, attributeFilter: ["hidden"] });
+ } catch (e) {}
+ try {
+  new MutationObserver(function(){
+   if (ov.hidden) return;
+   syncPreview(false);
+  }).observe(ov, { attributes: true, attributeFilter: ["hidden"] });
+ } catch (e) {}
+ window.addEventListener("resize", function(){ if (!drawer.hidden) { lastShift = null; fit(); } });
+ window.addEventListener("orientationchange", function(){ setTimeout(function(){ if (!drawer.hidden) { lastShift = null; fit(); } }, 150); });
+
+ /* ============ ④ 모든 간편조작바 서랍: 머리·발끝 고정 + 가운데만 세로 스크롤 ============ */
+ var DRAWER_IDS = ["quickTeamColorDrawer", "quickEmblemDrawer", "quickHomeNameDrawer", "quickAwayNameDrawer", "quickPkDrawer"];
+ function wrapDrawer(d){
+  if (!d || d.getAttribute("data-pk379wrap") === "1") return;
+  var keepSel = ".pkq-dr-head, .pkq-dr-foot, .pkq-pk-head, .pkq-pk-first";
+  var kids = Array.prototype.slice.call(d.children);
+  var body = document.createElement("div");
+  body.className = "pkq-dr-body";
+  var inserted = false;
+  kids.forEach(function(k){
+   try { if (k.matches && k.matches(keepSel)) return; } catch (e) {}
+   if (!inserted){ d.insertBefore(body, k); inserted = true; }
+   body.appendChild(k);
+  });
+  if (!inserted) d.appendChild(body);
+  d.setAttribute("data-pk379wrap", "1");
+ }
+ function wrapAllDrawers(){
+  DRAWER_IDS.forEach(function(id){ try { wrapDrawer(document.getElementById(id)); } catch (e) {} });
+ }
+ try {
+  new MutationObserver(function(){ wrapAllDrawers(); }).observe(ov, { childList: true });
+ } catch (e) {}
+
+ /* ============ ② 팀·대회명 설정 — 사진 사용 중 안내 + 사진 옆 '선택한 모양' 미리보기 칩 ============ */
+ var pickSeen = { home: false, away: false };
+ var chipSig = { home: "", away: "" };
+ function setupSide(side){
+  var isAway = side === "away";
+  var note = document.getElementById(isAway ? "awayShapePhotoNote" : "homeShapePhotoNote");
+  var chip = document.getElementById(isAway ? "matchAwayShapePick" : "matchHomeShapePick");
+  var nmEl = document.getElementById(isAway ? "matchAwayShapePickNm" : "matchHomeShapePickNm");
+  var kEl = document.getElementById(isAway ? "matchAwayShapePickK" : "matchHomeShapePickK");
+  var hasPhoto = false, pending = "", applied = "shield", color = "#f07f2a";
+  try { hasPhoto = !!(match[isAway ? "awayLogo" : "homeLogo"] || pendingLogos[isAway ? "away" : "home"]); } catch (e) {}
+  try { pending = isAway ? (pendingAwayShape || "") : (pendingHomeShape || ""); } catch (e) {}
+  try { applied = isAway ? pkAwayShape() : pkHomeShape(); } catch (e) {}
+  try { color = String(match[isAway ? "awayColor" : "homeColor"] || (isAway ? "#1c7ed6" : "#f07f2a")); } catch (e) {}
+  if (note && note.hidden === hasPhoto) note.hidden = !hasPhoto;
+  if (!chip) return;
+  if (!hasPhoto){
+   pickSeen[side] = false; chipSig[side] = "";
+   if (!chip.hidden) chip.hidden = true;
+   return;
+  }
+  if (pending) pickSeen[side] = true;
+  var show = pickSeen[side];
+  if (!show){ if (!chip.hidden) chip.hidden = true; return; }
+  var shape = pending || applied;
+  var isPending = !!pending;
+  var name = "";
+  try { name = (typeof teamName === "function") ? String(teamName(side) || "") : ""; } catch (e) {}
+  var sig = [shape, isPending ? 1 : 0, color, name].join("|");
+  if (chipSig[side] !== sig){
+   chipSig[side] = sig;
+   chip.dataset.state = isPending ? "pending" : "applied";
+   if (kEl) kEl.textContent = isPending ? "선택" : "적용됨";
+   if (nmEl) nmEl.textContent = (typeof pkShapeLabel === "function") ? pkShapeLabel(shape) : shape;
+   var ic = chip.querySelector(".away-shape-ic");
+   if (ic){
+    var st = pkShieldColorsForSide(side);
+    var sv = ic.querySelector("svg.away-shape-svg");
+    var svgHtml = window.__pkMiniShieldSvg((isAway ? "avpick_" : "hmpick_") + shape, st, shape).replace("class=\"pk-mshield\"", "class=\"away-shape-svg\"");
+    if (sv) sv.outerHTML = svgHtml; else ic.insertAdjacentHTML("afterbegin", svgHtml);
+    var chEl = ic.querySelector(".away-shape-ch");
+    if (chEl){
+     var chTxt = pkShapePreviewChar(side, name);
+     var tc = pkShapeTextColors(st);
+     if (chEl.textContent !== chTxt) chEl.textContent = chTxt;
+     chEl.style.color = tc.color;
+     chEl.style.webkitTextStrokeColor = tc.stroke;
+    }
+   }
+  }
+  if (chip.hidden) chip.hidden = false;
+ }
+ function syncSetup(){
+  try { if (document.body.dataset.tab !== "setup") return; } catch (e) { return; }
+  try { setupSide("home"); } catch (e) {}
+  try { setupSide("away"); } catch (e) {}
+ }
+
+ /* ============ 공통 폴링(220ms) — 상태 변화만 DOM 에 반영 ============ */
+ try { wrapAllDrawers(); } catch (e) {}
+ try { syncPreview(false); } catch (e) {}
+ try { syncSetup(); } catch (e) {}
+ setInterval(function(){
+  try {
+   if (ov.hidden){ updateOnBadge(onAirSc()); }
+   else { syncPreview(false); if (!drawer.hidden) fit(); }
+  } catch (e) {}
+  wrapAllDrawers();
+  syncSetup();
+ }, 220);
+ try {
+  window.__pk379 = { fit: fit, syncPreview: syncPreview, syncSetup: syncSetup, getTab: function(){ return curTab; }, setTab: function(t){ if (t === "vs" || t === "half" || t === "end"){ curTab = t; lastSig = ""; syncPreview(true); } } };
+ } catch (e) {}
+})();
+
 </script>
 </body>
 </html>
