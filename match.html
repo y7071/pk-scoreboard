@@ -16319,5 +16319,13 @@ body.mode-remote .event-toast.is-goal-sparkle.is-goal-notail.is-goal-notail-logo
 #pkWmBar #pkWmSloganText{color:#ffc061!important}
 #sloganPanel.pk334-alt #sloganText{color:#0b3d91!important}
 </style>
+<style id="pk391Style">
+/* === 391차: 슬로건 바 미세 보정 2곳 (사용자 승인) — 그 외 전부 무변경 ===
+   ① 한글 슬로건 바 세로 막대 높이 1:1 통일: #sloganPanel.pk334-alt #sloganTextKo .pk390-vbar height 6.84px(.72em×9.5px) → 7.56px (영문 막대 .72em×10.5px 와 동일)
+   ② 영문 슬로건 바 세로 정중앙 보정: #sloganPanel.pk334-alt #sloganText (글자 + 안쪽 흰색 막대 함께) translateY(1px) — DPR4 실측 잉크 위 7.0 : 아래 9.0 → 위 8.0 : 아래 8.0 (1× 전체 바 24px 기준 · 2× 내부 22px 기준 12:16 → 14:14)
+   · 무변경: 색상(#ffc061 · #0b3d91 · #60a5fa · #ffffff) · 글자 크기 · 바 크기(172×24) · 듀얼 카드 · 골 카드 · 가로 대칭 · 글자↔막대 상대 세로 정렬 */
+#sloganPanel.pk334-alt #sloganTextKo .pk390-vbar{height:7.56px!important}
+#sloganPanel.pk334-alt #sloganText{transform:translateY(1px)!important}
+</style>
 </body>
 </html>
