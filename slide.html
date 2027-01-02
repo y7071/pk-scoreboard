@@ -9206,11 +9206,7 @@ function pk357SetPrevLogo(img, src) {
   var btn = document.getElementById("btnBackRemote");
   if (!btn) return;
   btn.addEventListener("click", function(){
-    if (document.referrer && document.referrer.indexOf("remote.html") !== -1 && history.length > 1) {
-      history.back();
-    } else {
-      location.href = "https://y7071.github.io/pk-scoreboard/remote.html";
-    }
+    location.href = "https://y7071.github.io/pk-scoreboard/remote.html?v=285&t=" + Date.now();
   });
 })();
 
