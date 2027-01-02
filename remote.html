@@ -14933,7 +14933,7 @@ function evSaveColors(bg, fg){
          <button type="button" class="pkq-phase pkq-ph2 close" id="quickPhaseHide" aria-label="하프타임·경기종료 화면 닫기 (확인창)">닫기</button>
          <button type="button" class="pkq-phase pkq-ph2 pk" id="quickPhasePk" aria-label="승부차기 서랍 열기 — 간편조작바 안에서 승부차기 조작">⚽ 승부차기</button>
         </div>
-        <!-- 379차: 방송 전 눈으로 확인하는 16:9 미니 미리보기 (VS · 하프타임 · 경기종료) — 서랍이 열려 있을 때만 보임 -->
+        <!-- 379차 → 380차: 방송 전 눈으로 확인하는 16:9 미니 미리보기 (VS · 하프타임 · 경기종료) — 서랍이 열려 있을 때만 보임 -->
         <div class="pkq-scp" id="quickScPreview" role="group" aria-label="방송 미리보기 — VS · 하프타임 · 경기종료 (송출 전 확인용)">
          <div class="pkq-scp-head">
           <span class="pkq-scp-tabs" role="tablist" aria-label="미리보기 화면 전환">
@@ -14942,9 +14942,16 @@ function evSaveColors(bg, fg){
            <button type="button" class="pkq-scp-tab" id="quickScpTabEnd" data-qscp="end" role="tab" aria-selected="false" aria-pressed="false">경기종료</button>
           </span>
           <span class="pkq-scp-status" id="quickScpStatus" aria-live="polite">미리보기 · 아직 방송 안 나감</span>
-          <a class="pkq-scp-open" id="quickScpVsOpen" href="vs.html?v=225" target="_blank" rel="noopener" hidden>VS 크게 열기 ↗</a>
          </div>
-         <div class="pkq-scp-frame" id="quickScpFrame" aria-label="방송 화면 미리보기"></div>
+         <div class="pkq-scp-body" id="quickScpBody">
+          <div class="pkq-scp-frame" id="quickScpFrame" aria-label="방송 화면 미리보기"></div>
+          <!-- 380차: 미리보기 바로 옆 — 항상 [송출]·[숨김] 2버튼 (탭에 따라 라벨·동작 전환, VS 탭만 아래 [크게 열기 ↗]) -->
+          <div class="pkq-scp-actions" id="quickScpActions" role="group" aria-label="미리보기 화면 방송 송출·숨김">
+           <button type="button" class="pkq-scp-act pkq-scp-cast" id="quickScpCastBtn" data-qscp-cast="half" aria-pressed="false" aria-label="하프타임 화면 방송 송출 (확인창)">⏸ 하프타임 송출</button>
+           <button type="button" class="pkq-scp-act pkq-scp-hide" id="quickScpHideBtn" aria-label="하프타임·경기종료 화면 방송 숨김 (확인창)">숨김</button>
+           <a class="pkq-scp-open" id="quickScpVsOpen" href="vs.html?v=225" target="_blank" rel="noopener" hidden>크게 열기 ↗</a>
+          </div>
+         </div>
         </div>
        </div>
        <div class="pkq-clockwrap" data-pkq="clockWrap">
@@ -19769,6 +19776,8 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
  var tabs = Array.prototype.slice.call(pv.querySelectorAll(".pkq-scp-tab"));
  var onBadge = document.getElementById("quickScOnBadge");
  var onBadgeTxt = document.getElementById("quickScOnBadgeTxt");
+ var castBtn = document.getElementById("quickScpCastBtn");
+ var hideBtn = document.getElementById("quickScpHideBtn");
  var gridEl = ov.querySelector(".pkq-grid");
 
  var curTab = "half";
@@ -19790,8 +19799,119 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
   try { if (typeof extra === "object" && extra && (extra.sc === "half" || extra.sc === "end")) return extra.sc; } catch (e) {}
   return "";
  }
+ /* ===== 380차: VS 화면 [송출]·[숨김] — vs.html sendVsState 와 100% 같은 RTDB 경로(VS_TOPIC)·페이로드 ===== */
+ var VS_TOPIC_380 = "pk-sb-20261220-42c042-vs";
+ var isIOS380 = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+ var vsLive = false, vsLiveTs = 0, vsPollBusy = false, vsCastBusy = false;
+ function vsTopicUrl380(){
+  try { if (typeof dbTopicUrl === "function") return dbTopicUrl(VS_TOPIC_380); } catch (e) {}
+  return "https://pk-scoreboard-default-rtdb.asia-southeast1.firebasedatabase.app/topics/" + VS_TOPIC_380 + ".json";
+ }
+ function vsApplyLive380(d){
+  if (!d || d.t !== "vs") return;
+  var ts = Number(d.ts || 0);
+  if (ts && ts < vsLiveTs) return;
+  if (ts) vsLiveTs = ts;
+  vsLive = !!d.on;
+  try { localStorage.setItem("pk_vs_cast_is_live", vsLive ? "1" : "0"); } catch (e) {}
+ }
+ function pollVsLive380(){
+  if (vsPollBusy || document.hidden) return;
+  vsPollBusy = true;
+  var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var tid = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch (e) {} }, 4500) : null;
+  fetch(vsTopicUrl380(), { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+   .then(function(r){ return r.ok ? r.json() : null; })
+   .then(function(d){ if (d && d.t === "vs") vsApplyLive380(d); })
+   .catch(function(){})
+   .finally(function(){ if (tid) clearTimeout(tid); vsPollBusy = false; });
+ }
+ function buildVsPayload380(on){
+  var d = pickData();
+  return {
+   t: "vs",
+   on: !!on,
+   fromIOS: isIOS380,
+   style: d.style,
+   hn: d.hn,
+   an: d.an,
+   hc: d.hc,
+   ac: d.ac,
+   hb: d.hb,
+   ab: d.ab,
+   tt: d.title,
+   vn: d.venue,
+   sm: d.showMeta,
+   sr: d.sr,
+   ts: Date.now()
+  };
+ }
+ /* 갤럭시: vs.html 과 똑같이 [송출] 직전에 1280×720 완성 이미지 스냅샷을 업로드 시도(최대 6.5초 대기, 실패해도 아래 PUT 은 반드시 보냄).
+    vs.html iframe(#vsFrame)이 아직 없으면 조용히 불러와 __vsUploadSnapshotNow() 를 호출 — 기존 마지막 이미지/설정은 덮어쓰지 않고 최신으로 맞춘다 */
+ function ensureVsSnapshot380(){
+  return new Promise(function(resolve){
+   if (isIOS380) return resolve(false);
+   var fr = null;
+   try { fr = document.getElementById("vsFrame"); } catch (e) {}
+   if (!fr) return resolve(false);
+   var done = false;
+   var guard = setTimeout(function(){ finish(false); }, 6500);
+   function finish(v){ if (done) return; done = true; try { clearTimeout(guard); } catch (e) {} resolve(!!v); }
+   function ask(){
+    try {
+     var w = fr.contentWindow;
+     if (!w || typeof w.__vsUploadSnapshotNow !== "function") return finish(false);
+     try { if (typeof pkNotifyVsSettingsChanged === "function") pkNotifyVsSettingsChanged(); } catch (e) {}
+     setTimeout(function(){
+      try {
+       var p = w.__vsUploadSnapshotNow();
+       Promise.resolve(p).then(function(ok){ finish(!!ok); }, function(){ finish(false); });
+      } catch (e) { finish(false); }
+     }, 550);
+    } catch (e) { finish(false); }
+   }
+   try {
+    if (!fr.getAttribute("src")){
+     fr.addEventListener("load", function(){ setTimeout(ask, 350); }, { once: true });
+     fr.setAttribute("src", fr.getAttribute("data-src") || "vs.html?v=225");
+    } else ask();
+   } catch (e) { finish(false); }
+  });
+ }
+ function doVsCast380(on){
+  if (vsCastBusy) return;
+  vsCastBusy = true;
+  var pre = (on && !isIOS380) ? ensureVsSnapshot380() : Promise.resolve(false);
+  pre.then(function(){
+   var pl = buildVsPayload380(on);
+   return fetch(vsTopicUrl380(), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(pl),
+    cache: "no-store"
+   }).then(function(r){ return !!(r && r.ok); }).catch(function(){ return false; }).then(function(ok){
+    vsCastBusy = false;
+    if (ok){
+     vsApplyLive380(pl);
+     lastSig = "";
+     try { syncPreview(true); } catch (e) {}
+    } else {
+     try { showNotice("VS 화면 송출에 실패했어요. 잠시 후 다시 눌러 주세요."); } catch (e) {}
+    }
+   });
+  }, function(){ vsCastBusy = false; });
+ }
+ function askVsCast380(on){
+  try { if (drawer && !drawer.hidden) toggle.click(); } catch (e) {}
+  var title = on ? "📡 VS 화면 송출" : "⏹ VS 화면 숨김";
+  var body = on ? "미리보기의 VS 화면을 방송화면 전체에 송출할까요?" : "방송화면에 떠 있는 VS 화면을 숨기고 송출을 취소할까요?";
+  var okLabel = on ? "송출하기" : "숨기기";
+  if (typeof window.__pkAskConfirm === "function"){
+   window.__pkAskConfirm(title, body, function(){ doVsCast380(on); }, okLabel);
+  } else doVsCast380(on);
+ }
  function pickData(){
-  var d = { hn: "홈팀", an: "원정팀", hs: 0, as: 0, hc: "#f07f2a", ac: "#1c7ed6", title: "", stage: "", hlogo: "", alogo: "", hsh: "shield", ash: "shield", venue: "", style: 1, showMeta: true, isHK: false };
+  var d = { hn: "홈팀", an: "원정팀", hs: 0, as: 0, hc: "#f07f2a", ac: "#1c7ed6", title: "", stage: "", hlogo: "", alogo: "", hsh: "shield", ash: "shield", venue: "", style: 1, showMeta: true, isHK: false, hb: "", ab: "", sr: true };
   d.hn = teamLabel("home") || "홈팀";
   d.an = teamLabel("away") || "원정팀";
   try {
@@ -19810,12 +19930,15 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
   try { if (typeof extra === "object" && extra) d.venue = String(extra.venueName || "").trim(); } catch (e) {}
   try { var st = Number(localStorage.getItem("pk_vs_style") || "1"); d.style = (st >= 1 && st <= 5) ? st : 1; } catch (e) {}
   try { d.showMeta = (localStorage.getItem("pk_vs_show_meta") !== "0"); } catch (e) {}
+  try { d.hb = (typeof match === "object" && match) ? String(match.homeBadge || "") : ""; } catch (e) {}
+  try { d.ab = (typeof match === "object" && match) ? String(match.awayBadge || "") : ""; } catch (e) {}
+  try { d.sr = (localStorage.getItem("pk_vs_split_region") !== "0"); } catch (e) { d.sr = true; }
   try { d.isHK = (typeof pkHomeIsHK === "function") ? !!pkHomeIsHK() : /hk/i.test(d.hn); } catch (e) { d.isHK = /hk/i.test(d.hn); }
   return d;
  }
- function sigOf(d, tab, sc){
+ function sigOf(d, tab, sc, vsOn){
   var lg = function(s){ return s ? (s.length + ":" + s.slice(0, 20) + "|" + s.slice(-20)) : ""; };
-  return [tab, sc, d.hn, d.an, d.hs, d.as, d.hc, d.ac, d.title, d.stage, d.hsh, d.ash, d.venue, d.style, d.showMeta ? 1 : 0, d.isHK ? 1 : 0, lg(d.hlogo), lg(d.alogo)].join("\u0001");
+  return [tab, sc, vsOn ? 1 : 0, d.hn, d.an, d.hs, d.as, d.hc, d.ac, d.title, d.stage, d.hsh, d.ash, d.venue, d.style, d.showMeta ? 1 : 0, d.isHK ? 1 : 0, d.hb, d.ab, d.sr ? 1 : 0, lg(d.hlogo), lg(d.alogo)].join("\u0001");
  }
  /* 기본 모양 엠블럼(6종) — 378차 규칙(홈·어웨이 각자 모양·팀색) 그대로 */
  function shapeSvg(side, shape){
@@ -19885,20 +20008,47 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
  }
  function updateOnBadge(sc){
   if (!onBadge) return;
-  var show = (sc === "half" || sc === "end");
-  var t = sc === "half" ? "하프 송출" : (sc === "end" ? "종료 송출" : "");
+  var t = sc === "half" ? "하프 송출" : (sc === "end" ? "종료 송출" : (vsLive ? "VS 송출" : ""));
+  var show = !!t;
   if (t && onBadgeTxt && onBadgeTxt.textContent !== t) onBadgeTxt.textContent = t;
   if (onBadge.hidden === show) onBadge.hidden = !show;
  }
+ function updateActions380(sc){
+  var isVs = curTab === "vs";
+  var isEnd = curTab === "end";
+  var onNow = isVs ? vsLive : (!!sc && sc === curTab);
+  if (castBtn){
+   var castTxt = isVs ? "📡 VS 송출" : (isEnd ? "🏁 경기종료 송출" : "⏸ 하프타임 송출");
+   if (castBtn.textContent !== castTxt) castBtn.textContent = castTxt;
+   var castLabel = isVs ? "VS 화면 방송 송출 (확인창)" : (isEnd ? "경기종료 화면 방송 송출 (확인창)" : "하프타임 화면 방송 송출 (확인창)");
+   if (castBtn.getAttribute("aria-label") !== castLabel) castBtn.setAttribute("aria-label", castLabel);
+   if (castBtn.getAttribute("data-qscp-cast") !== curTab) castBtn.setAttribute("data-qscp-cast", curTab);
+   if (castBtn.classList.contains("is-on") !== onNow) castBtn.classList.toggle("is-on", onNow);
+   if (castBtn.getAttribute("aria-pressed") !== String(onNow)) castBtn.setAttribute("aria-pressed", onNow ? "true" : "false");
+  }
+  if (hideBtn){
+   var hideTxt = isVs ? "VS 숨김" : "숨김";
+   if (hideBtn.textContent !== hideTxt) hideBtn.textContent = hideTxt;
+   var hideLabel = isVs ? "VS 화면 방송 숨김 (확인창)" : "하프타임·경기종료 화면 방송 숨김 (확인창)";
+   if (hideBtn.getAttribute("aria-label") !== hideLabel) hideBtn.setAttribute("aria-label", hideLabel);
+   if (hideBtn.classList.contains("is-ready") !== onNow) hideBtn.classList.toggle("is-ready", onNow);
+  }
+ }
  function updateHead(sc){
+  var scTxt = sc === "half" ? "하프" : (sc === "end" ? "종료" : "");
   var st = "";
-  if (curTab === "vs") st = "미리보기 · 송출은 VS 화면";
-  else if (sc && sc === curTab) st = "📺 방송 송출 중";
-  else if (sc) st = "미리보기 · 지금 " + (sc === "half" ? "하프" : "종료") + " 송출 중";
+  if (curTab === "vs"){
+   if (vsLive) st = "📺 방송 송출 중";
+   else if (sc) st = "미리보기 · 지금 " + scTxt + " 송출 중";
+   else st = "미리보기 · 아직 방송 안 나감";
+  } else if (sc && sc === curTab) st = "📺 방송 송출 중";
+  else if (vsLive) st = "미리보기 · 지금 VS 송출 중";
+  else if (sc) st = "미리보기 · 지금 " + scTxt + " 송출 중";
   else st = "미리보기 · 아직 방송 안 나감";
+  var onNow = curTab === "vs" ? vsLive : (!!sc && sc === curTab);
   if (statusEl){
    if (statusEl.textContent !== st) statusEl.textContent = st;
-   statusEl.classList.toggle("is-on", !!sc && sc === curTab);
+   statusEl.classList.toggle("is-on", onNow);
   }
   tabs.forEach(function(b){
    var on = b.getAttribute("data-qscp") === curTab;
@@ -19908,6 +20058,7 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
   });
   if (vsOpen && vsOpen.hidden === (curTab === "vs")) vsOpen.hidden = (curTab !== "vs");
   frame.classList.toggle("is-vs", curTab === "vs");
+  updateActions380(sc);
  }
  function scaleOf(){
   try {
@@ -19938,8 +20089,8 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
   var r = drawer.getBoundingClientRect();
   var vh = window.innerHeight || document.documentElement.clientHeight || 0;
   var d = 0;
-  if (r.bottom > vh - 4) d = (vh - 4 - r.bottom) / sc;
-  if (r.top + d * sc < 4) d = (4 - r.top) / sc;
+  if (r.bottom > vh - 5) d = (vh - 5 - r.bottom) / sc;
+  if (r.top + d * sc < 5) d = (5 - r.top) / sc;
   if (Math.abs(d) > 0.05){
    shift += d;
    drawer.style.setProperty("--pkq-scp-shift", shift.toFixed(2) + "px");
@@ -19952,19 +20103,22 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
   updateHead(sc);
   if (drawer.hidden) return;
   var d = pickData();
-  var sig = sigOf(d, curTab, sc);
+  var sig = sigOf(d, curTab, sc, vsLive);
   if (!force && sig === lastSig) return;
   lastSig = sig;
   frame.innerHTML = curTab === "vs" ? htmlVs(d) : htmlSc(curTab, d);
   frame.setAttribute("data-tab", curTab);
-  frame.setAttribute("data-onair", sc && sc === curTab ? "1" : "0");
-  try { window.__pk379Q = { tab: curTab, sig: sig, data: d, onair: sc }; } catch (e) {}
+  var onNow = curTab === "vs" ? vsLive : (!!sc && sc === curTab);
+  frame.setAttribute("data-onair", onNow ? "1" : "0");
+  try { window.__pk379Q = { tab: curTab, sig: sig, data: d, onair: sc, vsLive: vsLive }; } catch (e) {}
   lastShift = null;
   fit();
  }
  function defaultTab(){
   var sc = onAirSc();
-  curTab = (sc === "half" || sc === "end") ? sc : "half";
+  if (sc === "half" || sc === "end") curTab = sc;
+  else if (vsLive) curTab = "vs";
+  else curTab = "half";
   lastSig = "";
  }
  tabs.forEach(function(b){
@@ -19974,9 +20128,24 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
    curTab = t;
    lastSig = "";
    syncPreview(true);
-   try { window.__pk379Q = { tab: curTab, sig: lastSig, onair: onAirSc() }; } catch (e) {}
+   try { window.__pk379Q = { tab: curTab, sig: lastSig, onair: onAirSc(), vsLive: vsLive }; } catch (e) {}
   });
  });
+ /* 380차: 미리보기 옆 [송출]·[숨김] — 하프타임/경기종료는 기존 간편조작바 버튼(#quickPhaseHalf/#quickPhaseEnd/#quickPhaseHide)과 같은 핸들러(확인창·extra.sc) 재사용, VS 는 VS_TOPIC(RTDB) 송출/숨김 */
+ if (castBtn) castBtn.addEventListener("click", function(){
+  if (curTab === "vs"){ askVsCast380(true); return; }
+  var qb = document.getElementById(curTab === "end" ? "quickPhaseEnd" : "quickPhaseHalf");
+  if (qb) qb.click();
+ });
+ if (hideBtn) hideBtn.addEventListener("click", function(){
+  if (curTab === "vs"){ askVsCast380(false); return; }
+  var qb = document.getElementById("quickPhaseHide");
+  if (qb) qb.click();
+ });
+ /* VS 송출 상태(● VS 송출 배지 · VS 탭 라벨)는 RTDB VS_TOPIC 을 폴링해 vs.html·다른 기기 송출과 일치시킨다 */
+ pollVsLive380();
+ setInterval(function(){ if (!document.hidden) pollVsLive380(); }, 2500);
+ document.addEventListener("visibilitychange", function(){ if (!document.hidden) pollVsLive380(); });
  /* 서랍 열림/닫힘 감지 → 기본 탭 결정 + 즉시 렌더 + 위치 맞춤 */
  try {
   new MutationObserver(function(){
@@ -20090,10 +20259,53 @@ window.pk375SetGoalProShow = pk375SetGoalProShow;
   syncSetup();
  }, 220);
  try {
-  window.__pk379 = { fit: fit, syncPreview: syncPreview, syncSetup: syncSetup, getTab: function(){ return curTab; }, setTab: function(t){ if (t === "vs" || t === "half" || t === "end"){ curTab = t; lastSig = ""; syncPreview(true); } } };
+  window.__pk379 = { fit: fit, syncPreview: syncPreview, syncSetup: syncSetup, getTab: function(){ return curTab; }, setTab: function(t){ if (t === "vs" || t === "half" || t === "end"){ curTab = t; lastSig = ""; syncPreview(true); } }, vsLive: function(){ return vsLive; }, doVsCast: doVsCast380, pollVs: pollVsLive380, buildVsPayload: buildVsPayload380 };
  } catch (e) {}
 })();
 
 </script>
+<style id="pk380Style">
+/* ============================================================================================
+   380차 remote.html 전용 스타일
+   간편조작바 '전반 ▾' 서랍 — #quickScPreview 2열 개편
+     왼쪽: 16:9 미니 미리보기 액자(379차 그대로) / 오른쪽: 미리보기 바로 옆 [송출]·[숨김] 2버튼 (+ VS 탭만 [크게 열기 ↗])
+     · 탭별: VS [📡 VS 송출]·[VS 숨김] / 하프타임 [⏸ 하프타임 송출]·[숨김] / 경기종료 [🏁 경기종료 송출]·[숨김]
+     · 412×915 · 844×390 · 844×280 모두 미리보기 옆 2버튼 100% 보임 · 가로 넘침 0 · top >= 5px
+   ============================================================================================ */
+
+/* ---------- 머리: 3탭 + 상태 라벨 (크게 열기 링크는 오른쪽 버튼 칸으로 이동) ---------- */
+#quickMatchOverlay .pkq-scp{gap:3px}
+#quickMatchOverlay .pkq-scp-head{flex-wrap:nowrap}
+
+/* ---------- 본문: 왼쪽 16:9 액자 + 오른쪽 2버튼 (가로 2열) ---------- */
+#quickMatchOverlay .pkq-scp-body{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;box-sizing:border-box}
+#quickMatchOverlay .pkq-scp-frame{flex:0 1 auto;width:min(300px, calc(100% - 118px));max-width:none;aspect-ratio:16/9;container-type:inline-size;box-sizing:border-box}
+#quickMatchOverlay .pkq-scp-actions{flex:0 0 112px;width:112px;min-width:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;container-type:inline-size;box-sizing:border-box}
+#quickMatchOverlay .pkq-scp-act{display:inline-flex;align-items:center;justify-content:center;width:100%;height:clamp(26px,3.4vh,31px);padding:0 3px;border-radius:8px;font-size:clamp(8px,9.4cqw,11px);font-weight:900;line-height:1;letter-spacing:-.05em;white-space:nowrap;cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent;text-align:center;overflow:hidden;text-overflow:clip}
+#quickMatchOverlay .pkq-scp-act.pkq-scp-cast{border:1.5px solid #5eead4;background:linear-gradient(180deg,#0d9488,#0f766e);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#quickMatchOverlay .pkq-scp-act.pkq-scp-cast.is-on{border-color:#fecaca;background:linear-gradient(180deg,#dc2626,#991b1b);color:#fff;box-shadow:0 0 0 1.5px rgba(254,202,202,.35),0 0 8px rgba(239,68,68,.5)}
+#quickMatchOverlay .pkq-scp-act.pkq-scp-hide{border:1.5px solid #b91c1c;background:#2a1416;color:#fecaca}
+#quickMatchOverlay .pkq-scp-act.pkq-scp-hide.is-ready{border-color:#fca5a5;background:#450a0a;color:#fff;box-shadow:0 0 0 1.5px rgba(252,165,165,.28)}
+#quickMatchOverlay .pkq-scp-actions .pkq-scp-open{flex:0 0 auto;width:100%;box-sizing:border-box;height:clamp(19px,2.5vh,23px);padding:0 3px;border-radius:999px;font-size:clamp(8px,8.6cqw,10px);font-weight:900;line-height:1;letter-spacing:-.04em;white-space:nowrap;text-align:center}
+#quickMatchOverlay .pkq-scp-actions .pkq-scp-open[hidden]{display:none!important}
+
+/* 가로·짧은 화면(844×390): 379차와 같은 액자 크기(180px) 유지 + 옆에 2버튼 */
+@media (max-height:480px){
+ #quickMatchOverlay .pkq-scp-frame{width:min(180px, calc(100% - 108px))}
+ #quickMatchOverlay .pkq-scp-actions{flex-basis:102px;width:102px;gap:3px}
+ #quickMatchOverlay .pkq-scp-act{height:clamp(21px,7.6vh,26px);border-radius:7px}
+ #quickMatchOverlay .pkq-scp-actions .pkq-scp-open{height:17px;font-size:8.4px}
+}
+
+/* 작은 플로팅 팝업(844×280): 379차와 같은 액자 크기(118px→112px) 유지 — 액자 높이와 같은 2버튼(필요 시 [크게 열기] 포함) · 서랍이 위/아래 5px 여백 안에 들어오도록 6px 축소 */
+@media (max-height:320px){
+ #quickMatchOverlay .pkq-scp-frame{width:min(112px, calc(100% - 100px))}
+ #quickMatchOverlay .pkq-scp-actions{flex-basis:92px;width:92px;gap:2px}
+ #quickMatchOverlay .pkq-scp-act{height:20px;border-radius:6px;font-size:8.2px;letter-spacing:-.06em}
+ #quickMatchOverlay .pkq-scp-actions .pkq-scp-open{height:14px;font-size:7.6px}
+ #quickMatchOverlay .pkq-scp{margin-top:2px;padding-top:2px;gap:2px}
+}
+
+</style>
 </body>
 </html>
